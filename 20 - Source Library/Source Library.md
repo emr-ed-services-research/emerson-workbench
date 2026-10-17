@@ -204,6 +204,7 @@ this graduates into the permanent pipeline docs.
 | Fisher Control Valve Sourcebooks (Oil & Gas, Power & Severe Service, Refining, Pulp & Paper) | Industry handbooks | 4 | [[Industry Handbooks]] |
 | Fisher / Emerson instruction manuals | Technical publications | 27 | [[Technical Publications]] |
 | Historic Educational Services training series | Historical archive (unverified) | ~60+ modules | [[Historic Educational Services Training Content]] |
+| Legacy Educational Services courses | Superseded department course manuals (`legacy`) | 2 documents | [[Legacy Educational Services Courses]] |
 
 ## Subject-Matter Index coverage
 
@@ -239,6 +240,7 @@ on those rows as unfinished work.
 | Fisher Vee-Ball V150/200/300 Rotary Valves | Standing full-document | Complete | 35 | 2026-09-19 |
 | Fisher V500 Rotary Globe Valve | Standing full-document | Complete | 16 | 2026-09-19 |
 | Fisher FIELDVUE DVC6200 ([[Subject-Matter Index — Fisher FIELDVUE DVC6200]]) | Standing full-document | Complete | 39 | 2026-09-19 |
+| Fisher FIELDVUE DVC6200 **Quick Start Guide** ([[Subject-Matter Index — Fisher FIELDVUE DVC6200 Quick Start Guide]]) — added to the library 2026-10-16; the IM has no mounting figures and defers to it | Request-scoped (DVC6200-on-657 model) | Section 1 only; Figures 10-37 not indexed | 8 | 2026-10-16 |
 | Fisher FIELDVUE DVC7K-H ([[Subject-Matter Index — Fisher FIELDVUE DVC7K-H]]) | Standing full-document | Complete | 42 | 2026-09-19 |
 | Fisher ENVIRO-SEAL Rotary Packing System ([[Subject-Matter Index — Fisher ENVIRO-SEAL Rotary Packing System]]) — added to the library 2026-09-20 | Standing full-document | Complete | 7 | 2026-09-20 |
 | Fisher 646 Electro-Pneumatic Transducer ([[Subject-Matter Index — Fisher 646 Electro-Pneumatic Transducer]]) — 1 of 7 manuals acquired for the 17101 gap analysis | Standing full-document | Complete | 11 | 2026-09-21 |
@@ -367,6 +369,15 @@ table above, excluded from the 854.
   measurement, and pumps. Large, uneven, contains known errors. Flagged
   **historical and unverified** — verify anything from it against a current
   source before use.
+- **[[Legacy Educational Services Courses]]** — superseded first-party
+  Educational Services course manuals. **Course 9000 Process Control I** (June
+  2008, 314 pp) carries the only measurement-device coverage in the library —
+  pressure, flow, temperature and level, plus a flowmeter-by-flowmeter sweep —
+  along with positioner/DVC material and a Lambda tuning procedure. A higher
+  tier than the 1970s archive above (named authorship, known date, clean text)
+  but still `legacy`: superseded, and deliberately deep in transmitter
+  *selection*, which is outside the department's expertise. Also holds the
+  17101 Control Valve Instrumentation deck, present but never opened.
 
 ## In the 14101 course environment
 

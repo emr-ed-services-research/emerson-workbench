@@ -10,10 +10,13 @@ edition: ISA-S5.5-1985
 holding: confirmed
 updated: 2026-10-09
 used-by:
+  - "00 - Project/BROKEN — Pro Cutaway panel 5 (the run through a valve).md"
+  - "00 - Project/Current State.md"
   - "00 - Project/Open Questions.md"
   - "00 - Project/Process Core — Architecture & Build Plan.md"
   - "00 - Project/Process Core — Component Catalogue.md"
   - "00 - Project/Process Core — Flow Lab Plan.md"
+  - "20 - Source Library/README.md"
   - "45 - Process Core/README.md"
   - "45 - Process Core/TOPOLOGY.md"
   - "45 - Process Core/lab/assembly/index.html"

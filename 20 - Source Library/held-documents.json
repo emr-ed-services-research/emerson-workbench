@@ -1,5 +1,5 @@
 {
- "_note": "Which Emerson document numbers the Source Library can actually produce, and which file each one is. Built by check-techpubs.js --scan, which reads every PDF filename and its first two pages. Rebuild when documents are added.",
+ "_note": "Which Emerson document numbers the Source Library can actually produce, and which file each one is. A number counts as held when the FILE ITSELF is that document -- its filename or its own cover carries the number. NOT when the number merely appears somewhere in the file: every Fisher manual prints a related-documents list, and matching those produced four wrong entries found on 2026-10-16, one file claiming to be four different documents. MAINTAINED BY HAND. Earlier notes here and in check-techpubs.js credited a 'check-techpubs.js --scan' that does not exist and never has -- there is no generator, so a stale entry stays stale until someone looks. Verify a new entry against the file's own cover before adding it.",
  "held": {
   "D100306X012": "Equipment Manuals/Actuators/instruction-manual-fisher-657-diaphragm-actuator-sizes-30-30i-through-70-70i-87-en-11746662.pdf",
   "D100310X012": "Equipment Manuals/Actuators/d100310x012-667-diaphragm-actuator-sizes-30-30i-76-76i-and-87-fisher.pdf",
@@ -29,10 +29,9 @@
   "D103296X012": "Equipment Manuals/Actuators/d103296x012.pdf",
   "D103300X012": "Equipment Manuals/Valve Bodies/d103300x012.pdf",
   "D103408X012": "Equipment Manuals/Software & Diagnostics/quick-start-guide-valvelink-mobile-en.pdf",
-  "D103415X012": "Equipment Manuals/Positioners/im-supplement-fieldvue-dvc6200-digital-valve-controller-hart-field-device-specification-d103639x012.pdf",
   "D103540X012": "Handbooks & Sourcebooks/Industry Specific Sourcebooks/Control Valve Sourcebook - Pulp & Paper.pdf",
-  "D103556X012": "Equipment Manuals/Positioners/im-supplement-fieldvue-dvc6200-digital-valve-controller-hart-field-device-specification-d103639x012.pdf",
-  "D103605X012": "Equipment Manuals/Positioners/im-supplement-fieldvue-dvc6200-digital-valve-controller-hart-field-device-specification-d103639x012.pdf",
+  "D103556X012": "Equipment Manuals/Positioners/quick-start-guide-fieldvue-dvc6200-series-digital-valve-controllers-d103556x012.pdf",
+  "D103605X012": "Equipment Manuals/Positioners/instruction-manual-fieldvue-dvc6200-hw2-digital-valve-controller-en.pdf",
   "D103639X012": "Equipment Manuals/Positioners/im-supplement-fieldvue-dvc6200-digital-valve-controller-hart-field-device-specification-d103639x012.pdf",
   "D103793X012": "Equipment Manuals/Actuators/d102087x012.pdf",
   "D104737X012": "Equipment Manuals/Valve Bodies/fisher-ed-ead-edr-catalog-12-flow-coefficients-dec2023.pdf",
@@ -108,6 +107,7 @@
  },
  "notHeld": {
   "D100399X012": "The Fisher EW/EWT instruction manual. Cited in the Process Core until 2026-10-11 as the source of the valve body archetype (Figure 24) and of the standard packing torque window (Table 6), in eighty-nine places. The vault has never held it and there is no sign it was ever read here. Both claims are re-sourced to documents we DO hold: the shape matches Figure 11-5 of the Control Valve Sourcebook -- Oil & Gas (drawing W6022-2), and every torque value matches Table 4 of D100390X012 to the lbf.in. No number changed. The document number now survives only in comments recording the correction, which is why it is listed here rather than removed.",
-  "D100017X012": "Cited until 2026-10-11 for \"Table 12\", the ED stem diameter and yoke boss, in thirty-four places -- the three mounting numbers the assembly layer exists to refuse a bad pairing on. Never held. Re-sourced to D100390X012, which we hold: Table 11 maps valve size to stem diameter and the packing repair-kit tables pair each stem with its yoke boss. Every value in the catalogue was already correct against it."
+  "D100017X012": "Cited until 2026-10-11 for \"Table 12\", the ED stem diameter and yoke boss, in thirty-four places -- the three mounting numbers the assembly layer exists to refuse a bad pairing on. Never held. Re-sourced to D100390X012, which we hold: Table 11 maps valve size to stem diameter and the packing repair-kit tables pair each stem with its yoke boss. Every value in the catalogue was already correct against it.",
+  "D103415X012": "Fisher FIELDVUE DVC6200 PD Digital Valve Controller Product Bulletin. Listed as held until 2026-10-16, pointing at the HART field device specification PDF -- a file that is not this document and, until that same day, was not in the Source Library at all. It was never held: the entry came from this number being printed in the related-documents list on another document's front matter, which the index's matching rule ('filename or first or last pages carry that number') cannot tell apart from a real cover. Nothing in the vault cites it. Obtainable from emerson.com if it is ever needed."
  }
 }

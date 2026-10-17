@@ -60,7 +60,18 @@ const PATTERNS = [
   [/\bASME[-\s]?(B\d+(?:\.\d+)*M?)/g,           m => 'ASME ' + m[1]],
   [/\bANSI\/ASME[-\s]?(B\d+(?:\.\d+)*M?)/g,     m => 'ASME ' + m[1]],
   [/\bIEC[-\s]?(\d{5})(?:-[\d-]+)?/g,           m => 'IEC ' + m[1]],
-  [/\bISO[-\s]?(15848|15926|15156|5211)\b/g,    m => 'ISO ' + m[1]],
+  [/\bISO[-\s]?(15848|15926|15156|5211|5167)\b/g, m => 'ISO ' + m[1]],
+  /* Flow measurement, added 2026-10-16. The three authorities Course 9000
+     names as what lets an orifice plate be trusted without a flow-lab
+     calibration. ISO 5167 is multi-part (-1 general, -2 orifice plates);
+     the trailing \b collapses every part onto the one entry, which is the
+     right grain -- the register holds a standard, not each of its parts.
+     Both shapes below require their own distinctive token (MFC, AGA)
+     rather than a bare number, so neither widens the ASME or ISO families
+     by accident. */
+  [/\bASME[-\s]?MFC[-\s]?(\d+[A-Z]?M?)\b/g,     m => 'ASME MFC-' + m[1]],
+  [/\bAGA(?:[-\s]?Report)?(?:[-\s]?No\.?)?[-\s]?(\d+)\b/g,
+                                                m => 'AGA Report No. ' + m[1]],
   [/\bNACE[-\s]?(MR\d+)/g,                      m => 'NACE ' + m[1]],
   /* NOT standards bodies. Fitting resistance is published as journal
      correlations and as one commercial book, and the vault rests on them
