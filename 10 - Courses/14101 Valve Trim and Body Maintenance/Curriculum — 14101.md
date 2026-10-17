@@ -193,6 +193,62 @@ cognitive-level axis.
     statement: "Disassemble, inspect, and reassemble a 585C piston actuator." }
 ```
 
+### `mnt.667.*`
+
+```yaml
+# ch3-m4 — Fisher 667 — Identify & Bench Set
+- { id: mnt.667.identify-667-construction, bloom: remember,
+    statement: "Name the parts of a 667 top to bottom and state what makes it reverse-acting — loading pressure enters the LOWER diaphragm casing and lifts the stem, the spring sits above the diaphragm and pushes down, and the actuator stem leaves through a seal bushing in the lower casing." }
+- { id: mnt.667.contrast-667-with-657, bloom: analyze,
+    statement: "Given an actuator in front of you, determine whether it is a 657 or a 667 from where the loading pressure connects and which way the spring acts, and state what that changes about fail position and about every procedure that follows." }
+- { id: mnt.667.relieve-spring-before-stem-connector, bloom: apply,
+    statement: "Relieve the 667's spring compression before loosening the stem connector — on a reverse-acting actuator the spring is held compressed against that connector, so freeing it first is what stops the stem releasing under load." }
+- { id: mnt.667.read-667-nameplate, bloom: remember,
+    statement: "Read the 667 nameplate before touching the actuator, for the values the bench set depends on — type and size, bench-set range, rated travel and maximum stem diameter." }
+- { id: mnt.667.bench-set-reverse-acting, bloom: apply,
+    statement: "Bench set a 667 off the valve against its reverse-acting travel-versus-pressure relationship, where increasing loading pressure RAISES the stem — the mirror of the 657's, and the reason a 657 procedure run on a 667 moves the stem the wrong way." }
+- { id: mnt.667.measure-travel-screwdriver, bloom: apply,
+    statement: "Measure a 667's travel off the valve by the screwdriver method — hold a screwdriver against the stem and mark it at the lower bench-set pressure, mark again at the upper, then measure between the marks and compare to rated travel." }
+
+# ch3-m5 — Fisher 667 — Mount & Service
+- { id: mnt.667.mount-667-on-valve, bloom: apply,
+    statement: "Mount a 667 on the bonnet by its own procedure, and measure travel again with the actuator on the valve rather than trusting the off-the-valve figure." }
+- { id: mnt.667.install-667-stem-connector, bloom: apply,
+    statement: "Install the 667's stem connector with full thread engagement on both stems, then confirm the assembly strokes its rated travel." }
+- { id: mnt.667.set-travel-no-friction, bloom: apply,
+    statement: "Set a mounted 667's travel under no-friction conditions so the 0 and 100 percent points land on rated travel, reading the setup for a push-down-to-close valve as the slide's own graph is drawn." }
+- { id: mnt.667.service-seal-bushing, bloom: apply,
+    statement: "Service the 667's seal bushing — the o-ring seal around the actuator stem — keeping pressure in the LOWER diaphragm casing while it is out, removing the snap ring and pushing the bushing from the bottom side, and lubricating the o-rings and bushing before it goes back." }
+- { id: mnt.667.change-667-diaphragm, bloom: apply,
+    statement: "Remove the 667's spring and change its diaphragm, then reassemble in the order the manual gives — the spring above the diaphragm rather than below it being the difference that makes this not the 657 procedure." }
+- { id: mnt.667.torque-667-diaphragm-casing, bloom: apply,
+    statement: "Torque the 667's diaphragm casing to the manual's crossing pattern and final value, clean and dry." }
+```
+
+Added 2026-10-17. Derived from the two modules' own fifteen slides
+(`ch3-m4`, `ch3-m5`) and checked against the 667 IOM `D100310X012`.
+
+**These are the 667's own competencies, not the 657's reused.** An earlier
+pass in this session modelled them as reuse and Franz rejected it: a
+competency named like a 657 one is not the same competency. The 667 is
+reverse-acting, so loading pressure lifts the stem where the 657's pushes
+it down, and a 657 procedure run on a 667 moves the stem the wrong way.
+The course teaches it in its own two modules, and the slides carry
+procedures the 657 has no equivalent for — the screwdriver travel-measure
+method (slide 114) and the seal bushing (slide 121), a part the 657 does
+not have, serviced while pressure is held in the lower casing.
+
+The registry's own "named only (full stop)" table lists these modules
+against `mnt.actuator.*` ids with `develops (reverse-acting)` qualifiers.
+That table predates this pass and is left as authored — the full stop on
+`ch3-m4` / `ch3-m5` edges is not lifted here. The qualifiers in it are the
+same observation arriving earlier: what "develops (reverse-acting)" was
+holding open is a competency of its own.
+
+**One discrepancy to settle when the full stop lifts:** that table places
+`relieve-spring-before-casing` under `ch3-m5`, but slide 110 — "Release the
+spring before you loosen the stem connector" — is in `ch3-m4`.
+
 ### `mnt.dvc6200.*`
 
 ```yaml

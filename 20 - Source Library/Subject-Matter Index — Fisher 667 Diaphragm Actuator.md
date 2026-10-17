@@ -55,6 +55,7 @@ teaches: >
   procedure begins.
 concept-tags: [667, spring-and-diaphragm actuator, easy-e valve, production photo]
 status: current
+serves: [mnt.667.mount-667-on-valve]
 source:
   - doc: Fisher 667 Diaphragm Actuator IM (D100310X012, May 2018)
     locator: "Figure 1 'Fisher 667 Actuator Mounted on easy-e Valve,' p. 1 (photo X1182)"
@@ -76,22 +77,35 @@ mediaStatus: unreviewed
 ```yaml
 id: f667-cmp-operating-schematic
 teaches: >
-  The actuator's direct-acting operating principle as a labelled schematic:
+  The actuator's REVERSE-acting operating principle as a labelled schematic:
   air lifts the stem up, the spring pushes the stem down, with stem seal
   and stem called out — the mechanism the rest of the manual assumes the
   reader already understands.
-concept-tags: [667, operating principle, direct-acting, schematic, stem seal, spring]
+concept-tags: [667, operating principle, REVERSE-acting, schematic, stem seal, spring]
 status: current
+serves: [mnt.667.identify-667-construction, mnt.667.contrast-667-with-657]
 source:
   - doc: Fisher 667 Diaphragm Actuator IM (D100310X012, May 2018)
     locator: "Figure 2 'Schematic of Fisher 667 and 667-4 Actuators,' p. 3 (drawing A6759)"
 delivery: analytical diagram — falls under Style Guide §5 if ever placed on a slide
 used-by: []
 notes: >
-  Labelled operating-principle schematic, not a parts diagram. Topically
-  related to Control Valve Handbook ch1's `cvh-cmp-direct-acting-actuator`
-  (Figure 1.9) but a different, simpler drawing (4 labels vs. CVH's 12-part
-  numbered cutaway) — cross-referenced here, not merged.
+  CORRECTED 2026-10-17, label and cross-reference both. This record read
+  "direct-acting" while its own description read "air lifts the stem up,
+  the spring pushes the stem down" — which is reverse-acting. The
+  observation was right and the term was wrong. The IOM settles it in its
+  second sentence: "The 667 actuator (figure 1) and the 667-4 actuator are
+  reverse-acting, spring-opposed diaphragm actuators... Figure 2 shows the
+  operation of these actuators" (D100310X012, p. 2). Loading pressure
+  enters the LOWER casing and lifts the stem. A model built from the old
+  label would have run the actuator backwards.
+  The cross-reference moved with it. This pointed at CVH ch1's
+  `cvh-cmp-direct-acting-actuator` (Figure 1.9, genuinely titled
+  "Direct-Acting Actuator") — a companion chosen on the wrong premise. The
+  right counterpart is `cvh-cmp-reverse-acting-actuator`, which the CVH
+  index describes as the direct-acting design "with action reversed". Still
+  a different, simpler drawing — 4 labels against CVH's numbered cutaway —
+  so cross-referenced, not merged.
 mediaStatus: unreviewed
 ```
 
@@ -108,6 +122,7 @@ teaches: >
   match line for actuator).
 concept-tags: [667, mounting, yoke, stem connector, travel indicator, bonnet, valve stem]
 status: current
+serves: [mnt.667.mount-667-on-valve, mnt.667.install-667-stem-connector]
 source:
   - doc: Fisher 667 Diaphragm Actuator IM (D100310X012, May 2018)
     locator: "Figure 3 'Actuator-Mounting Components for Size 30/30i through 70/70i Actuators,' p. 6 (drawings X1184/X1185, W6199-1)"
@@ -133,6 +148,7 @@ teaches: >
   own drawing.
 concept-tags: [667, bench set, spring adjuster, rated travel, lower bench set, upper bench set]
 status: current
+serves: [mnt.667.bench-set-reverse-acting, mnt.667.relieve-spring-before-stem-connector]
 source:
   - doc: Fisher 667 Diaphragm Actuator IM (D100310X012, May 2018)
     locator: "Figure 4 'Bench Set Adjustment,' p. 7 (drawings 50A8379-C, B2429-1)"
@@ -157,6 +173,7 @@ teaches: >
   band, range of deadband — deadband is caused by friction.
 concept-tags: [667, deadband, bench set, direct-acting, reverse-acting, friction]
 status: current
+serves: [mnt.667.contrast-667-with-657]
 source:
   - doc: Fisher 667 Diaphragm Actuator IM (D100310X012, May 2018)
     locator: "Figure 5 'Typical Valve Response to Deadband,' p. 11 (drawing A6763-2)"
@@ -179,6 +196,7 @@ teaches: >
   key callouts (not named labels) tying to the manual's own parts list.
 concept-tags: [667, parts diagram, actuator assembly, size 30-60]
 status: current
+serves: [mnt.667.identify-667-construction, mnt.667.service-seal-bushing, mnt.667.change-667-diaphragm, mnt.667.torque-667-diaphragm-casing]
 source:
   - doc: Fisher 667 Diaphragm Actuator IM (D100310X012, May 2018)
     locator: "Figure 6 'Fisher 667 Actuator Sizes 30 through 60,' p. 27 (drawing 50A8379-C)"
@@ -196,6 +214,7 @@ teaches: >
   Figure 6.
 concept-tags: [667, parts diagram, actuator assembly, size 30i-60i]
 status: current
+serves: [mnt.667.identify-667-construction, mnt.667.service-seal-bushing, mnt.667.change-667-diaphragm, mnt.667.torque-667-diaphragm-casing]
 source:
   - doc: Fisher 667 Diaphragm Actuator IM (D100310X012, May 2018)
     locator: "Figure 7 'Fisher 667 Actuator Sizes 30i through 60i,' p. 28 (drawing GE71547-A)"
@@ -212,6 +231,7 @@ teaches: >
   callouts.
 concept-tags: [667, parts diagram, actuator assembly, size 70-76]
 status: current
+serves: [mnt.667.identify-667-construction, mnt.667.service-seal-bushing, mnt.667.change-667-diaphragm, mnt.667.torque-667-diaphragm-casing]
 source:
   - doc: Fisher 667 Diaphragm Actuator IM (D100310X012, May 2018)
     locator: "Figure 8 'Fisher 667 Size 70 and 76 Actuator,' p. 29 (drawing 50A8598-E)"
@@ -228,6 +248,7 @@ teaches: >
   key callouts.
 concept-tags: [667, parts diagram, actuator assembly, size 70i-76i]
 status: current
+serves: [mnt.667.identify-667-construction, mnt.667.service-seal-bushing, mnt.667.change-667-diaphragm, mnt.667.torque-667-diaphragm-casing]
 source:
   - doc: Fisher 667 Diaphragm Actuator IM (D100310X012, May 2018)
     locator: "Figure 9 'Fisher 667 Size 70i and 76i Actuator,' p. 30 (drawing GE71630-A)"
@@ -244,6 +265,7 @@ teaches: >
   callouts — the largest size in this manual's range.
 concept-tags: [667, parts diagram, actuator assembly, size 87]
 status: current
+serves: [mnt.667.identify-667-construction, mnt.667.service-seal-bushing, mnt.667.change-667-diaphragm, mnt.667.torque-667-diaphragm-casing]
 source:
   - doc: Fisher 667 Diaphragm Actuator IM (D100310X012, May 2018)
     locator: "Figure 10 'Fisher 667 Size 87 Actuator,' p. 31 (drawing 50A8600-E)"
