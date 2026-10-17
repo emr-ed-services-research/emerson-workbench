@@ -1109,8 +1109,14 @@ check('fluid: both views carry fluid state', carries.length === 2,
    same "ok" as a live one. So the files are scanned for the bytes.
    ------------------------------------------------------------ */
 {
+  /* game.html, title-art.js and jam.js joined this list after a stray 0x08
+     landed inside a regex literal in title-art.js and silently stopped it
+     matching - the exact failure this check exists to catch, in a file it
+     did not happen to cover. A list of files is only as good as its last
+     update. */
   const FILES = ['verify.js','check-fit.js','build.js','engine.js','engine.css',
                  'fluids.js','sizing.js','reference/crosscheck.js',
+                 'game.html','title-art.js','jam.js',
                  'level0.html','level1.html','level2.html','level3.html',
                  'level4.html','trainer.html'];
   const dirty = [];

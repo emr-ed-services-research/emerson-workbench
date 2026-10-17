@@ -8,7 +8,231 @@ window.LPE_JAM=(function(){
 'use strict';
 const A=LPE.audio;
 const JAM={armed:false, host:null};
-const PAD_HTML="<div id=\"pad\">\r <span class=\"tag\">JAM</span>\r <div class=\"grp\"><span class=\"tag\">LEAD</span>\r <span class=\"kc\" data-k=\"7\">7<i>A</i></span><span class=\"kc\" data-k=\"8\">8<i>C</i></span><span class=\"kc\" data-k=\"9\">9<i>E</i></span></div>\r <span class=\"sep\">|</span>\r <div class=\"grp\"><span class=\"tag\">BASS</span>\r <span class=\"kc\" data-k=\"6\">6<i>C</i></span><span class=\"kc\" data-k=\"5\">5<i>A</i></span><span class=\"kc\" data-k=\"4\">4<i>G</i></span><span class=\"kc\" data-k=\"1\">1<i>F</i></span></div>\r <span class=\"sep\">|</span>\r <div class=\"grp\"><span class=\"tag\">KICK</span><span class=\"kc\" data-k=\"0\">0</span></div>\r <div class=\"grp\"><span class=\"tag\">SNARE</span><span class=\"kc\" data-k=\"dot\">.</span></div>\r <span class=\"sep\">|</span>\r <div class=\"grp\"><span class=\"tag\">LOOP</span>\r <span class=\"kc\" data-k=\"rec\">+<i>REC</i></span><span class=\"kc\" data-k=\"clr\">&minus;<i>CLR</i></span></div>";
+
+/* ============================================================
+   THE BUS, AND WHAT THE TITLE ART READS OFF IT
+   Every jam voice used to connect straight to ctx.destination, which left
+   nothing to measure: the art could only ever have guessed at the envelope.
+   One unity gain into one analyser into the destination gives it a real one
+   for the price of a single node, and unity means none of the voice levels
+   measured in the comments below move.
+
+   The BACKING TRACK deliberately stays OFF this bus - musNote() keeps its
+   own MUS.gain straight to the destination. The brief is that the line
+   answers what you PLAY, and a bus that also heard the backing loop would
+   leave the pipe permanently moving, so nothing would read as a response.
+   ============================================================ */
+const BUS={g:null,an:null,wave:null,spec:null};
+function jamOut(){
+  if(!BUS.g){
+    BUS.g=A.ctx.createGain(); BUS.g.gain.value=1;
+    BUS.an=A.ctx.createAnalyser();
+    BUS.an.fftSize=256; BUS.an.smoothingTimeConstant=0.55;
+    BUS.wave=new Uint8Array(BUS.an.fftSize);
+    BUS.spec=new Uint8Array(BUS.an.frequencyBinCount);
+    buildLadder();
+    BUS.g.connect(MOD.l1); MOD.comp.connect(BUS.an);
+    BUS.an.connect(A.ctx.destination);
+  }
+  return BUS.g;
+}
+
+/* ============================================================
+   THE MODULATORS - keys 2 and 3
+   Not two more notes. These are held like a pedal and reshape whatever is
+   already sounding, which is what a modulator is.
+
+   The filter is TWO cascaded lowpasses, not one. A single biquad is 12dB per
+   octave and sounds like a tone control; the Moog ladder everybody is
+   actually thinking of is 24, and two in series is how you get there. At the
+   resonance used here the peak adds a lot of level, so a compensating gain
+   comes down as Q goes up - without it, holding 2 clips the bus.
+
+   Both run a quiet noise excitation through the ladder while held, so they
+   make a sound on their own rather than only colouring something else. At
+   high Q a filter fed noise sings at its own cutoff, which is the whistle.
+
+   And both do something real to the line, because that is the whole point of
+   this screen: 2 CHOKES the valve, which sends more of the wave back up the
+   pipe and starves what gets past it; 3 is the stepped grit of CAVITATION,
+   which is a downstream phenomenon and shows up as bubbles there.
+   ============================================================ */
+const STEP=0.380;                               // one sixteenth, same as the loop
+const MOD={l1:null,l2:null,comp:null,lfo:null,lfoG:null,
+           exc:null,excG:null,shTimer:null,n:{ladder:0,grit:0}};
+function buildLadder(){
+  const c=A.ctx;
+  MOD.l1=c.createBiquadFilter(); MOD.l1.type='lowpass';
+  MOD.l2=c.createBiquadFilter(); MOD.l2.type='lowpass';
+  MOD.l1.frequency.value=18000; MOD.l2.frequency.value=18000;
+  MOD.l1.Q.value=0.7;           MOD.l2.Q.value=0.7;
+  MOD.comp=c.createGain(); MOD.comp.gain.value=1;
+  MOD.l1.connect(MOD.l2); MOD.l2.connect(MOD.comp);
+  /* One LFO, permanently wired into both cutoffs. Its DEPTH is what gets
+     opened and closed, so there is never a node to start or stop mid-note. */
+  MOD.lfo=c.createOscillator(); MOD.lfo.type='triangle';
+  MOD.lfo.frequency.value=1/(STEP*2);           // one wobble per eighth
+  MOD.lfoG=c.createGain(); MOD.lfoG.gain.value=0;
+  MOD.lfo.connect(MOD.lfoG);
+  MOD.lfoG.connect(MOD.l1.frequency); MOD.lfoG.connect(MOD.l2.frequency);
+  MOD.lfo.start();
+}
+function excite(on){
+  const c=A.ctx,t=c.currentTime;
+  if(on){
+    if(MOD.exc) return;
+    const n=c.createBufferSource(); n.buffer=A.noise; n.loop=true;
+    MOD.excG=c.createGain();
+    MOD.excG.gain.setValueAtTime(0,t);
+    MOD.excG.gain.linearRampToValueAtTime(0.050,t+0.05);
+    n.connect(MOD.excG); MOD.excG.connect(MOD.l1);
+    n.start(); MOD.exc=n;
+  } else if(MOD.exc){
+    const n=MOD.exc, gn=MOD.excG; MOD.exc=null; MOD.excG=null;
+    gn.gain.cancelScheduledValues(t);
+    gn.gain.setValueAtTime(gn.gain.value,t);
+    gn.gain.linearRampToValueAtTime(0,t+0.10);
+    try{ n.stop(t+0.14); }catch(_){}
+  }
+}
+function setCut(f,q,comp,glide){
+  const c=A.ctx,t=c.currentTime;
+  [MOD.l1,MOD.l2].forEach(l=>{
+    l.frequency.cancelScheduledValues(t);
+    l.frequency.setValueAtTime(Math.max(40,l.frequency.value),t);
+    l.frequency.exponentialRampToValueAtTime(Math.max(40,f),t+glide);
+    l.Q.setTargetAtTime(q,t,0.05);
+  });
+  MOD.comp.gain.setTargetAtTime(comp,t,0.05);
+}
+function sampleHold(){
+  /* The burble: a new cutoff on every sixteenth, held flat until the next
+     one. Stepped, never swept - that is what makes it sound like a machine
+     thinking rather than like a filter sweep. */
+  const f=260*Math.pow(14,Math.random());
+  const t=A.ctx.currentTime;
+  [MOD.l1,MOD.l2].forEach(l=>{
+    l.frequency.cancelScheduledValues(t);
+    l.frequency.setValueAtTime(Math.max(40,f),t);
+  });
+}
+function modOn(kind){
+  if(!A.ready||!A.on||!MOD.l1) return;
+  if(++MOD.n[kind]>1) return;                   // already held, by key or by loop
+  excite(true);
+  if(kind==='ladder'){
+    /* Base 900 with a depth of 600 sweeps 300-1500Hz. The depth MUST stay
+       under the base: the LFO is summed into the cutoff, so a depth above it
+       drives the filter frequency through zero for part of every cycle, and
+       a biquad asked for a negative cutoff stops passing anything. The first
+       version was 430 base with 900 depth, and holding 2 silenced the jam. */
+    /* 0.25, measured not guessed. At Q=11 the resonant peak put the bus
+       +9.8dB over its unmodulated level - holding 2 swamped everything, the
+       same way the bass once did. This lands it about +3dB, which is a lift
+       you hear as drama rather than as a fault. */
+    setCut(900,11,0.25,0.22);
+    MOD.lfoG.gain.setTargetAtTime(600,A.ctx.currentTime,0.08);
+  } else {
+    setCut(900,9,0.40,0.05);
+    sampleHold();
+    MOD.shTimer=setInterval(sampleHold,STEP*1000);
+  }
+}
+function modOff(kind){
+  if(!MOD.l1) return;
+  if(MOD.n[kind]===0) return;
+  if(--MOD.n[kind]>0) return;
+  if(kind==='grit'){ clearInterval(MOD.shTimer); MOD.shTimer=null; }
+  else MOD.lfoG.gain.setTargetAtTime(0,A.ctx.currentTime,0.08);
+  if(!MOD.n.ladder && !MOD.n.grit){ setCut(18000,0.7,1,0.35); excite(false); }
+  else if(MOD.n.ladder) setCut(900,11,0.25,0.22);
+}
+/* Percussion is a transient, so the envelope has already decayed by the time
+   the art next draws. Both drums therefore ALSO leave a mark: a kick is a
+   surge that walks the length of the line, a snare is a burst of chatter. */
+const VIZ={surge:[], chat:-9};
+/* 40 bands spread logarithmically over 60Hz-5kHz rather than the analyser's
+   own linear bins: linear puts every note this pad can play inside the first
+   two bins of 128, so a reading taken off the low end would be one bin wide.
+   The aurora is what consumes these - it wants the BASS specifically, not the
+   overall level, so it reads the bottom nine bands. */
+const BANDS=40, bands=new Float32Array(BANDS);
+function readBands(){
+  const ny=A.ctx.sampleRate/2, n=BUS.spec.length;
+  for(let i=0;i<BANDS;i++){
+    const f0=60*Math.pow(5000/60,i/BANDS), f1=60*Math.pow(5000/60,(i+1)/BANDS);
+    let a=Math.max(1,Math.round(f0/ny*n)), z=Math.min(n-1,Math.round(f1/ny*n));
+    if(z<a) z=a;
+    let m=0; for(let k=a;k<=z;k++) if(BUS.spec[k]>m) m=BUS.spec[k];
+    bands[i]=m/255;
+  }
+}
+/* The panel is an instrument, and it is wired to the same line the fluid is -
+   so it blooms off the signal that drives the wave, in the state colour the
+   dye marker is already using. The glow idiom is the vault's own: the same
+   box-shadow bloom .alert-box and the title text carry.
+
+   Quantised to thirteen steps before it is written. The value changes every
+   frame and a style write every frame is a layout recalculation every frame,
+   for a difference nobody can see. */
+let glowKey='';
+function padGlow(v){
+  if(!JAM.host) return;
+  const pad=JAM.host.querySelector('#pad'); if(!pad) return;
+  const col = !v                      ? '54,224,255'
+            : v.loopState==='rec'     ? '255,80,80'
+            : v.loopState==='armed'   ? '255,182,39'
+            : v.loopState==='play'    ? '77,255,154'
+            :                           '54,224,255';
+  const q=v?Math.round(Math.min(1,v.amp*3.4)*12):0;
+  const key=q+'|'+col;
+  if(key===glowKey) return;
+  glowKey=key;
+  const a=q/12;
+  pad.style.boxShadow='0 0 '+(8+a*30).toFixed(0)+'px rgba('+col+','+(0.07+a*0.33).toFixed(2)+')';
+  pad.style.borderColor='rgba('+col+','+(0.30+a*0.55).toFixed(2)+')';
+}
+
+/* Null unless the instrument is armed, which is what keeps the still title
+   exactly the still title for anyone who never finds the lamp. */
+function vizState(){
+  if(!JAM.armed||!A.ready||!BUS.an) return null;
+  const now=A.ctx.currentTime;
+  BUS.an.getByteTimeDomainData(BUS.wave);
+  let s=0;
+  for(let i=0;i<BUS.wave.length;i++){ const v=(BUS.wave[i]-128)/128; s+=v*v; }
+  const amp=Math.min(1,Math.sqrt(s/BUS.wave.length)*7.5);
+  BUS.an.getByteFrequencyData(BUS.spec); readBands();
+  /* Wavelength comes from the SLIDE, not from the key that was pressed.
+     TROMB.pitch reads the oscillator mid-glide, so the wave in the pipe
+     stretches through a slide exactly as the note does - which is the whole
+     reason the instrument is a trombone and not an organ. */
+  let hz=0;
+  if(TROMB_LIVE.sounding) hz=TROMB_LIVE.pitch;
+  else if(TROMB_LOOP.sounding) hz=TROMB_LOOP.pitch;
+  if(!hz) Object.keys(voices).concat(Object.keys(LOOP.voices)).forEach(k=>{
+    const h=PAD[k]; if(h&&h.t==='lead'&&h.f>hz) hz=h.f; });
+  VIZ.surge=VIZ.surge.filter(t0=>now-t0<1.6);
+  /* The looper's position, for the running light on the line. Reported only
+     while the looper is actually engaged: the backing track plays the whole
+     time the title is up, and a marker that ran with THAT would put permanent
+     motion on a screen whose stillness is the point. */
+  let pos=-1, step=-1;
+  if(LOOP.state==='armed'||LOOP.state==='rec'||LOOP.state==='play'){
+    /* CONTINUOUS, not just the step index: the marker is carried by the
+       fluid now, and fluid does not teleport between sixteenths. */
+    pos=(((now-LOOP.origin)%CYCLE_SEC+CYCLE_SEC)%CYCLE_SEC)/CYCLE_SEC;
+    step=Math.floor(pos*16);
+  }
+  return {t:now, amp:amp, hz:hz, bands:bands,
+          chat:Math.max(0,1-(now-VIZ.chat)/0.22),
+          surges:VIZ.surge.map(t0=>(now-t0)/1.6),
+          pos:pos, step:step, loopState:LOOP.state,
+          /* What the line is being made to do. The art reads these, not the
+             audio: 2 chokes the valve, 3 cavitates it. */
+          choke:MOD.n.ladder>0, cav:MOD.n.grit>0};
+}
+const PAD_HTML="<div id=\"pad\">\r <span class=\"tag\">JAM</span>\r <div class=\"grp\"><span class=\"tag\">LEAD</span>\r <span class=\"kc\" data-k=\"7\">7<i>A</i></span><span class=\"kc\" data-k=\"8\">8<i>C</i></span><span class=\"kc\" data-k=\"9\">9<i>E</i></span></div>\r <span class=\"sep\">|</span>\r <div class=\"grp\"><span class=\"tag\">BASS</span>\r <span class=\"kc\" data-k=\"6\">6<i>C</i></span><span class=\"kc\" data-k=\"5\">5<i>A</i></span><span class=\"kc\" data-k=\"4\">4<i>G</i></span><span class=\"kc\" data-k=\"1\">1<i>F</i></span></div>\r <span class=\"sep\">|</span>\r <div class=\"grp\"><span class=\"tag\">KICK</span><span class=\"kc\" data-k=\"0\">0</span></div>\r <div class=\"grp\"><span class=\"tag\">SNARE</span><span class=\"kc\" data-k=\"dot\">.</span></div>\r <span class=\"sep\">|</span>\r <div class=\"grp\"><span class=\"tag\">MOD</span>\r <span class=\"kc\" data-k=\"2\">2<i>LADDER</i></span><span class=\"kc\" data-k=\"3\">3<i>S&amp;H</i></span></div>\r <span class=\"sep\">|</span>\r <div class=\"grp\"><span class=\"tag\">LOOP</span>\r <span class=\"kc\" data-k=\"rec\">+<i>REC</i></span><span class=\"kc\" data-k=\"clr\">&minus;<i>CLR</i></span></div>";
 
 const BASS=[110,0,0,0, 87.31,0,0,0, 130.81,0,0,0, 98.00,0,0,0];
 const ARP =[220,261.63,329.63,261.63, 174.61,220,261.63,220,
@@ -74,15 +298,16 @@ function kick(){
   g.gain.setValueAtTime(0,t);
   g.gain.linearRampToValueAtTime(0.50,t+0.0015);
   g.gain.exponentialRampToValueAtTime(0.0001,t+0.78);
-  o.connect(g); g.connect(A.ctx.destination); o.start(t); o.stop(t+0.82);
+  o.connect(g); g.connect(jamOut()); o.start(t); o.stop(t+0.82);
   // click transient
   const cl=c.createBufferSource(); cl.buffer=A.noise; cl.loop=true;
   const hp=c.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=2400;
   const cg=c.createGain();
   cg.gain.setValueAtTime(0.20,t);
   cg.gain.exponentialRampToValueAtTime(0.0001,t+0.016);
-  cl.connect(hp); hp.connect(cg); cg.connect(A.ctx.destination);
+  cl.connect(hp); hp.connect(cg); cg.connect(jamOut());
   cl.start(t); cl.stop(t+0.03);
+  VIZ.surge.push(t);                        // and it sets off down the line
 }
 function snare(){
   if(!A.ready||!A.on) return;
@@ -94,7 +319,8 @@ function snare(){
   ng.gain.setValueAtTime(0,t);
   ng.gain.linearRampToValueAtTime(0.26,t+0.001);
   ng.gain.exponentialRampToValueAtTime(0.0001,t+0.15);
-  n.connect(hp); hp.connect(ng); ng.connect(A.ctx.destination); n.start(t); n.stop(t+0.19);
+  n.connect(hp); hp.connect(ng); ng.connect(jamOut()); n.start(t); n.stop(t+0.19);
+  VIZ.chat=t;                               // and the bore chatters
   // two tuned shells, the 808 snare's characteristic body
   [[182,0.11],[331,0.07]].forEach(([f,v])=>{
     const o=c.createOscillator(), g=c.createGain();
@@ -102,7 +328,7 @@ function snare(){
     g.gain.setValueAtTime(0,t);
     g.gain.linearRampToValueAtTime(v,t+0.001);
     g.gain.exponentialRampToValueAtTime(0.0001,t+0.095);
-    o.connect(g); g.connect(A.ctx.destination); o.start(t); o.stop(t+0.11);
+    o.connect(g); g.connect(jamOut()); o.start(t); o.stop(t+0.11);
   });
 }
 // Warble is a bandpass swept by an LFO (the vowel-ish, vocoder-leaning part)
@@ -112,7 +338,7 @@ function startLead(f){
   const out=c.createGain();
   out.gain.setValueAtTime(0,t);
   out.gain.linearRampToValueAtTime(0.085,t+0.006);
-  out.connect(A.ctx.destination);
+  out.connect(jamOut());
   const bp=c.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=f*2.6; bp.Q.value=5;
   bp.connect(out);
   const lfo=c.createOscillator(), lg=c.createGain();
@@ -163,7 +389,7 @@ function startBass(f){
   out.gain.setValueAtTime(0,t);
   out.gain.linearRampToValueAtTime(0.023,t+0.045);
   out.gain.linearRampToValueAtTime(0.0185,t+0.30);
-  out.connect(A.ctx.destination);
+  out.connect(jamOut());
 
   const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.Q.value=2.1;
   lp.frequency.setValueAtTime(Math.max(180,f*1.5),t);
@@ -229,6 +455,8 @@ const PAD={
   '5':{t:'bass',f:110.0, n:'A'},   // A2
   '6':{t:'bass',f:130.81,n:'C'},   // C3
   '0':{t:'kick'},        '.':{t:'snare'},
+  /* Not notes. Held like a pedal; see modOn. */
+  '2':{t:'mod',m:'ladder'},   '3':{t:'mod',m:'grit'},
 };
 
 const voices={};
@@ -250,6 +478,11 @@ function padDown(k){
     if(el){ el.classList.add('lit'); setTimeout(()=>el.classList.remove('lit'),110); }
     return true;
   }
+  if(hit.t==='mod'){
+    modOn(hit.m); recEv(k,true);
+    if(el) el.classList.add('lit');
+    return true;
+  }
   if(voices[k] || TROMB_LIVE.has(k)) return true;   // already being held
   if(A.ready&&A.on){
     if(hit.t==='bass') TROMB_LIVE.down(k,hit.f);      // one slide, one note
@@ -261,11 +494,17 @@ function padDown(k){
 }
 function padUp(k){
   const hit=PAD[k];
-  if(hit && hit.t==='bass'){ TROMB_LIVE.up(k); recEv(k,false); }
+  if(hit && hit.t==='mod'){ modOff(hit.m); recEv(k,false); }
+  else if(hit && hit.t==='bass'){ TROMB_LIVE.up(k); recEv(k,false); }
   else if(voices[k]){ releaseVoice(voices[k]); delete voices[k]; recEv(k,false); }
   const el=capOf(k); if(el) el.classList.remove('lit');
 }
 function releaseAllPad(){
+  /* Modulators are reference counted, so a blanket release has to zero the
+     count rather than decrement it - otherwise a loop still holding one
+     would leave the ladder shut with nothing playing through it. */
+  Object.keys(PAD).forEach(k=>{ const h=PAD[k];
+    if(h.t==='mod' && MOD.n[h.m]){ MOD.n[h.m]=1; modOff(h.m); } });
   TROMB_LIVE.allUp();
   Object.keys(voices).forEach(padUp);
   document.querySelectorAll('.kc.lit').forEach(e=>e.classList.remove('lit'));
@@ -296,6 +535,7 @@ const LOOP = {
 };
 function loopDown(k){
   const hit=PAD[k]; if(!hit) return;
+  if(hit.t==='mod'){ modOn(hit.m); return; }   // a recorded sweep plays back
   if(hit.t==='kick'||hit.t==='snare'){
     (hit.t==='kick'?kick:snare)();
     const el=capOf(k);
@@ -311,12 +551,16 @@ function loopDown(k){
 }
 function loopUp(k){
   const hit=PAD[k];
-  if(hit && hit.t==='bass') TROMB_LOOP.up(k);
+  if(hit && hit.t==='mod') modOff(hit.m);
+  else if(hit && hit.t==='bass') TROMB_LOOP.up(k);
   else if(LOOP.voices[k]){ releaseVoice(LOOP.voices[k]); delete LOOP.voices[k]; }
   const el=capOf(k); if(el) el.classList.remove('loop');
 }
 function loopReleaseAll(){
   TROMB_LOOP.allUp();
+  /* LOOP.voices only holds LEAD voices, so modulators the loop is holding
+     are not in it and have to be released by name or they stay latched. */
+  Object.keys(PAD).forEach(k=>{ if(PAD[k].t==='mod') loopUp(k); });
   Object.keys(LOOP.voices).forEach(loopUp);
   document.querySelectorAll('.kc.loop').forEach(e=>e.classList.remove('loop'));
 }
@@ -465,6 +709,10 @@ function reveal(host){
   JAM.host.innerHTML=PAD_HTML+
     '<div class="hint" id="loopHint" style="margin-top:4px"></div>';
   host.appendChild(JAM.host);
+  /* Open the bus NOW rather than on the first note. The looper can be armed
+     before anything has been played, and the count-in is drawn off viz() -
+     which reports nothing until the analyser exists. */
+  if(A.ready) jamOut();
   JAM.host.addEventListener('click',e=>{
     e.stopPropagation();
     const cap=e.target.closest('.kc'); if(!cap) return;
@@ -492,6 +740,11 @@ window.addEventListener('blur',()=>{ if(JAM.armed) releaseAllPad(); });
 function closePad(){ if(JAM.host){ JAM.armed=false; releaseAllPad();
   JAM.host.remove(); JAM.host=null; } }
 return {reveal, closePad, startMusic, stopMusic, releaseAllPad,
+        viz:vizState, live(){ return JAM.armed; }, glow:padGlow,
+        /* One pass of the progression, in seconds. The title art sets the
+           line's bulk velocity from this so that one transit of the pipe is
+           exactly one loop - see LPE_TRACERS. */
+        get cycle(){ return CYCLE_SEC; },
         teardown(){ JAM.armed=false; releaseAllPad(); stopMusic();
                     if(JAM.host){ JAM.host.remove(); JAM.host=null; } }};
 })();

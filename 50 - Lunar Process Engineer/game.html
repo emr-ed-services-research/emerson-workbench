@@ -16,6 +16,7 @@
 <script src="level4.html.js"></script>
 <script>
 'use strict';
+let FRAME=null;                    // the instrument's state for THIS frame
 /* ============================================================
    THE GAME.
    Boot and title are game chrome, so they live here once rather than
@@ -23,7 +24,25 @@
    menu launches.
    ============================================================ */
 LPE.boot(()=>LPE.title({
-  draw: LPE_TITLE,
+  /* The art takes the instrument's live state so the scene can answer what is
+     played - the line, the sky and the Earth's night limb. Null while the pad
+     is away, which is the approved still screen. */
+  /* Sampled ONCE per frame and shared. draw, drawFx and chrome all used to
+     call viz() for themselves, which read the analyser three times for one
+     picture and could in principle have given the art and the panel two
+     different instants of the same frame. */
+  draw: g=>{ FRAME=LPE_JAM.viz(); LPE_TITLE(g,FRAME); },
+  /* The fluid, drawn smooth on its own layer. Falls back to the pixel version
+     inside the art itself when the hi-res layer is switched off. */
+  drawFx: (g,k)=>LPE_TITLE_FX(g,k,FRAME),
+  chrome: ()=>LPE_JAM.glow(FRAME),
+  /* Frames are wanted while EITHER the instrument is armed or the line is
+     running. Neither is true on arrival, so the screen you land on is still
+     a still painting and costs no rAF at all. */
+  live: ()=>LPE_JAM.live()||LPE_SCENE.live(),
+  /* The handwheel, at its drawn centre and radius. It is the only thing on
+     the art besides the lamp that does anything. */
+  hits: [{x:238, y:140, r:28, hit:()=>LPE_SCENE.toggle()}],
   onEnter: ()=>LPE_JAM.startMusic(),
   onLeave: ()=>LPE_JAM.teardown(),
   /* On the habitat airlock, where the status lamp used to be. Small on

@@ -1169,8 +1169,11 @@ function _boot(onDone){
 function title(opt){ whenReady(()=>_title(opt)); }
 function _title(opt){
   const L=document.createElement('div'); L.id='titleLayer';
-  L.innerHTML='<canvas id="titleCv" width="320" height="200"></canvas>'+
-              '<div class="hint" id="titleHint">PRESS ENTER TO START</div>';
+  L.innerHTML='<div id="titleStage">'+
+              '<canvas id="titleCv" width="320" height="200"></canvas>'+
+              '<canvas id="titleFx"></canvas></div>'+
+              '<div class="hint" id="titleHint" role="button" tabindex="0">'+
+              'START<b> _</b></div>';
   document.body.appendChild(L);
   /* Shown synchronously. This used to wait on requestAnimationFrame, which
      never fires in a backgrounded tab \u2014 the layer then stayed display:none,
@@ -1178,9 +1181,44 @@ function _title(opt){
      zero width. There is no transition on this layer to wait for. */
   L.classList.add('show');
   const cv=L.querySelector('#titleCv'), tg=cv.getContext('2d');
+  /* The fluid's own canvas, backed at device resolution rather than at the
+     art's 320x200. Sized from the laid-out width, so it tracks the art
+     exactly however the page is scaled. */
+  const fx=L.querySelector('#titleFx'), fg=fx.getContext('2d');
+  let fk=1;
+  const sizeFx=()=>{
+    const w=Math.min(2000,Math.round(cv.clientWidth*(window.devicePixelRatio||1)));
+    if(!w) return false;                       // no layout box yet
+    if(fx.width!==w){ fx.width=w; fx.height=Math.round(w*200/320); }
+    fk=fx.width/320; return true;
+  };
   let swOn=false;
-  const paint=()=>{ opt.draw(tg); if(opt.toggle) art.toggleSwitch(tg,opt.toggle.x,opt.toggle.y,swOn); };
+  const paint=()=>{
+    opt.draw(tg);
+    if(opt.toggle) art.toggleSwitch(tg,opt.toggle.x,opt.toggle.y,swOn);
+    if(opt.drawFx && sizeFx()) opt.drawFx(fg,fk);
+    if(opt.chrome) opt.chrome();            // the panel, off the same signal
+  };
   paint();
+  /* The overlay is sized in CSS pixels, so a resize changes how many device
+     pixels it needs. Nothing else on this screen reflows. */
+  const onResize=()=>{ if(document.getElementById('titleLayer')) paint(); };
+  window.addEventListener('resize',onResize);
+
+  /* The title is a still painting - painted once and left there. The jam's
+     visualisation is the only thing on it that ever moves, so the frame loop
+     exists ONLY while opt.live() says the instrument is armed: a player who
+     never finds the lamp gets the still screen and no rAF at all, and
+     switching the lamp back off settles on one final clean frame rather than
+     leaving the last animated one up. */
+  let raf=0;
+  const frame=()=>{
+    raf=0;
+    if(!document.getElementById('titleLayer')) return;
+    paint();
+    if(opt.live&&opt.live()) raf=requestAnimationFrame(frame);
+  };
+  const wake=()=>{ if(!raf&&opt.live&&opt.live()) raf=requestAnimationFrame(frame); };
 
   /* The title is only a title. START takes you to a separate screen that
      lists the assignments, which is the shape this era's games used and
@@ -1189,6 +1227,8 @@ function _title(opt){
   let gone=false;
   function start(){
     if(gone) return; gone=true;
+    if(raf){ cancelAnimationFrame(raf); raf=0; }             // the frame loop goes too
+    window.removeEventListener('resize',onResize);
     if(opt.secret && opt.secret.close) opt.secret.close();   // the jam strip goes with the title
     L.remove();
     _select(opt);
@@ -1205,11 +1245,20 @@ function _title(opt){
       audio.clack(swOn);
       if(swOn) setTimeout(()=>audio.powerUp(),90);   // snap first, then it comes alive
       opt.toggle.set(swOn,L);
+      wake();                       // armed: the line starts answering
       return;
     }
-    start();
+    /* Anything else on the art is SCENERY you can operate, or scenery you
+       cannot. Neither starts the game - START does. This used to fall
+       through to start(), which meant a click that missed the lamp by a
+       couple of pixels dropped you into the level select instead, and that
+       happens constantly once the art has more than one live target. */
+    if(opt.hits) for(let i=0;i<opt.hits.length;i++){
+      const h=opt.hits[i];
+      if(Math.hypot(x-h.x,y-h.y)<=h.r){ h.hit(); paint(); wake(); return; }
+    }
   });
-  L.addEventListener('click',e=>{ if(e.target===L||e.target===hint){ audio.init(); audio.resume(); start(); } });
+  hint.addEventListener('click',()=>{ audio.init(); audio.resume(); start(); });
   window.addEventListener('keydown',function k(e){
     if(!document.getElementById('titleLayer')){ window.removeEventListener('keydown',k); return; }
     if(e.key==='Enter'||e.key===' '){ audio.init(); audio.resume(); start(); }

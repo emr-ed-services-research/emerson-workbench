@@ -134,7 +134,13 @@ canvas.rig:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
    push the art upward, which moved the lamp out from under the cursor that
    had just opened it, so a second click could never close it. */
 #jamHost{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);}
-#titleCv{image-rendering:pixelated;width:min(96vw,1000px);height:auto;}
+#titleStage{position:relative;line-height:0;width:min(96vw,1000px);}
+#titleCv{image-rendering:pixelated;width:100%;height:auto;display:block;}
+/* The fluid layer: device resolution, exactly over the pixel art. The
+   machinery is drawn at 320x200 and stays that way; the process fluid is not,
+   because metal is manufactured and water is not. Clicks pass straight
+   through - the art underneath is still the thing you operate. */
+#titleFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
 #selectLayer{position:fixed;inset:0;background:var(--bg);z-index:19;display:none;
   align-items:center;justify-content:center;flex-direction:column;gap:14px;
   background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0,rgba(0,0,0,.25) 1px,
@@ -143,7 +149,15 @@ canvas.rig:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
 .sel-title{font-size:38px;color:var(--phosphor);letter-spacing:.06em;
   text-shadow:0 0 10px rgba(57,255,106,.34);margin-bottom:4px;}
 #selHint{margin-top:10px;}
-#titleHint{animation:blink 1.4s steps(1) infinite;}
+/* START is a CONTROL, not a caption. Nothing else on the title starts the
+   game any more - the art is all diegetic now, and a stray click on the
+   scenery used to drop you into the level select. Same language as the
+   brief card's .go-hint, which is the vault's control idiom. */
+#titleHint{display:inline-block;border:1px solid var(--amber);color:var(--amber);
+  font-family:'VT323',monospace;font-size:19px;letter-spacing:.09em;
+  padding:3px 20px;cursor:pointer;}
+#titleHint:hover{background:rgba(255,182,39,.14);}
+#titleHint b{animation:blink 1.4s steps(1) infinite;font-weight:normal;}
 #menu{display:flex;flex-direction:column;gap:7px;margin-top:4px;}
 /* The debrief card offers the same kind of choice the select screen does,
    so it is the same control, not a second thing that looks nearly alike. */
