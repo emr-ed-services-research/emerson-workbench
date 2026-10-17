@@ -23,15 +23,32 @@ because that is where the rest of the FCV material is.
 
 ---
 
-## The headline
+## The headline — corrected 2026-10-17
 
-**The entire automated portion of the model pipeline runs in about eleven
-seconds.** Every hour this process costs is a human hour.
+An earlier version of this note said "the entire automated portion runs in
+about eleven seconds." Franz rejected that, and he was right: **eleven
+seconds is the GEOMETRY SCRIPTS, and they are not the automated portion.**
 
-That is the whole argument for where automation effort should go. Making
-the scripts faster is worth nothing. The only costs that matter are the
-painting gate, the per-part sign-off, and the micro-production chain that
-sits downstream of all of this.
+Narration generation is automated too, and it is two orders of magnitude
+larger. From `narration/NOTES.md`, measured on this same 657 run:
+
+> the full module (~2:45 of speech) took **~6.5 minutes** of generation.
+> Single-segment re-rolls are 10–40 s each.
+
+So the real shape:
+
+| | |
+|---|---|
+| Geometry scripts, one pass | **~11 seconds** — effectively free |
+| Narration generation, per module | **~6.5 minutes**, plus 10–40 s per re-roll |
+| Painting the masks | **hours**, human |
+| Choreography and timing | human |
+| Iteration | the multiplier on all of it |
+
+The argument survives and gets sharper. Making the geometry scripts faster
+is still worth nothing. But the automated cost that *does* matter is the
+narration chain — which is also the one that never amortises, since it is
+paid per micro rather than per device.
 
 ## Machine time, measured
 

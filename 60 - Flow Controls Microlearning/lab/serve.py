@@ -43,9 +43,29 @@ PORT = int(os.environ.get("LAB_PORT", "8657"))       # 657, for the first model
 with open(os.path.join(HERE, "stages.json"), encoding="utf-8") as fh:
     SPEC = json.load(fh)
 
-MODEL_DIR = os.path.join(VAULT, SPEC["model"])
-PIPE_DIR = os.path.join(MODEL_DIR, "pipeline")
+with open(os.path.join(HERE, "models.json"), encoding="utf-8") as fh:
+    MODELS = json.load(fh)["models"]
+
 STAGES = {s["id"]: s for s in SPEC["stages"]}
+ACTIVE = {"id": "657"}          # the only model with a pipeline today
+
+
+def model(mid=None):
+    mid = mid or ACTIVE["id"]
+    for m in MODELS:
+        if m["id"] == mid:
+            return m
+    return MODELS[0]
+
+
+def model_dir(mid=None):
+    m = model(mid)
+    return os.path.join(VAULT, m["dir"]) if m.get("dir") else None
+
+
+def pipe_dir(mid=None):
+    d = model_dir(mid)
+    return os.path.join(d, "pipeline") if d else None
 
 POPPLER = r"C:/Users/E1552882/poppler/poppler-26.02.0/Library/bin"
 IOM = os.path.join(
@@ -92,7 +112,7 @@ class Job:
         with self.lock:
             return len(self.lines)
 
-    def start(self, argv, cwd, label) -> None:
+    def start(self, argv, cwd, label, stream_json: bool = False) -> None:
         if self.running:
             raise RuntimeError("something is already running")
         with self.lock:
@@ -101,6 +121,7 @@ class Job:
         self.started = time.time()
         self.ended = 0.0
         self.code = None
+        self.stream_json = stream_json
         self.write("$ " + " ".join(shlex.quote(a) for a in argv))
         self.write("  in " + cwd)
         self.write("")
@@ -112,7 +133,12 @@ class Job:
     def _pump(self) -> None:
         assert self.proc and self.proc.stdout
         for line in self.proc.stdout:
-            self.write(line.rstrip("\n"))
+            line = line.rstrip("\n")
+            if getattr(self, "stream_json", False):
+                for rendered in _render_event(line):
+                    self.write(rendered)
+            else:
+                self.write(line)
         self.proc.wait()
         self.code = self.proc.returncode
         self.ended = time.time()
@@ -125,6 +151,58 @@ class Job:
             self.proc.terminate()
             self.write("")
             self.write("— stopped —")
+
+
+def _render_event(line: str):
+    """Turn one stream-json line into something a person reads.
+
+    Everything unrecognised is dropped rather than dumped: the point of
+    streaming is to show progress, and raw protocol is not progress.
+    """
+    line = line.strip()
+    if not line or not line.startswith("{"):
+        return [line] if line else []
+    try:
+        ev = json.loads(line)
+    except ValueError:
+        return []
+    kind = ev.get("type")
+    if kind == "system":
+        sub = ev.get("subtype")
+        if sub == "init":
+            return ["· session up — %d tools" % len(ev.get("tools") or []), ""]
+        if sub == "thinking_tokens":
+            # A heartbeat while it thinks. Without something here the page
+            # is silent for tens of seconds, which is what read as broken.
+            return ["  · thinking (%s tokens)"
+                    % ev.get("estimated_tokens", "?")]
+        return []
+    if kind == "user":
+        # Tool results coming back. Worth a tick, not worth the payload.
+        n = len((ev.get("message") or {}).get("content") or [])
+        return ["  · %d result%s back" % (n, "" if n == 1 else "s")] if n else []
+    if kind == "rate_limit_event":
+        return []
+    if kind == "assistant":
+        out = []
+        for block in (ev.get("message") or {}).get("content") or []:
+            if block.get("type") == "text" and block.get("text", "").strip():
+                out.append(block["text"].rstrip())
+            elif block.get("type") == "tool_use":
+                name = block.get("name", "?")
+                inp = block.get("input") or {}
+                hint = (inp.get("file_path") or inp.get("pattern")
+                        or inp.get("command") or inp.get("prompt") or "")
+                out.append("  → %s %s" % (name, str(hint)[:72]))
+        return out
+    if kind == "result":
+        ms = ev.get("duration_ms") or ev.get("duration_api_ms") or 0
+        cost = ev.get("total_cost_usd")
+        tail = "· done in %.1f s" % (ms / 1000.0) if ms else "· done"
+        if cost:
+            tail += "  ($%.4f)" % cost
+        return ["", tail]
+    return []
 
 
 JOB = Job()
@@ -158,14 +236,22 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, fh.read(), "text/html; charset=utf-8")
 
         if path == "/stages":
+            md = model_dir()
             out = []
-            for s in SPEC["stages"]:
-                art = s.get("art")
-                exists = bool(art) and os.path.exists(
-                    os.path.join(MODEL_DIR, art.replace("/", os.sep)))
-                out.append(dict(s, hasArt=exists))
-            return self._send(200, {"stages": out,
-                                    "model": SPEC["model"]})
+            for st in SPEC["stages"]:
+                art = st.get("art")
+                exists = bool(art) and bool(md) and os.path.exists(
+                    os.path.join(md, art.replace("/", os.sep)))
+                out.append(dict(st, hasArt=exists))
+            return self._send(200, {"stages": out, "active": model(),
+                                    "hasPipeline": bool(md) and os.path.isdir(md)})
+
+        if path == "/models":
+            out = []
+            for m in MODELS:
+                d = os.path.join(VAULT, m["dir"]) if m.get("dir") else None
+                out.append(dict(m, hasPipeline=bool(d) and os.path.isdir(d)))
+            return self._send(200, {"models": out, "active": ACTIVE["id"]})
 
         if path == "/out":
             q = self.path.split("?", 1)[1] if "?" in self.path else ""
@@ -183,8 +269,11 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith("/art/"):
             rel = path[len("/art/"):]
             # Only ever inside the model folder, whatever the URL claims.
-            full = os.path.normpath(os.path.join(MODEL_DIR, rel))
-            if not full.startswith(os.path.normpath(MODEL_DIR)):
+            md = model_dir()
+            if not md:
+                return self._send(404, {"error": "no pipeline for this model"})
+            full = os.path.normpath(os.path.join(md, rel))
+            if not full.startswith(os.path.normpath(md)):
                 return self._send(403, {"error": "outside the model"})
             if not os.path.exists(full):
                 return self._send(404, {"error": "not here"})
@@ -213,8 +302,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(400, {
                     "error": "%s is a %s gate — it is not run from here"
                              % (st["name"], st.get("gate", "human"))})
+            pd = pipe_dir()
+            if not pd or not os.path.isdir(pd):
+                return self._send(400, {
+                    "error": "%s has no pipeline folder yet — this is where "
+                             "the next model gets started, not run"
+                             % model()["name"]})
             try:
-                JOB.start(_expand(st["cmd"]), PIPE_DIR, st["name"])
+                JOB.start(_expand(st["cmd"]), pd, st["name"])
             except Exception as exc:                      # noqa: BLE001
                 return self._send(409, {"error": str(exc)})
             return self._send(200, {"ok": True, "label": st["name"]})
@@ -223,12 +318,25 @@ class Handler(BaseHTTPRequestHandler):
             prompt = (self._body().get("prompt") or "").strip()
             if not prompt:
                 return self._send(400, {"error": "empty prompt"})
-            argv = ["claude", "-p", prompt]
+            # stream-json so the page shows progress. Plain -p returns
+            # NOTHING until the whole answer is done -- 35 s of a spinning
+            # timer, which reads as broken. It was not broken; it was mute.
+            argv = ["claude", "-p", prompt,
+                    "--output-format", "stream-json", "--verbose"]
             try:
-                JOB.start(argv, PROJECT, "ask")
+                JOB.start(argv, PROJECT, "ask", stream_json=True)
             except Exception as exc:                      # noqa: BLE001
                 return self._send(409, {"error": str(exc)})
             return self._send(200, {"ok": True})
+
+        if path == "/select":
+            mid = (self._body().get("model") or "").strip()
+            if not any(m["id"] == mid for m in MODELS):
+                return self._send(404, {"error": "no model %r" % mid})
+            if JOB.running:
+                return self._send(409, {"error": "something is running"})
+            ACTIVE["id"] = mid
+            return self._send(200, {"ok": True, "active": model()})
 
         if path == "/stop":
             JOB.stop()
@@ -238,14 +346,12 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> int:
-    if not os.path.isdir(PIPE_DIR):
-        print("Cannot find the model pipeline at:\n  " + PIPE_DIR)
-        return 1
     httpd = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     url = "http://127.0.0.1:%d/" % PORT
     print("\n  Automation Lab")
     print("  " + url)
-    print("\n  model:  " + SPEC["model"])
+    print("\n  models: %d in the build sequence, %d with a pipeline"
+          % (len(MODELS), sum(1 for m in MODELS if m.get("dir"))))
     print("  stages: %d (%d runnable)"
           % (len(SPEC["stages"]),
              sum(1 for s in SPEC["stages"] if s.get("cmd"))))

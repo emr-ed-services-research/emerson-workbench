@@ -22,6 +22,22 @@
   h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;
      color:var(--muted);margin:0 0 10px;font-weight:600}
 
+  .models{display:grid;gap:4px;max-height:208px;overflow:auto;
+          border:1px solid var(--border);border-radius:9px;padding:7px}
+  .m{display:grid;grid-template-columns:26px 1fr auto auto;gap:10px;
+     align-items:center;padding:6px 8px;border-radius:6px;cursor:pointer;
+     border:1px solid transparent}
+  .m:hover{background:var(--panel)}
+  .m.on{background:var(--panel);border-color:var(--accent)}
+  .m .mn{font:600 11.5px var(--mono);color:var(--muted);text-align:right}
+  .m .mname{font-size:13px}
+  .m.on .mname{color:var(--accent);font-weight:600}
+  .m .mmicro{font:11.5px var(--mono);color:var(--muted);white-space:nowrap}
+  .m .mstat{font:600 10px var(--mono);padding:1px 6px;border-radius:999px;
+            border:1px solid var(--border-strong);color:var(--muted);white-space:nowrap}
+  .m .mstat.built{color:var(--good);border-color:var(--good)}
+  .m .mstat.none{opacity:.55}
+  h2 span{text-transform:none;letter-spacing:0;color:var(--muted);font-weight:400}
   .stages{display:grid;gap:9px}
   .st{display:grid;grid-template-columns:34px 56px 1fr auto;gap:12px;
       align-items:center;background:var(--panel);border:1px solid var(--border);
@@ -67,15 +83,20 @@
 
 <header>
   <h1>Automation Lab <span>· Flow Controls Microlearning</span></h1>
-  <p class="sub">The 657 pipeline, runnable. The automated half takes about
-    <b>eleven seconds</b> end to end — so every hour this process costs is a
-    human hour, and the gates are where automation has to aim. Stages marked
-    as gates cannot be run from here, which is the point of showing them.</p>
+  <p class="sub">The model pipeline, runnable, against whichever model you
+    select. <b>Where the time actually goes:</b> the geometry scripts total
+    about <b>11 seconds</b> — effectively free — but narration generation runs
+    <b>~6.5 minutes per module</b> with re-rolls at 10–40 s each, and painting
+    and choreography are human and measured in hours. Automating the scripts
+    buys nothing. The gates and the narration chain are the whole cost.</p>
 </header>
 
 <main>
   <section>
-    <h2>Pipeline</h2>
+    <h2>Build sequence <span id="mcount"></span></h2>
+    <div class="models" id="models"></div>
+
+    <h2 style="margin-top:22px">Pipeline <span id="forwhat"></span></h2>
     <div class="stages" id="stages"></div>
   </section>
 
@@ -110,8 +131,34 @@ let cursor = 0, timer = null;
 
 function esc(s){ return s.replace(/[<&]/g, c => c === '<' ? '&lt;' : '&amp;'); }
 
+async function loadModels(){
+  const r = await fetch('/models').then(r => r.json());
+  const done = r.models.filter(m => m.built > 0).length;
+  $('#mcount').textContent = `· ${done} of ${r.models.length} started`;
+  $('#models').innerHTML = r.models.map(m => {
+    const stat = m.built ? `<span class="mstat built">${m.built} built</span>`
+               : m.hasPipeline ? '<span class="mstat">pipeline</span>'
+               : '<span class="mstat none">not started</span>';
+    return `<div class="m${m.id === r.active ? ' on' : ''}" data-model="${m.id}"
+                 title="${esc(m.unlocks || '')}">
+      <span class="mn">${m.n}</span>
+      <span class="mname">${esc(m.name)}</span>
+      <span class="mmicro">${m.micros}${m.est ? '*' : ''} micros · ${m.courses} courses</span>
+      ${stat}
+    </div>`;
+  }).join('');
+  document.querySelectorAll('[data-model]').forEach(el =>
+    el.onclick = async () => {
+      await fetch('/select', {method:'POST', headers:{'Content-Type':'application/json'},
+                              body: JSON.stringify({model: el.dataset.model})});
+      await loadModels(); await loadStages();
+    });
+}
+
 async function loadStages(){
   const r = await fetch('/stages').then(r => r.json());
+  $('#forwhat').textContent = '· ' + r.active.name
+    + (r.hasPipeline ? '' : ' — no pipeline folder yet');
   $('#stages').innerHTML = r.stages.map(s => {
     const gate = !s.cmd;
     const thumb = s.hasArt
@@ -133,7 +180,7 @@ async function loadStages(){
       </div>
       <div style="text-align:right">
         <div class="ms">${s.ms ? s.ms + ' ms' : '—'}</div>
-        ${gate ? '' : `<button data-run="${s.id}" style="margin-top:6px">Run</button>`}
+        ${gate ? '' : `<button data-run="${s.id}" style="margin-top:6px" ${r.hasPipeline ? '' : 'disabled'}>Run</button>`}
       </div>
     </div>`;
   }).join('');
@@ -195,5 +242,5 @@ $('#askf').onsubmit = e => {
 };
 $('#stop').onclick = () => post('/stop');
 
-loadStages().then(poll);
+loadModels().then(loadStages).then(poll);
 </script>
