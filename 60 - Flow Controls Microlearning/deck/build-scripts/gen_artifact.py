@@ -34,6 +34,9 @@ MODLABEL = {
  "ch3-m5": "Fisher 667 — Mount & Service",
  "ch3-m6": "Deadband",
  "ch4": "Piston actuator — stubs",
+ "ch4-m1": "Piston actuator operation & fail action",
+ "ch4-m2": "Fisher 585C / 685 double-acting actuators",
+ "ch4-m3": "585C maintenance & travel setting",
  # DVC6200, mapped 2026-10-17 from the course's own nine modules.
  "ch11-m1": "Principle of operation & diagnostic tiering",
  "ch11-m2": "DVC6200 components",
@@ -74,6 +77,8 @@ for area, body in blocks:
                 model = "DVC6200"
             elif area == "667":
                 model = "667 spring & diaphragm, reverse"
+            elif area == "585c":
+                model = "585C / 685 piston"
             elif modkey.startswith("ch4"):
                 model = "585C / 685 piston"
             else:
@@ -210,9 +215,11 @@ ncovered = sum(1 for c in comps if c["micro"])
 # Estimate of total competencies: rate from the FULLY mapped modules only.
 # ch3-m6 and the ch4 stubs are named-only and under-specified, so they are
 # excluded from the rate rather than diluting it.
-NAMED_ONLY = {"ch3-m6", "ch4"}
+NAMED_ONLY = {"ch3-m6"}   # ch4 dropped 2026-10-17: its three modules carry a
+                          # real mnt.585c.* map now, so they count toward the rate
 full = [c for c in comps if c["mod"] not in NAMED_ONLY]
-FULL_MODULES = 22          # ch1-m1, ch2-m1..m7, ch3-m1, ch3-m2, ch3-m3 = 11,
+FULL_MODULES = 25          # ch1-m1, ch2-m1..m7, ch3-m1, ch3-m2, ch3-m3 = 11,
+                           # plus ch4-m1..m3, the 585C, mapped 2026-10-17,
                            # plus ch3-m4 and ch3-m5, the 667, mapped 2026-10-17,
                            # plus the nine DVC6200 modules mapped 2026-10-17.
                            # The rate now rests on 20 of 46 modules rather

@@ -83,7 +83,7 @@ already there.
 |---|---|
 | Models built | **1 of 19** — Fisher 657, four micros |
 | Micros built | 4 of ~75 estimated for 1400 |
-| Competencies mapped | **88 of ~175** — DVC6200's nine modules mapped 2026-10-17 (35 competencies). The **667 carries twelve of its own** (2026-10-17) — it shares the 657's architecture but not its competencies. Six models still unmapped: 9500, 8580, V150, V500, rotary packing, 3582/3600 |
+| Competencies mapped | **97 of ~175** — DVC6200's nine modules mapped 2026-10-17 (35 competencies). The **667** and **585C / 685** carry twelve each of their own (2026-10-17); the 585C's twelve supersede three thin placeholders. Six models still unmapped: 9500, 8580, V150, V500, rotary packing, 3582/3600 |
 | Pipeline | **Runs end to end again** as of 2026-10-17 — two path defects fixed and step 7 reconstructed. Rebuilds the 657 byte-identical |
 
 ### A model's competencies are its own

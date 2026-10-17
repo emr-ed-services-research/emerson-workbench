@@ -84,6 +84,7 @@ teaches: >
   mounted — the manual's cover figure.
 concept-tags: [585C, piston actuator, FIELDVUE positioner, production photo]
 status: current
+serves: [mnt.585c.identify-585c-685-construction]
 source:
   - doc: Fisher 585C Series Piston Actuators IM (D102087X012, November 2022)
     locator: "Figure 1 'Fisher 585C Series Piston Actuator,' p. 1 (photo X0175-2)"
@@ -106,6 +107,7 @@ teaches: >
   operating principle with manual override installed.
 concept-tags: [585C, piston actuator, handwheel, cutaway, principle of operation]
 status: current
+serves: [mnt.585c.identify-585c-685-construction, mnt.585c.explain-piston-operation]
 source:
   - doc: Fisher 585C Series Piston Actuators IM (D102087X012, November 2022)
     locator: "Figure 2 'Fisher 585C Piston Actuator with Handwheel,' p. 9 (drawing E0410)"
@@ -122,6 +124,7 @@ teaches: >
   called out — the spring-fail-safe operating principle.
 concept-tags: [585C, piston actuator, spring return, piston O-ring, cutaway]
 status: current
+serves: [mnt.585c.contrast-spring-and-springless-fail-action, mnt.585c.change-bias-spring, mnt.585c.determine-585c-fail-mode]
 source:
   - doc: Fisher 585C Series Piston Actuators IM (D102087X012, November 2022)
     locator: "Figure 3 'Fisher 585C Piston Actuator with Spring Return,' p. 9 (drawing W7447-1)"
@@ -161,6 +164,7 @@ teaches: >
   size-50 seal arrangement.
 concept-tags: [585C, parts diagram, actuator assembly, size 25, size 50, spring retracts]
 status: current
+serves: [mnt.585c.identify-585c-685-construction, mnt.585c.remove-585c-cylinder, mnt.585c.service-585c-seals, mnt.585c.distinguish-585c-685-variants, mnt.585c.set-585c-travel, mnt.585c.install-585c-stem-connector]
 source:
   - doc: Fisher 585C Series Piston Actuators IM (D102087X012, November 2022)
     locator: "Figure 5 'Fisher 585C Size 25 and 50 Actuators (spring retracts actuator rod),' p. 27 (drawing 4486335-C)"
@@ -193,6 +197,7 @@ teaches: >
   actuator rod) — the reverse-action companion to Figure 5.
 concept-tags: [585CR, parts diagram, actuator assembly, size 25, size 50, spring extends]
 status: current
+serves: [mnt.585c.identify-585c-685-construction, mnt.585c.remove-585c-cylinder, mnt.585c.service-585c-seals, mnt.585c.distinguish-585c-685-variants, mnt.585c.set-585c-travel, mnt.585c.install-585c-stem-connector]
 source:
   - doc: Fisher 585C Series Piston Actuators IM (D102087X012, November 2022)
     locator: "Figure 7 'Fisher 585CR Size 25 and 50 Actuators (spring extends actuator rod),' p. 29 (drawing 4486319-D)"
@@ -309,6 +314,7 @@ teaches: >
   (no integral handjack).
 concept-tags: [585C, actuator, size 60, parts diagram]
 status: current
+serves: [mnt.585c.identify-585c-685-construction, mnt.585c.remove-585c-cylinder, mnt.585c.service-585c-seals]
 source:
   - doc: Fisher 585C Series Piston Actuators IM (D102087X012, November 2022)
     locator: "Figure 14 'Fisher 585C Actuator Size 60 with 2- and 4-Inch Travel,' p. 37 (drawing 58B1365-A)"
@@ -325,6 +331,7 @@ teaches: >
   4-, and 8-inch travel — full parts cutaway (no integral handjack).
 concept-tags: [585C, actuator, size 60, size 68, parts diagram]
 status: current
+serves: [mnt.585c.identify-585c-685-construction, mnt.585c.remove-585c-cylinder, mnt.585c.service-585c-seals]
 source:
   - doc: Fisher 585C Series Piston Actuators IM (D102087X012, November 2022)
     locator: "Figure 15 'Fisher 585C Actuator Size 60 with 8-Inch Travel and Size 68 with 2-, 4-, and 8-Inch Travel,' p. 38 (drawing 58B1366-A)"

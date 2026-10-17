@@ -185,13 +185,60 @@ cognitive-level axis.
     statement: "Measure the span and percent of deadband from the pressure difference at a common travel-reference point on the rising and falling strokes." }
 
 # ch4 — Double-acting / piston (stub competencies — not built)
-- { id: mnt.actuator.explain-piston-operation, bloom: understand,
-    statement: "Explain how a double-acting piston actuator strokes (loading pressure on both sides of the piston) and how its fail action is determined." }
-- { id: mnt.actuator.identify-piston-construction, bloom: remember,
-    statement: "Name the parts of a Fisher 585C / 685 piston actuator." }
-- { id: mnt.actuator.service-piston-actuator, bloom: apply,
-    statement: "Disassemble, inspect, and reassemble a 585C piston actuator." }
 ```
+
+### `mnt.585c.*`
+
+```yaml
+# ch4-m1 — Piston actuator operation & fail action
+- { id: mnt.585c.explain-piston-operation, bloom: understand,
+    statement: "Explain how a double-acting piston actuator strokes — loading pressure on BOTH sides of the piston, the stem moving on the difference between them — and why that makes it unlike a spring-and-diaphragm actuator, where one side is atmosphere and a spring provides the return." }
+- { id: mnt.585c.contrast-spring-and-springless-fail-action, bloom: analyze,
+    statement: "Contrast a spring-biased piston actuator, which has an inherent fail action, with a plain double-acting one, which has NO inherent fail action at all: with no spring the actuator holds its last position on loss of air rather than driving anywhere." }
+- { id: mnt.585c.select-instrument-for-fail-mode, bloom: evaluate,
+    statement: "Given a required fail-safe result on a springless actuator, select the instrument that provides it and state what each one actually responds to — a positioner fails open or closed on loss of COMMAND SIGNAL, a trip valve fails open, closed or locks in last position on loss of SUPPLY PRESSURE, a solenoid acts on command — and recognise that a volume tank may be required." }
+
+# ch4-m2 — Fisher 585C / 685 double-acting actuators
+- { id: mnt.585c.identify-585c-685-construction, bloom: remember,
+    statement: "Name the parts of a Fisher 585C / 685 piston actuator — cylinder, piston and its seals, stem, yoke, and the bias spring where one is fitted." }
+- { id: mnt.585c.distinguish-585c-685-variants, bloom: analyze,
+    statement: "Distinguish the variants by what the suffix means for construction and action — 585C against 585CR, 685SE against 685SR, and spring-biased against plain double-acting — and determine which is in front of you before selecting a procedure." }
+- { id: mnt.585c.determine-585c-fail-mode, bloom: apply,
+    statement: "Determine a 585C's fail mode BEFORE removing the cylinder, by applying air to the cylinder, removing it, and watching the stem: travelling UP means the spring is on the bottom, DOWN means the spring is on top, and holding last position means there is no spring at all." }
+
+# ch4-m3 — 585C maintenance & travel setting
+- { id: mnt.585c.remove-585c-cylinder, bloom: apply,
+    statement: "Remove a 585C cylinder, having first determined the fail mode — a stored spring whose position is unknown is the hazard the determination exists to remove." }
+- { id: mnt.585c.service-585c-seals, bloom: apply,
+    statement: "Service the 585C's o-ring seals, inspecting the edges of the piston for wear and damage, and apply lithium grease to the cylinder during assembly." }
+- { id: mnt.585c.change-bias-spring, bloom: apply,
+    statement: "Change a 585C bias spring, which also changes the actuator's fail action and so what the assembly will do on loss of air." }
+- { id: mnt.585c.read-585c-thrust-tables, bloom: apply,
+    statement: "Read the 585C thrust tables for an assembly, selecting the table that matches its fail direction — fail up and fail down have separate tables and are not interchangeable." }
+- { id: mnt.585c.set-585c-travel, bloom: apply,
+    statement: "Measure and set travel on a 585C size 25 or 50 so the stroke matches rated travel." }
+- { id: mnt.585c.install-585c-stem-connector, bloom: apply,
+    statement: "Install the stem connector on a 585C size 25 or 50 and confirm the assembly strokes its full rated travel." }
+```
+
+Added 2026-10-17. Derived from the three modules' own fifteen slides
+(`ch4-m1` to `ch4-m3`) and checked against the 585C Series IOM.
+
+**These supersede three placeholders.** `mnt.actuator.explain-piston-operation`,
+`.identify-piston-construction` and `.service-piston-actuator` were
+named-only entries standing in for this map — "Name the parts of a Fisher
+585C / 685 piston actuator" was the whole of one of them. They are removed
+rather than left to double-count, and they were referenced nowhere but
+this registry and a derived view.
+
+They also sat in `mnt.actuator.*`, which is the 657's area. A piston
+actuator's competencies are its own, the same way the 667's are: this one
+has a cylinder, piston seals and, in the plain double-acting case, **no
+spring and therefore no inherent fail action** — a difference no
+spring-and-diaphragm competency covers.
+
+The three modules remain `status: outline`. Writing the competency map does
+not build them, and no placement edges are authored here.
 
 ### `mnt.667.*`
 
@@ -354,11 +401,18 @@ stub. `mnt.actuator.determine-fail-mode` and
 `mnt.actuator.explain-actuator-action` carry into ch3-m4 and ch4-m1 as
 `develops` / `applies`.
 
-**Total: 25 `mnt.valve-body.*` + 16 `mnt.actuator.*` = 41 competencies.**
-Four actuator competencies are **named-only** — their modules are under the
-full stop or unbuilt: `measure-deadband` (ch3-m6), and
-`explain-piston-operation` / `identify-piston-construction` /
-`service-piston-actuator` (ch4).
+**Phase 1-4 total: 25 `mnt.valve-body.*` + 13 `mnt.actuator.*` = 38
+competencies.** One actuator competency is **named-only** — its module is
+under the full stop: `measure-deadband` (ch3-m6).
+
+The three piston placeholders that used to sit in `mnt.actuator.*` —
+`explain-piston-operation`, `identify-piston-construction`,
+`service-piston-actuator` — were superseded on 2026-10-17 by the twelve
+real `mnt.585c.*` competencies. A piston actuator's competencies are its
+own, as the 667's are.
+
+**Added since, device by device:** `mnt.dvc6200.*` 35, `mnt.585c.*` 12,
+`mnt.667.*` 12. Running total **97**.
 
 ---
 
@@ -678,11 +732,19 @@ No edges authored. When the full stop lifts, the expected progression is:
 
 | Module | Competency | Progression |
 | --- | --- | --- |
-| ch4-m1 | `explain-piston-operation` | `introduces` |
-| | `determine-fail-mode` | `develops` (double-acting) |
-| ch4-m2 | `identify-piston-construction` | `introduces` |
-| ch4-m3 | `service-piston-actuator` | `introduces` |
-| | `set-travel` | `develops` (piston — no bench set; travel stops + scale; `av.mnt.actuator.set-travel.piston`) |
+| ch4-m1 | `mnt.585c.explain-piston-operation` | `introduces` |
+| | `mnt.585c.contrast-spring-and-springless-fail-action` | `introduces` |
+| | `mnt.585c.select-instrument-for-fail-mode` | `introduces` |
+| ch4-m2 | `mnt.585c.identify-585c-685-construction` | `introduces` |
+| | `mnt.585c.distinguish-585c-685-variants` | `introduces` |
+| | `mnt.585c.determine-585c-fail-mode` | `introduces` |
+| ch4-m3 | `mnt.585c.remove-585c-cylinder`, `.service-585c-seals`, `.change-bias-spring` | `introduces` |
+| | `mnt.585c.read-585c-thrust-tables` | `introduces` |
+| | `mnt.585c.set-585c-travel`, `.install-585c-stem-connector` | `introduces` (piston — no bench set; travel stops + scale) |
+
+Rewritten 2026-10-17 against the real `mnt.585c.*` map. The old rows named
+the three superseded placeholders and a `determine-fail-mode` that did not
+exist as an id. Still stubs; no edges authored.
 
 ---
 
