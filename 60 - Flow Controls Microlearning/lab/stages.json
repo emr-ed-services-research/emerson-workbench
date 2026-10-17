@@ -1,0 +1,145 @@
+{
+  "_note": "The 657 model pipeline as data. Commands run in the model's pipeline/ directory. `ms` is the measured baseline from 2026-10-17 — see BASELINE — 657 model pipeline.md. A stage with no `cmd` is a human gate and cannot be run from here, which is the point of showing it.",
+  "model": "55 - Interactive Models/Fisher 657 Working Model",
+  "stages": [
+    {
+      "id": "rasterize",
+      "n": 1,
+      "name": "Rasterize",
+      "tool": "pdftoppm -png -r 600 -f 24 -l 24",
+      "what": "657 IOM page 24 out of the PDF at 600 DPI.",
+      "cmd": [
+        "{poppler}/pdftoppm.exe",
+        "-png",
+        "-r",
+        "600",
+        "-f",
+        "24",
+        "-l",
+        "24",
+        "{iom}",
+        "../ground-truth/p24"
+      ],
+      "art": "ground-truth/p24-24.png",
+      "ms": 2283
+    },
+    {
+      "id": "crop",
+      "n": 2,
+      "name": "Crop to the master frame",
+      "tool": "preprocess.py",
+      "what": "BBOX (1820,1050,3300,3300) on the 600-DPI page. THIS CROP DEFINES THE COORDINATE FRAME every mask and model coordinate downstream lives in. Never re-crop.",
+      "cmd": [
+        "python",
+        "preprocess.py",
+        "../ground-truth/p24-24.png"
+      ],
+      "art": "ground-truth/s0_crop.png",
+      "ms": 1328,
+      "reproduces": true
+    },
+    {
+      "id": "paint",
+      "n": 3,
+      "name": "Paint the part masks",
+      "tool": "Franz, by hand",
+      "what": "Flood-fill every part region in a distinct flat colour over the crop. No prescribed palette — colours are DISCOVERED downstream. This is the expensive artefact and it cannot be regenerated.",
+      "cmd": null,
+      "gate": "human",
+      "art": "ground-truth/s0_crop_painted.png",
+      "ms": null
+    },
+    {
+      "id": "masks",
+      "n": 4,
+      "name": "Masks from paint",
+      "tool": "masks-from-paint.py",
+      "what": "Quantised-histogram colour discovery, nearest-colour assignment, 5px grow into the linework, per-mask hole fill.",
+      "cmd": [
+        "python",
+        "masks-from-paint.py"
+      ],
+      "art": "pipeline/parts2/upper-diaphragm-casing.png",
+      "ms": 4239
+    },
+    {
+      "id": "trace",
+      "n": 5,
+      "name": "Trace / measure",
+      "tool": "refine2.py",
+      "what": "Per-part contours, ortho-snap, the exact diaphragm centreline and casing floor profile.",
+      "cmd": [
+        "python",
+        "refine2.py"
+      ],
+      "art": null,
+      "ms": 866
+    },
+    {
+      "id": "yoke",
+      "n": 6,
+      "name": "Yoke measure + assemble",
+      "tool": "yoke-measure.py, assemble-yoke.py",
+      "what": "The yoke's own measurement pass and shell path.",
+      "cmd": [
+        "python",
+        "yoke-measure.py"
+      ],
+      "art": null,
+      "ms": 626
+    },
+    {
+      "id": "centreline",
+      "n": 7,
+      "name": "Declared-geometry finish",
+      "tool": "centerline-upper2.py",
+      "what": "The faired centreline — README step 7's first half. Was DEAD until fair3 was reconstructed on 2026-10-17. Writes upper-shell.json and a shell-overlay.html, neither of them tracked.",
+      "cmd": [
+        "python",
+        "centerline-upper2.py"
+      ],
+      "art": null,
+      "ms": 812,
+      "note": "fair3 is reconstructed and not bit-exact. See 'fair3 — reconstructed.md'."
+    },
+    {
+      "id": "assemble-upper",
+      "n": "7b",
+      "name": "Assemble the upper shell",
+      "tool": "assemble-upper3.py",
+      "what": "Step 7's second half: turns the faired centreline into the declared shell path, with the binding audit against the paint.",
+      "cmd": [
+        "python",
+        "assemble-upper3.py"
+      ],
+      "art": null,
+      "ms": 672,
+      "guard": "This OVERWRITES upper-shell-path.json, which is COMMITTED and which the 657 model is built from. The reconstructed fair3 does not reproduce it bit for bit — the lower path matched to 0.5 px, the upper path segments differently. Run this only on a model you intend to re-derive."
+    },
+    {
+      "id": "build",
+      "n": 8,
+      "name": "Build the model",
+      "tool": "build_refined2.py",
+      "what": "Assembles the interactive HTML — physics, playback choreography, narration timing. Writes 657-refined.html, which is then promoted by hand to 657-working-model.html.",
+      "cmd": [
+        "python",
+        "build_refined2.py"
+      ],
+      "art": null,
+      "ms": 452,
+      "reproduces": true
+    },
+    {
+      "id": "narrate",
+      "n": 9,
+      "name": "Narration",
+      "tool": "narration/ (its own venv)",
+      "what": "Script to voiced audio plus per-line timing. A SEPARATE pipeline, and the one that never amortises: model build is paid once per device, micro development is paid every time.",
+      "cmd": null,
+      "gate": "separate",
+      "art": null,
+      "ms": null
+    }
+  ]
+}

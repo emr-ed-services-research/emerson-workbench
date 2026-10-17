@@ -1,0 +1,263 @@
+"""The Automation Lab — a local working surface for the model pipeline.
+
+    python "60 - Flow Controls Microlearning/lab/serve.py"
+
+WHY THIS IS LOCAL AND NOT AN ARTIFACT. A published artifact is sandboxed:
+no filesystem, no local network, no shell. It cannot run a pipeline stage
+or talk to a Claude session. This page has to reach a process on this
+machine, so it is served from the vault and bound to 127.0.0.1. The
+Ledger publishes; the lab does not, and should not — it holds absolute
+paths, process control and work in progress.
+
+Standard library only, the same bargain LoopBench's faceplate strikes:
+nothing to install on a bench laptop, no build step, cursor-based polling
+rather than websockets.
+
+WHAT IT CAN RUN. Only the stages named in `stages.json`, by id. The page
+cannot hand this server a command — `/run` takes a stage id and looks the
+argv up. That matters: a local server that executes arbitrary strings
+from a web page is a different and much worse thing than one that runs a
+fixed, reviewable list.
+
+`/ask` is the exception and is deliberate: it spawns `claude -p` in the
+project directory so the lab is a place to work rather than only to
+watch. The prompt is passed as a single argv element, never through a
+shell.
+"""
+from __future__ import annotations
+
+import json
+import os
+import shlex
+import subprocess
+import sys
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PROJECT = os.path.dirname(HERE)                      # 60 - Flow Controls Microlearning
+VAULT = os.path.dirname(PROJECT)
+PORT = int(os.environ.get("LAB_PORT", "8657"))       # 657, for the first model
+
+with open(os.path.join(HERE, "stages.json"), encoding="utf-8") as fh:
+    SPEC = json.load(fh)
+
+MODEL_DIR = os.path.join(VAULT, SPEC["model"])
+PIPE_DIR = os.path.join(MODEL_DIR, "pipeline")
+STAGES = {s["id"]: s for s in SPEC["stages"]}
+
+POPPLER = r"C:/Users/E1552882/poppler/poppler-26.02.0/Library/bin"
+IOM = os.path.join(
+    VAULT, "20 - Source Library", "Equipment Manuals", "Actuators",
+    "instruction-manual-fisher-657-diaphragm-actuator-sizes-30-30i-"
+    "through-70-70i-87-en-11746662.pdf")
+
+
+def _expand(argv):
+    """Fill the two placeholders a stage command may carry."""
+    return [a.replace("{poppler}", POPPLER).replace("{iom}", IOM) for a in argv]
+
+
+class Job:
+    """One running thing. There is at most one, on purpose.
+
+    The lab is a place to watch a stage and think about it, not a queue.
+    Two stages running at once would also race on `parts2/`, which every
+    stage from 4 onward writes into.
+    """
+
+    def __init__(self):
+        self.lines: list[str] = []
+        self.lock = threading.Lock()
+        self.proc: subprocess.Popen | None = None
+        self.label = ""
+        self.started = 0.0
+        self.ended = 0.0
+        self.code: int | None = None
+
+    @property
+    def running(self) -> bool:
+        return self.proc is not None and self.proc.poll() is None
+
+    def write(self, text: str) -> None:
+        with self.lock:
+            self.lines.append(text)
+
+    def since(self, n: int) -> list[str]:
+        with self.lock:
+            return self.lines[n:]
+
+    def count(self) -> int:
+        with self.lock:
+            return len(self.lines)
+
+    def start(self, argv, cwd, label) -> None:
+        if self.running:
+            raise RuntimeError("something is already running")
+        with self.lock:
+            self.lines = []
+        self.label = label
+        self.started = time.time()
+        self.ended = 0.0
+        self.code = None
+        self.write("$ " + " ".join(shlex.quote(a) for a in argv))
+        self.write("  in " + cwd)
+        self.write("")
+        self.proc = subprocess.Popen(
+            argv, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            text=True, encoding="utf-8", errors="replace", bufsize=1)
+        threading.Thread(target=self._pump, daemon=True).start()
+
+    def _pump(self) -> None:
+        assert self.proc and self.proc.stdout
+        for line in self.proc.stdout:
+            self.write(line.rstrip("\n"))
+        self.proc.wait()
+        self.code = self.proc.returncode
+        self.ended = time.time()
+        self.write("")
+        self.write("— exit %d in %d ms —"
+                   % (self.code, int((self.ended - self.started) * 1000)))
+
+    def stop(self) -> None:
+        if self.running and self.proc:
+            self.proc.terminate()
+            self.write("")
+            self.write("— stopped —")
+
+
+JOB = Job()
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *a):            # quiet; the page is the log
+        pass
+
+    def _send(self, status, body, ctype="application/json; charset=utf-8"):
+        if isinstance(body, (dict, list)):
+            body = json.dumps(body).encode("utf-8")
+        elif isinstance(body, str):
+            body = body.encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _body(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        return json.loads(self.rfile.read(n) or b"{}")
+
+    # ---- GET ----------------------------------------------------------
+    def do_GET(self):                                     # noqa: N802
+        path = self.path.split("?")[0]
+        if path in ("/", "/index.html"):
+            with open(os.path.join(HERE, "index.html"), "rb") as fh:
+                return self._send(200, fh.read(), "text/html; charset=utf-8")
+
+        if path == "/stages":
+            out = []
+            for s in SPEC["stages"]:
+                art = s.get("art")
+                exists = bool(art) and os.path.exists(
+                    os.path.join(MODEL_DIR, art.replace("/", os.sep)))
+                out.append(dict(s, hasArt=exists))
+            return self._send(200, {"stages": out,
+                                    "model": SPEC["model"]})
+
+        if path == "/out":
+            q = self.path.split("?", 1)[1] if "?" in self.path else ""
+            since = 0
+            for part in q.split("&"):
+                if part.startswith("since="):
+                    since = int(part[6:] or 0)
+            return self._send(200, {
+                "lines": JOB.since(since), "n": JOB.count(),
+                "running": JOB.running, "label": JOB.label,
+                "code": JOB.code,
+                "ms": int(((JOB.ended or time.time()) - JOB.started) * 1000)
+                      if JOB.started else 0})
+
+        if path.startswith("/art/"):
+            rel = path[len("/art/"):]
+            # Only ever inside the model folder, whatever the URL claims.
+            full = os.path.normpath(os.path.join(MODEL_DIR, rel))
+            if not full.startswith(os.path.normpath(MODEL_DIR)):
+                return self._send(403, {"error": "outside the model"})
+            if not os.path.exists(full):
+                return self._send(404, {"error": "not here"})
+            with open(full, "rb") as fh:
+                return self._send(200, fh.read(), "image/png")
+
+        return self._send(404, {"error": "no such route"})
+
+    # ---- POST ---------------------------------------------------------
+    def do_POST(self):                                    # noqa: N802
+        path = self.path.split("?")[0]
+
+        if path == "/run":
+            self._body_cache = self._body()
+            sid = (self._body_cache.get("stage") or "").strip()
+            st = STAGES.get(sid)
+            if not st:
+                return self._send(404, {"error": "no stage %r" % sid})
+            if st.get("guard") and not self._body_cache.get("confirm"):
+                # A guarded stage overwrites something committed. The page
+                # has to say so and send confirm:true; a stray click must
+                # not be able to re-derive geometry the model is built on.
+                return self._send(428, {"guard": st["guard"],
+                                        "stage": sid, "name": st["name"]})
+            if not st.get("cmd"):
+                return self._send(400, {
+                    "error": "%s is a %s gate — it is not run from here"
+                             % (st["name"], st.get("gate", "human"))})
+            try:
+                JOB.start(_expand(st["cmd"]), PIPE_DIR, st["name"])
+            except Exception as exc:                      # noqa: BLE001
+                return self._send(409, {"error": str(exc)})
+            return self._send(200, {"ok": True, "label": st["name"]})
+
+        if path == "/ask":
+            prompt = (self._body().get("prompt") or "").strip()
+            if not prompt:
+                return self._send(400, {"error": "empty prompt"})
+            argv = ["claude", "-p", prompt]
+            try:
+                JOB.start(argv, PROJECT, "ask")
+            except Exception as exc:                      # noqa: BLE001
+                return self._send(409, {"error": str(exc)})
+            return self._send(200, {"ok": True})
+
+        if path == "/stop":
+            JOB.stop()
+            return self._send(200, {"ok": True})
+
+        return self._send(404, {"error": "no such route"})
+
+
+def main() -> int:
+    if not os.path.isdir(PIPE_DIR):
+        print("Cannot find the model pipeline at:\n  " + PIPE_DIR)
+        return 1
+    httpd = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    url = "http://127.0.0.1:%d/" % PORT
+    print("\n  Automation Lab")
+    print("  " + url)
+    print("\n  model:  " + SPEC["model"])
+    print("  stages: %d (%d runnable)"
+          % (len(SPEC["stages"]),
+             sum(1 for s in SPEC["stages"] if s.get("cmd"))))
+    print("\n  Close this window to stop.\n")
+    if not os.environ.get("LAB_NO_OPEN"):
+        subprocess.Popen(["rundll32.exe", "url.dll,FileProtocolHandler", url])
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

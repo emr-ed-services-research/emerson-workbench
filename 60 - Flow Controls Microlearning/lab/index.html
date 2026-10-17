@@ -1,0 +1,199 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Automation Lab — Flow Controls Microlearning</title>
+<style>
+  :root{
+    --bg:#12181f; --panel:#1a222c; --border:#2c3846; --border-strong:#3a4a5c;
+    --ink:#e7edf3; --sub:#9fb0c0; --muted:#7e8ea0;
+    --accent:#5b9bdb; --accent-alt:#ff8a4a; --good:#3ecb92; --warn:#ffdd66;
+    --mono:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+  header{padding:22px 26px 16px;border-bottom:1px solid var(--border)}
+  h1{margin:0;font-size:19px;letter-spacing:.2px}
+  h1 span{color:var(--muted);font-weight:400}
+  .sub{margin:6px 0 0;color:var(--sub);font-size:13.5px;max-width:78ch}
+  main{padding:20px 26px 40px;display:grid;gap:22px;
+       grid-template-columns:minmax(0,1fr);max-width:1500px}
+  @media(min-width:1180px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+  section{min-width:0}
+  h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+     color:var(--muted);margin:0 0 10px;font-weight:600}
+
+  .stages{display:grid;gap:9px}
+  .st{display:grid;grid-template-columns:34px 56px 1fr auto;gap:12px;
+      align-items:center;background:var(--panel);border:1px solid var(--border);
+      border-radius:9px;padding:10px 12px}
+  .st.gate{border-style:dashed;background:transparent}
+  .st .n{font:600 13px var(--mono);color:var(--muted);text-align:center}
+  .thumb{width:56px;height:44px;border-radius:5px;border:1px solid var(--border);
+         object-fit:cover;background:#0c1116;display:block}
+  .thumb.none{display:grid;place-items:center;color:var(--muted);font-size:17px}
+  .nm{font-weight:600;font-size:14px}
+  .tool{font:11.5px var(--mono);color:var(--accent);margin-top:2px}
+  .what{color:var(--sub);font-size:12.5px;margin-top:4px;max-width:62ch}
+  .st .ms{font:600 12px var(--mono);color:var(--muted);white-space:nowrap}
+  button{font:inherit;font-size:13px;padding:6px 13px;border-radius:7px;
+         border:1px solid var(--border-strong);background:#223042;
+         color:var(--ink);cursor:pointer}
+  button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+  button:disabled{opacity:.4;cursor:default}
+  .pill{font:600 10.5px var(--mono);padding:2px 7px;border-radius:999px;
+        border:1px solid var(--border-strong);color:var(--muted)}
+  .pill.human{color:var(--accent-alt);border-color:var(--accent-alt)}
+  .pill.repro{color:var(--good);border-color:var(--good)}
+  .note{color:var(--warn);font-size:12px;margin-top:5px;max-width:62ch}
+
+  .console{background:#0c1116;border:1px solid var(--border);border-radius:9px;
+           padding:12px 14px;font:12.5px/1.65 var(--mono);white-space:pre-wrap;
+           word-break:break-word;height:clamp(300px,52vh,620px);overflow:auto;
+           color:#cbd6e2}
+  .bar{display:flex;gap:9px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+  .bar .label{font:600 12px var(--mono);color:var(--accent)}
+  .bar .el{font:12px var(--mono);color:var(--muted)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+  .dot.on{background:var(--good);box-shadow:0 0 0 3px rgba(62,203,146,.18)}
+  .dot.bad{background:var(--accent-alt)}
+  form{display:flex;gap:9px;margin-top:11px}
+  input[type=text]{flex:1;min-width:0;background:var(--panel);color:var(--ink);
+    border:1px solid var(--border-strong);border-radius:7px;padding:9px 12px;
+    font:13px var(--mono)}
+  input[type=text]:focus{outline:none;border-color:var(--accent)}
+  .hint{color:var(--muted);font-size:12px;margin-top:8px;max-width:70ch}
+  code{font:12px var(--mono);color:var(--accent)}
+</style>
+
+<header>
+  <h1>Automation Lab <span>· Flow Controls Microlearning</span></h1>
+  <p class="sub">The 657 pipeline, runnable. The automated half takes about
+    <b>eleven seconds</b> end to end — so every hour this process costs is a
+    human hour, and the gates are where automation has to aim. Stages marked
+    as gates cannot be run from here, which is the point of showing them.</p>
+</header>
+
+<main>
+  <section>
+    <h2>Pipeline</h2>
+    <div class="stages" id="stages"></div>
+  </section>
+
+  <section>
+    <h2>Output</h2>
+    <div class="bar">
+      <span class="dot" id="dot"></span>
+      <span class="label" id="label">idle</span>
+      <span class="el" id="el"></span>
+      <span style="flex:1"></span>
+      <button id="stop" disabled>Stop</button>
+    </div>
+    <div class="console" id="out">Nothing has run yet.
+
+Run a stage on the left, or ask a question below — the question goes to a
+Claude session scoped to this project folder, so it can read the pipeline,
+the baseline and the competency work without being told where they are.</div>
+    <form id="askf">
+      <input type="text" id="ask" autocomplete="off"
+             placeholder="Ask Claude about this project…">
+      <button id="askb">Ask</button>
+    </form>
+    <p class="hint">Runs are allowlisted: the page sends a stage <i>id</i>, never
+      a command. <code>Ask</code> spawns <code>claude -p</code> in
+      <code>60 - Flow Controls Microlearning</code>.</p>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+let cursor = 0, timer = null;
+
+function esc(s){ return s.replace(/[<&]/g, c => c === '<' ? '&lt;' : '&amp;'); }
+
+async function loadStages(){
+  const r = await fetch('/stages').then(r => r.json());
+  $('#stages').innerHTML = r.stages.map(s => {
+    const gate = !s.cmd;
+    const thumb = s.hasArt
+      ? `<img class="thumb" src="/art/${s.art}" alt="">`
+      : `<span class="thumb none">·</span>`;
+    const pills = [];
+    if (s.gate === 'human')    pills.push('<span class="pill human">human gate</span>');
+    if (s.gate === 'separate') pills.push('<span class="pill human">separate pipeline</span>');
+    if (s.reproduces)          pills.push('<span class="pill repro">reproduces</span>');
+    if (s.guard)               pills.push('<span class="pill human">overwrites committed</span>');
+    return `<div class="st${gate ? ' gate' : ''}">
+      <div class="n">${s.n}</div>
+      ${thumb}
+      <div>
+        <div class="nm">${esc(s.name)} ${pills.join(' ')}</div>
+        <div class="tool">${esc(s.tool)}</div>
+        <div class="what">${esc(s.what)}</div>
+        ${s.note ? `<div class="note">${esc(s.note)}</div>` : ''}
+      </div>
+      <div style="text-align:right">
+        <div class="ms">${s.ms ? s.ms + ' ms' : '—'}</div>
+        ${gate ? '' : `<button data-run="${s.id}" style="margin-top:6px">Run</button>`}
+      </div>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('[data-run]').forEach(b =>
+    b.onclick = () => run(b.dataset.run));
+}
+
+async function post(path, body){
+  const r = await fetch(path, {method:'POST', headers:{'Content-Type':'application/json'},
+                               body: JSON.stringify(body || {})});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { $('#out').textContent = (j.error || 'failed') + '\n'; }
+  return j;
+}
+
+async function run(id, confirmed){
+  const r = await fetch('/run', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({stage:id, confirm: !!confirmed})});
+  if (r.status === 428){
+    // A guarded stage overwrites something committed. Say exactly what,
+    // and make the person agree to it rather than discovering it later.
+    const g = await r.json();
+    const msg = g.name + "\n\n" + g.guard + "\n\nRun it anyway?";
+    if (confirm(msg)) return run(id, true);
+    return;
+  }
+  cursor = 0; $('#out').textContent = '';
+  if (!r.ok){
+    const j = await r.json().catch(() => ({}));
+    $('#out').textContent = (j.error || 'failed') + "\n";
+  }
+  poll();
+}
+
+async function poll(){
+  const r = await fetch('/out?since=' + cursor).then(r => r.json());
+  if (r.lines.length){
+    $('#out').textContent += r.lines.join('\n') + '\n';
+    $('#out').scrollTop = $('#out').scrollHeight;
+    cursor = r.n;
+  }
+  $('#label').textContent = r.label || 'idle';
+  $('#el').textContent = r.ms ? r.ms + ' ms' : '';
+  $('#dot').className = 'dot' + (r.running ? ' on' : (r.code ? ' bad' : ''));
+  $('#stop').disabled = !r.running;
+  document.querySelectorAll('[data-run]').forEach(b => b.disabled = r.running);
+  $('#askb').disabled = r.running;
+  clearTimeout(timer);
+  timer = setTimeout(poll, r.running ? 250 : 1200);
+}
+
+$('#askf').onsubmit = e => {
+  e.preventDefault();
+  const p = $('#ask').value.trim();
+  if (!p) return;
+  cursor = 0; $('#out').textContent = 'asking…\n';
+  post('/ask', {prompt:p}).then(poll);
+  $('#ask').value = '';
+};
+$('#stop').onclick = () => post('/stop');
+
+loadStages().then(poll);
+</script>

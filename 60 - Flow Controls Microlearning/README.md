@@ -52,7 +52,7 @@ work in progress that should not be published at all.
 | `library/` | The asset library — the 19-step [[Model build sequence — FCV curriculum\|build sequence]], what each model unlocks, and the 1400 competency map |
 | `deck/` | Tom Dillavou's FY planning deck work: the 22-slide proposal, the **Model Ledger** and its generator |
 | `notes/` | Working notes against his deck — per-slide, lean/paste-ready, model inventory, proposed details by class |
-| `lab/` | **The Automation Lab.** Research into automating model and micro production. Starts with [[BASELINE — 657 model pipeline]] |
+| `lab/` | **The Automation Lab** — a local working surface, not a note. `python lab/serve.py` opens it on `127.0.0.1:8657`. Findings live beside it in [[BASELINE — 657 model pipeline]] and [[fair3 — reconstructed]] |
 
 Moved here from `00 - Project` on 2026-10-17. Nothing in this project had
 ever been committed to git — the deck, the Ledger, the build scripts and
@@ -132,11 +132,24 @@ Its standing questions:
    person. That is named as a risk in the pitch; the lab is the answer to
    it.
 
-Planned, not yet built: a local lab page with an embedded Claude session
-scoped to this folder, so the work happens in the project space rather than
-in a general terminal. It has to be **local** — a published artifact is
-sandboxed and cannot reach a local process. The pattern already exists in
-LoopBench's faceplate.
+**Built 2026-10-17.** `python lab/serve.py` opens the lab on
+`127.0.0.1:8657`: the ten pipeline stages with the real artefact at each,
+a Run button on the eight that are runnable, live output, and an **Ask**
+box that spawns `claude -p` in this folder — so the work happens in the
+project space rather than a general terminal.
+
+Standard library only, the same bargain LoopBench's faceplate strikes.
+It has to be **local**: a published artifact is sandboxed and cannot reach
+a process on this machine. The Ledger publishes; the lab does not, and
+should not — it holds absolute paths and process control.
+
+Two things it is deliberately strict about. **Runs are allowlisted** — the
+page sends a stage *id* and the server looks the argv up, so a web page
+can never hand it a command. And a stage that **overwrites something
+committed** returns `428` until the page says `confirm`, with the reason
+shown: `assemble-upper3.py` rewrites `upper-shell-path.json`, which the
+657 is built from and which the reconstructed `fair3` does not reproduce
+bit for bit.
 
 ## Rebuilding
 
