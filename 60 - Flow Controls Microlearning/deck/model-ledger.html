@@ -1,0 +1,336 @@
+<title>FCV Model Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#eef2f6; --panel:#fff; --panel-2:#f6f9fb;
+  --border:#cdd7e1; --border-strong:#b9c7d6;
+  --ink:#1c2530; --sub:#44525f; --muted:#6a7784;
+  --accent:#2f6fb2; --accent-soft:#2f6fb214;
+  --alt:#c25016; --alt-soft:#c2501614;
+  --good:#2f9e6e; --good-soft:#2f9e6e18;
+  --shadow:0 1px 2px #1c25300f,0 8px 24px #1c25300a;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#12181f; --panel:#1a222c; --panel-2:#1e2733;
+    --border:#2c3846; --border-strong:#3a4a5c;
+    --ink:#e7edf3; --sub:#9fb0c0; --muted:#7e8ea0;
+    --accent:#5b9bdb; --accent-soft:#5b9bdb1f;
+    --alt:#ff8a4a; --alt-soft:#ff8a4a1f;
+    --good:#3ecb92; --good-soft:#3ecb9222;
+    --shadow:0 1px 2px #0008,0 10px 30px #0006;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12181f; --panel:#1a222c; --panel-2:#1e2733;
+  --border:#2c3846; --border-strong:#3a4a5c;
+  --ink:#e7edf3; --sub:#9fb0c0; --muted:#7e8ea0;
+  --accent:#5b9bdb; --accent-soft:#5b9bdb1f;
+  --alt:#ff8a4a; --alt-soft:#ff8a4a1f;
+  --good:#3ecb92; --good-soft:#3ecb9222;
+  --shadow:0 1px 2px #0008,0 10px 30px #0006;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px 72px}
+header.top{position:sticky;top:0;z-index:30;background:var(--bg);
+  border-bottom:1px solid var(--border);padding:11px 0}
+header.top .wrap{padding-bottom:0}
+.hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+h1{font-size:17px;font-weight:600;letter-spacing:-.015em;margin:0}
+.kicker{font-family:var(--mono);font-size:10px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--accent);font-weight:500}
+.sub{color:var(--muted);font-size:12.5px;margin:0;flex:1 1 auto;min-width:18ch}
+.fs{margin-left:auto;align-self:center;flex:none;font:inherit;font-size:11.5px;
+  font-family:var(--mono);color:var(--sub);background:var(--panel-2);
+  border:1px solid var(--border);border-radius:6px;padding:4px 10px;cursor:pointer;
+  display:flex;align-items:center;gap:6px}
+.fs:hover{color:var(--ink);border-color:var(--border-strong)}
+.fs:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fs svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2}
+body.wide .wrap{max-width:none}
+body.wide .stmt,body.wide td.note{max-width:none}
+main.wrap{padding-top:16px}
+.panel{background:var(--panel);border:1px solid var(--border);
+  border-radius:10px;box-shadow:var(--shadow);overflow:hidden}
+.strip{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+.stat{flex:1 1 150px;padding:14px 20px;border-right:1px solid var(--border)}
+.stat:last-child{border-right:none}
+.stat .v{font-family:var(--mono);font-size:24px;font-weight:600;
+  font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.1}
+.stat .l{font-size:11.5px;color:var(--muted);margin-top:3px}
+.stat .of{color:var(--muted);font-size:17px;font-weight:400;margin-left:2px}
+.stat.on .v{color:var(--accent)}
+.stat.gd .v{color:var(--good)}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:11px 20px;border-bottom:1px solid var(--border)}
+.bar h2{flex:1 1 auto}
+.ctl{font:inherit;font-size:11.5px;font-family:var(--mono);color:var(--sub);
+  background:var(--panel-2);border:1px solid var(--border);border-radius:6px;
+  padding:4px 10px;cursor:pointer}
+.ctl:hover{color:var(--ink);border-color:var(--border-strong)}
+.ctl:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+thead th{position:sticky;top:0;background:var(--panel-2);text-align:left;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);font-weight:500;padding:9px 14px;white-space:nowrap;
+  border-bottom:1px solid var(--border-strong);z-index:2}
+tbody td{padding:9px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tbody tr.r:hover td{background:var(--accent-soft)}
+tr.group th{position:sticky;top:31px;background:var(--panel-2);text-align:left;
+  padding:0;border-top:1px solid var(--border-strong);
+  border-bottom:1px solid var(--border-strong);z-index:1;
+  box-shadow:inset 3px 0 0 var(--accent)}
+tr.group.closed th{box-shadow:inset 3px 0 0 var(--border-strong)}
+.bandbtn{display:flex;align-items:center;gap:10px;width:100%;font:inherit;
+  font-size:12.5px;font-weight:600;color:var(--ink);background:none;border:0;
+  padding:9px 14px;cursor:pointer;text-align:left}
+.bandbtn:hover{background:var(--accent-soft)}
+.bandbtn:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.chev{width:0;height:0;flex:none;border-left:5px solid currentColor;
+  border-top:4px solid transparent;border-bottom:4px solid transparent;
+  color:var(--accent);transition:transform .12s ease;transform-origin:30% 50%}
+.bandbtn[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.gmeta{font-family:var(--mono);font-size:11px;color:var(--muted);font-weight:400;
+  font-variant-numeric:tabular-nums}
+.gmeta .n{color:var(--sub);font-weight:500}
+.gnote{font-family:var(--sans);font-style:italic}
+.num{font-variant-numeric:tabular-nums;color:var(--muted);text-align:right;white-space:nowrap}
+.mono{font-family:var(--mono)}
+td.id{color:var(--accent);font-size:12px;white-space:nowrap;font-weight:500}
+td.unm{color:var(--sub);font-weight:500}
+.modkey{display:block;font-size:11px;color:var(--muted)}
+.modname{display:block;font-size:12px;color:var(--sub);max-width:22ch}
+.stmt{max-width:60ch;color:var(--ink)}
+.stmt.muted{color:var(--muted);font-style:italic}
+.bloom{font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;padding:2px 7px;
+  border-radius:4px;background:var(--accent-soft);color:var(--sub);white-space:nowrap}
+.b-apply{background:var(--accent-soft);color:var(--accent)}
+.b-analyze,.b-evaluate{background:var(--alt-soft);color:var(--alt)}
+.b-none{background:transparent;color:var(--muted);border:1px dashed var(--border)}
+.pill{font-family:var(--mono);font-size:10.5px;padding:2px 8px;border-radius:999px;
+  white-space:nowrap;display:inline-block}
+.pill.built{background:var(--good-soft);color:var(--good)}
+.pill.cov{background:var(--accent-soft);color:var(--accent)}
+.pill.none{background:transparent;color:var(--muted);border:1px dashed var(--border-strong)}
+.pill.new{background:var(--alt-soft);color:var(--alt);margin-left:8px}
+td.micro{white-space:nowrap}
+tr.built td.model,tr.built td.seq{font-weight:600}
+td.seq{color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums;
+  text-align:right;width:46px}
+tr.new td.seq{color:var(--alt)}
+td.model{font-weight:500;min-width:21ch}
+td.note{color:var(--sub);max-width:52ch}
+td.note b{color:var(--good);font-weight:600}
+td.code{color:var(--accent);font-weight:500}
+td.zero{color:var(--good);font-weight:600}
+h2{font-size:13.5px;font-weight:600;margin:0;letter-spacing:-.005em}
+p.note{margin:4px 20px 12px;color:var(--muted);font-size:12.5px;max-width:76ch}
+.bar+p.note{margin-top:12px}
+footer{color:var(--muted);font-size:12px;padding:20px 2px 0;max-width:80ch}
+footer b{color:var(--sub);font-weight:500}
+[hidden]{display:none !important}
+@media (prefers-reduced-motion:reduce){.chev{transition:none}}
+@media (max-width:720px){.wrap{padding:0 12px 48px}.stmt,.modname{max-width:none}
+  .sub{display:none}}
+</style>
+
+<header class="top"><div class="wrap">
+  <div class="hd">
+    <span class="kicker">FCV Educational Services</span>
+    <h1>Model Ledger</h1>
+    <p class="sub">Every module in 1400, by the model it is performed on.</p>
+    <button class="fs" id="fs" type="button" aria-pressed="false">
+      <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 5V1h4M13 9v4H9M13 5V1H9M1 9v4h4"/></svg>
+      <span id="fslabel">Full screen</span>
+    </button>
+  </div>
+</div></header>
+
+<main class="wrap">
+
+<section class="panel" id="p1">
+  <div class="strip">
+    <div class="stat gd"><div class="v">4</div><div class="l">micros built</div></div>
+    <div class="stat on"><div class="v">~75</div><div class="l">micros in the course · estimate</div></div>
+    <div class="stat"><div class="v">14</div><div class="l">models they sit on</div></div>
+    <div class="stat"><div class="v">46</div><div class="l">teaching modules</div></div>
+    <div class="stat"><div class="v">41<span class="of">/ ~155</span></div><div class="l">competencies mapped of estimated total</div></div>
+  </div>
+  <div class="bar">
+    <h2>Every module in 1400, by the model it is performed on</h2>
+    <button class="ctl" id="xall">Expand all</button>
+    <button class="ctl" id="call">Collapse all</button>
+  </div>
+  <p class="note"><b>~155 competencies</b> is 46 modules at 3.4 each — the rate
+  across the eleven fully mapped modules, which carry 37 between them. The four
+  named-only competencies under ch3-m6 and ch4 are excluded from that rate rather than
+  diluting it. <b>~75 micros</b> is the same 46 modules at the rate measured from the one
+  built module — <b>Fisher 657 Calibration and Setup</b>, four micros covering eight
+  competencies, so two competencies per micro. Four exist today. The competency map
+  itself reaches chapter 3; the rotary and positioner models are listed with their
+  modules and no competencies because none have been written yet, not because the
+  course is thinner there.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>#</th><th>Competency</th><th>Module</th><th>Bloom</th>
+      <th>Statement</th><th>Micro</th></tr></thead>
+    <tbody>
+<tr class="group" data-band="b0"><th colspan="6"><button class="bandbtn" aria-expanded="true" data-band="b0"><span class="chev" aria-hidden="true"></span><span class="gname">easy-e sliding-stem body</span><span class="gmeta"><span class="n">8</span> modules · <span class="n">25</span> competencies</span></button></th></tr>
+<tr class="r" data-band="b0"><td class="num">1</td><td class="mono id">identify-assembly-stackup</td><td class="mod"><span class="modkey mono">ch1-m1</span><span class="modname">Reading a Valve's Specifications</span></td><td><span class="bloom b-remember">remember</span></td><td class="stmt">Name the parts of an assembled control valve top to bottom — actuator, bonnet, body between the pipe flanges — and locate the flange-to-flange job scope on a P&amp;ID.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r" data-band="b0"><td class="num">2</td><td class="mono id">read-pressure-class</td><td class="mod"><span class="modkey mono">ch1-m1</span><span class="modname">Reading a Valve's Specifications</span></td><td><span class="bloom b-apply">apply</span></td><td class="stmt">Read the ASME class and body material off the nameplate and look up the working pressure for the service temperature (ASME B16.34 pressure–temperature table).</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r" data-band="b0"><td class="num">3</td><td class="mono id">read-leakage-class</td><td class="mod"><span class="modkey mono">ch1-m1</span><span class="modname">Reading a Valve's Specifications</span></td><td><span class="bloom b-understand">understand</span></td><td class="stmt">State the shutoff a valve's ANSI/FCI 70-2 seat-leakage class allows, and that Class I means no test was performed.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r" data-band="b0"><td class="num">4</td><td class="mono id">identify-trim-parts</td><td class="mod"><span class="modkey mono">ch2-m1</span><span class="modname">Valve Bodies, Plugs &amp; Seating</span></td><td><span class="bloom b-remember">remember</span></td><td class="stmt">Name the trim parts in the flow path (plug, seat ring, cage, stem, stem pin) and distinguish them from the pressure boundary (body, bonnet).</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r" data-band="b0"><td class="num">5</td><td class="mono id">contrast-pdtc-pdto</td><td class="mod"><span class="modkey mono">ch2-m1</span><span class="modname">Valve Bodies, Plugs &amp; Seating</span></td><td><span class="bloom b-understand">understand</span></td><td class="stmt">Distinguish push-down-to-close (direct-acting) from push-down-to-open (reverse-acting) body orientation and state how it sets the assembly's fail action once an actuator is fitted.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r" data-band="b0"><td class="num">6</td><td class="mono id">contrast-balanced-unbalanced-plug</td><td class="mod"><span class="modkey mono">ch2-m1</span><span class="modname">Valve Bodies, Plugs &amp; Seating</span></td><td><span class="bloom b-understand">understand</span></td><td class="stmt">Explain how balanced and unbalanced plugs differ in stem force, number of leak paths, and temperature limits.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r" data-band="b0"><td class="num">7</td><td class="mono id">identify-seat-and-tip-types</td><td class="mod"><span class="modkey mono">ch2-m1</span><span class="modname">Valve Bodies, Plugs &amp; Seating</span></td><td><span class="bloom b-remember">remember</span></td><td class="stmt">Distinguish standard (chamfered, re-lappable) from radius (rounded, re-machined) plug tips, and metal from soft (PTFE-insert) seat rings.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r" data-band="b0"><td class="num">8</td><td class="mono id">contrast-cage-post-guiding</td><td class="mod"><span class="modkey mono">ch2-m2</span><span class="modname">Plug Guiding, Cages &amp; Flow Characteristics</span></td><td><span class="bloom b-understand">understand</span></td><td class="stmt">Distinguish cage-guided from post-guided trim and the service each suits (clean vs viscous/dirty/non-lubricating).</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r" data-band="b0"><td class="num">9</td><td class="mono id">explain-cage-functions</td><td class="mod"><span class="modkey mono">ch2-m2</span><span class="modname">Plug Guiding, Cages &amp; Flow Characteristics</span></td><td><span class="bloom b-understand">understand</span></td><td class="stmt">State the cage's three jobs — guide the plug, clamp the seat ring, set the flow characteristic through its window shape.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r" data-band="b0"><td class="num">10</td><td class="mono id">explain-flow-characteristic</td><td class="mod"><span class="modkey mono">ch2-m2</span><span class="modname">Plug Guiding, Cages &amp; Flow Characteristics</span></td><td><span class="bloom b-understand">understand</span></td><td class="stmt">Explain inherent flow characteristic (Cv vs travel at constant ΔP) and how quick-opening / linear / equal-percentage are set by cage-window or formed-plug geometry.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r" data-band="b0"><td class="num">11</td><td class="mono id">identify-easye-types</td><td class="mod"><span class="modkey mono">ch2-m3</span><span class="modname">easy-e Trim Seals &amp; Packing</span></td><td><span class="bloom b-remember">remember</span></td><td class="stmt">Match the easy-e valve types (ES / ED / ET / EZ) to their guiding, plug balance, seat, piston seal, and shutoff class.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r" data-band="b0"><td class="num">12</td><td class="mono id">select-piston-seal</td><td class="mod"><span class="modkey mono">ch2-m3</span><span class="modname">easy-e Trim Seals &amp; Packing</span></td><td><span class="bloom b-apply">apply</span></td><td class="stmt">Select the piston seal — graphite rings vs two-piece or spring-loaded PTFE — by service temperature.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r" data-band="b0"><td class="num">13</td><td class="mono id">identify-packing-box</td><td class="mod"><span class="modkey mono">ch2-m3</span><span class="modname">easy-e Trim Seals &amp; Packing</span></td><td><span class="bloom b-remember">remember</span></td><td class="stmt">State that stem packing seals along the stem inside the packing box (the bored recess, not the bonnet casting), compressed by the packing flange and nuts.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r" data-band="b0"><td class="num">14</td><td class="mono id">select-stem-packing</td><td class="mod"><span class="modkey mono">ch2-m3</span><span class="modname">easy-e Trim Seals &amp; Packing</span></td><td><span class="bloom b-apply">apply</span></td><td class="stmt">Select stem packing — PTFE, graphite, HIGH-SEAL, ENVIRO-SEAL — by service temperature, friction tolerance, and fugitive-emissions requirement.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r" data-band="b0"><td class="num">15</td><td class="mono id">disassemble-body</td><td class="mod"><span class="modkey mono">ch2-m4</span><span class="modname">Body Disassembly &amp; Seal Replacement</span></td><td><span class="bloom b-apply">apply</span></td><td class="stmt">Disassemble an easy-e valve body to the safe fixed order: isolate, depressurise both sides, drain, lock out, pull the actuator, back off the packing-flange nuts, loosen the body-to-bonnet nuts.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r" data-band="b0"><td class="num">16</td><td class="mono id">assess-trim-reuse</td><td class="mod"><span class="modkey mono">ch2-m4</span><span class="modname">Body Disassembly &amp; Seal Replacement</span></td><td><span class="bloom b-analyze">analyze</span></td><td class="stmt">Decide which trim parts can be reused — verify seating surfaces, stems, and plug grooves; a sound unbalanced plug is reusable, a gouged one is machined or replaced.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r" data-band="b0"><td class="num">17</td><td class="mono id">replace-piston-seal</td><td class="mod"><span class="modkey mono">ch2-m4</span><span class="modname">Body Disassembly &amp; Seal Replacement</span></td><td><span class="bloom b-apply">apply</span></td><td class="stmt">Replace the balanced-plug piston seal in its three easy-e forms — ED graphite ring (fitted in two or three pieces), ET two-piece PTFE, ET spring-loaded PTFE (cold-flow slowly, no jerks) — and reinstall the plug square to the cage entrance chamfer.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r" data-band="b0"><td class="num">18</td><td class="mono id">lap-metal-seat</td><td class="mod"><span class="modkey mono">ch2-m5</span><span class="modname">Valve Lapping</span></td><td><span class="bloom b-apply">apply</span></td><td class="stmt">Lap a metal-seated easy-e valve to a solid, even continuous contact band — plug under its own weight, back-and-forth part-turns, lift and rotate 90° periodically — in a partial assembly that holds the plug true.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r" data-band="b0"><td class="num">19</td><td class="mono id">recognise-no-lap-cases</td><td class="mod"><span class="modkey mono">ch2-m5</span><span class="modname">Valve Lapping</span></td><td><span class="bloom b-understand">understand</span></td><td class="stmt">Recognise when lapping is not the fix: radius (spherical) seats (re-machine), deep gouges, bellows-seal bonnets.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r" data-band="b0"><td class="num">20</td><td class="mono id">avoid-lapping-damage</td><td class="mod"><span class="modkey mono">ch2-m5</span><span class="modname">Valve Lapping</span></td><td><span class="bloom b-understand">understand</span></td><td class="stmt">Identify the trim damage poor lapping practice causes — retained grit galls the plug and cage in service; a crooked or out-of-sequence bonnet cocks the cage.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r" data-band="b0"><td class="num">21</td><td class="mono id">remove-packing</td><td class="mod"><span class="modkey mono">ch2-m6</span><span class="modname">Packing Replacement &amp; Adjustment</span></td><td><span class="bloom b-apply">apply</span></td><td class="stmt">Remove old packing by pulling the bonnet and pushing the rings out the top with a non-marring rod — never from below — then inspect the stem threads and the packing bore.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r" data-band="b0"><td class="num">22</td><td class="mono id">build-packing-stack</td><td class="mod"><span class="modkey mono">ch2-m6</span><span class="modname">Packing Replacement &amp; Adjustment</span></td><td><span class="bloom b-apply">apply</span></td><td class="stmt">Build the packing stack one ring at a time, each seated with the follower, with the end adaptors and lantern ring in the correct orientation.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r" data-band="b0"><td class="num">23</td><td class="mono id">adjust-packing</td><td class="mod"><span class="modkey mono">ch2-m6</span><span class="modname">Packing Replacement &amp; Adjustment</span></td><td><span class="bloom b-apply">apply</span></td><td class="stmt">Set each packing type to its own compression method — spring-loaded PTFE (follower bottoms), jam PTFE / graphite (torque, two-step for graphite), HIGH-SEAL (load scale), ENVIRO-SEAL (spring-flat method).</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r" data-band="b0"><td class="num">24</td><td class="mono id">select-and-place-gaskets</td><td class="mod"><span class="modkey mono">ch2-m7</span><span class="modname">Reassembly &amp; Gaskets</span></td><td><span class="bloom b-apply">apply</span></td><td class="stmt">Replace every disturbed gasket with the correct kind in the correct place — graphite flat sheet, spiral-wound (a live element that stays loaded through thermal cycling), seat-ring gasket — stacked bottom-up.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r" data-band="b0"><td class="num">25</td><td class="mono id">torque-bonnet</td><td class="mod"><span class="modkey mono">ch2-m7</span><span class="modname">Reassembly &amp; Gaskets</span></td><td><span class="bloom b-apply">apply</span></td><td class="stmt">Torque the bonnet down by the correct method — clean and lubricate the bolting, align the match marks, tighten crosswise in progressive steps, use only the serial-card bolt grade.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="group closed" data-band="b1"><th colspan="6"><button class="bandbtn" aria-expanded="false" data-band="b1"><span class="chev" aria-hidden="true"></span><span class="gname">657 spring &amp; diaphragm, direct</span><span class="gmeta"><span class="n">4</span> modules · <span class="n">13</span> competencies · <span class="pill cov">8 of 13 covered</span> · <span class="pill built">4 micros built</span></span></button></th></tr>
+<tr class="r" data-band="b1" hidden><td class="num">26</td><td class="mono id">explain-actuator-action</td><td class="mod"><span class="modkey mono">ch3-m1</span><span class="modname">Actuator Action, Fail Mode &amp; Bench Set</span></td><td><span class="bloom b-understand">understand</span></td><td class="stmt">Explain actuator action — direct-acting (657: air on top of the diaphragm pushes the stem down, spring lifts it) vs reverse-acting (667) — and why the stem fails up or down on loss of air.</td><td class="micro"><span class="pill built">01 Principle of operation</span></td></tr>
+<tr class="r" data-band="b1" hidden><td class="num">27</td><td class="mono id">determine-fail-mode</td><td class="mod"><span class="modkey mono">ch3-m1</span><span class="modname">Actuator Action, Fail Mode &amp; Bench Set</span></td><td><span class="bloom b-analyze">analyze</span></td><td class="stmt">Determine an assembly's fail mode (plug position on loss of air) from actuator action combined with body orientation (PDTC / PDTO).</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r" data-band="b1" hidden><td class="num">28</td><td class="mono id">select-action-for-failsafe</td><td class="mod"><span class="modkey mono">ch3-m1</span><span class="modname">Actuator Action, Fail Mode &amp; Bench Set</span></td><td><span class="bloom b-evaluate">evaluate</span></td><td class="stmt">Given a required fail-safe result, select actuator action and body orientation together to achieve it.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r" data-band="b1" hidden><td class="num">29</td><td class="mono id">explain-excluded-forces</td><td class="mod"><span class="modkey mono">ch3-m1</span><span class="modname">Actuator Action, Fail Mode &amp; Bench Set</span></td><td><span class="bloom b-understand">understand</span></td><td class="stmt">State the in-service valve forces bench set deliberately excludes — static plug unbalance (A), seat load (B), packing friction (C), dynamic (D).</td><td class="micro"><span class="pill built">04 Travel setting</span></td></tr>
+<tr class="r" data-band="b1" hidden><td class="num">30</td><td class="mono id">bench-set</td><td class="mod"><span class="modkey mono">ch3-m2 / m3</span><span class="modname">657 — Identify &amp; Bench Set; Mount &amp; Service</span></td><td><span class="bloom b-understand">understand</span></td><td class="stmt">Explain bench set as the friction-free initial spring compression that fixes the diaphragm-pressure range for rated travel, and read the lower and upper bench-set pressures on a travel-vs-pressure plot.</td><td class="micro"><span class="pill built">03 Bench set verification</span></td></tr>
+<tr class="r" data-band="b1" hidden><td class="num">31</td><td class="mono id">identify-sd-construction</td><td class="mod"><span class="modkey mono">ch3-m2 / m3</span><span class="modname">657 — Identify &amp; Bench Set; Mount &amp; Service</span></td><td><span class="bloom b-remember">remember</span></td><td class="stmt">Name the parts of a spring-and-diaphragm actuator top to bottom — the two diaphragm casings, diaphragm and plate, spring and spring seat, spring adjuster in the yoke — and state what the spring adjuster sets.</td><td class="micro"><span class="pill built">01 Principle of operation</span></td></tr>
+<tr class="r" data-band="b1" hidden><td class="num">32</td><td class="mono id">read-nameplate</td><td class="mod"><span class="modkey mono">ch3-m2 / m3</span><span class="modname">657 — Identify &amp; Bench Set; Mount &amp; Service</span></td><td><span class="bloom b-remember">remember</span></td><td class="stmt">Read an actuator nameplate for the values that define a correct bench set — type and size, bench-set range, rated travel, maximum valve stem diameter.</td><td class="micro"><span class="pill built">02 Spring adjuster setting</span></td></tr>
+<tr class="r" data-band="b1" hidden><td class="num">33</td><td class="mono id">relieve-spring-before-casing</td><td class="mod"><span class="modkey mono">ch3-m2 / m3</span><span class="modname">657 — Identify &amp; Bench Set; Mount &amp; Service</span></td><td><span class="bloom b-apply">apply</span></td><td class="stmt">Relieve all actuator-spring compression with the spring adjuster before removing any diaphragm-casing cap screw.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r" data-band="b1" hidden><td class="num">34</td><td class="mono id">set-travel</td><td class="mod"><span class="modkey mono">ch3-m2 / m3</span><span class="modname">657 — Identify &amp; Bench Set; Mount &amp; Service</span></td><td><span class="bloom b-apply">apply</span></td><td class="stmt">Set an actuator's stroke so the travel between the end-of-travel marks equals the nameplate rated travel.</td><td class="micro"><span class="pill built">04 Travel setting</span></td></tr>
+<tr class="r" data-band="b1" hidden><td class="num">35</td><td class="mono id">mount-on-valve</td><td class="mod"><span class="modkey mono">ch3-m2 / m3</span><span class="modname">657 — Identify &amp; Bench Set; Mount &amp; Service</span></td><td><span class="bloom b-apply">apply</span></td><td class="stmt">Mount a spring-and-diaphragm actuator on the bonnet — valve plug and stem pushed down, actuator hoisted on, yoke locknut run down, actuator and valve stems not yet connected.</td><td class="micro"><span class="pill built">04 Travel setting</span></td></tr>
+<tr class="r" data-band="b1" hidden><td class="num">36</td><td class="mono id">install-stem-connector</td><td class="mod"><span class="modkey mono">ch3-m2 / m3</span><span class="modname">657 — Identify &amp; Bench Set; Mount &amp; Service</span></td><td><span class="bloom b-apply">apply</span></td><td class="stmt">Install the two-piece stem connector with at least one stem diameter of thread engagement on each stem, then confirm full stroke against rated travel.</td><td class="micro"><span class="pill built">04 Travel setting</span></td></tr>
+<tr class="r" data-band="b1" hidden><td class="num">37</td><td class="mono id">torque-diaphragm-casing</td><td class="mod"><span class="modkey mono">ch3-m2 / m3</span><span class="modname">657 — Identify &amp; Bench Set; Mount &amp; Service</span></td><td><span class="bloom b-apply">apply</span></td><td class="stmt">Reassemble the diaphragm casing clean and dry to the manual's crossing pattern and two-round final torque.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r" data-band="b1" hidden><td class="num">38</td><td class="mono id">measure-deadband</td><td class="mod"><span class="modkey mono">ch3-m6</span><span class="modname">Deadband</span></td><td><span class="bloom b-apply">apply</span></td><td class="stmt">Measure the span and percent of deadband from the pressure difference at a common travel-reference point on the rising and falling strokes.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="group closed" data-band="b2"><th colspan="6"><button class="bandbtn" aria-expanded="false" data-band="b2"><span class="chev" aria-hidden="true"></span><span class="gname">667 spring &amp; diaphragm, reverse</span><span class="gmeta"><span class="n">2</span> modules · <span class="pill none">not mapped</span></span></button></th></tr>
+<tr class="r unmapped" data-band="b2" hidden><td class="num">—</td><td class="unm" colspan="2">Fisher 667 — Identify &amp; Bench Set</td><td><span class="bloom b-none">module</span></td><td class="stmt muted">No competency list yet — the map reaches chapter 3 only.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r unmapped" data-band="b2" hidden><td class="num">—</td><td class="unm" colspan="2">Fisher 667 — Mount &amp; Service</td><td><span class="bloom b-none">module</span></td><td class="stmt muted">No competency list yet — the map reaches chapter 3 only.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="group closed" data-band="b3"><th colspan="6"><button class="bandbtn" aria-expanded="false" data-band="b3"><span class="chev" aria-hidden="true"></span><span class="gname">585C / 685 piston</span><span class="gmeta"><span class="n">3</span> modules · <span class="n">3</span> competencies</span></button></th></tr>
+<tr class="r" data-band="b3" hidden><td class="num">39</td><td class="mono id">explain-piston-operation</td><td class="mod"><span class="modkey mono">ch4</span><span class="modname">Piston actuator — stubs</span></td><td><span class="bloom b-understand">understand</span></td><td class="stmt">Explain how a double-acting piston actuator strokes (loading pressure on both sides of the piston) and how its fail action is determined.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r" data-band="b3" hidden><td class="num">40</td><td class="mono id">identify-piston-construction</td><td class="mod"><span class="modkey mono">ch4</span><span class="modname">Piston actuator — stubs</span></td><td><span class="bloom b-remember">remember</span></td><td class="stmt">Name the parts of a Fisher 585C / 685 piston actuator.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r" data-band="b3" hidden><td class="num">41</td><td class="mono id">service-piston-actuator</td><td class="mod"><span class="modkey mono">ch4</span><span class="modname">Piston actuator — stubs</span></td><td><span class="bloom b-apply">apply</span></td><td class="stmt">Disassemble, inspect, and reassemble a 585C piston actuator.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="group closed" data-band="b4"><th colspan="6"><button class="bandbtn" aria-expanded="false" data-band="b4"><span class="chev" aria-hidden="true"></span><span class="gname">9500 traditional butterfly</span><span class="gmeta"><span class="n">2</span> modules · <span class="pill none">not mapped</span></span></button></th></tr>
+<tr class="r unmapped" data-band="b4" hidden><td class="num">—</td><td class="unm" colspan="2">Butterfly valve types &amp; operation</td><td><span class="bloom b-none">module</span></td><td class="stmt muted">No competency list yet — the map reaches chapter 3 only.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r unmapped" data-band="b4" hidden><td class="num">—</td><td class="unm" colspan="2">Fisher 9500 maintenance</td><td><span class="bloom b-none">module</span></td><td class="stmt muted">No competency list yet — the map reaches chapter 3 only.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="group closed" data-band="b5"><th colspan="6"><button class="bandbtn" aria-expanded="false" data-band="b5"><span class="chev" aria-hidden="true"></span><span class="gname">8580 high-performance butterfly</span><span class="gmeta"><span class="n">2</span> modules · <span class="pill none">not mapped</span></span></button></th></tr>
+<tr class="r unmapped" data-band="b5" hidden><td class="num">—</td><td class="unm" colspan="2">High-performance butterfly valves</td><td><span class="bloom b-none">module</span></td><td class="stmt muted">No competency list yet — the map reaches chapter 3 only.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r unmapped" data-band="b5" hidden><td class="num">—</td><td class="unm" colspan="2">8580 / Control-Disk maintenance</td><td><span class="bloom b-none">module</span></td><td class="stmt muted">No competency list yet — the map reaches chapter 3 only.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="group closed" data-band="b6"><th colspan="6"><button class="bandbtn" aria-expanded="false" data-band="b6"><span class="chev" aria-hidden="true"></span><span class="gname">V150 Vee-Ball</span><span class="gmeta"><span class="n">4</span> modules · <span class="pill none">not mapped</span></span></button></th></tr>
+<tr class="r unmapped" data-band="b6" hidden><td class="num">—</td><td class="unm" colspan="2">Segmented ball valve operation &amp; designs</td><td><span class="bloom b-none">module</span></td><td class="stmt muted">No competency list yet — the map reaches chapter 3 only.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r unmapped" data-band="b6" hidden><td class="num">—</td><td class="unm" colspan="2">Vee-Ball seals</td><td><span class="bloom b-none">module</span></td><td class="stmt muted">No competency list yet — the map reaches chapter 3 only.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r unmapped" data-band="b6" hidden><td class="num">—</td><td class="unm" colspan="2">Disassembly &amp; assembly</td><td><span class="bloom b-none">module</span></td><td class="stmt muted">No competency list yet — the map reaches chapter 3 only.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r unmapped" data-band="b6" hidden><td class="num">—</td><td class="unm" colspan="2">Mounting &amp; travel</td><td><span class="bloom b-none">module</span></td><td class="stmt muted">No competency list yet — the map reaches chapter 3 only.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="group closed" data-band="b7"><th colspan="6"><button class="bandbtn" aria-expanded="false" data-band="b7"><span class="chev" aria-hidden="true"></span><span class="gname">V500 / CV500 eccentric plug</span><span class="gmeta"><span class="n">3</span> modules · <span class="pill none">not mapped</span></span></button></th></tr>
+<tr class="r unmapped" data-band="b7" hidden><td class="num">—</td><td class="unm" colspan="2">Eccentric plug valves &amp; operation</td><td><span class="bloom b-none">module</span></td><td class="stmt muted">No competency list yet — the map reaches chapter 3 only.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r unmapped" data-band="b7" hidden><td class="num">—</td><td class="unm" colspan="2">Disassembly</td><td><span class="bloom b-none">module</span></td><td class="stmt muted">No competency list yet — the map reaches chapter 3 only.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r unmapped" data-band="b7" hidden><td class="num">—</td><td class="unm" colspan="2">Assembly, mounting &amp; travel</td><td><span class="bloom b-none">module</span></td><td class="stmt muted">No competency list yet — the map reaches chapter 3 only.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="group closed" data-band="b8"><th colspan="6"><button class="bandbtn" aria-expanded="false" data-band="b8"><span class="chev" aria-hidden="true"></span><span class="gname">Rotary valve packing</span><span class="gmeta"><span class="n">2</span> modules · <span class="pill none">not mapped</span> · <span class="gnote">no model of its own — performed on the rotary bodies</span></span></button></th></tr>
+<tr class="r unmapped" data-band="b8" hidden><td class="num">—</td><td class="unm" colspan="2">Standard rotary packing</td><td><span class="bloom b-none">module</span></td><td class="stmt muted">No competency list yet — the map reaches chapter 3 only.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r unmapped" data-band="b8" hidden><td class="num">—</td><td class="unm" colspan="2">ENVIRO-SEAL rotary packing</td><td><span class="bloom b-none">module</span></td><td class="stmt muted">No competency list yet — the map reaches chapter 3 only.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="group closed" data-band="b9"><th colspan="6"><button class="bandbtn" aria-expanded="false" data-band="b9"><span class="chev" aria-hidden="true"></span><span class="gname">2052 rotary spring &amp; diaphragm</span><span class="gmeta"><span class="n">1</span> module · <span class="pill none">not mapped</span></span></button></th></tr>
+<tr class="r unmapped" data-band="b9" hidden><td class="num">—</td><td class="unm" colspan="2">Fisher 2052 spring &amp; diaphragm actuator</td><td><span class="bloom b-none">module</span></td><td class="stmt muted">No competency list yet — the map reaches chapter 3 only.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="group closed" data-band="b10"><th colspan="6"><button class="bandbtn" aria-expanded="false" data-band="b10"><span class="chev" aria-hidden="true"></span><span class="gname">1052 rotary spring &amp; diaphragm</span><span class="gmeta"><span class="n">1</span> module · <span class="pill none">not mapped</span></span></button></th></tr>
+<tr class="r unmapped" data-band="b10" hidden><td class="num">—</td><td class="unm" colspan="2">Fisher 1052 spring &amp; diaphragm actuator</td><td><span class="bloom b-none">module</span></td><td class="stmt muted">No competency list yet — the map reaches chapter 3 only.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="group closed" data-band="b11"><th colspan="6"><button class="bandbtn" aria-expanded="false" data-band="b11"><span class="chev" aria-hidden="true"></span><span class="gname">1061 rotary piston</span><span class="gmeta"><span class="n">1</span> module · <span class="pill none">not mapped</span></span></button></th></tr>
+<tr class="r unmapped" data-band="b11" hidden><td class="num">—</td><td class="unm" colspan="2">Fisher 1061 piston actuator</td><td><span class="bloom b-none">module</span></td><td class="stmt muted">No competency list yet — the map reaches chapter 3 only.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="group closed" data-band="b12"><th colspan="6"><button class="bandbtn" aria-expanded="false" data-band="b12"><span class="chev" aria-hidden="true"></span><span class="gname">Rotary actuators (all three)</span><span class="gmeta"><span class="n">1</span> module · <span class="pill none">not mapped</span></span></button></th></tr>
+<tr class="r unmapped" data-band="b12" hidden><td class="num">—</td><td class="unm" colspan="2">Mounting orientation &amp; fail state</td><td><span class="bloom b-none">module</span></td><td class="stmt muted">No competency list yet — the map reaches chapter 3 only.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="group closed" data-band="b13"><th colspan="6"><button class="bandbtn" aria-expanded="false" data-band="b13"><span class="chev" aria-hidden="true"></span><span class="gname">3582 / 3600 positioner</span><span class="gmeta"><span class="n">3</span> modules · <span class="pill none">not mapped</span></span></button></th></tr>
+<tr class="r unmapped" data-band="b13" hidden><td class="num">—</td><td class="unm" colspan="2">Control action &amp; friction</td><td><span class="bloom b-none">module</span></td><td class="stmt muted">No competency list yet — the map reaches chapter 3 only.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r unmapped" data-band="b13" hidden><td class="num">—</td><td class="unm" colspan="2">Positioner operation &amp; the summing beam</td><td><span class="bloom b-none">module</span></td><td class="stmt muted">No competency list yet — the map reaches chapter 3 only.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r unmapped" data-band="b13" hidden><td class="num">—</td><td class="unm" colspan="2">Zero, span &amp; saturation</td><td><span class="bloom b-none">module</span></td><td class="stmt muted">No competency list yet — the map reaches chapter 3 only.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="group closed" data-band="b14"><th colspan="6"><button class="bandbtn" aria-expanded="false" data-band="b14"><span class="chev" aria-hidden="true"></span><span class="gname">DVC6200</span><span class="gmeta"><span class="n">9</span> modules · <span class="pill none">not mapped</span></span></button></th></tr>
+<tr class="r unmapped" data-band="b14" hidden><td class="num">—</td><td class="unm" colspan="2">Principle of operation &amp; diagnostic tiering</td><td><span class="bloom b-none">module</span></td><td class="stmt muted">No competency list yet — the map reaches chapter 3 only.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r unmapped" data-band="b14" hidden><td class="num">—</td><td class="unm" colspan="2">DVC6200 components</td><td><span class="bloom b-none">module</span></td><td class="stmt muted">No competency list yet — the map reaches chapter 3 only.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r unmapped" data-band="b14" hidden><td class="num">—</td><td class="unm" colspan="2">Networking &amp; configurators</td><td><span class="bloom b-none">module</span></td><td class="stmt muted">No competency list yet — the map reaches chapter 3 only.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r unmapped" data-band="b14" hidden><td class="num">—</td><td class="unm" colspan="2">Mounting the DVC6200</td><td><span class="bloom b-none">module</span></td><td class="stmt muted">No competency list yet — the map reaches chapter 3 only.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r unmapped" data-band="b14" hidden><td class="num">—</td><td class="unm" colspan="2">Connecting with ValveLink Mobile</td><td><span class="bloom b-none">module</span></td><td class="stmt muted">No competency list yet — the map reaches chapter 3 only.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r unmapped" data-band="b14" hidden><td class="num">—</td><td class="unm" colspan="2">Instrument mode</td><td><span class="bloom b-none">module</span></td><td class="stmt muted">No competency list yet — the map reaches chapter 3 only.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r unmapped" data-band="b14" hidden><td class="num">—</td><td class="unm" colspan="2">Setup Wizard &amp; guided setup</td><td><span class="bloom b-none">module</span></td><td class="stmt muted">No competency list yet — the map reaches chapter 3 only.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r unmapped" data-band="b14" hidden><td class="num">—</td><td class="unm" colspan="2">Auto travel calibration</td><td><span class="bloom b-none">module</span></td><td class="stmt muted">No competency list yet — the map reaches chapter 3 only.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+<tr class="r unmapped" data-band="b14" hidden><td class="num">—</td><td class="unm" colspan="2">Manual travel &amp; relay calibration</td><td><span class="bloom b-none">module</span></td><td class="stmt muted">No competency list yet — the map reaches chapter 3 only.</td><td class="micro"><span class="pill none">not yet</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+
+<footer>
+  <p><b>Where the rate came from.</b> The shipped Fisher 657 Calibration and Setup
+  module is four micros covering eight of the twelve active competencies in its three
+  modules — two competencies per micro, measured rather than assumed. The distribution
+  is uneven, so treat it as an average over one small sample.</p>
+  <p><b>Sources.</b> Competencies from the 14101 curriculum registry; module breakdown
+  from the course build, checked 16 October 2026.</p>
+</footer>
+</main>
+
+<script>
+(function(){
+  function setBand(band,open){
+    var btn=document.querySelector('.bandbtn[data-band="'+band+'"]');
+    if(btn)btn.setAttribute('aria-expanded',open?'true':'false');
+    var head=document.querySelector('tr.group[data-band="'+band+'"]');
+    if(head)head.classList.toggle('closed',!open);
+    document.querySelectorAll('tr.r[data-band="'+band+'"]').forEach(function(r){
+      r.hidden=!open;
+    });
+  }
+  document.querySelectorAll('.bandbtn').forEach(function(b){
+    b.addEventListener('click',function(){
+      setBand(b.dataset.band,b.getAttribute('aria-expanded')!=='true');
+    });
+  });
+  function all(open){
+    document.querySelectorAll('.bandbtn').forEach(function(b){setBand(b.dataset.band,open);});
+  }
+  document.getElementById('xall').addEventListener('click',function(){all(true);});
+  document.getElementById('call').addEventListener('click',function(){all(false);});
+
+  var fs=document.getElementById('fs'),fsl=document.getElementById('fslabel'),
+      root=document.documentElement;
+  function native(){return document.fullscreenElement||document.webkitFullscreenElement;}
+  function paint(on){
+    fs.setAttribute('aria-pressed',on?'true':'false');
+    fsl.textContent=on?'Exit full screen':'Full screen';
+    document.body.classList.toggle('wide',on);
+  }
+  fs.addEventListener('click',function(){
+    if(native()){
+      (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+      return;
+    }
+    var req=root.requestFullscreen||root.webkitRequestFullscreen;
+    var done=false;
+    if(req){
+      try{
+        var r=req.call(root);
+        if(r&&r.then){r.then(function(){done=true;}).catch(function(){paint(!document.body.classList.contains('wide'));});return;}
+        done=true;
+      }catch(e){}
+    }
+    if(!done)paint(!document.body.classList.contains('wide'));
+  });
+  ['fullscreenchange','webkitfullscreenchange'].forEach(function(ev){
+    document.addEventListener(ev,function(){paint(!!native());});
+  });
+})();
+</script>

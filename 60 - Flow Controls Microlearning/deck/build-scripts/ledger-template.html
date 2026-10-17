@@ -1,0 +1,250 @@
+<title>FCV Model Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#eef2f6; --panel:#fff; --panel-2:#f6f9fb;
+  --border:#cdd7e1; --border-strong:#b9c7d6;
+  --ink:#1c2530; --sub:#44525f; --muted:#6a7784;
+  --accent:#2f6fb2; --accent-soft:#2f6fb214;
+  --alt:#c25016; --alt-soft:#c2501614;
+  --good:#2f9e6e; --good-soft:#2f9e6e18;
+  --shadow:0 1px 2px #1c25300f,0 8px 24px #1c25300a;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#12181f; --panel:#1a222c; --panel-2:#1e2733;
+    --border:#2c3846; --border-strong:#3a4a5c;
+    --ink:#e7edf3; --sub:#9fb0c0; --muted:#7e8ea0;
+    --accent:#5b9bdb; --accent-soft:#5b9bdb1f;
+    --alt:#ff8a4a; --alt-soft:#ff8a4a1f;
+    --good:#3ecb92; --good-soft:#3ecb9222;
+    --shadow:0 1px 2px #0008,0 10px 30px #0006;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12181f; --panel:#1a222c; --panel-2:#1e2733;
+  --border:#2c3846; --border-strong:#3a4a5c;
+  --ink:#e7edf3; --sub:#9fb0c0; --muted:#7e8ea0;
+  --accent:#5b9bdb; --accent-soft:#5b9bdb1f;
+  --alt:#ff8a4a; --alt-soft:#ff8a4a1f;
+  --good:#3ecb92; --good-soft:#3ecb9222;
+  --shadow:0 1px 2px #0008,0 10px 30px #0006;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px 72px}
+header.top{position:sticky;top:0;z-index:30;background:var(--bg);
+  border-bottom:1px solid var(--border);padding:11px 0}
+header.top .wrap{padding-bottom:0}
+.hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+h1{font-size:17px;font-weight:600;letter-spacing:-.015em;margin:0}
+.kicker{font-family:var(--mono);font-size:10px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--accent);font-weight:500}
+.sub{color:var(--muted);font-size:12.5px;margin:0;flex:1 1 auto;min-width:18ch}
+.fs{margin-left:auto;align-self:center;flex:none;font:inherit;font-size:11.5px;
+  font-family:var(--mono);color:var(--sub);background:var(--panel-2);
+  border:1px solid var(--border);border-radius:6px;padding:4px 10px;cursor:pointer;
+  display:flex;align-items:center;gap:6px}
+.fs:hover{color:var(--ink);border-color:var(--border-strong)}
+.fs:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fs svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2}
+body.wide .wrap{max-width:none}
+body.wide .stmt,body.wide td.note{max-width:none}
+main.wrap{padding-top:16px}
+.panel{background:var(--panel);border:1px solid var(--border);
+  border-radius:10px;box-shadow:var(--shadow);overflow:hidden}
+.strip{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+.stat{flex:1 1 150px;padding:14px 20px;border-right:1px solid var(--border)}
+.stat:last-child{border-right:none}
+.stat .v{font-family:var(--mono);font-size:24px;font-weight:600;
+  font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.1}
+.stat .l{font-size:11.5px;color:var(--muted);margin-top:3px}
+.stat .of{color:var(--muted);font-size:17px;font-weight:400;margin-left:2px}
+.stat.on .v{color:var(--accent)}
+.stat.gd .v{color:var(--good)}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:11px 20px;border-bottom:1px solid var(--border)}
+.bar h2{flex:1 1 auto}
+.ctl{font:inherit;font-size:11.5px;font-family:var(--mono);color:var(--sub);
+  background:var(--panel-2);border:1px solid var(--border);border-radius:6px;
+  padding:4px 10px;cursor:pointer}
+.ctl:hover{color:var(--ink);border-color:var(--border-strong)}
+.ctl:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+thead th{position:sticky;top:0;background:var(--panel-2);text-align:left;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);font-weight:500;padding:9px 14px;white-space:nowrap;
+  border-bottom:1px solid var(--border-strong);z-index:2}
+tbody td{padding:9px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tbody tr.r:hover td{background:var(--accent-soft)}
+tr.group th{position:sticky;top:31px;background:var(--panel-2);text-align:left;
+  padding:0;border-top:1px solid var(--border-strong);
+  border-bottom:1px solid var(--border-strong);z-index:1;
+  box-shadow:inset 3px 0 0 var(--accent)}
+tr.group.closed th{box-shadow:inset 3px 0 0 var(--border-strong)}
+.bandbtn{display:flex;align-items:center;gap:10px;width:100%;font:inherit;
+  font-size:12.5px;font-weight:600;color:var(--ink);background:none;border:0;
+  padding:9px 14px;cursor:pointer;text-align:left}
+.bandbtn:hover{background:var(--accent-soft)}
+.bandbtn:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.chev{width:0;height:0;flex:none;border-left:5px solid currentColor;
+  border-top:4px solid transparent;border-bottom:4px solid transparent;
+  color:var(--accent);transition:transform .12s ease;transform-origin:30% 50%}
+.bandbtn[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.gmeta{font-family:var(--mono);font-size:11px;color:var(--muted);font-weight:400;
+  font-variant-numeric:tabular-nums}
+.gmeta .n{color:var(--sub);font-weight:500}
+.gnote{font-family:var(--sans);font-style:italic}
+.num{font-variant-numeric:tabular-nums;color:var(--muted);text-align:right;white-space:nowrap}
+.mono{font-family:var(--mono)}
+td.id{color:var(--accent);font-size:12px;white-space:nowrap;font-weight:500}
+td.unm{color:var(--sub);font-weight:500}
+.modkey{display:block;font-size:11px;color:var(--muted)}
+.modname{display:block;font-size:12px;color:var(--sub);max-width:22ch}
+.stmt{max-width:60ch;color:var(--ink)}
+.stmt.muted{color:var(--muted);font-style:italic}
+.bloom{font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;padding:2px 7px;
+  border-radius:4px;background:var(--accent-soft);color:var(--sub);white-space:nowrap}
+.b-apply{background:var(--accent-soft);color:var(--accent)}
+.b-analyze,.b-evaluate{background:var(--alt-soft);color:var(--alt)}
+.b-none{background:transparent;color:var(--muted);border:1px dashed var(--border)}
+.pill{font-family:var(--mono);font-size:10.5px;padding:2px 8px;border-radius:999px;
+  white-space:nowrap;display:inline-block}
+.pill.built{background:var(--good-soft);color:var(--good)}
+.pill.cov{background:var(--accent-soft);color:var(--accent)}
+.pill.none{background:transparent;color:var(--muted);border:1px dashed var(--border-strong)}
+.pill.new{background:var(--alt-soft);color:var(--alt);margin-left:8px}
+td.micro{white-space:nowrap}
+tr.built td.model,tr.built td.seq{font-weight:600}
+td.seq{color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums;
+  text-align:right;width:46px}
+tr.new td.seq{color:var(--alt)}
+td.model{font-weight:500;min-width:21ch}
+td.note{color:var(--sub);max-width:52ch}
+td.note b{color:var(--good);font-weight:600}
+td.code{color:var(--accent);font-weight:500}
+td.zero{color:var(--good);font-weight:600}
+h2{font-size:13.5px;font-weight:600;margin:0;letter-spacing:-.005em}
+p.note{margin:4px 20px 12px;color:var(--muted);font-size:12.5px;max-width:76ch}
+.bar+p.note{margin-top:12px}
+footer{color:var(--muted);font-size:12px;padding:20px 2px 0;max-width:80ch}
+footer b{color:var(--sub);font-weight:500}
+[hidden]{display:none !important}
+@media (prefers-reduced-motion:reduce){.chev{transition:none}}
+@media (max-width:720px){.wrap{padding:0 12px 48px}.stmt,.modname{max-width:none}
+  .sub{display:none}}
+</style>
+
+<header class="top"><div class="wrap">
+  <div class="hd">
+    <span class="kicker">FCV Educational Services</span>
+    <h1>Model Ledger</h1>
+    <p class="sub">Every module in 1400, by the model it is performed on.</p>
+    <button class="fs" id="fs" type="button" aria-pressed="false">
+      <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 5V1h4M13 9v4H9M13 5V1H9M1 9v4h4"/></svg>
+      <span id="fslabel">Full screen</span>
+    </button>
+  </div>
+</div></header>
+
+<main class="wrap">
+
+<section class="panel" id="p1">
+  <div class="strip">
+    <div class="stat gd"><div class="v">4</div><div class="l">micros built</div></div>
+    <div class="stat on"><div class="v">~75</div><div class="l">micros in the course · estimate</div></div>
+    <div class="stat"><div class="v">__NMODELS__</div><div class="l">models they sit on</div></div>
+    <div class="stat"><div class="v">__NMODULES__</div><div class="l">teaching modules</div></div>
+    <div class="stat"><div class="v">__NCOMPS__<span class="of">/ ~__NEST__</span></div><div class="l">competencies mapped of estimated total</div></div>
+  </div>
+  <div class="bar">
+    <h2>Every module in 1400, by the model it is performed on</h2>
+    <button class="ctl" id="xall">Expand all</button>
+    <button class="ctl" id="call">Collapse all</button>
+  </div>
+  <p class="note"><b>~__NEST__ competencies</b> is 46 modules at __RATE__ each — the rate
+  across the eleven fully mapped modules, which carry 37 between them. The four
+  named-only competencies under ch3-m6 and ch4 are excluded from that rate rather than
+  diluting it. <b>~75 micros</b> is the same 46 modules at the rate measured from the one
+  built module — <b>Fisher 657 Calibration and Setup</b>, four micros covering eight
+  competencies, so two competencies per micro. Four exist today. The competency map
+  itself reaches chapter 3; the rotary and positioner models are listed with their
+  modules and no competencies because none have been written yet, not because the
+  course is thinner there.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>#</th><th>Competency</th><th>Module</th><th>Bloom</th>
+      <th>Statement</th><th>Micro</th></tr></thead>
+    <tbody>
+__ROWS__
+    </tbody>
+  </table></div>
+</section>
+
+
+<footer>
+  <p><b>Where the rate came from.</b> The shipped Fisher 657 Calibration and Setup
+  module is four micros covering eight of the twelve active competencies in its three
+  modules — two competencies per micro, measured rather than assumed. The distribution
+  is uneven, so treat it as an average over one small sample.</p>
+  <p><b>Sources.</b> Competencies from the 14101 curriculum registry; module breakdown
+  from the course build, checked 16 October 2026.</p>
+</footer>
+</main>
+
+<script>
+(function(){
+  function setBand(band,open){
+    var btn=document.querySelector('.bandbtn[data-band="'+band+'"]');
+    if(btn)btn.setAttribute('aria-expanded',open?'true':'false');
+    var head=document.querySelector('tr.group[data-band="'+band+'"]');
+    if(head)head.classList.toggle('closed',!open);
+    document.querySelectorAll('tr.r[data-band="'+band+'"]').forEach(function(r){
+      r.hidden=!open;
+    });
+  }
+  document.querySelectorAll('.bandbtn').forEach(function(b){
+    b.addEventListener('click',function(){
+      setBand(b.dataset.band,b.getAttribute('aria-expanded')!=='true');
+    });
+  });
+  function all(open){
+    document.querySelectorAll('.bandbtn').forEach(function(b){setBand(b.dataset.band,open);});
+  }
+  document.getElementById('xall').addEventListener('click',function(){all(true);});
+  document.getElementById('call').addEventListener('click',function(){all(false);});
+
+  var fs=document.getElementById('fs'),fsl=document.getElementById('fslabel'),
+      root=document.documentElement;
+  function native(){return document.fullscreenElement||document.webkitFullscreenElement;}
+  function paint(on){
+    fs.setAttribute('aria-pressed',on?'true':'false');
+    fsl.textContent=on?'Exit full screen':'Full screen';
+    document.body.classList.toggle('wide',on);
+  }
+  fs.addEventListener('click',function(){
+    if(native()){
+      (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+      return;
+    }
+    var req=root.requestFullscreen||root.webkitRequestFullscreen;
+    var done=false;
+    if(req){
+      try{
+        var r=req.call(root);
+        if(r&&r.then){r.then(function(){done=true;}).catch(function(){paint(!document.body.classList.contains('wide'));});return;}
+        done=true;
+      }catch(e){}
+    }
+    if(!done)paint(!document.body.classList.contains('wide'));
+  });
+  ['fullscreenchange','webkitfullscreenchange'].forEach(function(ev){
+    document.addEventListener(ev,function(){paint(!!native());});
+  });
+})();
+</script>

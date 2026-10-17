@@ -63,6 +63,7 @@ chrome  >  scenario  >  flow-field  >  dynamics  >  schem-view | phys-view
 | `45 - Process Core` | The shared process model — netlist, schematic view, later dynamics. Consumers vendor a copy + lock. **Not part of the game** |
 | `50 - Lunar Process Engineer` | The process-simulation game |
 | `55 - Interactive Models` | Exact-geometry equipment models people operate. First: the Fisher 657 Working Model. Moved out of the Source Library 2026-10-12 — a library holds documents, and these are products with their own pipelines |
+| `60 - Flow Controls Microlearning` | The microlearning programme and the **asset library** it exists to build. Models, the Model Ledger and its generator, Tom's deck work, and the Automation Lab. Moved out of `00 - Project` 2026-10-17 |
 | `99 - Attachments` | PDFs, images, exports |
 | `docs` | What GitHub Pages serves, from **`main`** - so it lags any work branch |
 | `narration` | The Chatterbox TTS pipeline: script to voiced audio plus per-line timing. Has its own venv |
@@ -135,13 +136,18 @@ These exist because each one has already gone wrong.
 | Process Core | `cd "45 - Process Core" && node test.js`; `node vendor.js "../50 - Lunar Process Engineer"` after a change |
 | A course | `40 - Engine/build-course.ps1`, then `40 - Engine/verify.ps1` |
 | Standards Register | `node "20 - Source Library/Standards/check-standards.js"` — add `--list` for the inventory, `--write` to refresh `used-by` |
-| Home (Layer 1) | `cd "05 - Home" && node serve.js` |
+| Home (Layer 1) | `Workbench.cmd` at the vault root — opens Home over `file://`, no server |
 | Source PDFs | Poppler at `C:\Users\E1552882\poppler\poppler-26.02.0\Library\bin\` |
 | Narration | `narration/.venv\Scripts\python generate_narration.py` |
 
-`file://` will not load the LPE build — serve `dist/` over HTTP.
-`50 - Lunar Process Engineer/extras/desktop/play.js` does that and opens a
-browser; there is a desktop shortcut for it.
+`file://` loads everything Home links to, the LPE build included — its
+`dist/` pages and the `lab/` pages are self-contained single files, and the
+courses read `course-data.js`. Rechecked 2026-10-16; the older claim that
+the LPE build needs HTTP was stale. `05 - Home/serve.js` is the fallback
+for the one thing `file://` does block — `fetch`/XHR and ES modules — and
+its header says how to recognise that.
+`50 - Lunar Process Engineer/extras/desktop/play.js` still serves `dist/`
+over HTTP and opens a browser; there is a desktop shortcut for it.
 
 ---
 

@@ -27,22 +27,32 @@ import json as _json
 # by the browser's native audio engine the same way regardless of how the
 # bytes arrived, with no server-side content-type negotiation involved.
 import base64 as _base64
+import os as _os
+# The narration files sit beside the model, one level up from pipeline/.
+# Derived from this file rather than written absolute: the Interactive
+# Models folder moved from "20 - Source Library" to "55 - Interactive
+# Models" on 2026-10-12 and these four paths did not move with it, which
+# left the build unable to run at all. A path relative to __file__ cannot
+# go stale the same way.
+_MODEL_DIR = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+_narr = lambda name: _os.path.join(_MODEL_DIR, name)
+
 po_v2_audio_b64 = _base64.b64encode(open(
-    "C:/Users/E1552882/Documents-Local/Projects/EmersonWorkbench/20 - Source Library/Interactive Models/Fisher 657 Working Model/po-v2-narration.m4a",
+    _narr("po-v2-narration.m4a"),
     "rb").read()).decode("ascii")
 # Set the Spring Adjuster narration audio (2026-10-04): same inlining
 # reasoning as PO v2's above.
 spring_adj_audio_b64 = _base64.b64encode(open(
-    "C:/Users/E1552882/Documents-Local/Projects/EmersonWorkbench/20 - Source Library/Interactive Models/Fisher 657 Working Model/spring-adjuster-narration.m4a",
+    _narr("spring-adjuster-narration.m4a"),
     "rb").read()).decode("ascii")
 # Verifying Bench Set to Rated Travel narration audio: same inlining
 # reasoning as PO v2's above.
 verify_bench_set_audio_b64 = _base64.b64encode(open(
-    "C:/Users/E1552882/Documents-Local/Projects/EmersonWorkbench/20 - Source Library/Interactive Models/Fisher 657 Working Model/verify-bench-set-narration.m4a",
+    _narr("verify-bench-set-narration.m4a"),
     "rb").read()).decode("ascii")
 # Set Travel narration audio: same inlining reasoning as PO v2's above.
 set_travel_audio_b64 = _base64.b64encode(open(
-    "C:/Users/E1552882/Documents-Local/Projects/EmersonWorkbench/20 - Source Library/Interactive Models/Fisher 657 Working Model/set-travel-narration.m4a",
+    _narr("set-travel-narration.m4a"),
     "rb").read()).decode("ascii")
 
 html = """<meta charset="utf-8">

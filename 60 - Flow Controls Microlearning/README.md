@@ -1,0 +1,169 @@
+---
+title: Flow Controls Microlearning
+type: project
+tags:
+  - microlearning
+  - fcv
+  - asset-library
+updated: 2026-10-17
+---
+
+# Flow Controls Microlearning
+
+**The goal is a reusable asset library. Micro-learning is the medium, and
+the name with momentum and buy-in.**
+
+Every model built — the Fisher 657 first — is not a one-off asset for one
+course. It is a component in a growing inventory, and the inventory is what
+unlocks everything after it: instructor-led content, web course content,
+standalone micros, hardware simulation, and eventually content an agent can
+assemble rather than a person hand-build. Revise the asset once and the
+change propagates everywhere it is used.
+
+That is why the work compounds instead of being spent once, and it is why
+1400 is the starting point: it already covers nearly all the core actuators
+and valve bodies the rest of the curriculum relies on, so models built there
+have the broadest downstream reuse.
+
+> The thesis in full is in the **Microlearning Scope Question — Tom
+> Meeting** doc (2026-10-16),
+> https://claude.ai/code/artifact/3bb2effc-6045-4f4e-aaa9-aa6fe829506a
+
+---
+
+## What this space is for
+
+Three audiences, which want different things:
+
+| Audience | Needs |
+|---|---|
+| **Franz** | A working surface. Organised, with the Automation Lab in it |
+| **Tom and Steve** | Clear project updates |
+| **Tom's leadership** | A standalone asset Tom can forward without us in the room |
+
+The first is local and private. The other two publish. **One page will not
+serve all three** — the lab holds absolute paths, process control and
+work in progress that should not be published at all.
+
+## What is here
+
+| | |
+|---|---|
+| `library/` | The asset library — the 19-step [[Model build sequence — FCV curriculum\|build sequence]], what each model unlocks, and the 1400 competency map |
+| `deck/` | Tom Dillavou's FY planning deck work: the 22-slide proposal, the **Model Ledger** and its generator |
+| `notes/` | Working notes against his deck — per-slide, lean/paste-ready, model inventory, proposed details by class |
+| `lab/` | **The Automation Lab.** Research into automating model and micro production. Starts with [[BASELINE — 657 model pipeline]] |
+
+Moved here from `00 - Project` on 2026-10-17. Nothing in this project had
+ever been committed to git — the deck, the Ledger, the build scripts and
+every note were untracked. Formalising a location was the precondition for
+committing any of it.
+
+## The scope, and why it is asymmetric
+
+Two numbers were in play and they are two different plans, not two
+estimates of one: the deck's own text calls for the top five courses at 30
+micros for FY27; Tom's added slides list 10 per course across 14 courses,
+totalling 140.
+
+The answer is neither, and it is a methodology rather than a number:
+**comprehensive on 1400**, because that is the course that *builds* the
+shared library, and **targeted/reinforcement-focused on the other four**,
+because they *apply* it. Two axes make the selection defensible —
+reinforcement hours (how much existing instructor-led content a micro set
+reinforces, never replaces) and the component-coverage inventory.
+
+Once the library exists, 140 stops being a stretch number and becomes
+reachable: not 140 hand-built pieces, but 140 assembled from a library
+already there.
+
+## Status
+
+| | |
+|---|---|
+| Models built | **1 of 19** — Fisher 657, four micros |
+| Micros built | 4 of ~75 estimated for 1400 |
+| Competencies mapped | **41 of ~155** — eight models unmapped, largest is DVC6200 at 9 modules |
+| Pipeline | **Runs end to end again** as of 2026-10-17 — two path defects fixed and step 7 reconstructed. Rebuilds the 657 byte-identical |
+
+## The Automation Lab
+
+First, because the production process is heavy and the heaviest parts are
+human. The baseline says it plainly: **the entire automated portion of the
+model pipeline runs in about eleven seconds.** Every hour this costs is a
+human hour, so automating the scripts is worth nothing and automating the
+gates is worth everything.
+
+Its standing questions:
+
+1. **Can the painting step go away?** The IOM's own parts key is already
+   structured — `1 Upper Diaphragm Casing`, `4 Diaphragm Plate`,
+   `6 Actuator Spring` — and Figure 6 carries those numerals as callouts
+   with leader lines. OCR the numerals, follow the leader, and you have a
+   seed point plus an authoritative name per part, from the document
+   itself. Painting becomes correcting a proposed segmentation.
+2. ~~**`fair3` must be reconstructed.**~~ **Done 2026-10-17** — all three
+   stages run again and both binding audits pass clean against the painted
+   masks, so **model #2 now has a step 7**. It is *not* bit-exact against
+   the 657's committed geometry, which stays authoritative. See
+   [[fair3 — reconstructed]].
+3. **The micro chain, not just the model chain.** Model build amortises;
+   micro development never does. Script, narration, timing, choreography
+   and publish are a separate pipeline with its own venv, and for 140
+   micros that is where the leverage is.
+4. **Transferability.** The production approach currently runs through one
+   person. That is named as a risk in the pitch; the lab is the answer to
+   it.
+
+Planned, not yet built: a local lab page with an embedded Claude session
+scoped to this folder, so the work happens in the project space rather than
+in a general terminal. It has to be **local** — a published artifact is
+sandboxed and cannot reach a local process. The pattern already exists in
+LoopBench's faceplate.
+
+## Rebuilding
+
+Both artefacts are generated. Scripts in `deck/build-scripts/`.
+
+```
+python deck/build-scripts/gen_artifact.py     -> build-scripts/model-ledger.html
+python deck/build-scripts/build_deck2.py      -> needs Tom's deck as source.pptx
+```
+
+The Ledger reads the competency registry at
+`10 - Courses/14101 Valve Trim and Body Maintenance/Curriculum — 14101.md`
+and module structure from that course's `course.json`, so **completing the
+missing competency information means extending the curriculum file and
+regenerating** — never editing the artifact by hand.
+
+Verified 2026-10-17 after the move: regenerates byte-identical, 15 bands /
+46 modules / 41 competencies / 87 rows.
+
+> **Note an undocumented step.** `gen_artifact.py` writes
+> `build-scripts/model-ledger.html`; the kept copy is `deck/model-ledger.html`.
+> The promotion between them is manual and is not written down anywhere
+> else. The 657 build has the same shape — it writes `657-refined.html`
+> while the shipped file is `657-working-model.html`.
+
+## Published
+
+| | |
+|---|---|
+| Model Ledger | https://claude.ai/code/artifact/76ce85a1-7c07-4319-b4d9-a1e80038aa2d |
+| Fisher 657 Calibration and Setup | https://claude.ai/code/artifact/f7448bd3-3953-49a2-8231-42948b689037 |
+
+**The 657 artifact is shared and sits in Tom's documents. Do not republish
+it without Franz saying so.**
+
+There is also an older `Fisher 657 Working Model` artifact (`5e5b3fea`,
+2026-09-27) that is superseded and will confuse anyone who finds it.
+Retiring it is an open item.
+
+## Open items
+
+- **1400 vs 14101.** The course share and Tom's deck say 1400; this vault
+  says 14101. Deck-facing work uses 1400 until decided.
+- **Nothing is committed yet.** First commit of this folder is pending.
+- The strategy lives in Claude Docs and the execution lives in the vault,
+  and nothing points between them. The links above are the start of
+  closing that.

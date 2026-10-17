@@ -8,7 +8,16 @@ if within a few px of one; leaders/centerlines in open white stay excluded.
 import cv2
 import numpy as np
 
-PAINTED = r"C:\Users\E1552882\Documents-Local\s0_crop_painted.png"
+import os as _os
+# THE PAINTED MASKS ARE THE EXPENSIVE INPUT AND THEY LIVE IN THE VAULT.
+# This read a loose copy at C:/Users/E1552882/Documents-Local/ -- outside
+# the repository, unversioned, and one tidy-up away from taking the
+# irreplaceable artefact with it. The README already calls
+# ground-truth/s0_crop_painted.png the immutable ground truth; the two
+# were verified byte-identical (md5 3da9b795...) on 2026-10-17 before
+# this was repointed. Derived from __file__ so it survives a folder move.
+_HERE = _os.path.dirname(_os.path.abspath(__file__))
+PAINTED = _os.path.join(_HERE, "..", "ground-truth", "s0_crop_painted.png")
 PALETTE = {
     "upper-diaphragm-casing": (224, 24, 24),
     "diaphragm":              (248, 224, 0),
