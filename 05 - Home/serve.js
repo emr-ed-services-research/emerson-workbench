@@ -1,11 +1,22 @@
 /* Serves the vault root so Workbench Home and everything it links to can
-   be opened in a browser. Run it with `Workbench.cmd` at the vault root.
+   be opened in a browser. This is the FALLBACK way in, not the normal one:
+   `Workbench.cmd` opens Home over `file://` and needs no server at all.
 
-   WHY A SERVER AT ALL. `file://` does not load several of these pages --
-   LPE and some lab pages fetch their own assets, and a browser refuses
-   that from the filesystem. One server at the vault ROOT, rather than one
-   per project, so every link on Home is a plain relative path and nothing
-   has to know a port number.
+   WHEN YOU ACTUALLY NEED THIS. Not for any page Home links to today --
+   rechecked 2026-10-16. The LPE `dist/` pages and the eight `lab/` pages are
+   self-contained single files (every Process Core layer is inlined as a
+   <script data-layer=...> block), and the courses get their content from
+   `course-data.js` setting `window.EW_COURSE`, with `fetch("course.json")`
+   only as a fallback. Classic <script src>, <link> and <img> on relative
+   paths are NOT CORS-restricted on `file://`, so those pages are fine.
+
+   What `file://` does block is fetch/XHR and ES modules. Add either to a
+   page reachable from Home and that page needs this server. The symptom is
+   a blank or data-less page with an opaque-origin or CORS error in the
+   console -- not an obvious one, which is why this paragraph exists.
+
+   One server at the vault ROOT, rather than one per project, so every link
+   on Home is a plain relative path and nothing has to know a port number.
 
    Static files only. No build step, no watching, no API. If this file ever
    needs to do more than read bytes off the disk, the thing being built is
