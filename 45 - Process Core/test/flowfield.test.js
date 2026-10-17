@@ -261,13 +261,108 @@ console.log('');
       !f.shut && f.residual < 1e-6,
       'residual ' + f.residual.toExponential(2) + ' after ' + f.sweeps);
     /* The line velocity has an independent answer -- Q over the
-       measured bore -- and the solve must land on it. */
+       measured bore -- and the solve must land on it.
+
+       ACROSS THE BORE, NOT DOWN THE MIDDLE. Q over an area is a MEAN,
+       and speedAt(x, 0) is one sample on the centreline; the two are
+       different quantities and comparing them was only ever passing on
+       a small margin. Measured on this valve the centreline sits 6.2%
+       above Q/A at every travel while the mean sits at 1.9%, so the
+       gap was the profile, not the solve. Averaged across the bore the
+       check compares like with like, and it got STRICTER: the old form
+       tolerated a 5% profile effect it was not looking at. */
     const want = (Q / (Math.PI * Math.pow(10.02 / 2, 2))) / 12;
-    const got = f.speedAt(-14, 0);
-    check('and the velocity in the line is Q over the bore',
-      Math.abs(got - want) / Math.max(want, 1e-9) < 0.05,
-      got.toFixed(3) + ' ft/s against ' + want.toFixed(3));
+    let acc = 0, n = 0;
+    for (let y = -4.6; y <= 4.6; y += 0.2) {
+      const v = f.speedAt(-14, y);
+      if (v > 0) { acc += v; n++; }
+    }
+    const got = n ? acc / n : 0;
+    check('and the mean velocity in the line is Q over the bore',
+      n > 20 && Math.abs(got - want) / Math.max(want, 1e-9) < 0.03,
+      got.toFixed(3) + ' ft/s against ' + want.toFixed(3) +
+      ' over ' + n + ' samples');
   }
+
+  /* CONTINUITY AT MORE THAN ONE GRID PITCH, AND IN BOTH DIRECTIONS.
+
+     Everything above runs at a single cell size (0.34) on a single
+     flow direction (down), and that is how a real defect lived here
+     unseen: the OUTLET found no cell to carry its boundary condition
+     at certain pitches, the volume balance was guarded by
+     `fin > 0 && fout > 0` and so was simply skipped, and the solve
+     relaxed to a least-squares near-miss that looked converged at a
+     residual of 1e-8 while carrying half the flow away down the
+     valve. Flow-up only, because the traced cavity overhangs its
+     opening by 0.041 in and which end overhangs flips with direction.
+
+     Measured on this valve at 50% travel, worst departure across the
+     same seven stations, BEFORE the fix and AFTER:
+
+         cell    down        up (before)   up (after)
+         0.220   1.8%        94.3%         3.5%
+         0.180   3.3%        94.1%         1.6%
+         0.140   1.3%        93.6%         2.4%
+         0.115   1.1%        93.5%         0.7%
+         0.200   4.1%         2.8%         2.8%   (was already right)
+
+     Two bars, and the second is the sharp one:
+
+     ABSOLUTE -- every pitch in both directions obeys the same 8% the
+     single-pitch check above uses. The 5.7% floor at the coarsest
+     pitch is a real discretisation error, present in BOTH directions
+     before and after, and is not this check's business.
+
+     SYMMETRY -- the two directions must depart from continuity by
+     about the SAME amount. The same casting flowed the other way is
+     the same conservation problem; a direction-specific answer means
+     a direction-specific bug, which is the third one found in this
+     seam. Before the fix these read 1.8% against 94.3%. That is what
+     a one-pitch, one-direction check cannot see. */
+  {
+    const XS = [-13, -9, -2, 0, 3, 7, 13];
+    const worstAt = (flow, cell) => {
+      const g = valve(flow);
+      const gpm = 3735 * (g.openAreaAt(50) / g.openAreaAt(100));
+      const Q = gpm * GPM_CFS * 1728;
+      const w = g.wettedAt(50, { minGap: cell * 1.8 });
+      const f = LPE.flowfield.solveField2D({
+        rings: w.rings, throatRings: w.throatRings,
+        stillRings: w.stillRings, openings: w.openings,
+        stations: g.flowPathAt(50).stations, gpm: gpm, cellIn: cell });
+      let worst = 0;
+      for (const x of XS)
+        worst = Math.max(worst, Math.abs(f.fluxThroughX(x) / Q - 1));
+      return worst;
+    };
+    for (const cell of [0.22, 0.18, 0.14, 0.115, 0.20]) {
+      const d = worstAt('down', cell), u = worstAt('up', cell);
+      check('continuity holds at a ' + cell.toFixed(3) + ' in grid, both ways',
+        d < 0.08 && u < 0.08,
+        'down ' + (100 * d).toFixed(1) + '%, up ' + (100 * u).toFixed(1) + '%');
+      check('and the two directions agree at ' + cell.toFixed(3) + ' in',
+        Math.abs(d - u) < 0.025,
+        'down ' + (100 * d).toFixed(1) + '% against up ' +
+        (100 * u).toFixed(1) + '% -- a direction-specific departure is a ' +
+        'direction-specific bug');
+    }
+  }
+
+  /* AN OPENING THAT FINDS NO CAVITY IS REFUSED, NOT SOLVED PAST.
+
+     The guard that now stands where the silent skip was. Put the
+     openings somewhere the rings are not and the solve must say so;
+     imposing flow in with none out has no solution, and relaxing it
+     anyway is exactly what produced the near-miss above. */
+  refuses('an opening that touches no cavity is refused',
+    () => {
+      const g = valve('down');
+      const w = g.wettedAt(50, { minGap: 0.612 });
+      const far = w.openings.map(op => Object.assign({}, op, { x: op.x + 500 }));
+      LPE.flowfield.solveField2D({ rings: w.rings, throatRings: w.throatRings,
+        stillRings: w.stillRings, openings: far,
+        stations: g.flowPathAt(50).stations, gpm: 1000, cellIn: 0.34 });
+    }, 'openings do not touch');
 
   /* STILL IS NOT EMPTY. The drillings and the cavity over the plug
      hold fluid and carry nothing, and the field has to be able to
@@ -307,8 +402,21 @@ console.log('');
       f.speedAt(drill[0], drill[1]) === 0,
       drill ? 'at ' + drill[0].toFixed(2) + ', ' + drill[1].toFixed(2)
             : 'no drilling found among the still spaces');
+    /* SAMPLED BESIDE THE STEM, NOT ON IT. This asked at x = 0, which is
+       the stem's own centreline -- solid steel from the plug head to the
+       packing. It passed because the cavity over the head was drawn as a
+       plain box that flooded the stem along with 0.58 in of cage wall
+       either side; the point was reading water that was not there. With
+       the cavity cut to the bore it really has, x = 0 is correctly metal,
+       and the question has to be asked where the water is: between the
+       stem and the nearest drilling. */
     check('and so does the cavity over the plug head',
-      f.inside(0, 8.7) && f.isStill(0, 8.7) && f.speedAt(0, 8.7) === 0);
+      f.inside(1.2, 8.7) && f.isStill(1.2, 8.7) &&
+      f.speedAt(1.2, 8.7) === 0);
+    check('and the stem itself is metal, which is why the point moved',
+      !f.inside(0, 8.7),
+      'x=0 at that height is the stem, and a cavity that includes it is ' +
+      'a cavity drawn through a shaft');
     /* SAMPLED IN THE CASTING, not up the bonnet bore. The point used
        to be (0, 20), which was solid while the bonnet bore was drawn
        as metal. It is not any more, and should not be: the check two

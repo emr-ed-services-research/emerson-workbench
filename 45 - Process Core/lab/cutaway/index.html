@@ -9843,11 +9843,102 @@
        Clipped to the face rather than left to make the valve longer
        than its own published face-to-face. */
     const toFace = ([x, y]) => [Math.max(-half, Math.min(half, x)), y];
-    const bodyRings = ED_BODY.map(r => bored(r.map(place)).map(toFace));
+
+    /* ---- THE BODY IS BORED TO THE LINE IT SITS IN --------------------
+
+       This was named here as the fuller fix and left undone: the body
+       came from the trace scaled by face-to-face alone, so the same
+       casting drew the same opening whether it was told the line was
+       4.026 in or 7.981. On an EWT in an NPS 10 line that opening came
+       out 9.27 in against a sourced 10.02, and off the axis by 0.225 --
+       so the pipe met the body 0.75 in too tall and a fifth of an inch
+       out of line, at BOTH flanges.
+
+       It is the same decision bored() already makes for the trim, and
+       for the same reason: between a traced proportion and a sourced
+       dimension, the sourced one wins. The opening a flanged body
+       presents at its end connection IS the line bore -- ASME B36.10M
+       gives 10.02 for NPS 10 Sch 40 -- while 9.27 is a fraction of a
+       figure's own face-to-face and has no document behind it.
+
+       WHAT MOVES AND WHAT DOES NOT. Only the passage wall, and only
+       near the face. The displacement is largest at the wall and dies
+       out inside the metal well before the flange, so the casting's
+       outside -- its silhouette, its flange diameter -- is exactly as
+       traced. It fades to nothing a quarter of a bore inward, before
+       the chamber starts opening out toward the cage. Boring a body
+       takes metal off the inside; it does not make the flange bigger,
+       and neither does this. */
+    const faceEdges = (ring, xf) => {
+      let lo = Infinity, hi = -Infinity;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const p1 = ring[i], p2 = ring[j];
+        if ((p1[0] > xf) !== (p2[0] > xf)) {
+          const y = p1[1] + (p2[1] - p1[1]) * (xf - p1[0]) / (p2[0] - p1[0]);
+          if (y < lo) lo = y;
+          if (y > hi) hi = y;
+        }
+      }
+      return isFinite(lo) ? [lo, hi] : null;
+    };
+    const rawChamberL = bored(ED_CHAMBER_L.map(place)).map(toFace);
+    const rawChamberR = bored(ED_CHAMBER_R.map(place)).map(toFace);
+    const toLine = (function () {
+      if (!(b > 0)) return (q) => q;
+      const BLEND = b * 0.25;        /* how far in the bore runs */
+      const DECAY = b * 0.20;        /* how far into the metal it dies */
+      /* WHICH CHAMBER MEETS WHICH FACE IS NOT ASSUMED. place() mirrors x
+         for a flow-up valve, so the chamber traced as "left" is on the
+         right of a flow-up build -- pairing them by name made the two
+         directions different castings, which they are not. Asked of the
+         geometry instead: whatever crosses this face is what meets it. */
+      const side = (xf) => {
+        const probe = xf + (xf < 0 ? 1 : -1) * 0.01 * F;
+        let lo = Infinity, hi = -Infinity;
+        for (const ring of [rawChamberL, rawChamberR]) {
+          const e = faceEdges(ring, probe);
+          if (!e) continue;
+          if (e[0] < lo) lo = e[0];
+          if (e[1] > hi) hi = e[1];
+        }
+        if (!isFinite(lo)) return null;
+        return { xf: xf, lo: lo, hi: hi,
+                 dLo: -b / 2 - lo, dHi: b / 2 - hi };
+      };
+      const A = side(inX), B = side(outX);
+      if (!A && !B) return (q) => q;
+      return ([x, y]) => {
+        const f = (B === null ||
+                   (A !== null && Math.abs(x - inX) <= Math.abs(x - outX)))
+          ? A : B;
+        if (!f) return [x, y];
+        const dx = Math.abs(x - f.xf);
+        if (dx >= BLEND) return [x, y];
+        /* HELD AT FULL FOR A SHORT RUN IN FROM THE FACE, then faded.
+           A bore is a bore for the length of the end connection before
+           it opens out -- and without the plateau the opening is only
+           97% corrected a quarter inch inside, which is where it gets
+           measured and reported from. Smoothstep after it, so the
+           metal has no crease where the two meet. */
+        const PLATEAU = 0.25;
+        const t = 1 - dx / BLEND;
+        const w = t >= 1 - PLATEAU ? 1
+          : (function (u) { return u * u * (3 - 2 * u); })(t / (1 - PLATEAU));
+        let d;
+        if (y <= f.lo) d = f.dLo * Math.max(0, 1 - (f.lo - y) / DECAY);
+        else if (y >= f.hi) d = f.dHi * Math.max(0, 1 - (y - f.hi) / DECAY);
+        else d = f.dLo + (f.dHi - f.dLo) * (y - f.lo) / ((f.hi - f.lo) || 1);
+        return [x, y + w * d];
+      };
+    })();
+
+    const bodyRings = ED_BODY.map(r =>
+      bored(r.map(place)).map(toFace).map(toLine));
     const body = bodyRings[0];
-    const bonnetRings = ED_BONNET.map(r => bored(r.map(place)).map(toFace));
+    const bonnetRings = ED_BONNET.map(r =>
+      bored(r.map(place)).map(toFace).map(toLine));
     /* TAKEN AS PAINTED, for the same reason as the seat. */
-    const gasket = ED_GASKET.map(r => r.map(placeTrim).map(toFace));
+    const gasket = ED_GASKET.map(r => r.map(placeTrim).map(toFace).map(toLine));
 
     /* THE SEAT RING'S UNDERSIDE was squared off in the refinement
        stage rather than here: the region beneath the ring is not
@@ -9874,8 +9965,8 @@
        a chamber reads 0.5% longer than the casting. Clipped to the face
        rather than left to make the valve longer than its own published
        face-to-face. */
-    const chamberL = bored(ED_CHAMBER_L.map(place)).map(toFace);
-    const chamberR = bored(ED_CHAMBER_R.map(place)).map(toFace);
+    const chamberL = rawChamberL.map(toLine);
+    const chamberR = rawChamberR.map(toLine);
 
     /* ---- WHAT THIS BODY ACTUALLY PRESENTS TO THE LINE ----------------
 
@@ -9913,9 +10004,24 @@
       }
       return isFinite(lo) ? +(hi - lo).toFixed(4) : null;
     };
-    const drawnFaceIn = faceSpanAt(chamberL, inX + 0.01 * F);
-    const drawnFaceOut = faceSpanAt(chamberR, outX - 0.01 * F);
-    const silhouette = EWT_SILHOUETTE.map(place).map(toFace);
+    /* WHICH CHAMBER MEETS WHICH FACE IS ASKED, NOT ASSUMED -- the same
+       correction the bore itself needed. place() mirrors x for flow-up,
+       so the chamber traced as "left" is on the RIGHT of a flow-up
+       build; probing it at the inlet face found no crossing at all and
+       the valve reported both faces as null, which read as "no opinion"
+       when the truth was "asked the wrong chamber". */
+    const spanAtFace = (xf) => {
+      const probe = xf + (xf < 0 ? 1 : -1) * 0.01 * F;
+      let best = null;
+      for (const ring of [chamberL, chamberR]) {
+        const v = faceSpanAt(ring, probe);
+        if (v !== null && (best === null || v > best)) best = v;
+      }
+      return best;
+    };
+    const drawnFaceIn = spanAtFace(inX);
+    const drawnFaceOut = spanAtFace(outX);
+    const silhouette = EWT_SILHOUETTE.map(place).map(toFace).map(toLine);
     const inlet = flow === 'down' ? chamberL : chamberR;
     const outlet = flow === 'down' ? chamberR : chamberL;
     const inletClipped = inlet, outletClipped = outlet;
@@ -11218,9 +11324,182 @@
            So: the real top of the drawn plug, out to the real bore.
            The lifted drillings poke a little way into it, which is
            water into water and costs nothing. */
+        /* AND ITS WIDTH WAS THE WIDEST THE CAGE EVER OPENS, not the
+           bore at each height. cageInnerR is a MAXIMUM -- it is found by
+           scanning the cage for the widest horizontal that crosses both
+           walls, and it is documented as that. On this EWT the bore is
+           4.03 in over most of the plug's stroke and only opens to 4.61
+           at the very top, so a box of constant 4.61 half-width ran
+           0.58 in into the cage wall on each side for most of its
+           height. And nothing cut a hole for the stem, which rises
+           straight through the middle of it, or for the bonnet, whose
+           spigot comes down inside the cage top.
+
+           Measured on this valve before the fix: of 30.05 in2 of box,
+           2.74 in2 was cage wall, 2.49 in2 was plug and stem and 0.96
+           in2 was bonnet -- a fifth of it metal, drawn as water, in the
+           one region a reader is most likely to be looking at.
+
+           So it is cut as strips: at each height take the bore the cage
+           really has there, then take out whatever solid is standing in
+           it. Strips rather than one outline because the stem splits the
+           space in two and the bonnet puts a hole in the middle of it,
+           and a single ring cannot say that. */
         if (cageY1 > plugTop) {
-          const over = box(cageInner, plugTop, cageY1);
-          rings.push(over); stillRings.push(over); balanceRings.push(over);
+          const spansAt = (ring, y) => {
+            const xs = [];
+            for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+              const a = ring[i], b2 = ring[j];
+              if ((a[1] > y) !== (b2[1] > y))
+                xs.push(a[0] + (b2[0] - a[0]) * (y - a[1]) / (b2[1] - a[1]));
+            }
+            xs.sort((u, v) => u - v);
+            const out = [];
+            for (let i = 0; i + 1 < xs.length; i += 2)
+              out.push([xs[i], xs[i + 1]]);
+            return out;
+          };
+          const minus = (open, cut) => {
+            const out = [];
+            for (const sp of open) {
+              if (cut[1] <= sp[0] || cut[0] >= sp[1]) { out.push(sp); continue; }
+              if (cut[0] > sp[0]) out.push([sp[0], cut[0]]);
+              if (cut[1] < sp[1]) out.push([cut[1], sp[1]]);
+            }
+            return out;
+          };
+          const solidAt = (y) => {
+            /* The stem as DRAWN, not as a nominal diameter -- the two
+               differ by a few thousandths and the drawn one is what the
+               reader is looking at. */
+            let cuts = pg.stem ? spansAt(pg.stem, y) : [];
+            for (const r of bonnetRings)
+              cuts = cuts.concat(spansAt(r, y));
+            /* AND THE GASKET. It sits in the top of the cage bore and it
+               is the one part in the valve whose whole job is that fluid
+               does NOT pass it -- it seals the bonnet to the body. It was
+               99.6% flooded: the old box covered it, and cutting the box
+               to the real bore did not help, because the gasket is
+               inside the bore. A seal drawn as water is the single most
+               misleading thing this section could say. */
+            for (const r of gasket)
+              cuts = cuts.concat(spansAt(r, y));
+            return cuts;
+          };
+          /* WHICH WALL IS ON WHICH SIDE IS NOT ASSUMED. place() mirrors x
+             for a flow-up valve, so the wall traced as "left" is on the
+             RIGHT of a flow-up build -- pairing them by name produced a
+             bore running from +4 to -4, every strip was rejected as
+             inside out, and the space came back empty on exactly half
+             the valves. Asked of the geometry instead: the bore is
+             between the innermost crossing either side of the axis. */
+          const boreAtY = (y) => {
+            const xs = spansAt(cageWallL, y).concat(spansAt(cageWallR, y))
+              .reduce((a, sp) => a.concat(sp), []).sort((u, v) => u - v);
+            let lo = -Infinity, hi = Infinity;
+            for (const x of xs) {
+              if (x <= 0 && x > lo) lo = x;
+              if (x >= 0 && x < hi) hi = x;
+            }
+            return (isFinite(lo) && isFinite(hi) && hi > lo) ? [lo, hi] : null;
+          };
+          /* THE TWO WALLS END AT DIFFERENT HEIGHTS, AND THAT IS REAL --
+             11.004 and 11.082 on this cage. It is tempting to call it a
+             tracing slip and symmetrise it; it is not one. The cage is
+             carried higher on one side to retain the GASKET that seals
+             the bonnet-to-body joint, which is why the gasket rings sit
+             exactly there, and the two are a feature of the hardware.
+
+             What follows from it is only that above the lower wall no
+             PAIR of crossings is found, so the bore cannot be measured
+             the usual way and the strips stopped -- leaving a void band
+             at the cage top, neither water nor metal, ending in a hard
+             horizontal edge across the bore. So the last bore found is
+             carried up. The gasket is then taken out of it like any
+             other solid, which is what actually bounds the water there. */
+          const N = 56;
+          const dy = (cageY1 - plugTop) / N;
+          let lastBore = null;
+          const rows = [];
+          for (let i = 0; i < N; i++) {
+            const ya = plugTop + i * dy, yb = ya + dy;
+            const ym = (ya + yb) / 2;
+            const bore = boreAtY(ym) || lastBore;
+            if (!bore) { rows.push({ ya: ya, yb: yb, ym: ym, spans: [] }); continue; }
+            lastBore = bore;
+            let open = [[bore[0], bore[1]]];
+            for (const c of solidAt(ym)) open = minus(open, c);
+            /* A span thinner than the smallest feature the caller can
+               resolve is not a passage, it is a rounding error with an
+               area. */
+            rows.push({ ya: ya, yb: yb, ym: ym,
+                        spans: open.filter((sp) => sp[1] - sp[0] >= minGap) });
+          }
+
+          /* ---- STITCHED INTO OUTLINES, NOT LEFT AS A STACK OF STRIPS --
+
+             Cutting the space row by row is how it is WORKED OUT; it is
+             not what the space is. Left as 56 separate boxes, anything
+             that outlines a ring drew 56 horizontal lines up the bore --
+             the construction showing through the drawing, which is the
+             same class of mistake as leaving guide lines in.
+
+             So rows that overlap are stitched into one outline. Where the
+             bore is a simple band that is one polygon; where the bonnet
+             divides it, the stitch divides with it, and a new outline
+             starts at the height the division really begins. */
+          const liveP = [];
+          const shut = (q) => {
+            const poly = q.left.concat(q.right.slice().reverse());
+            if (poly.length < 4) return;
+            /* AND A SPACE SMALLER THAN THE SMALLEST FEATURE, SQUARED, IS
+               NOT A PASSAGE. The row test rejects a span too THIN to
+               resolve; it cannot reject one that is wide enough and a
+               row tall. Those turn up where a solid tapers faster than
+               the rows step -- the gasket closes over 0.06 in at the top
+               of the cage -- and they are the rounding of a boundary,
+               not a place fluid is. Left in they are crumbs with
+               outlines, which a drawing shows as stray lines. */
+            let a2 = 0;
+            for (let i = 0, j = poly.length - 1; i < poly.length; j = i++)
+              a2 += (poly[j][0] + poly[i][0]) * (poly[j][1] - poly[i][1]);
+            if (Math.abs(a2 / 2) < minGap * minGap) return;
+            rings.push(poly); stillRings.push(poly); balanceRings.push(poly);
+          };
+          for (const row of rows) {
+            const taken = row.spans.map(() => false);
+            for (let k = liveP.length - 1; k >= 0; k--) {
+              const q = liveP[k];
+              let best = -1, bestOv = 0;
+              for (let j = 0; j < row.spans.length; j++) {
+                if (taken[j]) continue;
+                const ov = Math.min(q.last[1], row.spans[j][1]) -
+                           Math.max(q.last[0], row.spans[j][0]);
+                if (ov > bestOv) { bestOv = ov; best = j; }
+              }
+              if (best < 0) {
+                q.left.push([q.last[0], q.lastY]);
+                q.right.push([q.last[1], q.lastY]);
+                shut(q); liveP.splice(k, 1);
+              } else {
+                taken[best] = true;
+                q.left.push([row.spans[best][0], row.ym]);
+                q.right.push([row.spans[best][1], row.ym]);
+                q.last = row.spans[best]; q.lastY = row.yb;
+              }
+            }
+            for (let j = 0; j < row.spans.length; j++) {
+              if (taken[j]) continue;
+              liveP.push({ left: [[row.spans[j][0], row.ya]],
+                           right: [[row.spans[j][1], row.ya]],
+                           last: row.spans[j], lastY: row.yb });
+            }
+          }
+          for (const q of liveP) {
+            q.left.push([q.last[0], q.lastY]);
+            q.right.push([q.last[1], q.lastY]);
+            shut(q);
+          }
         }
 
         /* THE RUNNING CLEARANCE, which is water and was drawing as
@@ -11478,7 +11757,14 @@
                is given as a function of stroke speed rather than as a
                number, so no caller can mistake it for one. */
             ports: G.balanceHoles,
-            portsDrawn: balanceRings.length - 1,
+            /* COUNTED, not inferred from an array length. This was
+               balanceRings.length - 1, which assumed the circuit was
+               exactly the holes plus one cavity ring. The cavity is cut
+               as strips now -- it has to be, the stem splits it and the
+               bonnet puts a hole in it -- and the count became 129. The
+               drilled holes are what a reader can count in the section,
+               so they are what is counted. */
+            portsDrawn: pg.balanceHoles.length,
             boreIn: portBore,
             areaIn2: G.balanceHoles * Math.PI * portBore * portBore / 4,
             countIs: 'CONVENTION -- four, unpublished for an ED. The '
@@ -11746,6 +12032,100 @@
             + 'from the derivative of the published Cv curve. Station '
             + 'POSITIONS are a convention -- a section cannot say where a '
             + 'streamline runs -- and are used only to place the drawing.',
+        });
+      },
+
+      /* ---- THE OTHER WAY THROUGH THE CAGE ------------------------------
+
+         A cage is a cylinder with windows cut all the way round it, and
+         the chamber that feeds them is an annulus. A section plane cuts
+         both twice: two windows, two chamber slots. Only one slot touches
+         the inlet in this plane -- the other is fed by fluid that travels
+         ROUND the cage, perpendicular to the picture. wettedAt already
+         declares that transfer and its share; this is the same journey
+         expressed as a route, so a view can carry fluid along it.
+
+         It is the main route's own trim stations reflected across the
+         stem axis, which is legitimate here and nowhere else: the cage
+         really is rotationally symmetric, and the reflected window is
+         checked below against the SECOND window the cage reports. If a
+         cage is ever built that is not symmetric, that check fails rather
+         than quietly drawing a window that is not there. The body dishes
+         are NOT symmetric and are not reflected -- the branch begins at
+         the cage's outer face and ends at the port, and everything
+         outside that span is the main route, shared.
+
+         What is NOT in the plane is the circumferential run itself. It
+         has no in-plane extent at all, so it is given as a LENGTH rather
+         than as geometry: half the way round the cage. A view that draws
+         this should hide the fluid for that distance -- it is behind the
+         cage -- rather than invent a course for it across the picture. */
+      branchPathAt: function (travelPct) {
+        const fp = this.flowPathAt(travelPct);
+        const st = fp.stations;
+        const findBy = w => {
+          for (let i = 0; i < st.length; i++) if (st[i].what === w) return i;
+          return -1;
+        };
+        const i0 = findBy('cage outside face');
+        const iPort = findBy('port');
+        if (i0 < 0 || iPort < 0)
+          throw new Error('geometry.globeValve.branchPathAt: this route has ' +
+            'no cage outside face and port to branch between. The branch is ' +
+            'the second way through a CAGE; a trim without one has no far ' +
+            'window for the fluid to arrive at.');
+        const lo = Math.min(i0, iPort), hi = Math.max(i0, iPort);
+
+        /* Reflected across the stem axis. The port sits on the axis and
+           is therefore shared -- it is where the two streams converge,
+           which is inside the cage above the seat and not at the outlet:
+           there is one port and one seat ring, and a branch that made its
+           own way out would be drawing a valve with two of them. */
+        const far = [];
+        for (let i = lo; i <= hi; i++)
+          far.push(Object.freeze(Object.assign({}, st[i], {
+            x: -st[i].x,
+            what: st[i].x === 0 ? st[i].what : 'far ' + st[i].what,
+          })));
+
+        /* THE CHECK THAT MAKES THE REFLECTION HONEST. The reflected
+           window must land in the window the cage actually reports on
+           that side, not merely opposite the one it came from. */
+        const cw = this.cage && this.cage.windows;
+        const win = cw && cw.length > 1 ? cw : null;
+        if (!win)
+          throw new Error('geometry.globeValve.branchPathAt: the cage ' +
+            'reports fewer than two windows in section, so there is no far ' +
+            'window for a branch to pass through.');
+        const fw = far.filter(q => /cage window$/.test(q.what))[0];
+        if (fw) {
+          const ok = win.some(ring => {
+            const xs = ring.map(q => q[0]);
+            const x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs);
+            return fw.x >= x0 - 1e-6 && fw.x <= x1 + 1e-6;
+          });
+          if (!ok)
+            throw new Error('geometry.globeValve.branchPathAt: the reflected ' +
+              'window at x=' + fw.x.toFixed(3) + ' does not fall inside any ' +
+              'window this cage reports. The cage is not symmetric about the ' +
+              'stem axis, so the far route cannot be its reflection and must ' +
+              'be built from the far window itself.');
+        }
+
+        return Object.freeze({
+          travelPct: travelPct,
+          stations: Object.freeze(far),
+          /* Where on the MAIN route this leaves and rejoins, by name, so a
+             consumer never has to guess at an index. */
+          from: st[lo].what, to: st[hi].what,
+          /* Half the way round the cage, out of the section plane. */
+          around: Math.PI * cageR,
+          note: 'The far cut of the plenum annulus and the window it feeds. '
+              + 'In-plane geometry is the main route reflected across the '
+              + 'stem axis, which the cage permits and the body does not, so '
+              + 'the span is the cage outer face to the port and no further. '
+              + 'The circumferential run is a LENGTH, not a course: it is '
+              + 'behind the cage and a section cannot show it.',
         });
       },
 
@@ -14540,6 +14920,66 @@
      reaches to narrow smoothly. The cutting happens here, once, off
      the same interpolation `run` already does, rather than in each
      consumer with its own idea of how fine is fine enough.          */
+  /* ---- HOW WIDE TO DRAW THE WATER ------------------------------------
+
+     A station carries an AREA, and the bore is the diameter of the circle
+     of that area. That is the right number for continuity and it is what
+     every velocity on a path is computed from. It is NOT how wide the
+     water is on a section drawing.
+
+     In a pipe the two are the same thing. In a globe valve body they are
+     not: the flow area at the cage window is mostly circumferential -- it
+     wraps the cage, out of the plane this view cuts -- so the area is
+     large while the water visible in section is a fraction of an inch
+     tall. Span a band by the equivalent bore through a passage like that
+     and the band goes through the casting wall. Measured: 14.7% of the
+     markers on an EWT at half travel land in metal.
+
+     So the drawn half-width is MEASURED AGAINST THE REAL CAVITY instead,
+     perpendicular to the route, and capped by the equivalent half-bore so
+     it can never claim more water than the area allows. Area still sets
+     speed; the cavity sets width. The depth out of the page carries the
+     difference, which is the same declaration drawValve already makes.  */
+  function raySegments(rings) {
+    const segs = [];
+    for (const R of rings)
+      for (let i = 0, j = R.length - 1; i < R.length; j = i++)
+        segs.push([R[j][0], R[j][1], R[i][0], R[i][1]]);
+    return segs;
+  }
+
+  function firstHit(segs, px, py, dx, dy, maxT) {
+    let best = maxT;
+    for (let i = 0; i < segs.length; i++) {
+      const ax = segs[i][0], ay = segs[i][1];
+      const ex = segs[i][2] - ax, ey = segs[i][3] - ay;
+      const den = dx * ey - dy * ex;
+      if (den > -1e-12 && den < 1e-12) continue;
+      const t = ((ax - px) * ey - (ay - py) * ex) / den;
+      const u = ((ax - px) * dy - (ay - py) * dx) / den;
+      if (t > 1e-6 && t < best && u >= -1e-9 && u <= 1 + 1e-9) best = t;
+    }
+    return best;
+  }
+
+  /* Smoothing may only ever NARROW the band. A moving average on its own
+     widens it across a step, which is precisely how a marker ends up
+     outside the water again -- so every smoothed value is re-capped by
+     the raw measurement at its own station. */
+  function narrowOnly(raw, win) {
+    const out = [];
+    for (let i = 0; i < raw.length; i++) {
+      let acc = 0, n = 0;
+      for (let k = -win; k <= win; k++) {
+        const j = i + k;
+        if (j < 0 || j >= raw.length) continue;
+        acc += raw[j]; n++;
+      }
+      out.push(Math.min(acc / n, raw[i]));
+    }
+    return out;
+  }
+
   function route(opts) {
     const o = opts || {};
 
@@ -14623,6 +15063,178 @@
                       from: bOut, to: R.bore, what: 'component outlet' });
     }
 
+    /* ---- THE DRAWN HALF-WIDTH, MEASURED AGAINST THE CAVITY ----------
+
+       Opt-in. Given the component's own wetted rings, every reach inside
+       the component gets the distance from the route to the real cavity
+       wall, each side, capped by the equivalent half-bore. Outside the
+       component -- and with no cavity supplied -- the half-width IS the
+       equivalent half-bore, so a line with nothing in it is unchanged to
+       the last bit and every existing consumer sees what it saw.       */
+    let halfW = null;
+    if (o.cavity !== undefined) {
+      if (flat)
+        throw new Error('plant.route: {cavity} measures the water ' +
+          'perpendicular to the REAL route, and {straight} is true -- the ' +
+          'projected route is an axis through the component, not a line ' +
+          'that lies in its cavity. Pass {straight:false} to measure it, ' +
+          'or drop {cavity} to span by the equivalent bore.');
+      if (!o.cavity || !Array.isArray(o.cavity.rings) || !o.cavity.rings.length)
+        throw new Error('plant.route: {cavity} is {rings} -- the wetted polygons of the ' +
+          'component, in its OWN coordinates, from geometry wettedAt. ' +
+          'Without them there is nothing to measure against.');
+      if (!R.hasComponent)
+        throw new Error('plant.route: {cavity} was given but this run has no ' +
+          'component on it. There is no cavity on a bare line.');
+
+      const segs = raySegments(o.cavity.rings);
+      /* Where the component's own coordinates sit on this route. Derived
+         from the compose, never passed in: a shift supplied by a caller is
+         a second source of truth for the same number. */
+      const dx0 = R.at(span.s0).x - o.component.stations[0].x;
+      const rawUp = [], rawDn = [], mids = [];
+      for (let i = 0; i < reaches.length; i++) {
+        const c = (reaches[i].s0 + reaches[i].s1) / 2;
+        mids.push(c);
+        const cap = reaches[i].bore / 2;
+        if (c < span.s0 || c > span.s1 || !(cap > 0)) {
+          rawUp.push(cap); rawDn.push(cap); continue;
+        }
+        const q = R.at(c);
+        const px = q.x - dx0, py = q.y;
+        rawUp.push(Math.min(firstHit(segs, px, py,  q.nx,  q.ny, cap * 3), cap));
+        rawDn.push(Math.min(firstHit(segs, px, py, -q.nx, -q.ny, cap * 3), cap));
+      }
+      const win = o.cavitySmooth === undefined ? 4 : o.cavitySmooth;
+      if (!(win >= 0))
+        throw new Error('plant.route: {cavitySmooth} is a count of reaches ' +
+          'either side and cannot be negative.');
+      const up = narrowOnly(rawUp, win), dn = narrowOnly(rawDn, win);
+      /* THE LINE IS NOT SMOOTHED INTO THE VALVE. A window that straddles
+         the face averages pipe against cavity and pinches the pipe for an
+         inch or two before the flange -- a narrowing nothing in the model
+         says is there. Outside the component the half-width is the bore,
+         exactly, the way it is on a line with nothing on it at all. */
+      for (let i = 0; i < reaches.length; i++) {
+        const c = (reaches[i].s0 + reaches[i].s1) / 2;
+        const inside = c >= span.s0 && c <= span.s1;
+        reaches[i].halfUp = inside ? up[i] : reaches[i].bore / 2;
+        reaches[i].halfDown = inside ? dn[i] : reaches[i].bore / 2;
+        up[i] = reaches[i].halfUp;
+        dn[i] = reaches[i].halfDown;
+      }
+      /* PER REACH, NOT INTERPOLATED -- the same contract geometry.boreAtS
+         has, and for the same reason. Interpolating between reach centres
+         blends across the component face: a point just inside the flange
+         gets part of the line's bore-span mixed into the cavity's, which
+         overshoots the water and puts the outermost lane back in metal.
+         The bore does not interpolate here; neither does the width. */
+      halfW = function (s) {
+        /* AT THE FACE, THE COMPONENT WINS. s0 is the boundary between the
+           last reach of the line and the first of the valve, and both
+           ranges contain it. Handing it to the line draws the pipe's full
+           bore at the flange, which is a lane outside the casting on the
+           very first station a marker enters. */
+        const inSpan = s >= span.s0 - 1e-9 && s <= span.s1 + 1e-9;
+        for (let i = 0; i < reaches.length; i++) {
+          if (!(s >= reaches[i].s0 - 1e-9 && s <= reaches[i].s1 + 1e-9)) continue;
+          const c = (reaches[i].s0 + reaches[i].s1) / 2;
+          if (inSpan && !(c >= span.s0 && c <= span.s1)) continue;
+          return { up: reaches[i].halfUp, down: reaches[i].halfDown };
+        }
+        const e = s < 0 ? reaches[0] : reaches[reaches.length - 1];
+        return { up: e.halfUp, down: e.halfDown };
+      };
+    }
+
+    /* ---- THE SECOND WAY THROUGH THE COMPONENT ------------------------
+
+       Opt-in, and composed rather than drawn: geometry says there is a
+       far window fed round the back of the cage and what share goes that
+       way; this puts that journey on the same route, in the same
+       coordinates, between the two stations geometry named.
+
+       It is NOT a second system. There is one path, one field and one
+       population of markers; a marker on the branch is on the same arc
+       length as every other, and differs only in WHERE IN THE PLANE it
+       is drawn between the two named stations. The areas are the same
+       stations' areas, so a branch carrying its share of Q through its
+       share of the area moves at the same speed the lumped path already
+       reported -- nothing printed on a view changes because of this.  */
+    let branch = null;
+    if (o.branch !== undefined) {
+      const B = o.branch;
+      if (!B || !B.path || !Array.isArray(B.path.stations))
+        throw new Error('plant.route: {branch} is {path, share} -- path from ' +
+          'the component itself (geometry branchPathAt), share from the same ' +
+          'place the transfer is declared (wettedAt plenum.share). A branch ' +
+          'invented here would be a second opinion about one valve.');
+      if (!(B.share > 0 && B.share < 1))
+        throw new Error('plant.route: {branch.share} is the fraction going ' +
+          'the other way and must sit strictly between 0 and 1. All of it or ' +
+          'none of it is not a branch.');
+      if (flat)
+        throw new Error('plant.route: {branch} needs the real route -- the ' +
+          'projected one has no inside of a component to go round. Pass ' +
+          '{straight:false}.');
+      if (!R.hasComponent)
+        throw new Error('plant.route: {branch} was given but this run has no ' +
+          'component on it.');
+
+      const dxB = R.at(span.s0).x - o.component.stations[0].x;
+      const sOf = (what) => {
+        for (const q of R.stations)
+          if (q.what === what && q.s >= span.s0 - 1e-9 && q.s <= span.s1 + 1e-9)
+            return q.s;
+        return null;
+      };
+      const sA = sOf(B.path.from), sB = sOf(B.path.to);
+      if (sA === null || sB === null)
+        throw new Error('plant.route: the branch leaves at "' + B.path.from +
+          '" and rejoins at "' + B.path.to + '", and this route has no ' +
+          'station by one of those names inside the component. The branch ' +
+          'and the route it branches from must come from the same geometry.');
+      const s0 = Math.min(sA, sB), s1 = Math.max(sA, sB);
+
+      /* The branch in route coordinates, and its own arc length, so a
+         point along it is found by distance travelled and not by station
+         index -- the stations are not evenly spaced. */
+      const bp = B.path.stations.map((q) => [q.x + dxB, q.y]);
+      const cum = [0];
+      for (let i = 1; i < bp.length; i++)
+        cum.push(cum[i - 1] + Math.hypot(bp[i][0] - bp[i - 1][0],
+                                         bp[i][1] - bp[i - 1][1]));
+      const bLen = cum[cum.length - 1] || 1;
+
+      branch = {
+        s0: s0, s1: s1,
+        share: B.share,
+        around: B.path.around,
+        from: B.path.from, to: B.path.to,
+        length: bLen,
+        path: bp,
+        /* Where a marker on the branch is, for an arc length on the MAIN
+           route. Outside the span it is on the main route like anything
+           else, so this answers null and the caller does not special-case
+           the question. */
+        at: function (s) {
+          if (s < s0 || s > s1) return null;
+          const u = (s - s0) / ((s1 - s0) || 1);
+          const want = u * bLen;
+          let i = 1;
+          while (i < cum.length - 1 && cum[i] < want) i++;
+          const t = (want - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1);
+          const dx = bp[i][0] - bp[i - 1][0], dy = bp[i][1] - bp[i - 1][1];
+          const L = Math.hypot(dx, dy) || 1;
+          return { x: bp[i - 1][0] + dx * t, y: bp[i - 1][1] + dy * t,
+                   ux: dx / L, uy: dy / L, nx: -dy / L, ny: dx / L };
+        },
+        note: 'One path, one field, one population. A branch marker shares ' +
+              'the arc length and differs only in where it is drawn, ' +
+              'between the two stations the component named.',
+      };
+    }
+
     return {
       units: 'in',
       path: R.stations.map((p) => [p.x, p.y]),
@@ -14632,6 +15244,13 @@
       component: span,
       run: R,
       projected: flat,
+      /* null unless {cavity} was supplied. A view that asks gets the
+         measured water either side of the route; a view that does not
+         spans by the bore exactly as before. */
+      halfWAt: halfW,
+      spannedBy: halfW ? 'cavity' : 'bore',
+      /* null unless {branch} was supplied. */
+      branch: branch,
       note: 'A geometry flow path composed of line, component, line. The ' +
             'bore at a station is the diameter of the circle of the same ' +
             'area as the real passage, so continuity is exact and the ' +
@@ -14720,7 +15339,242 @@
     };
   }
 
-  LPE.plant = { run: run, route: route, wetted: wetted, areaOf: areaOf };
+  /* ---- A PATH SOMEBODY DREW, WITH THE MODEL'S AREAS ON IT ------------
+
+     geometry.flowPathAt says it plainly: "Station POSITIONS are a
+     convention -- a section cannot say where a streamline runs -- and
+     are used only to place the drawing." The areas are sourced and the
+     positions are a design decision, so the positions are the half a
+     person should be allowed to draw.
+
+     This takes a drawn centreline and hangs the model's areas on it.
+     Nothing about the physics is authored: every area still comes from
+     geometry, and the only thing that changed hands is where the line
+     is. A station that kept a model label takes that station's area; a
+     station inserted between two of them gets the area interpolated
+     along the path, which is what the model does between its own
+     stations anyway.
+
+     THE LABELS ARE CHECKED, IN ORDER. If a drawn path claims a
+     "cage window" where the model's next station is a "port", the
+     areas would be handed out one station adrift and everything
+     downstream would be confidently wrong -- fast where it should be
+     slow, with no symptom but the picture. So the sequence has to
+     match, and it is refused by name if it does not.                 */
+  function authored(opts) {
+    const o = opts || {};
+    need(o, ['stations', 'areasFrom'], 'plant.authored');
+    const st = o.stations;
+    if (!Array.isArray(st) || st.length < 2)
+      throw new Error('plant.authored: {stations} is the drawn centreline ' +
+        'and needs at least two points.');
+    const model = o.areasFrom && o.areasFrom.stations;
+    if (!Array.isArray(model) || !model.length)
+      throw new Error('plant.authored: {areasFrom} is the component flow ' +
+        'path the AREAS come from -- geometry flowPathAt. A drawn line ' +
+        'carries no physics on its own.');
+
+    /* ---- the labels, in order ---- */
+    const drawn = [];
+    for (let i = 0; i < st.length; i++) {
+      const q = st[i];
+      if (typeof q.x !== 'number' || typeof q.y !== 'number' ||
+          !isFinite(q.x) || !isFinite(q.y))
+        throw new Error('plant.authored: station ' + i +
+          ' needs a numeric x and y.');
+      drawn.push({ x: q.x, y: q.y, what: q.what || 'authored',
+                   layer: q.layer === 1 ? 1 : 0, area: null });
+    }
+    const labelled = drawn.filter((q) => q.what !== 'authored');
+    if (labelled.length !== model.length)
+      throw new Error('plant.authored: the drawn path keeps ' +
+        labelled.length + ' model labels and the model has ' + model.length +
+        ' stations. Each labelled station takes the area of the model ' +
+        'station beside it, so ' +
+        'the two have to correspond one for one. Inserted points are ' +
+        'labelled "authored" and are interpolated between them.');
+    for (let i = 0; i < labelled.length; i++) {
+      if (labelled[i].what !== model[i].what)
+        throw new Error('plant.authored: labelled station ' + i +
+          ' is "' + labelled[i].what + '" and the model has "' +
+          model[i].what + '". The areas would be handed out one station ' +
+          'adrift, which is wrong everywhere and visible nowhere.');
+      labelled[i].area = model[i].area;
+    }
+
+    /* ---- arc length, then the areas between the labels ---- */
+    const sAt = [0];
+    for (let i = 1; i < drawn.length; i++)
+      sAt.push(sAt[i - 1] + Math.hypot(drawn[i].x - drawn[i - 1].x,
+                                       drawn[i].y - drawn[i - 1].y));
+    const total = sAt[sAt.length - 1];
+    if (!(total > 0))
+      throw new Error('plant.authored: the drawn path has no length.');
+    for (let i = 0; i < drawn.length; i++) {
+      if (drawn[i].area !== null) continue;
+      let a = i, b = i;
+      while (a >= 0 && drawn[a].area === null) a--;
+      while (b < drawn.length && drawn[b].area === null) b++;
+      if (a < 0 && b >= drawn.length)
+        throw new Error('plant.authored: no labelled station to take an ' +
+          'area from.');
+      if (a < 0) { drawn[i].area = drawn[b].area; continue; }
+      if (b >= drawn.length) { drawn[i].area = drawn[a].area; continue; }
+      const t = (sAt[i] - sAt[a]) / ((sAt[b] - sAt[a]) || 1);
+      drawn[i].area = drawn[a].area + (drawn[b].area - drawn[a].area) * t;
+    }
+
+    const boreOf = (a) => 2 * Math.sqrt(a / PI);
+    for (const q of drawn) q.bore = boreOf(q.area);
+
+    /* ---- A HAND-DRAWN LINE HAS CORNERS AND FLUID DOES NOT -------------
+
+       The stations are placed by eye, so the polyline through them kinks
+       at every one. Water does not turn a corner, and a marker that does
+       is drawing a thing that cannot happen.
+
+       CENTRIPETAL CATMULL-ROM, and the choice matters. It is
+       INTERPOLATING -- the curve passes exactly through every station
+       that was placed, so smoothing never moves a point somebody put
+       somewhere on purpose. A B-spline would have been smoother and
+       would have quietly walked the line off the stations.
+
+       And centripetal -- the knots spaced by the square root of the
+       chord rather than uniformly -- because the spacing here is wildly
+       uneven: ten inches between stations out in the pipe and under an
+       inch across the trim. Uniform Catmull-Rom overshoots and can loop
+       on spacing like that, which would put the fluid outside the
+       casting at exactly the corner that matters most. Centripetal is
+       the variant that cannot cusp or self-intersect.                 */
+    const SMOOTH = o.smooth !== false;
+    const poly = [];
+    if (!SMOOTH || drawn.length < 3) {
+      for (const q of drawn)
+        poly.push({ x: q.x, y: q.y, area: q.area, bore: q.bore,
+                    layer: q.layer, what: q.what });
+    } else {
+      const P = drawn;
+      const pt = (i) => {
+        if (i < 0) return { x: 2 * P[0].x - P[1].x, y: 2 * P[0].y - P[1].y };
+        if (i > P.length - 1) {
+          const n = P.length - 1;
+          return { x: 2 * P[n].x - P[n - 1].x, y: 2 * P[n].y - P[n - 1].y };
+        }
+        return P[i];
+      };
+      const knot = (ta, a, b) =>
+        ta + Math.pow(Math.hypot(b.x - a.x, b.y - a.y), 0.5) || ta + 1e-6;
+      for (let i = 0; i < P.length - 1; i++) {
+        const p0 = pt(i - 1), p1 = pt(i), p2 = pt(i + 1), p3 = pt(i + 2);
+        const t0 = 0, t1 = knot(t0, p0, p1), t2 = knot(t1, p1, p2),
+              t3 = knot(t2, p2, p3);
+        const seg = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        /* Enough samples that the curve reads as a curve at any zoom the
+           lab offers, without carrying ten thousand points down a
+           straight run of pipe. */
+        const n = Math.max(2, Math.min(60, Math.ceil(seg * 4)));
+        for (let k = 0; k < n; k++) {
+          const t = t1 + (t2 - t1) * (k / n);
+          const A1 = (t1 - t) / (t1 - t0 || 1), B1 = (t - t0) / (t1 - t0 || 1);
+          const A2 = (t2 - t) / (t2 - t1 || 1), B2 = (t - t1) / (t2 - t1 || 1);
+          const A3 = (t3 - t) / (t3 - t2 || 1), B3 = (t - t2) / (t3 - t2 || 1);
+          const ax = A1 * p0.x + B1 * p1.x, ay = A1 * p0.y + B1 * p1.y;
+          const bx = A2 * p1.x + B2 * p2.x, by = A2 * p1.y + B2 * p2.y;
+          const cx = A3 * p2.x + B3 * p3.x, cy = A3 * p2.y + B3 * p3.y;
+          const C1 = (t2 - t) / (t2 - t0 || 1), D1 = (t - t0) / (t2 - t0 || 1);
+          const C2 = (t3 - t) / (t3 - t1 || 1), D2 = (t - t1) / (t3 - t1 || 1);
+          const dx1 = C1 * ax + D1 * bx, dy1 = C1 * ay + D1 * by;
+          const dx2 = C2 * bx + D2 * cx, dy2 = C2 * by + D2 * cy;
+          const u = (t2 - t) / (t2 - t1 || 1), w = (t - t1) / (t2 - t1 || 1);
+          const f = k / n;
+          poly.push({
+            x: u * dx1 + w * dx2, y: u * dy1 + w * dy2,
+            /* The AREA is carried by the parameter between the two
+               stations, so a labelled station still sits on its own
+               sourced number and nothing between them is invented. */
+            area: P[i].area + (P[i + 1].area - P[i].area) * f,
+            bore: P[i].bore + (P[i + 1].bore - P[i].bore) * f,
+            layer: f < 0.5 ? P[i].layer : P[i + 1].layer,
+            what: f < 0.5 ? P[i].what : P[i + 1].what,
+          });
+        }
+      }
+      const last = drawn[drawn.length - 1];
+      poly.push({ x: last.x, y: last.y, area: last.area, bore: last.bore,
+                  layer: last.layer, what: last.what });
+    }
+
+    /* arc length along what is actually drawn */
+    const pAt = [0];
+    for (let i = 1; i < poly.length; i++)
+      pAt.push(pAt[i - 1] + Math.hypot(poly[i].x - poly[i - 1].x,
+                                       poly[i].y - poly[i - 1].y));
+    const curveLen = pAt[pAt.length - 1];
+
+    function at(s) {
+      let r = s;
+      if (!(r >= 0)) r = 0;
+      if (r > curveLen) r = curveLen;
+      let i = 1;
+      while (i < poly.length - 1 && pAt[i] < r) i++;
+      const a = poly[i - 1], b = poly[i];
+      const span = pAt[i] - pAt[i - 1];
+      const t = span > 0 ? (r - pAt[i - 1]) / span : 0;
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const L = Math.hypot(dx, dy) || 1;
+      return {
+        s: r, x: a.x + dx * t, y: a.y + dy * t,
+        ux: dx / L, uy: dy / L, nx: -dy / L, ny: dx / L,
+        area: a.area + (b.area - a.area) * t,
+        bore: a.bore + (b.bore - a.bore) * t,
+        halfW: (a.bore + (b.bore - a.bore) * t) / 2,
+        layer: t < 0.5 ? a.layer : b.layer,
+        what: t < 0.5 ? a.what : b.what,
+      };
+    }
+
+    const n = o.samples === undefined ? 400 : o.samples;
+    if (!(n >= 2))
+      throw new Error('plant.authored: {samples} must be at least two.');
+    const step = curveLen / n;
+    const reaches = [];
+    for (let i = 0; i < n; i++) {
+      const s0 = i * step, s1 = i === n - 1 ? curveLen : s0 + step;
+      const q = at((s0 + s1) / 2);
+      reaches.push({ s0: s0, s1: s1, bore: q.bore, area: q.area,
+                     what: q.what });
+    }
+    let tI = 0;
+    for (let i = 1; i < reaches.length; i++)
+      if (reaches[i].area < reaches[tI].area) tI = i;
+    const features = [{ s: (reaches[tI].s0 + reaches[tI].s1) / 2,
+                        kind: 'throat', bore: reaches[tI].bore,
+                        area: reaches[tI].area,
+                        what: reaches[tI].what || 'throat' }];
+
+    return {
+      units: 'in',
+      /* The CURVE, which is what the fluid runs on. The stations are kept
+         beside it so a view can draw what was drawn against what is
+         followed, and see that the curve still passes through them. */
+      path: poly.map((q) => [q.x, q.y]),
+      stations: drawn,
+      smoothed: SMOOTH,
+      chordLength: total,
+      length: curveLen,
+      reaches: reaches,
+      features: features,
+      run: { total: curveLen, at: at, stations: drawn },
+      halfWAt: null,
+      spannedBy: 'bore',
+      note: 'A centreline somebody drew, carrying the areas geometry gives. ' +
+            'Positions are a convention and were authored; areas are sourced ' +
+            'and were not. Nothing here invents a number.',
+    };
+  }
+
+  LPE.plant = { run: run, route: route, wetted: wetted,
+                authored: authored, areaOf: areaOf };
 
 })(typeof window !== 'undefined'
    ? (window.LPE = window.LPE || {})
@@ -14927,7 +15781,19 @@
       const p = pointAt(fp, at);
       if (!p) continue;
       const bore = LPE.geometry.boreAtS(fp, at);
-      pts.push({ s: at, x: p.x, y: p.y, bore: bore, nx: p.nx, ny: p.ny });
+      /* HOW WIDE THE WATER IS DRAWN, which is not always the bore.
+
+         The bore is the diameter of the circle of the station's area, and
+         that is what every velocity is computed from. On a route through a
+         casting the water in SECTION can be far narrower than that area --
+         a cage window's area is mostly circumferential, out of this plane
+         -- so a path that has measured its own cavity says so, and the
+         drawing follows the measurement. A path that has not says nothing
+         and the bore is used, which is every pipe and every fitting. */
+      const m = fp.halfWAt ? fp.halfWAt(at) : null;
+      const half = (bore || 0) / 2;
+      pts.push({ s: at, x: p.x, y: p.y, bore: bore, nx: p.nx, ny: p.ny,
+                 hUp: m ? m.up : half, hDn: m ? m.down : half });
     }
     if (pts.length < 2)
       throw new Error('procutaway.plan: the path produced no samples.');
@@ -14936,8 +15802,8 @@
        bore is half its length goes off the top otherwise. */
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (const p of pts) {
-      const h = (p.bore || 0) / 2;
       for (const sgn of [-1, 1]) {
+        const h = sgn > 0 ? p.hUp : p.hDn;
         const X = p.x + sgn * p.nx * h, Y = p.y + sgn * p.ny * h;
         if (X < x0) x0 = X; if (X > x1) x1 = X;
         if (Y < y0) y0 = Y; if (Y > y1) y1 = Y;
@@ -14946,12 +15812,27 @@
     const k = Math.min((W - 2 * pad) / Math.max(x1 - x0, 1e-9),
                        (H - 2 * pad) / Math.max(y1 - y0, 1e-9));
     const ox = pad + (W - 2 * pad - (x1 - x0) * k) / 2 - x0 * k;
-    const oy = pad + (H - 2 * pad - (y1 - y0) * k) / 2 - y0 * k;
+    /* Y IS UP IN GEOMETRY AND DOWN ON A CANVAS -- the same conversion
+       planValve makes, and for the same reason.
+
+       This was missing, and it could not be seen while a panel drew only
+       one plan: flip every y on a drawing and an elbow is still an elbow.
+       It becomes visible the moment a plan() and a planValve() share a
+       canvas, which is a line with a valve on it: the casting is drawn the
+       right way up and the water through it upside down, so the fluid
+       sinks into the body where the passage climbs to the cage windows and
+       rises where it should fall through the seat. Measured on an EWT at
+       half travel: 94.5 px apart at the worst station, a full line bore. */
+    const oy = pad + (H - 2 * pad - (y1 - y0) * k) / 2 + y1 * k;
 
     return Object.freeze({
       pts: pts, length: fp.length, scale: k, ox: ox, oy: oy,
       features: fp.features || [],
-      toPage: (x, y) => [ox + x * k, oy + y * k],
+      spannedBy: fp.halfWAt ? 'cavity' : 'bore',
+      /* Carried so step and draw both see the same one. A branch belongs
+         to the path, not to a draw call. */
+      branch: fp.branch || null,
+      toPage: (x, y) => [ox + x * k, oy - y * k],
     });
   }
 
@@ -14991,13 +15872,24 @@
      choice. Each carries a lane across the bore, which is what makes the
      profile visible at all: every marker at lane 0 would show a block of
      fluid moving, which is the one thing this view exists to deny. */
-  function markers(n, rand, window) {
+  function markers(n, rand, window, opts) {
     const r = rand || Math.random;
     const w = window || [0, 1];
+    const o = opts || {};
+    /* WHICH WAY ROUND THE CAGE. A share of the fluid reaches the far
+       window by travelling round the back; geometry says how much. The
+       marker carries only which side it is on -- it is the same
+       population, on the same path, at the same arc length. */
+    const share = o.branch === undefined ? 0 : o.branch;
+    if (!(share >= 0 && share < 1))
+      throw new Error('procutaway.markers: {branch} is the share going the ' +
+        'far way round and must be at least 0 and less than 1.');
     const out = [];
     for (let i = 0; i < n; i++)
       out.push({ s: w[0] + r() * (w[1] - w[0]),
-                 lane: (r() * 2 - 1) * 0.94 });
+                 lane: (r() * 2 - 1) * 0.94,
+                 br: r() < share, hid: 0, went: false });
+    out.share = share;
     /* THE WINDOW A SET LIVES IN.
 
        A close-up on the cage window frames about one inch of a
@@ -15049,11 +15941,30 @@
   }
 
   function stepOnce(marks, field, plan, dt, mix, rand) {
+    const br = plan.branch;
     for (const m of marks) {
+      /* ---- BEHIND THE CAGE ------------------------------------------
+
+         A marker on the far branch is out of the section plane for half
+         the way round the cage. That run has no in-plane extent at all,
+         so it is spent as TIME rather than as distance: the marker holds
+         at the station it left from, hidden, for as long as the real
+         circumferential distance takes at the speed it was going.
+
+         Spending it as time is what makes the occlusion read. Hidden for
+         no time, a marker vanishes at one cage wall and appears at the
+         other in the same frame, which looks like a dropped marker and
+         not like a journey. */
+      if (m.hid > 0) { m.hid -= dt; continue; }
       const sIn = m.s * plan.length;
       const v = field.at(sIn, m.lane);
       if (v === null || !(v > 0)) continue;
       m.s += (v * 12 * dt) / plan.length;
+      if (br && m.br && !m.went && sIn < br.s0 && m.s * plan.length >= br.s0) {
+        m.s = br.s0 / plan.length;
+        m.went = true;
+        m.hid = br.around / (v * 12);
+      }
 
       /* Turbulent flow mixes across the stream and laminar flow does
          not. The distinction is real; the amplitude is chosen to read. */
@@ -15073,6 +15984,12 @@
         const span = Math.max(w1 - w0, 1e-9);
         m.s = w0 + ((m.s - w0) % span);
         m.lane = (rand() * 2 - 1) * 0.94;
+        /* A recycled marker is a new parcel of fluid and gets the choice
+           again, or the two sides would be settled by the seeding and
+           drift apart from the share as the run went on. */
+        m.went = false;
+        m.hid = 0;
+        if (marks.share !== undefined) m.br = rand() < marks.share;
       }
     }
   }
@@ -15329,6 +16246,13 @@
   }
 
   /* ---- draw ---------------------------------------------------------- */
+  /* ---- THE OFFSET OF A LANE ------------------------------------------
+     A lane is -1 to 1 across the stream. The water either side of the
+     route is not necessarily the same width -- in a valve chamber it is
+     emphatically not -- so a lane is scaled by the side it is on. For a
+     pipe the two are equal and this is the old arithmetic exactly. */
+  const laneOff = (p, lane) => lane * (lane >= 0 ? p.hUp : p.hDn);
+
   function draw(g, plan, field, opts) {
     const o = opts || {};
     const t = theme(o.theme);
@@ -15348,7 +16272,7 @@
     }
 
     const wallOf = (list, sgn) => list.map((p) => {
-      const h = p.bore / 2;
+      const h = sgn > 0 ? p.hUp : p.hDn;
       return plan.toPage(p.x + sgn * p.nx * h, p.y + sgn * p.ny * h);
     });
     const live = plan.pts.filter((p) => p.bore > 0);
@@ -15399,17 +16323,65 @@
     upper.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]));
     for (let i = lower.length - 1; i >= 0; i--) g.lineTo(lower[i][0], lower[i][1]);
     g.closePath();
+    /* ---- AND THE WATER THE BRANCH IS IN -----------------------------
+
+       The clip is "where the fluid may be drawn", and with a branch on
+       the route that is two places, not one: the far course round the
+       cage is water too. Clipped to the main envelope alone the branch
+       is painted and then immediately cut away, which is a second
+       window that stays empty no matter how right everything upstream
+       of it is. Added as a second subpath, wound the same way, so the
+       two regions union rather than cancel. */
+    if (plan.branch) {
+      const bs = [];
+      const N = 48;
+      for (let i = 0; i <= N; i++) {
+        const sb = plan.branch.s0 +
+                   (plan.branch.s1 - plan.branch.s0) * (i / N);
+        const q = plan.branch.at(sb);
+        const p = sampleAt(plan, sb);
+        if (!q || !p || !(p.bore > 0)) continue;
+        bs.push({ x: q.x, y: q.y, nx: q.nx, ny: q.ny,
+                  hUp: p.hUp, hDn: p.hDn });
+      }
+      if (bs.length > 1) {
+        const bU = wallOf(bs, 1), bL = wallOf(bs, -1);
+        g.moveTo(bU[0][0], bU[0][1]);
+        for (let i = 1; i < bU.length; i++) g.lineTo(bU[i][0], bU[i][1]);
+        for (let i = bL.length - 1; i >= 0; i--) g.lineTo(bL[i][0], bL[i][1]);
+        g.closePath();
+      }
+    }
     g.clip();
 
     /* ---- the fluid ---- */
     const fast = o.fullSpeed || 1;
-    for (const m of marks) {
-      const sIn = m.s * plan.length;
+    const bran = plan.branch;
+    /* WHERE A MARKER IS, WHICH IS NOT ALWAYS ON THE CENTRELINE IT CAME
+       FROM. A marker on the far branch shares the arc length and takes
+       the far course between the two stations the component named; the
+       half-width is the same, because the stretch that is reflected is
+       the cage, and a cage is symmetric about its own axis. */
+    const seat = (m, sIn) => {
       const p = sampleAt(plan, sIn);
-      if (!p || !(p.bore > 0)) continue;
+      if (!p || !(p.bore > 0)) return null;
+      if (!(bran && m.br)) return p;
+      const q = bran.at(sIn);
+      if (!q) return p;
+      return { s: sIn, x: q.x, y: q.y, nx: q.nx, ny: q.ny, ux: q.ux, uy: q.uy,
+               bore: p.bore, hUp: p.hUp, hDn: p.hDn };
+    };
+    for (const m of marks) {
+      /* Behind the cage, and therefore not drawn. The casting is in the
+         way; a view that painted it through the metal would be claiming
+         the section shows something it cannot. */
+      if (m.hid > 0) continue;
+      const sIn = m.s * plan.length;
+      const p = seat(m, sIn);
+      if (!p) continue;
       const v = field.at(sIn, m.lane);
       if (v === null) continue;
-      const h = (p.bore / 2) * m.lane;
+      const h = laneOff(p, m.lane);
       const a = plan.toPage(p.x + p.nx * h, p.y + p.ny * h);
 
       /* A STREAK WHOSE LENGTH IS THE SPEED.
@@ -15450,9 +16422,9 @@
         g.beginPath();
         for (let i = steps; i >= 0; i--) {
           const sb = Math.max(0, sIn - trail * (i / steps));
-          const pb = sampleAt(plan, sb);
-          if (!pb || !(pb.bore > 0)) continue;
-          const bh = (pb.bore / 2) * m.lane;
+          const pb = seat(m, sb);
+          if (!pb) continue;
+          const bh = laneOff(pb, m.lane);
           const q = plan.toPage(pb.x + pb.nx * bh, pb.y + pb.ny * bh);
           i === steps ? g.moveTo(q[0], q[1]) : g.lineTo(q[0], q[1]);
         }
@@ -15484,7 +16456,7 @@
           const lane = -1 + 2 * i / 40;
           const v = field.at(sIn, lane);
           if (v === null) continue;
-          const h = (p.bore / 2) * lane;
+          const h = laneOff(p, lane);
           const along = (v / vMean) * reach;
           const q = plan.toPage(p.x + p.nx * h + p.ux * along,
                                 p.y + p.ny * h + p.uy * along);
@@ -15493,8 +16465,8 @@
         g.stroke();
         /* The baseline it is measured from. */
         g.globalAlpha = 0.35;
-        const c0 = plan.toPage(p.x - p.nx * p.bore / 2, p.y - p.ny * p.bore / 2);
-        const c1 = plan.toPage(p.x + p.nx * p.bore / 2, p.y + p.ny * p.bore / 2);
+        const c0 = plan.toPage(p.x - p.nx * p.hDn, p.y - p.ny * p.hDn);
+        const c1 = plan.toPage(p.x + p.nx * p.hUp, p.y + p.ny * p.hUp);
         g.beginPath(); g.moveTo(c0[0], c0[1]); g.lineTo(c1[0], c1[1]); g.stroke();
         g.globalAlpha = 1;
       }
@@ -15522,7 +16494,7 @@
       plan.features.forEach(function (f, i) {
         const p = sampleAt(plan, f.s);
         if (!p || !(p.bore > 0)) return;
-        const h = p.bore / 2;
+        const h = p.hUp;
         const a = plan.toPage(p.x + p.nx * h, p.y + p.ny * h);
         const lead = 14 + (i % 3) * 15;
         g.globalAlpha = 0.5;
@@ -16559,6 +17531,8 @@
      Compare the two calls at the bottom of this function with the two
      that draw panel 1. They are the same calls. That is the claim. */
   var runPath = null, runPlan = null, runKey = '';
+  /* Seeded once the route has said what share goes the far way round --
+     that number is the geometry's, never this page's. */
   var mRun = PC.markers(700);
 
   /* THE LINE IS BORED TO MEET THE BODY, which is the same decision
@@ -16586,12 +17560,44 @@
        not the one drawn under them. The wall is what could not be
        offset from a route that doubles back -- so the wall stops at
        the faces instead, and the casting owns that span. */
+    /* ---- HOW WIDE THE WATER IS DRAWN, MEASURED ---------------------
+
+       The bore at a station is the circle of its area, and on this route
+       that is the wrong width to draw. The cage window's area is mostly
+       circumferential -- it wraps the cage, out of this plane -- so the
+       area is large while the water in section is a fraction of an inch
+       tall. Spanning the band by the bore put 14.7% of the markers
+       through the casting wall.
+
+       So the path is handed the valve's own wetted rings and measures
+       the water perpendicular to the route instead, capped by the
+       equivalent half-bore so it can never claim more than the area
+       allows. Area still sets speed; the cavity sets width; the depth
+       out of the page carries the difference, which is the declaration
+       drawValve already makes on the panel above. */
+    var W = gv.wettedAt(t, { minGap: 0.25 });
     runPath = LPE.plant.route({
       bore: fpv.stations[0].halfW * 2,
       upstream: 40, downstream: 40,
       component: fpv,
       straight: false,
       samples: 900,
+      cavity: { rings: [].concat(W.rings, W.throatRings, W.stillRings) },
+      /* ---- BOTH WINDOWS ------------------------------------------
+
+         A cage has windows all the way round and the chamber feeding
+         them is an annulus. This plane cuts both twice, and only one
+         slot touches the inlet in the plane -- the far one is fed by
+         fluid that goes ROUND the cage, behind it, out of the picture.
+         wettedAt has always declared that transfer and its share; this
+         is the same journey given to the markers, so the second window
+         passes fluid instead of standing empty.
+
+         Still one path, one field, one population. A marker on the
+         branch is at the same arc length as every other and differs
+         only in which side of the cage it is drawn on, and it is not
+         drawn at all while it is behind the casting. */
+      branch: { path: gv.branchPathAt(t), share: W.plenum.share },
     });
     runPlan = PC.plan(runPath, { width: 1120, height: 420 });
     runKey = key;
@@ -16608,6 +17614,9 @@
     var gpm = Math.max(1, cv * Math.sqrt(dP / SERVICE.sg));
 
     var fp = routeFor(gv, t);
+    if (fp.branch && mRun.share !== fp.branch.share)
+      mRun = PC.markers(700, undefined, undefined,
+                        { branch: fp.branch.share });
     /* Sampled as finely as the path is cut, so the field resolves the
        same narrowing the reaches do. */
     var fTrue = FF.field(fp, gpm,
@@ -16701,9 +17710,18 @@
               + (fTrue.mean(th.s) / fTrue.mean(4)).toFixed(0)
               + 'x the line. '
             : '')
-      + 'Line drawn to the ' + fp.run.bore.toFixed(2)
-      + ' in the body presents at its face; the catalogue bore for NPS 10 '
-      + 'Sch 40 is ' + PIPE.dims.bore + ' in.';
+      + (fp.branch
+          ? 'A ' + Math.round(fp.branch.share * 100) + '% share goes the far '
+            + 'way round the cage -- behind it, out of the section, '
+            + fp.branch.around.toFixed(1) + ' in of it -- and comes in '
+            + 'through the second window, converging at the port. One '
+            + 'population; it is simply not drawn while it is behind the '
+            + 'casting. '
+          : '')
+      + 'Through the casting the band is the water MEASURED against the '
+      + 'cavity, capped by the bore of the same area -- the window is '
+      + 'mostly circumferential, so its area is large and the water in '
+      + 'section is thin. Speed is still the area.';
   }
 
 

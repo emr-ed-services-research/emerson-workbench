@@ -248,6 +248,66 @@
      reaches to narrow smoothly. The cutting happens here, once, off
      the same interpolation `run` already does, rather than in each
      consumer with its own idea of how fine is fine enough.          */
+  /* ---- HOW WIDE TO DRAW THE WATER ------------------------------------
+
+     A station carries an AREA, and the bore is the diameter of the circle
+     of that area. That is the right number for continuity and it is what
+     every velocity on a path is computed from. It is NOT how wide the
+     water is on a section drawing.
+
+     In a pipe the two are the same thing. In a globe valve body they are
+     not: the flow area at the cage window is mostly circumferential -- it
+     wraps the cage, out of the plane this view cuts -- so the area is
+     large while the water visible in section is a fraction of an inch
+     tall. Span a band by the equivalent bore through a passage like that
+     and the band goes through the casting wall. Measured: 14.7% of the
+     markers on an EWT at half travel land in metal.
+
+     So the drawn half-width is MEASURED AGAINST THE REAL CAVITY instead,
+     perpendicular to the route, and capped by the equivalent half-bore so
+     it can never claim more water than the area allows. Area still sets
+     speed; the cavity sets width. The depth out of the page carries the
+     difference, which is the same declaration drawValve already makes.  */
+  function raySegments(rings) {
+    const segs = [];
+    for (const R of rings)
+      for (let i = 0, j = R.length - 1; i < R.length; j = i++)
+        segs.push([R[j][0], R[j][1], R[i][0], R[i][1]]);
+    return segs;
+  }
+
+  function firstHit(segs, px, py, dx, dy, maxT) {
+    let best = maxT;
+    for (let i = 0; i < segs.length; i++) {
+      const ax = segs[i][0], ay = segs[i][1];
+      const ex = segs[i][2] - ax, ey = segs[i][3] - ay;
+      const den = dx * ey - dy * ex;
+      if (den > -1e-12 && den < 1e-12) continue;
+      const t = ((ax - px) * ey - (ay - py) * ex) / den;
+      const u = ((ax - px) * dy - (ay - py) * dx) / den;
+      if (t > 1e-6 && t < best && u >= -1e-9 && u <= 1 + 1e-9) best = t;
+    }
+    return best;
+  }
+
+  /* Smoothing may only ever NARROW the band. A moving average on its own
+     widens it across a step, which is precisely how a marker ends up
+     outside the water again -- so every smoothed value is re-capped by
+     the raw measurement at its own station. */
+  function narrowOnly(raw, win) {
+    const out = [];
+    for (let i = 0; i < raw.length; i++) {
+      let acc = 0, n = 0;
+      for (let k = -win; k <= win; k++) {
+        const j = i + k;
+        if (j < 0 || j >= raw.length) continue;
+        acc += raw[j]; n++;
+      }
+      out.push(Math.min(acc / n, raw[i]));
+    }
+    return out;
+  }
+
   function route(opts) {
     const o = opts || {};
 
@@ -331,6 +391,178 @@
                       from: bOut, to: R.bore, what: 'component outlet' });
     }
 
+    /* ---- THE DRAWN HALF-WIDTH, MEASURED AGAINST THE CAVITY ----------
+
+       Opt-in. Given the component's own wetted rings, every reach inside
+       the component gets the distance from the route to the real cavity
+       wall, each side, capped by the equivalent half-bore. Outside the
+       component -- and with no cavity supplied -- the half-width IS the
+       equivalent half-bore, so a line with nothing in it is unchanged to
+       the last bit and every existing consumer sees what it saw.       */
+    let halfW = null;
+    if (o.cavity !== undefined) {
+      if (flat)
+        throw new Error('plant.route: {cavity} measures the water ' +
+          'perpendicular to the REAL route, and {straight} is true -- the ' +
+          'projected route is an axis through the component, not a line ' +
+          'that lies in its cavity. Pass {straight:false} to measure it, ' +
+          'or drop {cavity} to span by the equivalent bore.');
+      if (!o.cavity || !Array.isArray(o.cavity.rings) || !o.cavity.rings.length)
+        throw new Error('plant.route: {cavity} is {rings} -- the wetted polygons of the ' +
+          'component, in its OWN coordinates, from geometry wettedAt. ' +
+          'Without them there is nothing to measure against.');
+      if (!R.hasComponent)
+        throw new Error('plant.route: {cavity} was given but this run has no ' +
+          'component on it. There is no cavity on a bare line.');
+
+      const segs = raySegments(o.cavity.rings);
+      /* Where the component's own coordinates sit on this route. Derived
+         from the compose, never passed in: a shift supplied by a caller is
+         a second source of truth for the same number. */
+      const dx0 = R.at(span.s0).x - o.component.stations[0].x;
+      const rawUp = [], rawDn = [], mids = [];
+      for (let i = 0; i < reaches.length; i++) {
+        const c = (reaches[i].s0 + reaches[i].s1) / 2;
+        mids.push(c);
+        const cap = reaches[i].bore / 2;
+        if (c < span.s0 || c > span.s1 || !(cap > 0)) {
+          rawUp.push(cap); rawDn.push(cap); continue;
+        }
+        const q = R.at(c);
+        const px = q.x - dx0, py = q.y;
+        rawUp.push(Math.min(firstHit(segs, px, py,  q.nx,  q.ny, cap * 3), cap));
+        rawDn.push(Math.min(firstHit(segs, px, py, -q.nx, -q.ny, cap * 3), cap));
+      }
+      const win = o.cavitySmooth === undefined ? 4 : o.cavitySmooth;
+      if (!(win >= 0))
+        throw new Error('plant.route: {cavitySmooth} is a count of reaches ' +
+          'either side and cannot be negative.');
+      const up = narrowOnly(rawUp, win), dn = narrowOnly(rawDn, win);
+      /* THE LINE IS NOT SMOOTHED INTO THE VALVE. A window that straddles
+         the face averages pipe against cavity and pinches the pipe for an
+         inch or two before the flange -- a narrowing nothing in the model
+         says is there. Outside the component the half-width is the bore,
+         exactly, the way it is on a line with nothing on it at all. */
+      for (let i = 0; i < reaches.length; i++) {
+        const c = (reaches[i].s0 + reaches[i].s1) / 2;
+        const inside = c >= span.s0 && c <= span.s1;
+        reaches[i].halfUp = inside ? up[i] : reaches[i].bore / 2;
+        reaches[i].halfDown = inside ? dn[i] : reaches[i].bore / 2;
+        up[i] = reaches[i].halfUp;
+        dn[i] = reaches[i].halfDown;
+      }
+      /* PER REACH, NOT INTERPOLATED -- the same contract geometry.boreAtS
+         has, and for the same reason. Interpolating between reach centres
+         blends across the component face: a point just inside the flange
+         gets part of the line's bore-span mixed into the cavity's, which
+         overshoots the water and puts the outermost lane back in metal.
+         The bore does not interpolate here; neither does the width. */
+      halfW = function (s) {
+        /* AT THE FACE, THE COMPONENT WINS. s0 is the boundary between the
+           last reach of the line and the first of the valve, and both
+           ranges contain it. Handing it to the line draws the pipe's full
+           bore at the flange, which is a lane outside the casting on the
+           very first station a marker enters. */
+        const inSpan = s >= span.s0 - 1e-9 && s <= span.s1 + 1e-9;
+        for (let i = 0; i < reaches.length; i++) {
+          if (!(s >= reaches[i].s0 - 1e-9 && s <= reaches[i].s1 + 1e-9)) continue;
+          const c = (reaches[i].s0 + reaches[i].s1) / 2;
+          if (inSpan && !(c >= span.s0 && c <= span.s1)) continue;
+          return { up: reaches[i].halfUp, down: reaches[i].halfDown };
+        }
+        const e = s < 0 ? reaches[0] : reaches[reaches.length - 1];
+        return { up: e.halfUp, down: e.halfDown };
+      };
+    }
+
+    /* ---- THE SECOND WAY THROUGH THE COMPONENT ------------------------
+
+       Opt-in, and composed rather than drawn: geometry says there is a
+       far window fed round the back of the cage and what share goes that
+       way; this puts that journey on the same route, in the same
+       coordinates, between the two stations geometry named.
+
+       It is NOT a second system. There is one path, one field and one
+       population of markers; a marker on the branch is on the same arc
+       length as every other, and differs only in WHERE IN THE PLANE it
+       is drawn between the two named stations. The areas are the same
+       stations' areas, so a branch carrying its share of Q through its
+       share of the area moves at the same speed the lumped path already
+       reported -- nothing printed on a view changes because of this.  */
+    let branch = null;
+    if (o.branch !== undefined) {
+      const B = o.branch;
+      if (!B || !B.path || !Array.isArray(B.path.stations))
+        throw new Error('plant.route: {branch} is {path, share} -- path from ' +
+          'the component itself (geometry branchPathAt), share from the same ' +
+          'place the transfer is declared (wettedAt plenum.share). A branch ' +
+          'invented here would be a second opinion about one valve.');
+      if (!(B.share > 0 && B.share < 1))
+        throw new Error('plant.route: {branch.share} is the fraction going ' +
+          'the other way and must sit strictly between 0 and 1. All of it or ' +
+          'none of it is not a branch.');
+      if (flat)
+        throw new Error('plant.route: {branch} needs the real route -- the ' +
+          'projected one has no inside of a component to go round. Pass ' +
+          '{straight:false}.');
+      if (!R.hasComponent)
+        throw new Error('plant.route: {branch} was given but this run has no ' +
+          'component on it.');
+
+      const dxB = R.at(span.s0).x - o.component.stations[0].x;
+      const sOf = (what) => {
+        for (const q of R.stations)
+          if (q.what === what && q.s >= span.s0 - 1e-9 && q.s <= span.s1 + 1e-9)
+            return q.s;
+        return null;
+      };
+      const sA = sOf(B.path.from), sB = sOf(B.path.to);
+      if (sA === null || sB === null)
+        throw new Error('plant.route: the branch leaves at "' + B.path.from +
+          '" and rejoins at "' + B.path.to + '", and this route has no ' +
+          'station by one of those names inside the component. The branch ' +
+          'and the route it branches from must come from the same geometry.');
+      const s0 = Math.min(sA, sB), s1 = Math.max(sA, sB);
+
+      /* The branch in route coordinates, and its own arc length, so a
+         point along it is found by distance travelled and not by station
+         index -- the stations are not evenly spaced. */
+      const bp = B.path.stations.map((q) => [q.x + dxB, q.y]);
+      const cum = [0];
+      for (let i = 1; i < bp.length; i++)
+        cum.push(cum[i - 1] + Math.hypot(bp[i][0] - bp[i - 1][0],
+                                         bp[i][1] - bp[i - 1][1]));
+      const bLen = cum[cum.length - 1] || 1;
+
+      branch = {
+        s0: s0, s1: s1,
+        share: B.share,
+        around: B.path.around,
+        from: B.path.from, to: B.path.to,
+        length: bLen,
+        path: bp,
+        /* Where a marker on the branch is, for an arc length on the MAIN
+           route. Outside the span it is on the main route like anything
+           else, so this answers null and the caller does not special-case
+           the question. */
+        at: function (s) {
+          if (s < s0 || s > s1) return null;
+          const u = (s - s0) / ((s1 - s0) || 1);
+          const want = u * bLen;
+          let i = 1;
+          while (i < cum.length - 1 && cum[i] < want) i++;
+          const t = (want - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1);
+          const dx = bp[i][0] - bp[i - 1][0], dy = bp[i][1] - bp[i - 1][1];
+          const L = Math.hypot(dx, dy) || 1;
+          return { x: bp[i - 1][0] + dx * t, y: bp[i - 1][1] + dy * t,
+                   ux: dx / L, uy: dy / L, nx: -dy / L, ny: dx / L };
+        },
+        note: 'One path, one field, one population. A branch marker shares ' +
+              'the arc length and differs only in where it is drawn, ' +
+              'between the two stations the component named.',
+      };
+    }
+
     return {
       units: 'in',
       path: R.stations.map((p) => [p.x, p.y]),
@@ -340,6 +572,13 @@
       component: span,
       run: R,
       projected: flat,
+      /* null unless {cavity} was supplied. A view that asks gets the
+         measured water either side of the route; a view that does not
+         spans by the bore exactly as before. */
+      halfWAt: halfW,
+      spannedBy: halfW ? 'cavity' : 'bore',
+      /* null unless {branch} was supplied. */
+      branch: branch,
       note: 'A geometry flow path composed of line, component, line. The ' +
             'bore at a station is the diameter of the circle of the same ' +
             'area as the real passage, so continuity is exact and the ' +
@@ -428,7 +667,242 @@
     };
   }
 
-  LPE.plant = { run: run, route: route, wetted: wetted, areaOf: areaOf };
+  /* ---- A PATH SOMEBODY DREW, WITH THE MODEL'S AREAS ON IT ------------
+
+     geometry.flowPathAt says it plainly: "Station POSITIONS are a
+     convention -- a section cannot say where a streamline runs -- and
+     are used only to place the drawing." The areas are sourced and the
+     positions are a design decision, so the positions are the half a
+     person should be allowed to draw.
+
+     This takes a drawn centreline and hangs the model's areas on it.
+     Nothing about the physics is authored: every area still comes from
+     geometry, and the only thing that changed hands is where the line
+     is. A station that kept a model label takes that station's area; a
+     station inserted between two of them gets the area interpolated
+     along the path, which is what the model does between its own
+     stations anyway.
+
+     THE LABELS ARE CHECKED, IN ORDER. If a drawn path claims a
+     "cage window" where the model's next station is a "port", the
+     areas would be handed out one station adrift and everything
+     downstream would be confidently wrong -- fast where it should be
+     slow, with no symptom but the picture. So the sequence has to
+     match, and it is refused by name if it does not.                 */
+  function authored(opts) {
+    const o = opts || {};
+    need(o, ['stations', 'areasFrom'], 'plant.authored');
+    const st = o.stations;
+    if (!Array.isArray(st) || st.length < 2)
+      throw new Error('plant.authored: {stations} is the drawn centreline ' +
+        'and needs at least two points.');
+    const model = o.areasFrom && o.areasFrom.stations;
+    if (!Array.isArray(model) || !model.length)
+      throw new Error('plant.authored: {areasFrom} is the component flow ' +
+        'path the AREAS come from -- geometry flowPathAt. A drawn line ' +
+        'carries no physics on its own.');
+
+    /* ---- the labels, in order ---- */
+    const drawn = [];
+    for (let i = 0; i < st.length; i++) {
+      const q = st[i];
+      if (typeof q.x !== 'number' || typeof q.y !== 'number' ||
+          !isFinite(q.x) || !isFinite(q.y))
+        throw new Error('plant.authored: station ' + i +
+          ' needs a numeric x and y.');
+      drawn.push({ x: q.x, y: q.y, what: q.what || 'authored',
+                   layer: q.layer === 1 ? 1 : 0, area: null });
+    }
+    const labelled = drawn.filter((q) => q.what !== 'authored');
+    if (labelled.length !== model.length)
+      throw new Error('plant.authored: the drawn path keeps ' +
+        labelled.length + ' model labels and the model has ' + model.length +
+        ' stations. Each labelled station takes the area of the model ' +
+        'station beside it, so ' +
+        'the two have to correspond one for one. Inserted points are ' +
+        'labelled "authored" and are interpolated between them.');
+    for (let i = 0; i < labelled.length; i++) {
+      if (labelled[i].what !== model[i].what)
+        throw new Error('plant.authored: labelled station ' + i +
+          ' is "' + labelled[i].what + '" and the model has "' +
+          model[i].what + '". The areas would be handed out one station ' +
+          'adrift, which is wrong everywhere and visible nowhere.');
+      labelled[i].area = model[i].area;
+    }
+
+    /* ---- arc length, then the areas between the labels ---- */
+    const sAt = [0];
+    for (let i = 1; i < drawn.length; i++)
+      sAt.push(sAt[i - 1] + Math.hypot(drawn[i].x - drawn[i - 1].x,
+                                       drawn[i].y - drawn[i - 1].y));
+    const total = sAt[sAt.length - 1];
+    if (!(total > 0))
+      throw new Error('plant.authored: the drawn path has no length.');
+    for (let i = 0; i < drawn.length; i++) {
+      if (drawn[i].area !== null) continue;
+      let a = i, b = i;
+      while (a >= 0 && drawn[a].area === null) a--;
+      while (b < drawn.length && drawn[b].area === null) b++;
+      if (a < 0 && b >= drawn.length)
+        throw new Error('plant.authored: no labelled station to take an ' +
+          'area from.');
+      if (a < 0) { drawn[i].area = drawn[b].area; continue; }
+      if (b >= drawn.length) { drawn[i].area = drawn[a].area; continue; }
+      const t = (sAt[i] - sAt[a]) / ((sAt[b] - sAt[a]) || 1);
+      drawn[i].area = drawn[a].area + (drawn[b].area - drawn[a].area) * t;
+    }
+
+    const boreOf = (a) => 2 * Math.sqrt(a / PI);
+    for (const q of drawn) q.bore = boreOf(q.area);
+
+    /* ---- A HAND-DRAWN LINE HAS CORNERS AND FLUID DOES NOT -------------
+
+       The stations are placed by eye, so the polyline through them kinks
+       at every one. Water does not turn a corner, and a marker that does
+       is drawing a thing that cannot happen.
+
+       CENTRIPETAL CATMULL-ROM, and the choice matters. It is
+       INTERPOLATING -- the curve passes exactly through every station
+       that was placed, so smoothing never moves a point somebody put
+       somewhere on purpose. A B-spline would have been smoother and
+       would have quietly walked the line off the stations.
+
+       And centripetal -- the knots spaced by the square root of the
+       chord rather than uniformly -- because the spacing here is wildly
+       uneven: ten inches between stations out in the pipe and under an
+       inch across the trim. Uniform Catmull-Rom overshoots and can loop
+       on spacing like that, which would put the fluid outside the
+       casting at exactly the corner that matters most. Centripetal is
+       the variant that cannot cusp or self-intersect.                 */
+    const SMOOTH = o.smooth !== false;
+    const poly = [];
+    if (!SMOOTH || drawn.length < 3) {
+      for (const q of drawn)
+        poly.push({ x: q.x, y: q.y, area: q.area, bore: q.bore,
+                    layer: q.layer, what: q.what });
+    } else {
+      const P = drawn;
+      const pt = (i) => {
+        if (i < 0) return { x: 2 * P[0].x - P[1].x, y: 2 * P[0].y - P[1].y };
+        if (i > P.length - 1) {
+          const n = P.length - 1;
+          return { x: 2 * P[n].x - P[n - 1].x, y: 2 * P[n].y - P[n - 1].y };
+        }
+        return P[i];
+      };
+      const knot = (ta, a, b) =>
+        ta + Math.pow(Math.hypot(b.x - a.x, b.y - a.y), 0.5) || ta + 1e-6;
+      for (let i = 0; i < P.length - 1; i++) {
+        const p0 = pt(i - 1), p1 = pt(i), p2 = pt(i + 1), p3 = pt(i + 2);
+        const t0 = 0, t1 = knot(t0, p0, p1), t2 = knot(t1, p1, p2),
+              t3 = knot(t2, p2, p3);
+        const seg = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        /* Enough samples that the curve reads as a curve at any zoom the
+           lab offers, without carrying ten thousand points down a
+           straight run of pipe. */
+        const n = Math.max(2, Math.min(60, Math.ceil(seg * 4)));
+        for (let k = 0; k < n; k++) {
+          const t = t1 + (t2 - t1) * (k / n);
+          const A1 = (t1 - t) / (t1 - t0 || 1), B1 = (t - t0) / (t1 - t0 || 1);
+          const A2 = (t2 - t) / (t2 - t1 || 1), B2 = (t - t1) / (t2 - t1 || 1);
+          const A3 = (t3 - t) / (t3 - t2 || 1), B3 = (t - t2) / (t3 - t2 || 1);
+          const ax = A1 * p0.x + B1 * p1.x, ay = A1 * p0.y + B1 * p1.y;
+          const bx = A2 * p1.x + B2 * p2.x, by = A2 * p1.y + B2 * p2.y;
+          const cx = A3 * p2.x + B3 * p3.x, cy = A3 * p2.y + B3 * p3.y;
+          const C1 = (t2 - t) / (t2 - t0 || 1), D1 = (t - t0) / (t2 - t0 || 1);
+          const C2 = (t3 - t) / (t3 - t1 || 1), D2 = (t - t1) / (t3 - t1 || 1);
+          const dx1 = C1 * ax + D1 * bx, dy1 = C1 * ay + D1 * by;
+          const dx2 = C2 * bx + D2 * cx, dy2 = C2 * by + D2 * cy;
+          const u = (t2 - t) / (t2 - t1 || 1), w = (t - t1) / (t2 - t1 || 1);
+          const f = k / n;
+          poly.push({
+            x: u * dx1 + w * dx2, y: u * dy1 + w * dy2,
+            /* The AREA is carried by the parameter between the two
+               stations, so a labelled station still sits on its own
+               sourced number and nothing between them is invented. */
+            area: P[i].area + (P[i + 1].area - P[i].area) * f,
+            bore: P[i].bore + (P[i + 1].bore - P[i].bore) * f,
+            layer: f < 0.5 ? P[i].layer : P[i + 1].layer,
+            what: f < 0.5 ? P[i].what : P[i + 1].what,
+          });
+        }
+      }
+      const last = drawn[drawn.length - 1];
+      poly.push({ x: last.x, y: last.y, area: last.area, bore: last.bore,
+                  layer: last.layer, what: last.what });
+    }
+
+    /* arc length along what is actually drawn */
+    const pAt = [0];
+    for (let i = 1; i < poly.length; i++)
+      pAt.push(pAt[i - 1] + Math.hypot(poly[i].x - poly[i - 1].x,
+                                       poly[i].y - poly[i - 1].y));
+    const curveLen = pAt[pAt.length - 1];
+
+    function at(s) {
+      let r = s;
+      if (!(r >= 0)) r = 0;
+      if (r > curveLen) r = curveLen;
+      let i = 1;
+      while (i < poly.length - 1 && pAt[i] < r) i++;
+      const a = poly[i - 1], b = poly[i];
+      const span = pAt[i] - pAt[i - 1];
+      const t = span > 0 ? (r - pAt[i - 1]) / span : 0;
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const L = Math.hypot(dx, dy) || 1;
+      return {
+        s: r, x: a.x + dx * t, y: a.y + dy * t,
+        ux: dx / L, uy: dy / L, nx: -dy / L, ny: dx / L,
+        area: a.area + (b.area - a.area) * t,
+        bore: a.bore + (b.bore - a.bore) * t,
+        halfW: (a.bore + (b.bore - a.bore) * t) / 2,
+        layer: t < 0.5 ? a.layer : b.layer,
+        what: t < 0.5 ? a.what : b.what,
+      };
+    }
+
+    const n = o.samples === undefined ? 400 : o.samples;
+    if (!(n >= 2))
+      throw new Error('plant.authored: {samples} must be at least two.');
+    const step = curveLen / n;
+    const reaches = [];
+    for (let i = 0; i < n; i++) {
+      const s0 = i * step, s1 = i === n - 1 ? curveLen : s0 + step;
+      const q = at((s0 + s1) / 2);
+      reaches.push({ s0: s0, s1: s1, bore: q.bore, area: q.area,
+                     what: q.what });
+    }
+    let tI = 0;
+    for (let i = 1; i < reaches.length; i++)
+      if (reaches[i].area < reaches[tI].area) tI = i;
+    const features = [{ s: (reaches[tI].s0 + reaches[tI].s1) / 2,
+                        kind: 'throat', bore: reaches[tI].bore,
+                        area: reaches[tI].area,
+                        what: reaches[tI].what || 'throat' }];
+
+    return {
+      units: 'in',
+      /* The CURVE, which is what the fluid runs on. The stations are kept
+         beside it so a view can draw what was drawn against what is
+         followed, and see that the curve still passes through them. */
+      path: poly.map((q) => [q.x, q.y]),
+      stations: drawn,
+      smoothed: SMOOTH,
+      chordLength: total,
+      length: curveLen,
+      reaches: reaches,
+      features: features,
+      run: { total: curveLen, at: at, stations: drawn },
+      halfWAt: null,
+      spannedBy: 'bore',
+      note: 'A centreline somebody drew, carrying the areas geometry gives. ' +
+            'Positions are a convention and were authored; areas are sourced ' +
+            'and were not. Nothing here invents a number.',
+    };
+  }
+
+  LPE.plant = { run: run, route: route, wetted: wetted,
+                authored: authored, areaOf: areaOf };
 
 })(typeof window !== 'undefined'
    ? (window.LPE = window.LPE || {})

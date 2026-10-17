@@ -197,7 +197,19 @@
       const p = pointAt(fp, at);
       if (!p) continue;
       const bore = LPE.geometry.boreAtS(fp, at);
-      pts.push({ s: at, x: p.x, y: p.y, bore: bore, nx: p.nx, ny: p.ny });
+      /* HOW WIDE THE WATER IS DRAWN, which is not always the bore.
+
+         The bore is the diameter of the circle of the station's area, and
+         that is what every velocity is computed from. On a route through a
+         casting the water in SECTION can be far narrower than that area --
+         a cage window's area is mostly circumferential, out of this plane
+         -- so a path that has measured its own cavity says so, and the
+         drawing follows the measurement. A path that has not says nothing
+         and the bore is used, which is every pipe and every fitting. */
+      const m = fp.halfWAt ? fp.halfWAt(at) : null;
+      const half = (bore || 0) / 2;
+      pts.push({ s: at, x: p.x, y: p.y, bore: bore, nx: p.nx, ny: p.ny,
+                 hUp: m ? m.up : half, hDn: m ? m.down : half });
     }
     if (pts.length < 2)
       throw new Error('procutaway.plan: the path produced no samples.');
@@ -206,8 +218,8 @@
        bore is half its length goes off the top otherwise. */
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (const p of pts) {
-      const h = (p.bore || 0) / 2;
       for (const sgn of [-1, 1]) {
+        const h = sgn > 0 ? p.hUp : p.hDn;
         const X = p.x + sgn * p.nx * h, Y = p.y + sgn * p.ny * h;
         if (X < x0) x0 = X; if (X > x1) x1 = X;
         if (Y < y0) y0 = Y; if (Y > y1) y1 = Y;
@@ -216,12 +228,27 @@
     const k = Math.min((W - 2 * pad) / Math.max(x1 - x0, 1e-9),
                        (H - 2 * pad) / Math.max(y1 - y0, 1e-9));
     const ox = pad + (W - 2 * pad - (x1 - x0) * k) / 2 - x0 * k;
-    const oy = pad + (H - 2 * pad - (y1 - y0) * k) / 2 - y0 * k;
+    /* Y IS UP IN GEOMETRY AND DOWN ON A CANVAS -- the same conversion
+       planValve makes, and for the same reason.
+
+       This was missing, and it could not be seen while a panel drew only
+       one plan: flip every y on a drawing and an elbow is still an elbow.
+       It becomes visible the moment a plan() and a planValve() share a
+       canvas, which is a line with a valve on it: the casting is drawn the
+       right way up and the water through it upside down, so the fluid
+       sinks into the body where the passage climbs to the cage windows and
+       rises where it should fall through the seat. Measured on an EWT at
+       half travel: 94.5 px apart at the worst station, a full line bore. */
+    const oy = pad + (H - 2 * pad - (y1 - y0) * k) / 2 + y1 * k;
 
     return Object.freeze({
       pts: pts, length: fp.length, scale: k, ox: ox, oy: oy,
       features: fp.features || [],
-      toPage: (x, y) => [ox + x * k, oy + y * k],
+      spannedBy: fp.halfWAt ? 'cavity' : 'bore',
+      /* Carried so step and draw both see the same one. A branch belongs
+         to the path, not to a draw call. */
+      branch: fp.branch || null,
+      toPage: (x, y) => [ox + x * k, oy - y * k],
     });
   }
 
@@ -261,13 +288,24 @@
      choice. Each carries a lane across the bore, which is what makes the
      profile visible at all: every marker at lane 0 would show a block of
      fluid moving, which is the one thing this view exists to deny. */
-  function markers(n, rand, window) {
+  function markers(n, rand, window, opts) {
     const r = rand || Math.random;
     const w = window || [0, 1];
+    const o = opts || {};
+    /* WHICH WAY ROUND THE CAGE. A share of the fluid reaches the far
+       window by travelling round the back; geometry says how much. The
+       marker carries only which side it is on -- it is the same
+       population, on the same path, at the same arc length. */
+    const share = o.branch === undefined ? 0 : o.branch;
+    if (!(share >= 0 && share < 1))
+      throw new Error('procutaway.markers: {branch} is the share going the ' +
+        'far way round and must be at least 0 and less than 1.');
     const out = [];
     for (let i = 0; i < n; i++)
       out.push({ s: w[0] + r() * (w[1] - w[0]),
-                 lane: (r() * 2 - 1) * 0.94 });
+                 lane: (r() * 2 - 1) * 0.94,
+                 br: r() < share, hid: 0, went: false });
+    out.share = share;
     /* THE WINDOW A SET LIVES IN.
 
        A close-up on the cage window frames about one inch of a
@@ -319,11 +357,30 @@
   }
 
   function stepOnce(marks, field, plan, dt, mix, rand) {
+    const br = plan.branch;
     for (const m of marks) {
+      /* ---- BEHIND THE CAGE ------------------------------------------
+
+         A marker on the far branch is out of the section plane for half
+         the way round the cage. That run has no in-plane extent at all,
+         so it is spent as TIME rather than as distance: the marker holds
+         at the station it left from, hidden, for as long as the real
+         circumferential distance takes at the speed it was going.
+
+         Spending it as time is what makes the occlusion read. Hidden for
+         no time, a marker vanishes at one cage wall and appears at the
+         other in the same frame, which looks like a dropped marker and
+         not like a journey. */
+      if (m.hid > 0) { m.hid -= dt; continue; }
       const sIn = m.s * plan.length;
       const v = field.at(sIn, m.lane);
       if (v === null || !(v > 0)) continue;
       m.s += (v * 12 * dt) / plan.length;
+      if (br && m.br && !m.went && sIn < br.s0 && m.s * plan.length >= br.s0) {
+        m.s = br.s0 / plan.length;
+        m.went = true;
+        m.hid = br.around / (v * 12);
+      }
 
       /* Turbulent flow mixes across the stream and laminar flow does
          not. The distinction is real; the amplitude is chosen to read. */
@@ -343,6 +400,12 @@
         const span = Math.max(w1 - w0, 1e-9);
         m.s = w0 + ((m.s - w0) % span);
         m.lane = (rand() * 2 - 1) * 0.94;
+        /* A recycled marker is a new parcel of fluid and gets the choice
+           again, or the two sides would be settled by the seeding and
+           drift apart from the share as the run went on. */
+        m.went = false;
+        m.hid = 0;
+        if (marks.share !== undefined) m.br = rand() < marks.share;
       }
     }
   }
@@ -599,6 +662,13 @@
   }
 
   /* ---- draw ---------------------------------------------------------- */
+  /* ---- THE OFFSET OF A LANE ------------------------------------------
+     A lane is -1 to 1 across the stream. The water either side of the
+     route is not necessarily the same width -- in a valve chamber it is
+     emphatically not -- so a lane is scaled by the side it is on. For a
+     pipe the two are equal and this is the old arithmetic exactly. */
+  const laneOff = (p, lane) => lane * (lane >= 0 ? p.hUp : p.hDn);
+
   function draw(g, plan, field, opts) {
     const o = opts || {};
     const t = theme(o.theme);
@@ -618,7 +688,7 @@
     }
 
     const wallOf = (list, sgn) => list.map((p) => {
-      const h = p.bore / 2;
+      const h = sgn > 0 ? p.hUp : p.hDn;
       return plan.toPage(p.x + sgn * p.nx * h, p.y + sgn * p.ny * h);
     });
     const live = plan.pts.filter((p) => p.bore > 0);
@@ -669,17 +739,65 @@
     upper.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]));
     for (let i = lower.length - 1; i >= 0; i--) g.lineTo(lower[i][0], lower[i][1]);
     g.closePath();
+    /* ---- AND THE WATER THE BRANCH IS IN -----------------------------
+
+       The clip is "where the fluid may be drawn", and with a branch on
+       the route that is two places, not one: the far course round the
+       cage is water too. Clipped to the main envelope alone the branch
+       is painted and then immediately cut away, which is a second
+       window that stays empty no matter how right everything upstream
+       of it is. Added as a second subpath, wound the same way, so the
+       two regions union rather than cancel. */
+    if (plan.branch) {
+      const bs = [];
+      const N = 48;
+      for (let i = 0; i <= N; i++) {
+        const sb = plan.branch.s0 +
+                   (plan.branch.s1 - plan.branch.s0) * (i / N);
+        const q = plan.branch.at(sb);
+        const p = sampleAt(plan, sb);
+        if (!q || !p || !(p.bore > 0)) continue;
+        bs.push({ x: q.x, y: q.y, nx: q.nx, ny: q.ny,
+                  hUp: p.hUp, hDn: p.hDn });
+      }
+      if (bs.length > 1) {
+        const bU = wallOf(bs, 1), bL = wallOf(bs, -1);
+        g.moveTo(bU[0][0], bU[0][1]);
+        for (let i = 1; i < bU.length; i++) g.lineTo(bU[i][0], bU[i][1]);
+        for (let i = bL.length - 1; i >= 0; i--) g.lineTo(bL[i][0], bL[i][1]);
+        g.closePath();
+      }
+    }
     g.clip();
 
     /* ---- the fluid ---- */
     const fast = o.fullSpeed || 1;
-    for (const m of marks) {
-      const sIn = m.s * plan.length;
+    const bran = plan.branch;
+    /* WHERE A MARKER IS, WHICH IS NOT ALWAYS ON THE CENTRELINE IT CAME
+       FROM. A marker on the far branch shares the arc length and takes
+       the far course between the two stations the component named; the
+       half-width is the same, because the stretch that is reflected is
+       the cage, and a cage is symmetric about its own axis. */
+    const seat = (m, sIn) => {
       const p = sampleAt(plan, sIn);
-      if (!p || !(p.bore > 0)) continue;
+      if (!p || !(p.bore > 0)) return null;
+      if (!(bran && m.br)) return p;
+      const q = bran.at(sIn);
+      if (!q) return p;
+      return { s: sIn, x: q.x, y: q.y, nx: q.nx, ny: q.ny, ux: q.ux, uy: q.uy,
+               bore: p.bore, hUp: p.hUp, hDn: p.hDn };
+    };
+    for (const m of marks) {
+      /* Behind the cage, and therefore not drawn. The casting is in the
+         way; a view that painted it through the metal would be claiming
+         the section shows something it cannot. */
+      if (m.hid > 0) continue;
+      const sIn = m.s * plan.length;
+      const p = seat(m, sIn);
+      if (!p) continue;
       const v = field.at(sIn, m.lane);
       if (v === null) continue;
-      const h = (p.bore / 2) * m.lane;
+      const h = laneOff(p, m.lane);
       const a = plan.toPage(p.x + p.nx * h, p.y + p.ny * h);
 
       /* A STREAK WHOSE LENGTH IS THE SPEED.
@@ -720,9 +838,9 @@
         g.beginPath();
         for (let i = steps; i >= 0; i--) {
           const sb = Math.max(0, sIn - trail * (i / steps));
-          const pb = sampleAt(plan, sb);
-          if (!pb || !(pb.bore > 0)) continue;
-          const bh = (pb.bore / 2) * m.lane;
+          const pb = seat(m, sb);
+          if (!pb) continue;
+          const bh = laneOff(pb, m.lane);
           const q = plan.toPage(pb.x + pb.nx * bh, pb.y + pb.ny * bh);
           i === steps ? g.moveTo(q[0], q[1]) : g.lineTo(q[0], q[1]);
         }
@@ -754,7 +872,7 @@
           const lane = -1 + 2 * i / 40;
           const v = field.at(sIn, lane);
           if (v === null) continue;
-          const h = (p.bore / 2) * lane;
+          const h = laneOff(p, lane);
           const along = (v / vMean) * reach;
           const q = plan.toPage(p.x + p.nx * h + p.ux * along,
                                 p.y + p.ny * h + p.uy * along);
@@ -763,8 +881,8 @@
         g.stroke();
         /* The baseline it is measured from. */
         g.globalAlpha = 0.35;
-        const c0 = plan.toPage(p.x - p.nx * p.bore / 2, p.y - p.ny * p.bore / 2);
-        const c1 = plan.toPage(p.x + p.nx * p.bore / 2, p.y + p.ny * p.bore / 2);
+        const c0 = plan.toPage(p.x - p.nx * p.hDn, p.y - p.ny * p.hDn);
+        const c1 = plan.toPage(p.x + p.nx * p.hUp, p.y + p.ny * p.hUp);
         g.beginPath(); g.moveTo(c0[0], c0[1]); g.lineTo(c1[0], c1[1]); g.stroke();
         g.globalAlpha = 1;
       }
@@ -792,7 +910,7 @@
       plan.features.forEach(function (f, i) {
         const p = sampleAt(plan, f.s);
         if (!p || !(p.bore > 0)) return;
-        const h = p.bore / 2;
+        const h = p.hUp;
         const a = plan.toPage(p.x + p.nx * h, p.y + p.ny * h);
         const lead = 14 + (i % 3) * 15;
         g.globalAlpha = 0.5;

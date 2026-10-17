@@ -777,15 +777,20 @@ refuses('a valve with no published stem diameter is refused, not guessed',
 }
 
 
-/* ---- the face this body draws, beside the line it was told about -------
+/* ---- the body is bored to the line it sits in --------------------------
 
-   lineBore is demanded by globeValve and then used by flowPathAt and the
-   openings -- but never by the body, which comes from the trace scaled by
-   face-to-face alone. So the same valve drew the same opening whatever it
-   was told the line was, and nothing said so.
+   lineBore was demanded by globeValve, handed to flowPathAt and to the
+   openings, and never used by the BODY -- which came from the trace
+   scaled by face-to-face alone. So the same valve drew the same opening
+   whatever it was told the line was, and the pipe met it 0.75 in too
+   tall and 0.225 in off the axis at both flanges.
 
-   These pin the reporting, not the geometry. The body still ignores
-   lineBore; what has changed is that it now admits to it. */
+   These used to pin the admission. They now pin the fix: between a
+   traced proportion and a sourced dimension the sourced one wins, which
+   is the decision bored() already makes for the trim. What must NOT
+   change is the casting outside the passage -- boring a body takes metal
+   off the inside, it does not grow the flange -- so that is asserted
+   here too. */
 (function () {
   const V = CAT.part('VALVE/ED/NPS4/P4.375/T2/EQPCT');
   const wp = window.LPE.trim.fromCurve(
@@ -795,28 +800,167 @@ refuses('a valve with no published stem diameter is refused, not guessed',
       flow: 'down', widthProfile: wp.width });
 
   const wide = build(6.065);
-  check('a body reports the face it actually draws',
-    wide.faces.inlet > 4.7 && wide.faces.inlet < 4.9,
-    'inlet ' + wide.faces.inlet);
-  check('and says plainly when that is not the line it was given',
-    wide.faces.agrees === false);
+  check('a body presents the line it was given, at its face',
+    Math.abs(wide.faces.inlet - 6.065) < 0.12,
+    'inlet ' + wide.faces.inlet + ' against a 6.065 line');
+  check('and says so',
+    wide.faces.agrees === true);
+  check('both faces, not just the one the fluid arrives at',
+    Math.abs(wide.faces.outlet - 6.065) < 0.12,
+    'outlet ' + wide.faces.outlet);
 
-  /* The evidence that the body ignores lineBore entirely: change the claim
-     and the drawing does not move. */
+  /* THE CHECK THAT PROVES IT BITES. This is the inverse of what stood
+     here before, which asserted that changing the line changed nothing.
+     If the body ever stops honouring lineBore, this is what fails. */
   const narrow = build(4.026);
-  check('declaring a different line does not change what is drawn',
-    Math.abs(narrow.faces.inlet - wide.faces.inlet) < 1e-6,
+  check('declaring a different line DOES change what is drawn',
+    Math.abs(narrow.faces.inlet - wide.faces.inlet) > 1.5,
     narrow.faces.inlet + ' vs ' + wide.faces.inlet);
+  check('and the narrower line is presented too',
+    Math.abs(narrow.faces.inlet - 4.026) < 0.12, narrow.faces.inlet);
 
-  /* And it scales with face-to-face, which is what it does follow. */
+  /* THE CASTING OUTSIDE THE PASSAGE IS UNTOUCHED. The correction dies
+     out inside the metal, so the silhouette -- the flange, the overall
+     envelope -- is exactly what the trace gave. A bore that grew the
+     outside of the valve would be a different valve. */
+  const ext = g => [g.extent.y0, g.extent.y1];
+  const a = ext(wide), c = ext(narrow);
+  check('boring the body does not move its outside',
+    Math.abs(a[0] - c[0]) < 1e-9 && Math.abs(a[1] - c[1]) < 1e-9,
+    'wide ' + a.join(',') + '  narrow ' + c.join(','));
+
+  /* AND NEITHER IS THE TRIM. The port and the travel are published
+     numbers and the cage is measured; none of them is near a face. */
+  check('and does not move the trim',
+    Math.abs(wide.port - narrow.port) < 1e-9 &&
+    Math.abs(wide.cage.outerR - narrow.cage.outerR) < 1e-9,
+    'port ' + wide.port + '/' + narrow.port);
+
+  /* The face no longer tracks face-to-face, which is the whole change:
+     it tracks the line, and the line did not move. */
   const half = build(6.065, 7.25);
-  check('the face follows face-to-face, which is the thing it tracks',
-    Math.abs(half.faces.inlet / wide.faces.inlet - 0.5) < 0.02,
+  check('a shorter body still presents the same line',
+    Math.abs(half.faces.inlet - wide.faces.inlet) < 0.2,
     half.faces.inlet + ' vs ' + wide.faces.inlet);
 
-  check('a body whose line matches what it draws agrees',
-    build(4.82).faces.agrees === true);
+  /* FLOW-UP IS THE SAME CASTING TURNED ROUND, so it has the same two
+     faces and must report them. It reported null for both, because the
+     report asked the chamber traced as "left" for the left face and
+     place() has already mirrored it to the right. Null read as "no
+     opinion" when the truth was "asked the wrong chamber". */
+  const up = window.LPE.geometry.globeValve({ part: V, faceToFace: 14.5,
+    lineBore: 6.065, flow: 'up', widthProfile: wp.width });
+  check('a flow-up body reports its faces at all',
+    up.faces.inlet !== null && up.faces.outlet !== null,
+    JSON.stringify(up.faces));
+  check('and presents the same line as the flow-down build',
+    Math.abs(up.faces.inlet - wide.faces.inlet) < 0.12 &&
+    up.faces.agrees === true,
+    JSON.stringify(up.faces));
 })();
+
+/* ---- TURNING THE VALVE ROUND CHANGES NOTHING BUT WHICH WAY IT FACES --
+
+   `place()` states the contract outright: flow-up is the same casting
+   entered from the other flange, which in a section is "a mirror in X
+   and nothing else." This block holds the model to that sentence,
+   because this seam has now produced THREE defects and all three were
+   the same shape -- something keyed to a SIDE in a model where
+   mirroring changes which side is which:
+
+     1. faces reported null/null, because the report asked the chamber
+        traced as "left" for the left face (checked just above);
+     2. the body-bore fix paired chamberL with the inlet face by name,
+        which made the two directions different castings;
+     3. the flow field's outlet found no cell to carry its boundary
+        condition at certain grid pitches, and lost half the flow --
+        see `LOG - flow-field continuity across grid pitch.md`.
+
+   A per-defect check cannot anticipate the fourth. These are the
+   invariants themselves. */
+{
+  const P = CAT.part('VALVE/EWT/NPS10x8/P8/T3/EQPCT');
+  const wp2 = LPE.trim.fromCurve({ curve: P.cv,
+    characterisedBy: P.characterisedBy }).widthProfile();
+  const mk = f => LPE.geometry.globeValve({ part: P, faceToFace: 29.62,
+    lineBore: 10.02, flow: f, widthProfile: wp2.width });
+  const D = mk('down'), U = mk('up');
+  const area = r => { let a = 0;
+    for (let i = 0, j = r.length - 1; i < r.length; j = i++)
+      a += r[j][0] * r[i][1] - r[i][0] * r[j][1];
+    return Math.abs(a / 2); };
+  const total = rs => (rs || []).reduce((s, r) => s + area(r), 0);
+
+  /* EXACT. How much a valve opens cannot depend on which way it is
+     plumbed -- it is the same trim in the same cage either way. */
+  let worstOpen = 0;
+  for (const pct of [0, 10, 25, 50, 75, 100])
+    worstOpen = Math.max(worstOpen,
+      Math.abs(D.openAreaAt(pct) - U.openAreaAt(pct)));
+  check('turned round, the valve opens by exactly as much',
+    worstOpen < 1e-9, 'worst difference ' + worstOpen.toExponential(2) + ' in2');
+
+  /* EXACT. The flow path read from inlet to outlet is the same walk
+     backwards: the same areas in the reverse order, at mirrored x. */
+  let okSeq = true, worstX = 0;
+  for (const pct of [10, 50, 100]) {
+    const ds = D.flowPathAt(pct).stations, us = U.flowPathAt(pct).stations;
+    if (ds.length !== us.length) { okSeq = false; break; }
+    for (let i = 0; i < ds.length; i++) {
+      const u = us[ds.length - 1 - i];
+      if (Math.abs(ds[i].area - u.area) > 1e-6) okSeq = false;
+      worstX = Math.max(worstX, Math.abs(ds[i].x + u.x));
+    }
+  }
+  check('and its flow path is the same walk backwards',
+    okSeq && worstX < 1e-6,
+    okSeq ? 'x mirrors to ' + worstX.toExponential(2) + ' in'
+          : 'the area sequence is not the reverse');
+
+  /* EXACT. The windows are the constriction the whole field rests on. */
+  let worstThroat = 0;
+  for (const pct of [10, 50, 100])
+    worstThroat = Math.max(worstThroat,
+      Math.abs(total(D.wettedAt(pct, { minGap: 0.612 }).throatRings) -
+               total(U.wettedAt(pct, { minGap: 0.612 }).throatRings)));
+  check('and the windows it flows through are the same size',
+    worstThroat < 1e-6, 'worst ' + worstThroat.toExponential(2) + ' in2');
+
+  /* BOUNDED, NOT EXACT, AND HERE IS WHY.
+
+     The cavity over the plug head is not a polygon anybody wrote
+     down: it is found by SCANNING x across the plug in 240 steps and
+     recording where the metal stops. The scan starts at the plug's
+     own x0, the plug is asymmetric about the port, so turning the
+     valve round moves where the samples land -- and an edge can
+     quantise one step differently.
+
+     Measured on this valve: one step is 8.068/240 = 0.0336 in, and
+     the two directions differ by 0.0338 and 0.0334 in on the two
+     sides. Exactly one step, which is what a rasterised edge is
+     allowed to be wrong by. It moves the still area by 0.056%.
+
+     It is left alone rather than fixed: this region is EXCLUDED from
+     the flow solve by construction (it is wetted and carries no
+     flow), so the error reaches nothing but how a fill is drawn, by a
+     thirtieth of an inch on a thirty-inch valve.
+
+     The check is a LEASH, not a tolerance to live up to. At 0.5% it
+     sits ten times above what the scan can produce, so it says
+     nothing about rasterisation and everything about a region that
+     has stopped being mirrored at all. */
+  for (const pct of [10, 50, 100]) {
+    const dw = D.wettedAt(pct, { minGap: 0.612 });
+    const uw = U.wettedAt(pct, { minGap: 0.612 });
+    const d = total(dw.rings), u = total(uw.rings);
+    const rel = Math.abs(d - u) / Math.max(d, 1e-9);
+    check('the wetted cavity is the same size either way at ' + pct + '%',
+      dw.rings.length === uw.rings.length && rel < 0.005,
+      dw.rings.length + ' vs ' + uw.rings.length + ' rings, ' +
+      d.toFixed(4) + ' vs ' + u.toFixed(4) + ' in2 (' +
+      (100 * rel).toFixed(3) + '%)');
+  }
+}
 
 console.log('\n' + (failures ? failures + ' FAILED' : 'all passed') + '\n');
 
@@ -959,8 +1103,14 @@ console.log('');
                      [bore, cage.y1], [-bore, cage.y1]];
     const inside = [].concat(GV.body, GV.bonnet || [], cage.rings || [],
       cage.windows || [], [cageBox]).concat(pg.head, [pg.stem]);
+    /* THE GASKET IS METAL AS FAR AS THIS PROBE IS CONCERNED -- it is a
+       drawn, solid part, and space it occupies is painted. It was absent
+       from this list for as long as the wetted set flooded it: the probe
+       found water there and never had to ask what else it might be. Take
+       the water out, as a seal demands, and the same space reads as a
+       two-square-inch hole in the valve unless the seal is named here. */
     const metal = [].concat(GV.body, GV.bonnet || [], GV.seatRing || [],
-      cage.rings || []).concat(pg.head, [pg.stem]);
+      GV.gasket || [], cage.rings || []).concat(pg.head, [pg.stem]);
     const cut = [].concat(cage.windows || [], pg.balanceHoles || []);
     const S = 0.05;
     let black = 0;
@@ -1234,5 +1384,139 @@ console.log('');
     'the port standing in for one of them is how the wrong number gets ' +
     'used');
 }
+
+/* ---- THE SECOND WAY THROUGH THE CAGE ---------------------------------
+
+   A cage is a cylinder with windows all the way round it. A section cuts
+   two of them, and only one is fed in the plane -- the other is reached
+   round the back. branchPathAt is that journey as a route.
+
+   The reflection across the stem axis is the whole risk here: reflecting
+   a BODY to stand for a different configuration is meaningless, and this
+   project has been caught doing it. It is legitimate for the cage and
+   only for the cage, so the test is that the reflected window lands in a
+   window the cage actually reports, and that the span never reaches the
+   dishes, which are not symmetric. */
+{
+  const g = valveOf(EWT);
+  const br = g.branchPathAt(50);
+  const main = g.flowPathAt(50);
+
+  /* Which end is which depends on the flow direction -- flow-up turns
+     the valve end for end -- so the pair is what matters, not the order. */
+  check('the branch spans the cage outside face and the port, no further',
+    [br.from, br.to].sort().join('|') === 'cage outside face|port',
+    br.from + ' -> ' + br.to);
+
+  const fw = br.stations.filter(q => /cage window$/.test(q.what))[0];
+  check('the far window it passes through is a window the cage reports',
+    g.cage.windows.some(ring => {
+      const xs = ring.map(q => q[0]);
+      return fw.x >= Math.min.apply(null, xs) - 1e-6 &&
+             fw.x <= Math.max.apply(null, xs) + 1e-6;
+    }), 'far window at x=' + fw.x.toFixed(3));
+
+  const nw = main.stations.filter(q => q.what === 'cage window')[0];
+  check('and it is the OTHER window, not the one the main route uses',
+    Math.sign(fw.x) === -Math.sign(nw.x) && Math.abs(fw.x) > 1e-6,
+    'near ' + nw.x.toFixed(3) + ', far ' + fw.x.toFixed(3));
+
+  check('both windows carry the same area, because a cage is symmetric',
+    Math.abs(fw.area - nw.area) < 1e-9);
+
+  /* THE SPAN STOPS AT THE CAGE. The inlet dish wraps the cage and the
+     outlet one does not; reflecting either would draw a casting that
+     does not exist. */
+  check('no chamber station is reflected -- the span is cage to port',
+    br.stations.every(q => !/chamber/.test(q.what)),
+    br.stations.map(q => q.what).join(' | '));
+
+  check('the circumferential run is a length, half way round the cage',
+    Math.abs(br.around - Math.PI * g.cage.outerR) < 1e-6,
+    br.around + ' vs ' + Math.PI * g.cage.outerR);
+
+  check('it converges on the axis, where the one port is',
+    Math.abs(br.stations[br.stations.length - 1].x) < 1e-9 ||
+    Math.abs(br.stations[0].x) < 1e-9,
+    'a branch that made its own way out would be a valve with two seats');
+
+  /* Flow-up turns the valve end for end; the branch has to turn with it. */
+  const up = valveOf(EWT, { flow: 'up' });
+  const brUp = up.branchPathAt(50);
+  const fwUp = brUp.stations.filter(q => /cage window$/.test(q.what))[0];
+  check('on a flow-up valve the branch still uses a real far window',
+    up.cage.windows.some(ring => {
+      const xs = ring.map(q => q[0]);
+      return fwUp.x >= Math.min.apply(null, xs) - 1e-6 &&
+             fwUp.x <= Math.max.apply(null, xs) + 1e-6;
+    }), 'far window at x=' + fwUp.x.toFixed(3));
+}
+
+/* ---- NO PART OF THE WETTED SET IS INSIDE METAL -----------------------
+
+   The void probe asks the other question: is there space that is neither
+   metal nor water. Nothing asked the inverse, and so the cavity over the
+   plug head sat for a long time as a plain rectangle of constant
+   half-width -- the WIDEST the cage ever opens, used at every height --
+   with no hole cut for the stem rising through it or the bonnet spigot
+   coming down into it.
+
+   Measured on an EWT at half travel: of 30.05 in2 of drawn cavity,
+   2.74 in2 was cage wall, 2.49 in2 was stem and 0.96 in2 was bonnet. A
+   fifth of it metal, drawn as water, in the region a reader looking at
+   the trim is most likely to be looking at. Every check passed.
+
+   Sampled over the plug-stroke band only, and against the three solids
+   that bound it. Elsewhere the model overlaps ON PURPOSE -- the lid
+   fudge lifts the drillings with their plug, outlines share their
+   boundary rather than each stopping short of it -- and a probe that
+   scored those would be measuring a decision, not a defect. */
+(function () {
+  const inRing = (px, py, R) => {
+    let h = false;
+    for (let i = 0, j = R.length - 1; i < R.length; j = i++) {
+      const xi = R[i][0], yi = R[i][1], xj = R[j][0], yj = R[j][1];
+      if (((yi > py) !== (yj > py)) &&
+          (px < (xj - xi) * (py - yi) / (yj - yi) + xi)) h = !h;
+    }
+    return h;
+  };
+  const inAny = (rs, x, y) => rs.some(R => inRing(x, y, R));
+
+  for (const flow of ['down', 'up']) {
+    for (const t of [0, 50, 100]) {
+      const g = valveOf(EWT, { flow: flow });
+      const W = g.wettedAt(t, { minGap: 0.25 });
+      const pg = g.plugAt(t);
+      let plugTop = -Infinity;
+      for (const r of pg.head)
+        for (const q of r) if (q[1] > plugTop) plugTop = q[1];
+      const wet = [].concat(W.rings, W.throatRings, W.stillRings);
+      /* THE GASKET IS IN THIS LIST AND WAS NOT. It sits in the top of
+         the cage bore, sealing the bonnet to the body, and it was 99.6%
+         flooded -- by the old box, and still by the strips that replaced
+         it, because the gasket is INSIDE the bore the strips were cut
+         to. The first version of this check looked at the cage, the
+         bonnet and the stem and passed clean over it. A seal drawn as
+         water is the most misleading thing a section can say, so the
+         seal is named here. */
+      const solids = [].concat(g.cage.rings, g.bonnet, g.gasket, [pg.stem]);
+      const d = 0.04;
+      let wetN = 0, bad = 0;
+      for (let x = -g.cage.outerR; x <= g.cage.outerR; x += d)
+        for (let y = plugTop; y <= g.cage.y1; y += d) {
+          if (!inAny(wet, x, y)) continue;
+          wetN++;
+          if (inAny(solids, x, y)) bad++;
+        }
+      const pct = wetN ? 100 * bad / wetN : 0;
+      check('flow-' + flow + ' at ' + t + '%: no water is drawn inside the ' +
+        'cage, the bonnet, the gasket or the stem',
+        pct < 1.5,
+        pct.toFixed(1) + '% of the drawn cavity over the plug head is ' +
+        'metal (' + bad + ' of ' + wetN + ' samples)');
+    }
+  }
+})();
 
 process.exit(failures ? 1 : 0);

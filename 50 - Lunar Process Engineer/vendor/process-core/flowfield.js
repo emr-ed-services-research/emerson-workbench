@@ -751,19 +751,68 @@
         'fraction of the flow that reaches the far side of the cage ' +
         'round the back, so it is at least 0 and less than 1; got ' +
         pShare + '. At 1 the flange would carry nothing.');
+    /* THE OPENING IS FOUND AT WHATEVER DEPTH HOLDS IT, AND SAYS SO IF
+       NOTHING DOES.
+
+       This loop used to probe at exactly half a cell inside the face.
+       The reachability check above probes at one and a half. Two
+       depths for the same opening, and the shallower one can miss
+       everything while the deeper one succeeds -- so the valve passed
+       "can the fluid get across?" and then had no outlet to leave by.
+
+       How it missed: `idxOf` ROUNDS to a cell centre. The traced
+       cavity does not end exactly on its opening -- on this EWT the
+       two differ by 0.041 in, and WHICH end overhangs flips with flow
+       direction, because `place()` mirrors x. When the rounding
+       carried the probe past the last marked column the opening found
+       zero cells.
+
+       It was never loud. `fout` stayed 0, the volume balance below is
+       guarded by `fin > 0 && fout > 0`, and so the outflow was never
+       scaled -- leaving a Neumann problem with inflow and no outflow,
+       which has no solution. The relaxation returned its least-squares
+       near-miss at a residual of 1e-8, looking converged, carrying
+       about half the flow and bleeding it away along the valve:
+       measured 0.935 of Q at x = -13 falling to 0.059 at x = +13.
+
+       Flow-up, 50% travel, the EWT NPS10x8: wrong at cell pitches
+       0.180, 0.165, 0.140, 0.120 and 0.115 in, right at the fifteen
+       others tried between 0.105 and 0.200. Flow-down was right at
+       every one of them. A defect that intermittent against grid
+       pitch is invisible to a suite that runs one pitch, and this one
+       runs 0.34.
+
+       So: step outward through the same depths until the opening
+       lands in the solved domain, and if none of them do, REFUSE.
+       A grid that cannot find an opening cannot carry its boundary
+       condition, and continuity is the whole claim of this layer. */
+    const DEPTHS = [0.5, 1.5, 2.5];
     for (const op of openings) {
       const area = Math.PI * op.halfW * op.halfW;        /* in2 */
       const v = area > 0 ? (Q * 1728) / area : 0;        /* in/s */
       const sign = op.role === 'inlet' ? 1 : -1;
       const steps = Math.max(2, Math.ceil((2 * op.halfW) / cell));
-      for (let t = 0; t <= steps; t++) {
-        const f = -1 + (2 * t) / steps;
-        const k = idxOf(op.x + op.nx * cell * 0.5, op.y + f * op.halfW);
-        if (k >= 0 && mark[k]) {
-          flux[k] = sign * v * op.nx * op.nx;   /* |nx| is 1 here */
-          atOpening[k] = sign;
+      let placed = 0;
+      for (const d of DEPTHS) {
+        for (let t = 0; t <= steps; t++) {
+          const f = -1 + (2 * t) / steps;
+          const k = idxOf(op.x + op.nx * cell * d, op.y + f * op.halfW);
+          if (k >= 0 && mark[k]) {
+            flux[k] = sign * v * op.nx * op.nx;   /* |nx| is 1 here */
+            atOpening[k] = sign;
+            placed++;
+          }
         }
+        if (placed) break;
       }
+      if (!placed)
+        throw new Error('flowfield.solveField2D: the ' + op.role + ' at x=' +
+          op.x.toFixed(3) + ' found no cell of the solved cavity to carry ' +
+          'its flow, at any depth up to ' + DEPTHS[DEPTHS.length - 1] +
+          ' cells (' + cell.toFixed(3) + ' in pitch). Either the opening ' +
+          'and the rings describe different valves, or the grid is too ' +
+          'coarse to hold the bore. Solving anyway would impose flow in ' +
+          'with none out, which has no solution.');
     }
     /* Laplace with no-flow walls is solvable only if what goes in
        comes out. Scale the outflow to match rather than letting the
@@ -842,7 +891,23 @@
     /* The transfer, in the same currency as the boundary flux. */
     const fplen = plenumResolved ? fin * pShare : 0;
 
-    if (fin > 0 && fout > 0) {
+    /* AND IF EITHER SIDE CARRIES NOTHING, SAY SO RATHER THAN SKIP.
+
+       This was `if (fin > 0 && fout > 0)` and nothing else, so a side
+       that came to zero just went unbalanced -- which is precisely how
+       the missing-outlet defect above stayed quiet for so long. The
+       openings are now guaranteed to have found cells, so reaching
+       here with a zero means their DEPTH came to zero: the area map
+       gave the opening column nothing to carry. That is a modelling
+       fault either way and it cannot be solved past. */
+    if (!(fin > 0) || !(fout > 0))
+      throw new Error('flowfield.solveField2D: the boundary carries no ' +
+        'volume on one side -- in=' + fin.toExponential(3) + ', out=' +
+        fout.toExponential(3) + '. The openings found cells, so their ' +
+        'depth came to zero: the stations give this column no area. ' +
+        'Flow in with none out has no solution, so it is refused rather ' +
+        'than relaxed to a least-squares near-miss.');
+    {
       const adj = fin / fout;
       for (let k = 0; k < flux.length; k++) if (atOpening[k] < 0) flux[k] *= adj;
     }

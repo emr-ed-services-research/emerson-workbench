@@ -59,7 +59,8 @@ function jamOut(){
    ============================================================ */
 const STEP=0.380;                               // one sixteenth, same as the loop
 const MOD={l1:null,l2:null,comp:null,lfo:null,lfoG:null,
-           exc:null,excG:null,shTimer:null,n:{ladder:0,grit:0}};
+           exc:null,excG:null,seqTimer:null,seqI:0,seqHz:0,seqV:null,seqLast:-1,
+           t0:0, n:{ladder:0,grit:0}};
 function buildLadder(){
   const c=A.ctx;
   MOD.l1=c.createBiquadFilter(); MOD.l1.type='lowpass';
@@ -68,14 +69,18 @@ function buildLadder(){
   MOD.l1.Q.value=0.7;           MOD.l2.Q.value=0.7;
   MOD.comp=c.createGain(); MOD.comp.gain.value=1;
   MOD.l1.connect(MOD.l2); MOD.l2.connect(MOD.comp);
-  /* One LFO, permanently wired into both cutoffs. Its DEPTH is what gets
-     opened and closed, so there is never a node to start or stop mid-note. */
-  MOD.lfo=c.createOscillator(); MOD.lfo.type='triangle';
-  MOD.lfo.frequency.value=1/(STEP*2);           // one wobble per eighth
   MOD.lfoG=c.createGain(); MOD.lfoG.gain.value=0;
-  MOD.lfo.connect(MOD.lfoG);
   MOD.lfoG.connect(MOD.l1.frequency); MOD.lfoG.connect(MOD.l2.frequency);
-  MOD.lfo.start();
+}
+/* The next sixteenth, on the loop's own grid. An oscillator started at a
+   given time starts at phase zero, so building the LFO per engagement and
+   starting it HERE is what phase-locks the wobble to the beat. The first
+   version ran one free oscillator and merely matched the TEMPO, which lands
+   every wobble at a different offset from the downbeat - in time, and still
+   wrong under the hand. */
+function nextStep(){
+  const since=A.ctx.currentTime-LOOP.origin;
+  return LOOP.origin+Math.ceil(since/STEP)*STEP;
 }
 function excite(on){
   const c=A.ctx,t=c.currentTime;
@@ -105,21 +110,42 @@ function setCut(f,q,comp,glide){
   });
   MOD.comp.gain.setTargetAtTime(comp,t,0.05);
 }
-function sampleHold(){
-  /* The burble: a new cutoff on every sixteenth, held flat until the next
-     one. Stepped, never swept - that is what makes it sound like a machine
-     thinking rather than like a filter sweep. */
-  const f=260*Math.pow(14,Math.random());
-  const t=A.ctx.currentTime;
-  [MOD.l1,MOD.l2].forEach(l=>{
-    l.frequency.cancelScheduledValues(t);
-    l.frequency.setValueAtTime(Math.max(40,f),t);
-  });
+/* One step of the sequencer. It arpeggiates what you are HOLDING, so it is
+   an instrument rather than a pattern; with nothing held it walks the pad's
+   own A-minor triad, which is the chord the whole loop sits on. */
+const SEQ_IDLE=[220,261.63,329.63,440,523.25,659.25];
+/* POLLED against the loop's own clock, not fired by an interval. A
+   setInterval at the step length drifts against the audio context, so an
+   arpeggio started in time slides out of it - the longer you hold, the
+   worse. This asks which sixteenth we are actually in and plays once per
+   change, which is the same shape loopTick already uses and cannot drift. */
+function seqTick(){
+  if(!A.ready||!A.on) return;
+  const pos=((A.ctx.currentTime-LOOP.origin)%CYCLE_SEC+CYCLE_SEC)%CYCLE_SEC;
+  const step=Math.floor(pos/STEP);
+  if(step===MOD.seqLast) return;
+  MOD.seqLast=step;
+  const held=[];
+  Object.keys(voices).forEach(k=>{ if(PAD[k]&&PAD[k].f) held.push(PAD[k].f); });
+  if(TROMB_LIVE.sounding) held.push(TROMB_LIVE.pitch);
+  const notes=held.length?held.sort((a,b)=>a-b):SEQ_IDLE;
+  const f=notes[MOD.seqI++%notes.length];
+  if(MOD.seqV) releaseVoice(MOD.seqV);
+  MOD.seqV=startLead(f);
+  MOD.seqHz=f;
+}
+/* How far shut the valve is, 0..1. The art reads this, and past about 60% it
+   is what makes the line cavitate - which is where cavitation belongs: you
+   get it by THROTTLING a valve, not by playing a burble through one. */
+function chokeAmount(){
+  if(!MOD.n.ladder||!A.ready) return 0;
+  const u=(A.ctx.currentTime-MOD.t0)/1.4;
+  return u<0?0:u>1?1:u;
 }
 function modOn(kind){
   if(!A.ready||!A.on||!MOD.l1) return;
   if(++MOD.n[kind]>1) return;                   // already held, by key or by loop
-  excite(true);
+  const c=A.ctx, now=c.currentTime;
   if(kind==='ladder'){
     /* Base 900 with a depth of 600 sweeps 300-1500Hz. The depth MUST stay
        under the base: the LFO is summed into the cutoff, so a depth above it
@@ -130,22 +156,47 @@ function modOn(kind){
        +9.8dB over its unmodulated level - holding 2 swamped everything, the
        same way the bass once did. This lands it about +3dB, which is a lift
        you hear as drama rather than as a fault. */
-    setCut(900,11,0.25,0.22);
-    MOD.lfoG.gain.setTargetAtTime(600,A.ctx.currentTime,0.08);
+    /* A SWELL, not a setting. What makes a Moog musical is that you RIDE the
+       cutoff; a key gives you one value and its absence, which leaves exactly
+       one gesture - stabbing it in rhythm. So the filter now closes
+       PROGRESSIVELY for as long as it is held, and opens again from wherever
+       it got to. How long you hold it is the amount. */
+    excite(true);
+    MOD.t0=now;
+    setCut(340,11,0.25,1.4);
+    MOD.lfo=c.createOscillator(); MOD.lfo.type='triangle';
+    MOD.lfo.frequency.value=1/(STEP*2);         // one wobble per eighth
+    MOD.lfo.connect(MOD.lfoG);
+    MOD.lfo.start(nextStep());                  // ...landing on the beat
+    MOD.lfoG.gain.cancelScheduledValues(now);
+    MOD.lfoG.gain.setValueAtTime(0,now);
+    MOD.lfoG.gain.linearRampToValueAtTime(260,now+1.4);
   } else {
-    setCut(900,9,0.40,0.05);
-    sampleHold();
-    MOD.shTimer=setInterval(sampleHold,STEP*1000);
+    /* The SEQUENCER. Sample-and-hold was the other obvious Moog thing to
+       reach for, and it was the wrong one: unpitched, so it could never join
+       the melody, and the line reads PITCH - so it was mute in the picture as
+       well as in the music. This steps the held notes a sixteenth at a time,
+       which is just as much Moog land and is played rather than applied. */
+    MOD.seqI=0; MOD.seqLast=-1; seqTick();
+    MOD.seqTimer=setInterval(seqTick,40);
   }
 }
 function modOff(kind){
   if(!MOD.l1) return;
   if(MOD.n[kind]===0) return;
   if(--MOD.n[kind]>0) return;
-  if(kind==='grit'){ clearInterval(MOD.shTimer); MOD.shTimer=null; }
-  else MOD.lfoG.gain.setTargetAtTime(0,A.ctx.currentTime,0.08);
-  if(!MOD.n.ladder && !MOD.n.grit){ setCut(18000,0.7,1,0.35); excite(false); }
-  else if(MOD.n.ladder) setCut(900,11,0.25,0.22);
+  const now=A.ctx.currentTime;
+  if(kind==='grit'){
+    clearInterval(MOD.seqTimer); MOD.seqTimer=null;
+    if(MOD.seqV){ releaseVoice(MOD.seqV); MOD.seqV=null; }
+    MOD.seqHz=0;
+  } else {
+    MOD.lfoG.gain.cancelScheduledValues(now);
+    MOD.lfoG.gain.setValueAtTime(MOD.lfoG.gain.value,now);
+    MOD.lfoG.gain.linearRampToValueAtTime(0,now+0.18);
+    if(MOD.lfo){ try{ MOD.lfo.stop(now+0.25); }catch(_){} MOD.lfo=null; }
+    setCut(18000,0.7,1,0.45); excite(false);
+  }
 }
 /* Percussion is a transient, so the envelope has already decayed by the time
    the art next draws. Both drums therefore ALSO leave a mark: a kick is a
@@ -210,6 +261,7 @@ function vizState(){
   let hz=0;
   if(TROMB_LIVE.sounding) hz=TROMB_LIVE.pitch;
   else if(TROMB_LOOP.sounding) hz=TROMB_LOOP.pitch;
+  if(MOD.seqHz) hz=MOD.seqHz;                  // the sequencer is the melody
   if(!hz) Object.keys(voices).concat(Object.keys(LOOP.voices)).forEach(k=>{
     const h=PAD[k]; if(h&&h.t==='lead'&&h.f>hz) hz=h.f; });
   VIZ.surge=VIZ.surge.filter(t0=>now-t0<1.6);
@@ -230,9 +282,9 @@ function vizState(){
           pos:pos, step:step, loopState:LOOP.state,
           /* What the line is being made to do. The art reads these, not the
              audio: 2 chokes the valve, 3 cavitates it. */
-          choke:MOD.n.ladder>0, cav:MOD.n.grit>0};
+          choke:chokeAmount(), cav:chokeAmount()>0.6};
 }
-const PAD_HTML="<div id=\"pad\">\r <span class=\"tag\">JAM</span>\r <div class=\"grp\"><span class=\"tag\">LEAD</span>\r <span class=\"kc\" data-k=\"7\">7<i>A</i></span><span class=\"kc\" data-k=\"8\">8<i>C</i></span><span class=\"kc\" data-k=\"9\">9<i>E</i></span></div>\r <span class=\"sep\">|</span>\r <div class=\"grp\"><span class=\"tag\">BASS</span>\r <span class=\"kc\" data-k=\"6\">6<i>C</i></span><span class=\"kc\" data-k=\"5\">5<i>A</i></span><span class=\"kc\" data-k=\"4\">4<i>G</i></span><span class=\"kc\" data-k=\"1\">1<i>F</i></span></div>\r <span class=\"sep\">|</span>\r <div class=\"grp\"><span class=\"tag\">KICK</span><span class=\"kc\" data-k=\"0\">0</span></div>\r <div class=\"grp\"><span class=\"tag\">SNARE</span><span class=\"kc\" data-k=\"dot\">.</span></div>\r <span class=\"sep\">|</span>\r <div class=\"grp\"><span class=\"tag\">MOD</span>\r <span class=\"kc\" data-k=\"2\">2<i>LADDER</i></span><span class=\"kc\" data-k=\"3\">3<i>S&amp;H</i></span></div>\r <span class=\"sep\">|</span>\r <div class=\"grp\"><span class=\"tag\">LOOP</span>\r <span class=\"kc\" data-k=\"rec\">+<i>REC</i></span><span class=\"kc\" data-k=\"clr\">&minus;<i>CLR</i></span></div>";
+const PAD_HTML="<div id=\"pad\">\r <span class=\"tag\">JAM</span>\r <div class=\"grp\"><span class=\"tag\">LEAD</span>\r <span class=\"kc\" data-k=\"7\">7<i>A</i></span><span class=\"kc\" data-k=\"8\">8<i>C</i></span><span class=\"kc\" data-k=\"9\">9<i>E</i></span></div>\r <span class=\"sep\">|</span>\r <div class=\"grp\"><span class=\"tag\">BASS</span>\r <span class=\"kc\" data-k=\"6\">6<i>C</i></span><span class=\"kc\" data-k=\"5\">5<i>A</i></span><span class=\"kc\" data-k=\"4\">4<i>G</i></span><span class=\"kc\" data-k=\"1\">1<i>F</i></span></div>\r <span class=\"sep\">|</span>\r <div class=\"grp\"><span class=\"tag\">KICK</span><span class=\"kc\" data-k=\"0\">0</span></div>\r <div class=\"grp\"><span class=\"tag\">SNARE</span><span class=\"kc\" data-k=\"dot\">.</span></div>\r <span class=\"sep\">|</span>\r <div class=\"grp\"><span class=\"tag\">MOD</span>\r <span class=\"kc\" data-k=\"2\">2<i>LADDER</i></span><span class=\"kc\" data-k=\"3\">3<i>SEQ</i></span></div>\r <span class=\"sep\">|</span>\r <div class=\"grp\"><span class=\"tag\">LOOP</span>\r <span class=\"kc\" data-k=\"rec\">+<i>REC</i></span><span class=\"kc\" data-k=\"clr\">&minus;<i>CLR</i></span></div>";
 
 const BASS=[110,0,0,0, 87.31,0,0,0, 130.81,0,0,0, 98.00,0,0,0];
 const ARP =[220,261.63,329.63,261.63, 174.61,220,261.63,220,

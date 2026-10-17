@@ -264,6 +264,9 @@ check('and font() takes a type spec, never a bare pixel size',
 console.log('');
 require(path.join(__dirname, '..', 'src', 'geometry.js'));
 require(path.join(__dirname, '..', 'src', 'flowfield.js'));
+/* plant, so the orientation checks below can compose the one thing that
+   makes the two frames share a canvas: a line with a valve on it. */
+require(path.join(__dirname, '..', 'src', 'plant.js'));
 require(path.join(__dirname, '..', 'skins', 'procutaway.js'));
 const PC = LPE.skins.procutaway;
 const FF = LPE.flowfield;
@@ -283,7 +286,7 @@ const ELB = LPE.geometry.flowPath(CAT2.part('ELBOW90/SW3000/NPS0.5'));
      its length is the thing this view exists to make unnecessary. */
   const a = pl.toPage(0, 0), b = pl.toPage(10, 0), c = pl.toPage(0, 10);
   check('one scale is applied to length and bore alike',
-    Math.abs((b[0] - a[0]) - (c[1] - a[1])) < 1e-9,
+    Math.abs(Math.abs(b[0] - a[0]) - Math.abs(c[1] - a[1])) < 1e-9,
     '10 in along is ' + (b[0] - a[0]).toFixed(3) + ' px, 10 in across is ' +
     (c[1] - a[1]).toFixed(3) + ' px');
 
@@ -422,6 +425,52 @@ console.log('');
     characterisedBy: Vx.characterisedBy }).widthProfile();
   const mk = f => LPE.geometry.globeValve({ part: Vx, faceToFace: 29.62,
     lineBore: 10.02, flow: f, widthProfile: WPx.width });
+
+  /* ---- WHICH WAY IS UP, AND DO THE TWO FRAMES AGREE ------------------
+
+     Geometry's y is up. A canvas's y is down. planValve converted; plan
+     did not, and nothing noticed for as long as a panel drew only ONE of
+     them -- flip every y on a drawing of an elbow and it is still a
+     drawing of an elbow.
+
+     It becomes a defect the moment the two share a canvas, which is what
+     a line with a valve on it is: the casting is drawn the right way up
+     and the water through it upside down, so the fluid sinks into the
+     body where the passage climbs to the cage windows. Measured on an
+     EWT at half travel before this was fixed: 94.5 px apart at the worst
+     station, a full line bore, on a panel that passed every check.
+
+     So: both frames are asked which way +y goes, and they must answer
+     the same. This is the check that was missing.                     */
+  {
+    const gvy = mk('down');
+    const plV = PCx.planValve(gvy, { width: 900, height: 420 });
+    const fpY = LPE.plant.route({
+      bore: gvy.flowPathAt(50).stations[0].halfW * 2,
+      upstream: 20, downstream: 20, component: gvy.flowPathAt(50),
+      straight: false, samples: 300,
+    });
+    const plR = PCx.plan(fpY, { width: 900, height: 420 });
+
+    const upV = plV.toPage(0, 1)[1] - plV.toPage(0, 0)[1];
+    const upR = plR.toPage(0, 1)[1] - plR.toPage(0, 0)[1];
+    check('plan() maps geometry y UP, the way a canvas needs',
+      upR < 0, 'a station one inch above the centreline must be drawn ' +
+      'ABOVE it; got ' + upR.toFixed(3) + ' px');
+    check('plan() and planValve() agree which way y points',
+      Math.sign(upR) === Math.sign(upV),
+      'the line and the casting it runs through cannot disagree about ' +
+      'up: plan ' + upR.toFixed(2) + ' px, planValve ' + upV.toFixed(2) + ' px');
+
+    /* And the consequence, stated as the thing a reader would see: the
+       route climbs to the cage windows, so the water must be drawn
+       above the centreline there and not below it. */
+    let hi = null;
+    for (const q of fpY.path) if (!hi || q[1] > hi[1]) hi = q;
+    check('where the passage climbs to the cage, the water is drawn above',
+      plR.toPage(hi[0], hi[1])[1] < plR.toPage(hi[0], 0)[1],
+      'highest point of the route is y=' + hi[1].toFixed(2) + ' in');
+  }
 
   /* THE LABELS FOLLOW THE CASTING, NOT THE SERVICE.
 

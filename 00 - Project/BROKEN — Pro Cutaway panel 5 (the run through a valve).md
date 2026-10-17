@@ -7,10 +7,21 @@ tags:
   - process-core
   - broken
 updated: 2026-10-14
-status: BROKEN — rejected by Franz 2026-10-14. Do not build on it.
+status: SUPERSEDED 2026-10-15 — the defect is fixed. Kept as history. See HANDOFF — the authored flow path.md
 ---
 
 # BROKEN — Pro Cutaway panel 5
+
+> **SUPERSEDED 2026-10-15. Do not work from this page.**
+>
+> Two things on it are now false. It says *"Nothing from this session is
+> committed"* — all of it is, in `7ca98d7`, the commit that added this file.
+> And the defect it could not itemise **was found and fixed**: `plan()` mapped
+> geometry y as if it were canvas y while `planValve()` converted it, so the
+> casting was drawn the right way up and the water through it upside down —
+> 94.5 px apart at the worst station. Three checks now assert orientation.
+>
+> Current work: `HANDOFF — the authored flow path.md`.
 
 **Read this before touching `45 - Process Core/lab/render-cutaway.js`.**
 

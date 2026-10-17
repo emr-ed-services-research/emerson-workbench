@@ -4,7 +4,7 @@ type: reference
 tags:
   - project
   - onboarding
-updated: 2026-10-14
+updated: 2026-10-15
 ---
 
 # Current State
@@ -20,22 +20,27 @@ looks like that; this tells you where the work actually is today.
 
 ---
 
-## STOP — one thing in the vault is knowingly broken
+## START HERE — the live thread
 
-**Pro Cutaway panel 5** (the straight run through a valve, in
-`45 - Process Core/lab/render-cutaway.js`) was rejected by Franz on 2026-10-14
-and the session was stopped. It **passes every automated check and is still
-wrong**, so the suite is not evidence about it.
+**Pro Cutaway panel 5 is fixed.** It was broken by a single sign: the casting
+was drawn the right way up and the water through it upside down. See
+`HANDOFF — the authored flow path.md` in this folder, which supersedes the
+older `BROKEN — Pro Cutaway panel 5` note for all working purposes.
 
-Read `BROKEN — Pro Cutaway panel 5 (the run through a valve).md` in this folder
-before touching that file, the Pro Cutaway lab, the cascade, or the plant view.
-It carries what was asked for, what is on disk, the six approaches already tried
-and rejected, and two real bugs found on the way that are worth keeping.
+The work has since moved on from "make the model decide where a streamline
+runs" to **Franz draws the centreline by hand and the model supplies the
+areas.** There is an editor for that (`45 - Process Core/lab/pathedit/`), he
+has drawn a path (`lab/paths/ewt-nps10x8-authored.json`), and the build is
+phased with gates he accepts one at a time.
 
-The cascade and the plant view are **on hold behind this** by Franz's explicit
-instruction.
+- Phase 1 — the fluid follows his drawn line — **accepted**
+- Phase 1b — **the branch on the centreline — NEXT**
+- Phase 2 — the push-out to the wall — attempted, **rejected and reverted**;
+  he has a better method and it waits for him
 
----
+The cascade and the plant view were on hold behind panel 5. That block is
+lifted as far as the sign bug goes, but the authored-path work is where the
+attention is.
 
 ## Where the work is
 

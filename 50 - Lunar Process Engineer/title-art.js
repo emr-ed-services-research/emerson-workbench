@@ -81,9 +81,10 @@ const LPE_SCENE=(function(){
     live(){ return S.open || (now()-S.t0) < Math.max(FILL,SPIN); },
     get hires(){ return HIRES; },
     /* THE BULK VELOCITY. One transit of the line is exactly one pass of the
-       loop, so a marker dropped in on the downbeat reaches the far end as
-       the next downbeat lands. That makes the sequencer's speed a residence
-       time rather than a chosen animation rate. */
+       loop. Nothing visibly rides it any more - the marker that did moved to
+       the beacon - but it is still the reason this number is what it is
+       rather than whatever looked right, and the tracer profile below is
+       normalised against it. */
     get flow(){
       const c=(typeof LPE_JAM!=='undefined' && LPE_JAM.cycle) || 6.08;
       return 320/c;
@@ -118,8 +119,9 @@ const LPE_TRACERS=(function(){
   for(let i=0;i<420;i++) out.push({
     x0:rnd()*320,                    // where along the line it starts
     lane:rnd(),                      // 0..1 across the bore
-    r:0.22+rnd()*0.38,               // size, device-resolution only
-    al:0.20+rnd()*0.40,              // and brightness
+    r:0.20+rnd()*0.34,               // size, device-resolution only
+    al:0.13+rnd()*0.28,              // and brightness - calmer; they were
+                                     // washing the body out to a pale froth
   });
   /* Velocity is not random. Fluid sticks to the wall and runs fastest down
      the middle, so a tracer's speed comes from WHERE IN THE BORE it is: a
@@ -181,7 +183,7 @@ const LPE_WAVE=(function(){
       /* Choking the valve (key 2) sends more of the wave back up the pipe and
          starves what gets past it. One number does both, because upstream
          and downstream are two halves of the same reflection. */
-      const R=viz.choke ? 0.85 : REFL;
+      const R=REFL+(viz.choke||0)*0.30;        // 0.55 wide open, 0.85 shut
       if(viz.amp>0.015 && viz.hz>0){
         const lam=Math.max(6,Math.min(120,5200/Math.max(60,viz.hz)));
         const k=Math.PI*2/lam;
@@ -270,25 +272,43 @@ function LPE_TITLE(g, viz){
   if(viz){
     let lo=0; for(let i=0;i<9;i++) if(viz.bands[i]>lo) lo=viz.bands[i];
     if(lo>0.05){
-      /* A CONTIGUOUS curtain, not scattered dots. The first version put seven
-         isolated 1x2 marks on the limb at a low alpha, and measured against
-         the quiet frame it only ever moved 14 pixels - three of which came
-         out BLUER than green, because at that opacity the mint blended
-         straight into the ocean beneath it. So: step the angle finely enough
-         that neighbouring pixels touch, floor the alpha high enough that the
-         green stays green over a blue ground, and shimmer by moving the
-         curtain rather than by flickering its opacity. The span is capped at
-         0.9rad because past that the arc climbs out of the terminator's own
-         shadow and onto the lit side, where an aurora has no business. */
-      const span=0.5+lo*0.4;
+      /* At the POLES. The first version ran one arc along the limb centred on
+         the equator, which is simply where aurora is not: it forms in ovals
+         around the MAGNETIC POLES, so from out here it reads as two short
+         arcs near the top and bottom of the disc, on the night side. Two
+         arcs, then, and clipped to the terminator as well as to the globe -
+         so any part of an oval that swings onto the daylit side is removed
+         by construction rather than by my getting the angles right.
+
+         Contiguous, not scattered: an earlier version put seven isolated
+         1x2 marks down at low alpha and measured out at 14 pixels, three of
+         them bluer than green because the mint blended into the ocean
+         beneath. Step the angle finely enough that neighbours touch, floor
+         the alpha so green stays green over a blue ground, and shimmer by
+         moving the curtain rather than flickering it. */
+      g.save();
+      g.beginPath(); g.arc(ex+er-3,ey+3,er,0,Math.PI*2); g.clip();   // night only
+      /* Out at 13 of the globe's 17, not in at 10: an auroral oval rides high
+         toward the pole, and drawn further in it read as a glyph sitting on
+         the disc rather than as a ring around its top. The ripple is slow
+         enough that less than one cycle crosses the arc - at thirteen cycles
+         it zig-zagged instead of hanging. Each arc is cut short wherever it
+         crosses into daylight, which is the clip doing it, and the two come
+         out different lengths because the terminator is not centred on the
+         globe. That asymmetry is correct, not a bug. */
+      const span=0.22+lo*0.17;
       g.globalAlpha=Math.min(0.92,0.5+lo*0.42);
-      for(let a=-span;a<=span;a+=0.05){
-        const w=Math.sin(a*5.5+viz.t*2.2);          // the curtain's own ripple
-        const rr=er-2.2+w*1.1;
-        g.fillStyle = w>0.25 ? '#8fffd0' : '#4effa8';
-        g.fillRect(Math.round(ex+Math.cos(a)*rr),Math.round(ey+Math.sin(a)*rr),1,1);
-      }
+      [-1,1].forEach(pole=>{
+        const mid=pole*1.0;                         // up is north, y runs down
+        for(let a=mid-span;a<=mid+span;a+=0.035){
+          const w=Math.sin((a-mid)*5+viz.t*2.2);    // the curtain's own ripple
+          const rr=13.0+w*0.9;
+          g.fillStyle = w>0.25 ? '#8fffd0' : '#4effa8';
+          g.fillRect(Math.round(ex+Math.cos(a)*rr),Math.round(ey+Math.sin(a)*rr),1,1);
+        }
+      });
       g.globalAlpha=1;
+      g.restore();
     }
   }
   g.restore();
@@ -323,7 +343,10 @@ function LPE_TITLE(g, viz){
      stowage, which is why the photographs look like it is waving.
      Thirteen stripes will not fit in ten pixels of height, so this reads
      five and five. That is a limit of the scale, not a claim about the flag. */
-  const flx=150, fly=152, flh=34;
+  /* Right of the wheel rather than between the dome and it. The valve keeps
+     the centre to itself, the dome anchors the left, and the flag lands
+     directly beneath the Earth - which is a pairing worth having on purpose. */
+  const flx=282, fly=152, flh=34;
   g.fillStyle='#9aa4ad'; g.fillRect(flx,fly-flh,1,flh);             // the staff
   g.fillRect(flx,fly-flh,17,1);                                     // the top rod
   for(let c=0;c<15;c++){
@@ -359,7 +382,22 @@ function LPE_TITLE(g, viz){
   g.fillStyle='#39ff6a'; g.fillRect(dx+dr+1,dy-8,2,2);                // status lamp
   g.strokeStyle='#54707f';                                            // mast, centred on the dome
   g.beginPath(); g.moveTo(dx,dy-dr); g.lineTo(dx,dy-dr-9); g.stroke();
-  g.fillStyle='#ff5050'; g.fillRect(dx-1,dy-dr-12,3,3);               // beacon
+  /* The beacon is the looper's indicator. A mast light that flashes you in
+     and then shows it is recording is something that antenna would
+     plausibly do, and it puts the state where the eye already goes - the
+     top of the base - instead of in the bore, where it was one more moving
+     object competing with the wave. Four flashes to the bar: a count-in you
+     can actually count. Off-beat it dims rather than vanishing, so it reads
+     as a lamp blinking and not as a lamp that keeps disappearing. */
+  let bcon='#ff5050', bhalo=null;
+  if(viz && viz.pos>=0 && (viz.loopState==='armed'||viz.loopState==='rec')){
+    const armed=viz.loopState==='armed';
+    const lit=((viz.pos*4)%1)<0.35;
+    bcon = lit ? (armed?'#39ff6a':'#ff6b6b') : (armed?'#1d6b35':'#5e1f1f');
+    if(lit) bhalo = armed?'rgba(57,255,106,0.34)':'rgba(255,107,107,0.34)';
+  }
+  if(bhalo){ g.fillStyle=bhalo; g.fillRect(dx-2,dy-dr-13,5,5); }
+  g.fillStyle=bcon; g.fillRect(dx-1,dy-dr-12,3,3);                    // beacon
   g.fillStyle='#2b3740'; g.fillRect(dx-dr-3,dy,dr*2+6,4);             // foundation skirt
   // Surface isolation valve \u2014 the hero object. A bare wheel floating on a stem
   // read as an unexplained sculpture, so it now sits on an actual valve body in
@@ -490,7 +528,7 @@ function LPE_TITLE_FX(g, k, viz){
      resting waterline by design, and a clip set to the waterline removed
      exactly the thing the breathing was for. 166..178 is the drawn pipe, so
      the fluid can rise into the lit crown and still never escape the metal. */
-  const pTop=pipeY-pr, pBot=pipeY+pr;
+  const pTop=pipeY-pr-3, pBot=pipeY+pr+3;           // room for the bulge
   g.save();
   g.beginPath();
   g.rect(0,pTop*k,208*k,(pBot-pTop)*k);
@@ -513,34 +551,58 @@ function LPE_TITLE_FX(g, k, viz){
      So the two channels divide the work rather than duplicating it:
      compression shows as the SWELL, rarefaction as the DARKENING further
      down. Neither is saying what the other already said. */
-  /* Upward only, and capped so the crest lands exactly on the inside of the
-     pipe's own crown and never past it. There is no room to swell DOWNWARD -
-     the resting fluid already reaches the bottom of the bore - so the
-     silhouette carries compression on one edge, which is also how a wave in
-     a line reads: a crest, not a bulge. */
-  const CREST=top-(pipeY-pr);                       // 2px of headroom, exactly
-  const SW=1.9, cols=Math.ceil(head/2)+1, sw=new Float32Array(cols);
+  /* SYMMETRIC. The first version swelled upward only, because the resting
+     fluid already reached the bottom of the bore and there was no headroom
+     below - and a wave on one edge only reads as a FREE SURFACE, which says
+     there is air in the line. That is a worse thing to tell someone than the
+     transverse sine this replaced. The bore dilates instead, both ways, with
+     the pipe's own wall carried along with it below, which is also the honest
+     picture: a pressure wave in a full elastic line is radial.
+
+     And it is pinned at the supports. A pipe cannot flex where it is clamped,
+     so the swell goes to zero at each one - which is both correct and the
+     reason the bulge never collides with the support blocks. */
+  const SUP=[40,110,300], SWMAX=1.6, SW=2.4;
+  const nodeF=x=>{ let f=1;
+    for(let s=0;s<SUP.length;s++){ const dd=Math.abs(x-SUP[s])/9; if(dd<f) f=dd; }
+    return f>1?1:f; };
+  const cols=Math.ceil(head/2)+1, sw=new Float32Array(cols);
   if(viz) for(let i=0;i<cols;i++){
-    const d=LPE_WAVE.at(i*2,t,viz).dens-1;
-    sw[i]= d>0 ? Math.min(CREST,Math.min(1.2,d)*SW) : 0;
+    const x=i*2, d=LPE_WAVE.at(x,t,viz).dens-1;
+    sw[i]= d>0 ? Math.min(SWMAX,Math.min(1.2,d)*SW)*nodeF(x) : 0;
   }
-  const grd=g.createLinearGradient(0,(top-SW*1.2)*k,0,(bot+1)*k);
-  grd.addColorStop(0,   '#49a8c6');
-  grd.addColorStop(0.22,'#3593b2');
-  grd.addColorStop(0.46,'#1d5a74');
-  grd.addColorStop(1,   '#0d2e3e');
+  /* Hue moved off the pipe's 208 and down to ~180, and the body lifted well
+     clear of the metal's 41-51% value. It was not short of saturation - it
+     was the same blue at the same brightness as its own container, which is
+     exactly how a thing disappears. */
+  const grd=g.createLinearGradient(0,(top-SWMAX)*k,0,(bot+1.6)*k);
+  grd.addColorStop(0,   '#a6f6ef');
+  grd.addColorStop(0.20,'#4fd6d2');
+  grd.addColorStop(0.52,'#22a3ab');
+  grd.addColorStop(1,   '#146a78');
   g.beginPath();
   g.moveTo(0,(top-sw[0])*k);
   for(let i=1;i<cols;i++) g.lineTo(Math.min(head,i*2)*k,(top-sw[i])*k);
-  g.lineTo(head*k,(bot+1)*k);
-  g.lineTo(0,(bot+1)*k);
+  for(let i=cols-1;i>=0;i--) g.lineTo(Math.min(head,i*2)*k,(bot+1+sw[i])*k);
   g.closePath();
   g.fillStyle=grd; g.fill();
+  /* The metal goes with it. Without this the fluid would appear to swell out
+     of the pipe and onto the regolith; with it, the pipe is what is straining
+     and the fluid is simply still full. */
+  g.lineWidth=1.1*k;
+  g.strokeStyle='#4e6a82';                          // the lit crown, displaced
+  g.beginPath(); g.moveTo(0,(top-sw[0]-0.55)*k);
+  for(let i=1;i<cols;i++) g.lineTo(Math.min(head,i*2)*k,(top-sw[i]-0.55)*k);
+  g.stroke();
+  g.strokeStyle='#2b3d4c';                          // and its underside
+  g.beginPath(); g.moveTo(0,(bot+1.55+sw[0])*k);
+  for(let i=1;i<cols;i++) g.lineTo(Math.min(head,i*2)*k,(bot+1.55+sw[i])*k);
+  g.stroke();
 
   /* The sheen rides the top edge, so the crest of a swell is also its
      brightest line - which is what makes the shape read as a wave rather
      than as a lumpy edge. */
-  g.lineWidth=0.55*k; g.strokeStyle='rgba(176,236,252,0.50)';
+  g.lineWidth=0.55*k; g.strokeStyle='rgba(206,255,250,0.55)';
   g.beginPath(); g.moveTo(0,(top-sw[0]+0.35)*k);
   for(let i=1;i<cols;i++) g.lineTo(Math.min(head,i*2)*k,(top-sw[i]+0.35)*k);
   g.stroke();
@@ -585,7 +647,7 @@ function LPE_TITLE_FX(g, k, viz){
     if(x<0||x>head||y<top||y>bot+1) continue;
     const dn=w.dens<0.25?0.25:w.dens>2.2?2.2:w.dens;
     const al=p.al*(0.35+dn*0.85);
-    g.fillStyle='rgba(176,233,250,'+(al>0.95?0.95:al).toFixed(2)+')';
+    g.fillStyle='rgba(214,255,250,'+(al>0.92?0.92:al).toFixed(2)+')';
     g.beginPath(); g.arc(x*k,y*k,p.r*k*(0.78+dn*0.26),0,TAU); g.fill();
   }
   /* ---- CAVITATION (key 3) ----
@@ -610,44 +672,11 @@ function LPE_TITLE_FX(g, k, viz){
     }
   }
 
-  /* ---- THE SEQUENCER, AS A TRACER ----
-     The loop's position IS a position in the pipe. One pass of the
-     progression is one transit of the line, so this is a slug of dye
-     injected on the downbeat and arriving at the far end as the next one
-     lands - the cursor's speed is the line's residence time, not a number
-     picked to look right. It is a soft blob in the body with a knot of
-     bright particles in it, so it reads as something CARRIED rather than as
-     a marker drawn over the top, and the valve swallows it and hands it back
-     exactly as it does the wave. Colour carries the state: amber counting you
-     in, the mast beacon's red recording, and on playback the green of
-     fluorescein - which is not a decorative choice but the dye actually used
-     to trace flow through pipework and water courses. It replaced a cyan
-     marker that was 'just part of the flow', which turned out to mean
-     invisible against cyan water: the state you are in most of the time had
-     the least legible marker of the three. */
-  if(viz && viz.pos>=0){
-    const mx=viz.pos*320, mid=(top+bot+1)/2;
-    const col = viz.loopState==='rec'   ? '255,80,80'
-              : viz.loopState==='armed' ? '255,182,39'
-              :                           '77,255,154';
-    const gr=g.createRadialGradient(mx*k,mid*k,0, mx*k,mid*k,10*k);
-    gr.addColorStop(0,   'rgba('+col+',0.62)');
-    gr.addColorStop(0.45,'rgba('+col+',0.26)');
-    gr.addColorStop(1,   'rgba('+col+',0)');
-    g.fillStyle=gr;
-    g.fillRect((mx-10)*k,top*k,20*k,(bot-top+1)*k);
-    /* The dye is made of particles too - it disperses as it travels, which
-       is why the knot is widest late in the pass. */
-    const spread=2.2+viz.pos*4.5;
-    for(let i=0;i<16;i++){
-      const q=LPE_TRACERS[i*7];
-      const dx=(q.x0/320-0.5)*2*spread;
-      const y=top+0.8+q.lane*(bot-top-0.8);
-      g.fillStyle='rgba('+col+','+(0.45+q.al*0.6).toFixed(2)+')';
-      g.beginPath(); g.arc((mx+dx)*k,y*k,(0.35+q.r*0.5)*k,0,TAU); g.fill();
-    }
-  }
-
+  /* The sequencer's dye slug used to ride the flow here. It is on the
+     habitat's beacon now - a mast light that flashes the count-in and the
+     record state is a thing that antenna would plausibly do, where a marker
+     in the pipe was one more object competing with the wave for the same
+     twelve pixels of bore. */
   /* RAREFACTION only. This used to brighten on compression as well, and it
      had to: 420 particles scattered at random carry a Poisson noise floor of
      their own, and the banding was measured drowning in it. The swelling

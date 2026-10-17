@@ -457,6 +457,8 @@ ${SCRIPTS}
      Compare the two calls at the bottom of this function with the two
      that draw panel 1. They are the same calls. That is the claim. */
   var runPath = null, runPlan = null, runKey = '';
+  /* Seeded once the route has said what share goes the far way round --
+     that number is the geometry's, never this page's. */
   var mRun = PC.markers(700);
 
   /* THE LINE IS BORED TO MEET THE BODY, which is the same decision
@@ -484,12 +486,44 @@ ${SCRIPTS}
        not the one drawn under them. The wall is what could not be
        offset from a route that doubles back -- so the wall stops at
        the faces instead, and the casting owns that span. */
+    /* ---- HOW WIDE THE WATER IS DRAWN, MEASURED ---------------------
+
+       The bore at a station is the circle of its area, and on this route
+       that is the wrong width to draw. The cage window's area is mostly
+       circumferential -- it wraps the cage, out of this plane -- so the
+       area is large while the water in section is a fraction of an inch
+       tall. Spanning the band by the bore put 14.7% of the markers
+       through the casting wall.
+
+       So the path is handed the valve's own wetted rings and measures
+       the water perpendicular to the route instead, capped by the
+       equivalent half-bore so it can never claim more than the area
+       allows. Area still sets speed; the cavity sets width; the depth
+       out of the page carries the difference, which is the declaration
+       drawValve already makes on the panel above. */
+    var W = gv.wettedAt(t, { minGap: 0.25 });
     runPath = LPE.plant.route({
       bore: fpv.stations[0].halfW * 2,
       upstream: 40, downstream: 40,
       component: fpv,
       straight: false,
       samples: 900,
+      cavity: { rings: [].concat(W.rings, W.throatRings, W.stillRings) },
+      /* ---- BOTH WINDOWS ------------------------------------------
+
+         A cage has windows all the way round and the chamber feeding
+         them is an annulus. This plane cuts both twice, and only one
+         slot touches the inlet in the plane -- the far one is fed by
+         fluid that goes ROUND the cage, behind it, out of the picture.
+         wettedAt has always declared that transfer and its share; this
+         is the same journey given to the markers, so the second window
+         passes fluid instead of standing empty.
+
+         Still one path, one field, one population. A marker on the
+         branch is at the same arc length as every other and differs
+         only in which side of the cage it is drawn on, and it is not
+         drawn at all while it is behind the casting. */
+      branch: { path: gv.branchPathAt(t), share: W.plenum.share },
     });
     runPlan = PC.plan(runPath, { width: 1120, height: 420 });
     runKey = key;
@@ -506,6 +540,9 @@ ${SCRIPTS}
     var gpm = Math.max(1, cv * Math.sqrt(dP / SERVICE.sg));
 
     var fp = routeFor(gv, t);
+    if (fp.branch && mRun.share !== fp.branch.share)
+      mRun = PC.markers(700, undefined, undefined,
+                        { branch: fp.branch.share });
     /* Sampled as finely as the path is cut, so the field resolves the
        same narrowing the reaches do. */
     var fTrue = FF.field(fp, gpm,
@@ -599,9 +636,18 @@ ${SCRIPTS}
               + (fTrue.mean(th.s) / fTrue.mean(4)).toFixed(0)
               + 'x the line. '
             : '')
-      + 'Line drawn to the ' + fp.run.bore.toFixed(2)
-      + ' in the body presents at its face; the catalogue bore for NPS 10 '
-      + 'Sch 40 is ' + PIPE.dims.bore + ' in.';
+      + (fp.branch
+          ? 'A ' + Math.round(fp.branch.share * 100) + '% share goes the far '
+            + 'way round the cage -- behind it, out of the section, '
+            + fp.branch.around.toFixed(1) + ' in of it -- and comes in '
+            + 'through the second window, converging at the port. One '
+            + 'population; it is simply not drawn while it is behind the '
+            + 'casting. '
+          : '')
+      + 'Through the casting the band is the water MEASURED against the '
+      + 'cavity, capped by the bore of the same area -- the window is '
+      + 'mostly circumferential, so its area is large and the water in '
+      + 'section is thin. Speed is still the area.';
   }
 
 

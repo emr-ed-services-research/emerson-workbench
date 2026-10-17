@@ -38,7 +38,7 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MIN_RING = 60        # px of area; below this is mask edge noise
-TOL = 1.5            # px, Douglas-Peucker
+TOL = 0.0            # px, Douglas-Peucker
 INK = 128
 
 
