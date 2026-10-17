@@ -142,8 +142,10 @@ command gives **15 bands / 46 modules / 76 competencies / 113 rows**, and
 the estimate rests on 20 mapped modules rather than 11 — so ~155 became
 **~165**, grounded in nearly half the course instead of a quarter.
 
-**The published Ledger has not been republished.** `deck/model-ledger.html`
-is ahead of the live artifact until Franz says to push it.
+**Published 2026-10-17** with the DVC6200 pass — the live Ledger and
+`deck/model-ledger.html` are in step. Republish by passing that file to the
+Artifact tool with the URL below; it keeps the same link, so anything
+already shared stays valid.
 
 > **Note an undocumented step.** `gen_artifact.py` writes
 > `build-scripts/model-ledger.html`; the kept copy is `deck/model-ledger.html`.
