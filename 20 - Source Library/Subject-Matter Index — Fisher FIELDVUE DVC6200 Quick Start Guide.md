@@ -13,13 +13,16 @@ updated: 2026-10-16
 # Subject-Matter Index — Fisher FIELDVUE DVC6200 Quick Start Guide
 
 **Scoped pass, not a full-document one.** Catalogues the mounting and feedback
-figures of Section 1 and nothing else. This follows the Source Library's
+figures of Section 1 and nothing else. **Widened 2026-10-17** from
+sliding-stem only to Figures 1-13, taking in rotary and quarter-turn
+mounting, because the DVC6200 competency map had two mounting competencies
+with no record to serve them. This follows the Source Library's
 standing rule that concept-grain indexing happens when a real request reaches
 it — the request here is the **DVC6200-on-657 virtual model** (Franz,
 2026-10-16: "a dvc 6200 virtual model that we can mount on a 657 with the
 correct mounting bracket, magnetic array, and dvc"). Sections 2 onward —
 wiring, commissioning, SIS, THUM, hazardous-area — are **not indexed**.
-Figures 10 through 37 exist and are real; they are out of this pass's scope.
+Figures 14 through 37 exist and are real; they are out of this pass's scope.
 
 **Why this document was fetched at all.** The DVC6200 instruction manual
 (`D103605X012`, catalogued in full in
@@ -76,6 +79,7 @@ teaches: >
   that establishes integral mounting is not one single geometry.
 concept-tags: [DVC6200, housing variations, integral mounting, 657, GX, feedback slot]
 status: current
+serves: [mnt.dvc6200.distinguish-i-series-mounting, mnt.dvc6200.identify-components]
 source:
   - doc: Fisher FIELDVUE DVC6200 Series Quick Start Guide (D103556X012, August 2025)
     locator: "Figure 1 'Housing Variations,' p. 4"
@@ -96,6 +100,7 @@ teaches: >
   FEEDBACK BRACKET AND MAGNET ASSEMBLY, DIGITAL VALVE CONTROLLER.
 concept-tags: [mounting bracket, feedback bracket, magnet assembly, magnetic array, sliding-stem, 657, 667, stem connector]
 status: current
+serves: [mnt.dvc6200.mount-on-sliding-stem, mnt.dvc6200.state-mounting-safety]
 source:
   - doc: Fisher FIELDVUE DVC6200 Series Quick Start Guide (D103556X012, August 2025)
     locator: "Figure 2 'Mounting Parts for Sliding-Stem Actuator with up to 210 mm / 8.25 in. Travel,' p. 6 (drawing X0381-1)"
@@ -120,6 +125,7 @@ teaches: >
   valid travel range.
 concept-tags: [magnet assembly, alignment template, air-to-open, 667, valid travel range, hall sensor]
 status: current
+serves: [mnt.dvc6200.align-magnet-assembly, mnt.dvc6200.orient-magnet-to-sensor]
 source:
   - doc: Fisher FIELDVUE DVC6200 Series Quick Start Guide (D103556X012, August 2025)
     locator: "Figure 3 'Air-to-Open Magnet Assembly Alignment,' p. 7"
@@ -140,6 +146,7 @@ teaches: >
   valid travel range.
 concept-tags: [magnet assembly, alignment template, air-to-close, 657, valid travel range, hall sensor]
 status: current
+serves: [mnt.dvc6200.align-magnet-assembly, mnt.dvc6200.orient-magnet-to-sensor]
 source:
   - doc: Fisher FIELDVUE DVC6200 Series Quick Start Guide (D103556X012, August 2025)
     locator: "Figure 4 'Air-to-Close Magnet Assembly Alignment,' p. 7"
@@ -159,6 +166,7 @@ teaches: >
   which uses a different parts stack from Figure 2.
 concept-tags: [mounting bracket, long stroke, sliding-stem, travel range]
 status: current
+serves: [mnt.dvc6200.select-magnet-assembly]
 source:
   - doc: Fisher FIELDVUE DVC6200 Series Quick Start Guide (D103556X012, August 2025)
     locator: "Figure 5 'Mounting on Sliding-Stem (Linear) Actuators over 210 mm / 8.25 in. Travel,' p. 8"
@@ -196,6 +204,7 @@ teaches: >
   construction requires.
 concept-tags: [integral mounting, air-to-open, 667, GX, magnet assembly, pneumatic modification]
 status: current
+serves: [mnt.dvc6200.distinguish-i-series-mounting]
 source:
   - doc: Fisher FIELDVUE DVC6200 Series Quick Start Guide (D103556X012, August 2025)
     locator: "Figure 7 'Air-to-Open Magnet Assembly Alignment,' p. 10; Figure 8 'Modifications for Integral Mounted Actuator; Air-to-Open Construction Only,' p. 11"
@@ -216,6 +225,7 @@ teaches: >
   actuator — the section explicitly headed "657 size 30i to 70i and GX".
 concept-tags: [integral mounting, air-to-close, 657, GX, magnet assembly]
 status: current
+serves: [mnt.dvc6200.distinguish-i-series-mounting]
 source:
   - doc: Fisher FIELDVUE DVC6200 Series Quick Start Guide (D103556X012, August 2025)
     locator: "Figure 9 'Air-to-Close Magnet Assembly Alignment,' p. 12"
@@ -228,12 +238,111 @@ notes: >
 mediaStatus: unreviewed
 ```
 
+## Section 1 (continued): rotary and quarter-turn mounting
+
+Added 2026-10-17, after the competency map showed `mount-rotary-window` and
+`mount-rotary-bracket` had no record to serve them — a gap created by the
+first pass's own sliding-stem scope, not by the source.
+
+```yaml
+id: fdvc6200qsg-cmp-rotary-mounting-kit
+teaches: >
+  The rotary mounting kit as a kit — what arrives and what it attaches to,
+  with the digital valve controller deliberately not drawn so the bracket
+  and feedback hardware can be seen on their own.
+concept-tags: [rotary mounting, mounting kit, feedback arm, roller, cam, DVC6200]
+status: current
+serves: [mnt.dvc6200.mount-rotary-window]
+source:
+  - doc: Fisher FIELDVUE DVC6200 Series Quick Start Guide (D103556X012, August 2025)
+    locator: "Figure 10 'Mounting on Rotary Actuators,' p. 14 (drawing W9708)"
+delivery: existing figure (crop) — per Style Guide §5.8 default
+used-by: []
+notes: >
+  The procedure beside it is the part a model has to get right: a mounting
+  adaptor is fitted first where the kit includes one, and the roller on the
+  feedback arm contacts the actuator cam AS the assembly is attached — the
+  contact is made by the act of mounting, not adjusted afterwards.
+  Not visually verified.
+mediaStatus: unreviewed
+```
+
+```yaml
+id: fdvc6200qsg-cmp-roller-arm-variations
+teaches: >
+  Three roller-arm variants against the Fisher actuator families that take
+  them — 2052 size 2 and 3 with 1051/1052 size 40-70 and 1061 size 30-100;
+  2052 size 1; and 1051 size 33 with 1052 size 20-33 — the figure existing
+  to make the differences in arm shape and length visible side by side.
+concept-tags: [roller arm, rotary mounting, 2052, 1051, 1052, 1061, actuator size, feedback arm]
+status: current
+serves: [mnt.dvc6200.mount-rotary-window]
+source:
+  - doc: Fisher FIELDVUE DVC6200 Series Quick Start Guide (D103556X012, August 2025)
+    locator: "Figure 11 'Rotary Actuator Mounting Variations,' p. 14 (drawing E1229)"
+delivery: existing figure (crop) — per Style Guide §5.8 default
+used-by: []
+notes: >
+  The figure carries its own instruction in capitals — "NOTE THE DIFFERENCE
+  IN THE SHAPE AND LENGTH OF THE ROLLER ARM" — which is the whole reason it
+  is a figure rather than a table: the distinction is geometric and does not
+  survive being written down as sizes. Load-bearing for any rotary model.
+  Not visually verified.
+mediaStatus: unreviewed
+```
+
+```yaml
+id: fdvc6200qsg-cmp-quarter-turn-bracket-mount
+teaches: >
+  Bracket mounting to a quarter-turn rotary actuator on four M6 bolts — the
+  route for any quarter-turn actuator, including those built to the NAMUR
+  guidelines.
+concept-tags: [quarter-turn, bracket mounting, NAMUR, M6 bolts, rotary, DVC6200]
+status: current
+serves: [mnt.dvc6200.mount-rotary-bracket, mnt.dvc6200.state-mounting-safety]
+source:
+  - doc: Fisher FIELDVUE DVC6200 Series Quick Start Guide (D103556X012, August 2025)
+    locator: "Figure 12 'Mounting on Quarter-Turn Actuators,' p. 15 (drawing W9715)"
+delivery: existing figure (crop) — per Style Guide §5.8 default
+used-by: []
+notes: >
+  The section opens with the same isolate-and-lock-out step the sliding-stem
+  one does, which is why it also serves the mounting-safety competency.
+  NAMUR compliance widens this beyond Fisher actuators. Not visually verified.
+mediaStatus: unreviewed
+```
+
+```yaml
+id: fdvc6200qsg-cmp-quarter-turn-magnet-orientation
+teaches: >
+  Magnet assembly orientation on a quarter-turn actuator, set at MID-TRAVEL:
+  the flats on the magnet assembly approximately parallel to the channel on
+  the back of the DVC6200 housing, with the figure showing where that leaves
+  the assembly at each travel extreme.
+concept-tags: [magnet assembly, orientation, quarter-turn, mid-travel, hall sensor, housing channel]
+status: current
+serves: [mnt.dvc6200.mount-rotary-bracket, mnt.dvc6200.orient-magnet-to-sensor]
+source:
+  - doc: Fisher FIELDVUE DVC6200 Series Quick Start Guide (D103556X012, August 2025)
+    locator: "Figure 13 'Magnet Assembly Orientation on Quarter-Turn Actuators,' p. 15"
+delivery: existing figure (crop) — per Style Guide §5.8 default
+used-by: []
+notes: >
+  The rotary counterpart of Figures 3 and 4, and set differently: the linear
+  assemblies are aligned to an extreme of their valid range with a template,
+  while this one is set parallel at mid-travel and checked at both extremes.
+  A model that reuses the linear convention here would be wrong.
+  Not visually verified.
+mediaStatus: unreviewed
+```
+
 ## Not indexed
 
-Figures 10–37 — rotary and quarter-turn mounting, DVC6205 pipestand and wall
-mounting, 67CFR regulator integral mounting, vent connections, loop and
-terminal wiring, THUM adapter, DIP switches, and the DVC6200 SIS
-solenoid-valve set. All real, none in scope for this request.
+Figures 14–37 — DVC6205 pipestand and wall mounting, 67CFR regulator
+integral mounting, vent connections, loop and terminal wiring, THUM adapter,
+DIP switches, and the DVC6200 SIS solenoid-valve set. All real, none in
+scope for this request. (Figures 10–13, rotary and quarter-turn mounting,
+moved INTO scope on 2026-10-17 — see the section above.)
 
 ## Related
 

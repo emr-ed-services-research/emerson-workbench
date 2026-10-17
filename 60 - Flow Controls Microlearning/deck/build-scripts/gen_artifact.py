@@ -32,6 +32,16 @@ MODLABEL = {
  "ch3-m1": "Actuator Action, Fail Mode & Bench Set",
  "ch3-m6": "Deadband",
  "ch4": "Piston actuator — stubs",
+ # DVC6200, mapped 2026-10-17 from the course's own nine modules.
+ "ch11-m1": "Principle of operation & diagnostic tiering",
+ "ch11-m2": "DVC6200 components",
+ "ch11-m3": "Networking & configurators",
+ "ch11-m4": "Mounting the DVC6200",
+ "ch12-m1": "Connecting with ValveLink Mobile",
+ "ch12-m2": "Instrument mode",
+ "ch13-m1": "Setup Wizard & guided setup",
+ "ch13-m2": "Auto travel calibration",
+ "ch13-m3": "Manual travel & relay calibration",
 }
 
 # ---------- competencies from the registry ----------
@@ -58,6 +68,8 @@ for area, body in blocks:
         if m2 and cid:
             if area == "valve-body":
                 model = "easy-e sliding-stem body"
+            elif area == "dvc6200":
+                model = "DVC6200"
             elif modkey.startswith("ch4"):
                 model = "585C / 685 piston"
             else:
@@ -138,7 +150,7 @@ for bi, (model, note) in enumerate(CM.MODEL_ORDER):
 SEQ = [
  (1,"657 spring &amp; diaphragm, direct","13","7","built","The proof. Serves 1400, 14102, 1450, 1427, 13101, 13102, 1350"),
  (2,"easy-e sliding-stem body","25","6","","The stage every sliding-stem micro is performed on. Largest single model"),
- (3,"DVC6200","15*","9","","Highest reuse in the catalogue. 1751, 1752 and 1759 ride almost entirely on it"),
+ (3,"DVC6200","18","9","","Highest reuse in the catalogue. 1751, 1752 and 1759 ride almost entirely on it. 35 competencies mapped 2026-10-17, so this is derived rather than estimated"),
  (4,"667 spring &amp; diaphragm, reverse","8*","4","","Cheapest second actuator — shares the 657's architecture"),
  (5,"585C / 685 piston","5","4","","Completes the sliding-stem set. <b>14102 complete</b>"),
  (6,"I/P transducer 546 / 646 / 846 / i2P-100","5*","3","new","Opens 17101"),
@@ -196,7 +208,11 @@ ncovered = sum(1 for c in comps if c["micro"])
 # excluded from the rate rather than diluting it.
 NAMED_ONLY = {"ch3-m6", "ch4"}
 full = [c for c in comps if c["mod"] not in NAMED_ONLY]
-FULL_MODULES = 11          # ch1-m1, ch2-m1..m7, ch3-m1, ch3-m2, ch3-m3
+FULL_MODULES = 20          # ch1-m1, ch2-m1..m7, ch3-m1, ch3-m2, ch3-m3 = 11,
+                           # plus the nine DVC6200 modules mapped 2026-10-17.
+                           # The rate now rests on 20 of 46 modules rather
+                           # than 11, so the estimate is grounded in nearly
+                           # half the course instead of a quarter.
 rate = len(full) / FULL_MODULES
 nest = int(round(len(mods) * rate / 5.0) * 5)
 print("rate %.2f comp/module from %d comps over %d modules -> est %d"

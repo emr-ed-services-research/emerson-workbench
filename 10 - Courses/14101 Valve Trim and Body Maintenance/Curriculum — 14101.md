@@ -193,6 +193,105 @@ cognitive-level axis.
     statement: "Disassemble, inspect, and reassemble a 585C piston actuator." }
 ```
 
+### `mnt.dvc6200.*`
+
+```yaml
+# ch11-m1 — Principle of operation & diagnostic tiering
+- { id: mnt.dvc6200.explain-principle-of-operation, bloom: understand,
+    statement: "Explain the DVC6200 as a current-to-pneumatic instrument that converts a 4-20 mA input to an actuator pressure and holds position with linkage-less, non-contact travel feedback." }
+- { id: mnt.dvc6200.trace-operational-block-diagram, bloom: understand,
+    statement: "Trace the signal path on the operational block diagram — input through the printed wiring board to the I/P converter, the pneumatic relay, and the actuator, with travel feedback returning to close the loop." }
+- { id: mnt.dvc6200.distinguish-diagnostic-tiers, bloom: understand,
+    statement: "Distinguish the four instrument tiers — HC (HART communicating: alerts and stroke-valve test), AD (Advanced Diagnostics: OFFLINE, via ValveLink software), PD (Performance Diagnostics: ONLINE, via ValveLink software), ODV (Optimized Digital Valve: advanced tuning for special applications) — and state that tier determines which diagnostics are available, not how the valve is positioned." }
+- { id: mnt.dvc6200.state-dvc-protocols, bloom: remember,
+    statement: "Name the communication protocols the FIELDVUE family is supplied in, and state which one a given instrument on the bench is using before attempting to connect." }
+
+# ch11-m2 — DVC6200 components
+- { id: mnt.dvc6200.identify-components, bloom: remember,
+    statement: "Name the DVC6200's serviceable modules — printed wiring board, I/P converter, pneumatic relay, terminal box, magnetic feedback assembly — and state what each one does." }
+- { id: mnt.dvc6200.explain-ip-converter, bloom: understand,
+    statement: "Explain the integrated I/P converter as the stage that turns the board's electrical drive signal into a pneumatic pressure for the relay." }
+- { id: mnt.dvc6200.replace-ip-converter, bloom: apply,
+    statement: "Replace the I/P converter, including its filter and the shroud that has to come off to reach it." }
+- { id: mnt.dvc6200.explain-relay-function, bloom: understand,
+    statement: "Explain the pneumatic relay as the power amplifier between I/P pressure and actuator pressure, and state that relay type must match the actuator's construction — single or double acting, direct or reverse." }
+- { id: mnt.dvc6200.replace-pneumatic-relay, bloom: apply,
+    statement: "Replace the pneumatic relay and verify it is the type the instrument is configured for." }
+- { id: mnt.dvc6200.explain-magnetic-feedback, bloom: understand,
+    statement: "Explain linkage-less feedback: a magnet assembly rides the valve stem and a hall sensor on the back of the housing reads it without touching, so there is no linkage to wear or go out of adjustment." }
+
+# ch11-m3 — Networking & configurators
+- { id: mnt.dvc6200.state-networking-options, bloom: remember,
+    statement: "State how DVC6200 instruments are reached on a loop or segment, and what that implies for connecting at the valve versus from a host." }
+- { id: mnt.dvc6200.select-configurator, bloom: understand,
+    statement: "Choose between ValveLink Mobile, a handheld communicator running the device DD, and host software for a given task, and state what each can and cannot do." }
+
+# ch11-m4 — Mounting the DVC6200
+- { id: mnt.dvc6200.state-mounting-safety, bloom: apply,
+    statement: "Before mounting, isolate the valve from line pressure, release pressure from both sides of the body and from the actuator, and lock out so those measures stay in effect." }
+- { id: mnt.dvc6200.mount-on-sliding-stem, bloom: apply,
+    statement: "Mount a DVC6200 on a sliding-stem actuator in order — mounting bracket to the actuator first, then the feedback pieces and magnet assembly loose on the valve stem connector, fasteners left slack because fine adjustment follows." }
+- { id: mnt.dvc6200.select-magnet-assembly, bloom: apply,
+    statement: "Select the magnet assembly for the actuator's rated travel, and state the rule that no less than 60 percent of its travel range should be used for full travel." }
+- { id: mnt.dvc6200.align-magnet-assembly, bloom: apply,
+    statement: "Align the magnet assembly with the supplied template — toward the upper extreme of its valid range on an air-to-open actuator, the lower extreme on air-to-close — so the housing's index mark stays inside the valid range throughout travel." }
+- { id: mnt.dvc6200.distinguish-i-series-mounting, bloom: analyze,
+    statement: "Distinguish the feedback installation and magnet alignment for 657i / 667i actuators from the pre-size-i procedure, and determine which applies to the actuator in front of you." }
+- { id: mnt.dvc6200.mount-rotary-window, bloom: apply,
+    statement: "Window-mount a DVC6200 on a rotary actuator, selecting the correct feedback array for the shaft rotation." }
+- { id: mnt.dvc6200.mount-rotary-bracket, bloom: apply,
+    statement: "Bracket-mount a DVC6200 on a rotary actuator such as the Fisher 2052, including the end-mount magnet position." }
+- { id: mnt.dvc6200.orient-magnet-to-sensor, bloom: analyze,
+    statement: "Check magnet orientation against the hall sensor through the full stroke, and recognise that a magnet shorter than the actuator's physical travel will lose control at the ends." }
+
+# ch12-m1 — Connecting with ValveLink Mobile
+- { id: mnt.dvc6200.connect-valvelink-mobile, bloom: apply,
+    statement: "Connect to a live DVC6200 with ValveLink Mobile and confirm the instrument is the one intended before changing anything." }
+- { id: mnt.dvc6200.distinguish-connection-type, bloom: understand,
+    statement: "Distinguish a HART connection from a FOUNDATION fieldbus one at the point of connection, and state what each requires of the loop." }
+
+# ch12-m2 — Instrument mode
+- { id: mnt.dvc6200.explain-instrument-mode, bloom: understand,
+    statement: "Explain instrument mode as the gate between in-service positioning and out-of-service work, and why calibration and setup cannot proceed while the instrument is in service." }
+- { id: mnt.dvc6200.change-instrument-mode, bloom: apply,
+    statement: "Change instrument mode deliberately, and return it to in service when the work is finished." }
+
+# ch13-m1 — Setup Wizard & guided setup
+- { id: mnt.dvc6200.run-setup-wizard, bloom: apply,
+    statement: "Run initial setup through the Setup Wizard, then apply and write the parameters so they are held in the instrument rather than only in the configurator — the DVC6200 has no display of its own, so nothing is committed until it is written." }
+- { id: mnt.dvc6200.enter-actuator-information, bloom: apply,
+    statement: "Enter the actuator information setup asks for — manufacturer, model and size, whether a volume booster is fitted — from the actuator's own nameplate rather than from memory." }
+- { id: mnt.dvc6200.state-relay-and-pressure-entries, bloom: understand,
+    statement: "State why relay type, pressure units and supply pressure must be entered correctly, and what a wrong entry does to the calibration that follows." }
+- { id: mnt.dvc6200.use-guided-setup-with-dd, bloom: apply,
+    statement: "Carry out the same guided setup from a handheld communicator running the device DD, as the alternative when ValveLink Mobile is not available." }
+
+# ch13-m2 — Auto travel calibration
+- { id: mnt.dvc6200.run-auto-travel-calibration, bloom: apply,
+    statement: "Run auto travel calibration so the instrument finds its own end points, and adjust output bias as the procedure directs." }
+- { id: mnt.dvc6200.set-pressure-range, bloom: apply,
+    statement: "Set and write the high and low pressure range from measured pressure rather than assumed values." }
+- { id: mnt.dvc6200.state-mode-during-calibration, bloom: understand,
+    statement: "State the instrument mode calibration requires and why the valve must be out of service while it strokes itself." }
+- { id: mnt.dvc6200.calibrate-with-communicator, bloom: apply,
+    statement: "Perform auto travel calibration from a HART communicator with the device DD." }
+
+# ch13-m3 — Manual travel & relay calibration
+- { id: mnt.dvc6200.set-travel-sensor-motion, bloom: apply,
+    statement: "Set travel sensor motion from the direction the magnet assembly actually moves when output pressure increases, not from where the instrument appears to face." }
+- { id: mnt.dvc6200.run-manual-travel-calibration, bloom: apply,
+    statement: "Calibrate travel manually — establish the mid point, adjust each end by hand, then write travel — when auto calibration cannot be used or its result is not trusted." }
+- { id: mnt.dvc6200.adjust-relay, bloom: apply,
+    statement: "Adjust the pneumatic relay to its published set point, and state that relay adjustment applies to the double-acting case rather than every instrument." }
+```
+
+Added 2026-10-17. Derived from the course's own nine DVC6200 modules
+(`ch11-m1`…`ch13-m3`, 66 slides) — the course is the first-party statement
+of what is taught — and checked against the two held documents: the HW2
+instruction manual `D103605X012` and the Quick Start Guide `D103556X012`,
+which is where mounting actually lives.
+
+
 `mnt.actuator.set-travel` also gets a `develops` edge at `ch4-m3` (piston
 variant) — matching the `av.mnt.actuator.set-travel.piston` asset variant
 stub. `mnt.actuator.determine-fail-mode` and

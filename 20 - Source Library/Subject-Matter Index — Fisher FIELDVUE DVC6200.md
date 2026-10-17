@@ -67,6 +67,7 @@ teaches: >
   photos establishing what the instrument looks like installed.
 concept-tags: [DVC6200, digital valve controller, sliding-stem actuator, mounting, positioner]
 status: current
+serves: [mnt.dvc6200.mount-on-sliding-stem]
 source:
   - doc: Fisher FIELDVUE DVC6200 (HW2) IM (D103605X012, March 2026)
     locator: "Figure 1 'FIELDVUE DVC6200 Digital Valve Controller Mounted on a Fisher Sliding-Stem Valve Actuator,' p. 3"
@@ -104,6 +105,7 @@ teaches: >
   allow HART communication.
 concept-tags: [HART filter, wiring, non-HART DCS, signal isolation]
 status: current
+serves: [mnt.dvc6200.state-networking-options]
 source:
   - doc: Fisher FIELDVUE DVC6200 (HW2) IM (D103605X012, March 2026)
     locator: "Figure 3 'HART Filter Application,' p. 11"
@@ -177,6 +179,7 @@ teaches: >
   low/high.
 concept-tags: [calibrated travel, analog input, zero power condition, linear characteristic]
 status: current
+serves: [mnt.dvc6200.explain-principle-of-operation, mnt.dvc6200.run-auto-travel-calibration]
 source:
   - doc: Fisher FIELDVUE DVC6200 (HW2) IM (D103605X012, March 2026)
     locator: "Figure 7 'Calibrated Travel to Analog Input Relationship,' p. 23"
@@ -213,6 +216,7 @@ teaches: >
   own summary table.
 concept-tags: [zero power condition, relay type, single-acting direct, double-acting, single-acting reverse, loss of power]
 status: current
+serves: [mnt.dvc6200.explain-relay-function, mnt.dvc6200.state-relay-and-pressure-entries]
 source:
   - doc: Fisher FIELDVUE DVC6200 (HW2) IM (D103605X012, March 2026)
     locator: "Figure 9 'Zero Power Condition,' p. 35"
@@ -289,6 +293,7 @@ teaches: >
   output pressure) — shown with the shroud removed for clarity.
 concept-tags: [relay A, adjustment, single-acting, double-acting, output pressure]
 status: current
+serves: [mnt.dvc6200.adjust-relay]
 source:
   - doc: Fisher FIELDVUE DVC6200 (HW2) IM (D103605X012, March 2026)
     locator: "Figure 13 'Relay A Adjustment (Shroud Removed for Clarity),' p. 54"
@@ -346,6 +351,7 @@ teaches: >
   side.
 concept-tags: [module base, printed wiring board, cable assembly, terminal box, travel sensor]
 status: current
+serves: [mnt.dvc6200.identify-components]
 source:
   - doc: Fisher FIELDVUE DVC6200 (HW2) IM (D103605X012, March 2026)
     locator: "Figure 16 'Printed Wiring Board Cable Connections,' p. 70"
@@ -363,6 +369,7 @@ teaches: >
   serviceable items checked/replaced during I/P converter maintenance.
 concept-tags: [I/P converter, O-ring, screen, filter, module base]
 status: current
+serves: [mnt.dvc6200.replace-ip-converter]
 source:
   - doc: Fisher FIELDVUE DVC6200 (HW2) IM (D103605X012, March 2026)
     locator: "Figure 17 'I/P Filter Location,' p. 73"
@@ -379,6 +386,7 @@ teaches: >
   I/P converter itself — labelled for removal/replacement procedures.
 concept-tags: [I/P converter, shroud, boots, socket-head screws, exploded view]
 status: current
+serves: [mnt.dvc6200.explain-ip-converter, mnt.dvc6200.replace-ip-converter]
 source:
   - doc: Fisher FIELDVUE DVC6200 (HW2) IM (D103605X012, March 2026)
     locator: "Figure 18 'I/P Converter,' p. 74"
@@ -396,6 +404,7 @@ teaches: >
   for both PWB variants (with and without transmitter/switch selection).
 concept-tags: [printed wiring board, DIP switch, travel sensor connector, terminal box connector, operational mode]
 status: current
+serves: [mnt.dvc6200.identify-components]
 source:
   - doc: Fisher FIELDVUE DVC6200 (HW2) IM (D103605X012, March 2026)
     locator: "Figure 19 'Printed Wiring Board (PWB) Connections and Settings,' p. 75"
@@ -412,6 +421,7 @@ teaches: >
   serviceable seal location referenced by the relay-replacement procedure.
 concept-tags: [pneumatic relay, relay seal, relay assembly]
 status: current
+serves: [mnt.dvc6200.explain-relay-function, mnt.dvc6200.replace-pneumatic-relay]
 source:
   - doc: Fisher FIELDVUE DVC6200 (HW2) IM (D103605X012, March 2026)
     locator: "Figure 20 'Pneumatic Relay Assembly,' p. 77"
@@ -430,6 +440,7 @@ teaches: >
   cross-model comparison, not two views of the same unit.
 concept-tags: [terminal box, DVC6200, DVC6205, feedback connections, main terminal box]
 status: current
+serves: [mnt.dvc6200.identify-components]
 source:
   - doc: Fisher FIELDVUE DVC6200 (HW2) IM (D103605X012, March 2026)
     locator: "Figure 21 'Terminal Boxes,' p. 78"
@@ -447,6 +458,7 @@ teaches: >
   option.
 concept-tags: [terminal box, I/O package, loop terminals, AUX terminals]
 status: current
+serves: [mnt.dvc6200.identify-components]
 source:
   - doc: Fisher FIELDVUE DVC6200 (HW2) IM (D103605X012, March 2026)
     locator: "Figure 22 'Terminal Box,' p. 88"
@@ -468,6 +480,7 @@ teaches: >
   part callouts, plus three detail sections (C-C, E-E, F-F) at 2:1 scale.
 concept-tags: [housing assembly, exploded view, double-acting, direct-acting, reverse-acting, parts diagram]
 status: current
+serves: [mnt.dvc6200.identify-components]
 source:
   - doc: Fisher FIELDVUE DVC6200 (HW2) IM (D103605X012, March 2026)
     locator: "Figure 23 'FIELDVUE DVC6200 Digital Valve Controller Housing Assembly,' pp. 95–96 (Sheet 1 of 3 and Sheet 2 of 3 — Sheet 3 is Figure 24, catalogued separately since it carries its own figure number)"
@@ -525,6 +538,7 @@ teaches: >
   others), including a Section A-A detail view for each.
 concept-tags: [DVC6215, remote feedback assembly, exploded view, housing A, housing B]
 status: current
+serves: [mnt.dvc6200.explain-magnetic-feedback]
 source:
   - doc: Fisher FIELDVUE DVC6200 (HW2) IM (D103605X012, March 2026)
     locator: "Figure 26 'FIELDVUE DVC6215 Remote Feedback Assembly,' p. 99"
@@ -545,6 +559,7 @@ teaches: >
   analog signal without disturbing it.
 concept-tags: [HART protocol, frequency shift keying, FSK, 4-20 mA]
 status: current
+serves: [mnt.dvc6200.state-dvc-protocols, mnt.dvc6200.distinguish-connection-type]
 source:
   - doc: Fisher FIELDVUE DVC6200 (HW2) IM (D103605X012, March 2026)
     locator: "Figure A-1 'HART Frequency Shift Keying Technique,' p. 100"
@@ -562,6 +577,7 @@ teaches: >
   connecting to three real field instruments in a multi-drop arrangement.
 concept-tags: [ValveLink, HART modem, field terminals, multi-drop, personal computer connection]
 status: current
+serves: [mnt.dvc6200.select-configurator]
 source:
   - doc: Fisher FIELDVUE DVC6200 (HW2) IM (D103605X012, March 2026)
     locator: "Figure A-2 'Typical FIELDVUE Instrument to Personal Computer Connections for ValveLink Software,' p. 101"
@@ -580,6 +596,7 @@ teaches: >
   closing the loop.
 concept-tags: [block diagram, signal path, printed wiring board, I/P converter, pneumatic relay, travel feedback]
 status: current
+serves: [mnt.dvc6200.trace-operational-block-diagram, mnt.dvc6200.explain-principle-of-operation]
 source:
   - doc: Fisher FIELDVUE DVC6200 (HW2) IM (D103605X012, March 2026)
     locator: "Figure A-3 'FIELDVUE DVC6200 Digital Valve Controller Block Diagram,' p. 102"
@@ -633,6 +650,7 @@ teaches: >
   physical location.
 concept-tags: [assembly overview, housing, module base, terminal box, cover, exploded view]
 status: current
+serves: [mnt.dvc6200.identify-components]
 source:
   - doc: Fisher FIELDVUE DVC6200 (HW2) IM (D103605X012, March 2026)
     locator: "Figure A-6 'FIELDVUE DVC6200 Digital Valve Controller Assembly,' p. 104"
@@ -673,6 +691,7 @@ teaches: >
   Tools/Utility/HART Diagnostics branch structure.
 concept-tags: [handheld communicator, menu tree, online, HART application, service tools]
 status: current
+serves: [mnt.dvc6200.select-configurator]
 source:
   - doc: Fisher FIELDVUE DVC6200 (HW2) IM (D103605X012, March 2026)
     locator: "Figure B-2 'Online,' p. 105"
@@ -708,6 +727,7 @@ teaches: >
   detail), and travel/pressure control cutoffs, across two printed pages.
 concept-tags: [handheld communicator, menu tree, guided setup, manual setup, spec sheet, travel pressure control]
 status: current
+serves: [mnt.dvc6200.use-guided-setup-with-dd, mnt.dvc6200.run-setup-wizard]
 source:
   - doc: Fisher FIELDVUE DVC6200 (HW2) IM (D103605X012, March 2026)
     locator: "Figure B-4 'Guided Setup and Manual Setup,' pp. 106–107"
@@ -742,6 +762,7 @@ teaches: >
   calibration.
 concept-tags: [handheld communicator, menu tree, calibration, travel calibration, sensor calibration, PST calibration]
 status: current
+serves: [mnt.dvc6200.calibrate-with-communicator, mnt.dvc6200.run-auto-travel-calibration, mnt.dvc6200.run-manual-travel-calibration, mnt.dvc6200.set-travel-sensor-motion]
 source:
   - doc: Fisher FIELDVUE DVC6200 (HW2) IM (D103605X012, March 2026)
     locator: "Figure B-6 'Calibration,' p. 110"
@@ -760,6 +781,7 @@ teaches: >
   processor, reset PST alert, HART version change, simulate).
 concept-tags: [handheld communicator, menu tree, service tools, diagnostics, run time extremes, maintenance]
 status: current
+serves: [mnt.dvc6200.change-instrument-mode, mnt.dvc6200.explain-instrument-mode]
 source:
   - doc: Fisher FIELDVUE DVC6200 (HW2) IM (D103605X012, March 2026)
     locator: "Figure B-7 'Service Tools,' p. 111"

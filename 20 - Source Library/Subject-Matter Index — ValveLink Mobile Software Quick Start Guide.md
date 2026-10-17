@@ -75,6 +75,7 @@ teaches: >
   screen.
 concept-tags: [ValveLink Mobile, AMS Trex, device communicator, Total Scan]
 status: current
+serves: [mnt.dvc6200.select-configurator]
 source:
   - doc: ValveLink Mobile Software Quick Start Guide (D103408X012)
     locator: "Figure 1 'Trex Communicator,' p. 1"
@@ -99,6 +100,7 @@ teaches: >
   starting point for every workflow the rest of the guide describes.
 concept-tags: [ValveLink Mobile, home screen, app menu, HART]
 status: current
+serves: [mnt.dvc6200.connect-valvelink-mobile, mnt.dvc6200.select-configurator]
 source:
   - doc: ValveLink Mobile Software Quick Start Guide (D103408X012)
     locator: "Figure 2 'Home Screen,' p. 3"
@@ -118,6 +120,7 @@ teaches: >
   marking parameters that can't be changed in the current instrument mode.
 concept-tags: [ValveLink Mobile, list control, navigation, parameter selection]
 status: current
+serves: [mnt.dvc6200.enter-actuator-information]
 source:
   - doc: ValveLink Mobile Software Quick Start Guide (D103408X012)
     locator: "Figure 3 'List Control Navigation,' p. 4 — Initial Setup parameter list example"
@@ -172,6 +175,7 @@ teaches: >
   two-graph layout PD tests use to display up to four variables at once.
 concept-tags: [ValveLink Mobile, PD graph, performance diagnostics, real-time]
 status: current
+serves: [mnt.dvc6200.distinguish-diagnostic-tiers]
 source:
   - doc: ValveLink Mobile Software Quick Start Guide (D103408X012)
     locator: "Figure 6 'PD Real Time Graphs,' p. 6"
@@ -256,6 +260,7 @@ teaches: >
   Plus Communication Module.
 concept-tags: [ValveLink Mobile, AMS Trex, powering the loop, HART, current setpoint]
 status: current
+serves: [mnt.dvc6200.connect-valvelink-mobile, mnt.dvc6200.distinguish-connection-type]
 source:
   - doc: ValveLink Mobile Software Quick Start Guide (D103408X012)
     locator: "Unnumbered diagram, pp. 9–12 — 'AMS Trex Powering the Loop,' 10 sequential step screenshots, no figure numbers printed"
@@ -289,6 +294,7 @@ teaches: >
   or technician would use to orient within the app's full menu tree.
 concept-tags: [ValveLink Mobile, menu structure, icon legend, app navigation, setup wizard]
 status: current
+serves: [mnt.dvc6200.select-configurator]
 source:
   - doc: ValveLink Mobile Software Quick Start Guide (D103408X012)
     locator: "Unnumbered diagram, pp. 13–18 — 'Menu Structure,' full icon-and-description legend spanning 6 pages, no figure numbers printed"
