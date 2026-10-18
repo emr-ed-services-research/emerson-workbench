@@ -62,6 +62,22 @@
   .pill.repro{color:var(--good);border-color:var(--good)}
   .note{color:var(--warn);font-size:12px;margin-top:5px;max-width:62ch}
 
+  .trials{display:grid;gap:5px;max-height:300px;overflow:auto;
+          border:1px solid var(--border);border-radius:9px;padding:7px}
+  .tr{display:grid;grid-template-columns:52px 1fr repeat(3,auto) auto;gap:10px;
+      align-items:center;padding:5px 7px;border-radius:6px;font-size:12.5px}
+  .tr:hover{background:var(--panel)}
+  .tr.best{background:rgba(62,203,146,.08)}
+  .tr img{width:52px;height:40px;object-fit:cover;border-radius:4px;
+          border:1px solid var(--border);background:#0c1116;cursor:zoom-in}
+  .tr .tid{font:600 11.5px var(--mono)}
+  .tr .tlab{color:var(--muted);font-size:11.5px}
+  .tr .num{font:11.5px var(--mono);color:var(--sub);text-align:right;white-space:nowrap}
+  .tr .num b{color:var(--ink)}
+  .tr .zero{color:var(--good)}
+  .thead{display:grid;grid-template-columns:52px 1fr repeat(3,auto) auto;gap:10px;
+         padding:2px 7px 6px;font:10.5px var(--mono);color:var(--muted);
+         text-transform:uppercase;letter-spacing:.08em}
   .console{background:#0c1116;border:1px solid var(--border);border-radius:9px;
            padding:12px 14px;font:12.5px/1.65 var(--mono);white-space:pre-wrap;
            word-break:break-word;height:clamp(300px,52vh,620px);overflow:auto;
@@ -101,7 +117,11 @@
   </section>
 
   <section>
-    <h2>Output</h2>
+    <h2>Rasterize trials <span id="tmeta"></span>
+      <button id="trunall" style="float:right;margin-top:-5px">Run all</button></h2>
+    <div class="trials" id="trials"></div>
+
+    <h2 style="margin-top:22px">Output</h2>
     <div class="bar">
       <span class="dot" id="dot"></span>
       <span class="label" id="label">idle</span>
@@ -127,7 +147,7 @@ the baseline and the competency work without being told where they are.</div>
 
 <script>
 const $ = s => document.querySelector(s);
-let cursor = 0, timer = null;
+let cursor = 0, timer = null, wasRunning = false;
 
 function esc(s){ return s.replace(/[<&]/g, c => c === '<' ? '&lt;' : '&amp;'); }
 
@@ -228,6 +248,8 @@ async function poll(){
   $('#stop').disabled = !r.running;
   document.querySelectorAll('[data-run]').forEach(b => b.disabled = r.running);
   $('#askb').disabled = r.running;
+  if (wasRunning && !r.running && (r.label || '').indexOf('trial') >= 0) loadTrials();
+  wasRunning = r.running;
   clearTimeout(timer);
   timer = setTimeout(poll, r.running ? 250 : 1200);
 }
@@ -242,5 +264,41 @@ $('#askf').onsubmit = e => {
 };
 $('#stop').onclick = () => post('/stop');
 
-loadModels().then(loadStages).then(poll);
+async function loadTrials(){
+  const r = await fetch('/trials').then(r => r.json());
+  const res = (r.results && r.results.results) || [];
+  if (!res.length){ $('#trials').innerHTML =
+    '<div class="tlab" style="padding:8px">No trial has been run yet.</div>'; return; }
+  const ok = res.filter(x => !x.error);
+  const bestEnc = Math.max(...ok.map(x => x.enclosed || 0));
+  $('#tmeta').textContent = '· ' + (r.results.ran || '') + ' · '
+    + (r.spec ? r.spec.source.pdf.split('/').pop().slice(0,28) + '… p'
+        + r.spec.source.page : '');
+  $('#trials').innerHTML =
+    '<div class="thead"><span></span><span>variant</span><span>ms</span>'
+    + '<span>halo</span><span>enclosed</span><span></span></div>'
+    + res.map(x => {
+      if (x.error) return `<div class="tr"><span></span>
+        <span><span class="tid">${esc(x.id)}</span></span>
+        <span class="num">—</span><span class="num">—</span>
+        <span class="num">failed</span><span></span></div>`;
+      const zero = x.greyFrac === 0 ? ' zero' : '';
+      return `<div class="tr${x.enclosed === bestEnc ? ' best' : ''}">
+        <img src="/trialart/${x.file}" alt="" onclick="window.open(this.src)">
+        <span><span class="tid">${esc(x.id)}</span><br>
+              <span class="tlab">${esc(x.label || '')}</span></span>
+        <span class="num">${x.ms}</span>
+        <span class="num${zero}"><b>${(x.greyFrac*100).toFixed(3)}%</b></span>
+        <span class="num"><b>${x.enclosed}</b></span>
+        <span class="num">${(x.bytes/1e6).toFixed(1)} MB</span>
+      </div>`;
+    }).join('');
+}
+
+$('#trunall').onclick = () => {
+  cursor = 0; $('#out').textContent = '';
+  post('/trial', {}).then(poll);
+};
+
+loadModels().then(loadStages).then(loadTrials).then(poll);
 </script>

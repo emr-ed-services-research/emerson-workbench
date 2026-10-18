@@ -246,6 +246,26 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, {"stages": out, "active": model(),
                                     "hasPipeline": bool(md) and os.path.isdir(md)})
 
+        if path == "/trials":
+            spec_p = os.path.join(HERE, "trials", "rasterize-spec.json")
+            res_p = os.path.join(HERE, "trials", "results.json")
+            spec = res = None
+            if os.path.exists(spec_p):
+                with open(spec_p, encoding="utf-8") as fh:
+                    spec = json.load(fh)
+            if os.path.exists(res_p):
+                with open(res_p, encoding="utf-8") as fh:
+                    res = json.load(fh)
+            return self._send(200, {"spec": spec, "results": res})
+
+        if path.startswith("/trialart/"):
+            name = os.path.basename(path[len("/trialart/"):])
+            full = os.path.join(HERE, "trials", "out", name)
+            if not os.path.exists(full):
+                return self._send(404, {"error": "not here"})
+            with open(full, "rb") as fh:
+                return self._send(200, fh.read(), "image/png")
+
         if path == "/models":
             out = []
             for m in MODELS:
@@ -325,6 +345,16 @@ class Handler(BaseHTTPRequestHandler):
                     "--output-format", "stream-json", "--verbose"]
             try:
                 JOB.start(argv, PROJECT, "ask", stream_json=True)
+            except Exception as exc:                      # noqa: BLE001
+                return self._send(409, {"error": str(exc)})
+            return self._send(200, {"ok": True})
+
+        if path == "/trial":
+            only = self._body().get("only") or []
+            argv = [sys.executable,
+                    os.path.join(HERE, "trials", "rasterize.py")] + list(only)
+            try:
+                JOB.start(argv, PROJECT, "rasterize trial")
             except Exception as exc:                      # noqa: BLE001
                 return self._send(409, {"error": str(exc)})
             return self._send(200, {"ok": True})

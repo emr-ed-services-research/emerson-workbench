@@ -1,0 +1,127 @@
+{
+  "source": {
+    "pdf": "20 - Source Library/Equipment Manuals/Actuators/d100310x012-667-diaphragm-actuator-sizes-30-30i-76-76i-and-87-fisher.pdf",
+    "page": 27,
+    "what": "Fisher 667 IOM, Figure 6 'Fisher 667 Actuator Sizes 30 through 60', drawing 50A8379-C. The 667's analogue of the 657's Figure 6 \u2014 a full parts cutaway with a numbered key. PDF page = printed page here, confirmed by extraction, not assumed."
+  },
+  "ran": "2026-10-17 19:03",
+  "results": [
+    {
+      "id": "fontaa-off-600",
+      "label": "600 DPI, FONT aa off only",
+      "args": [
+        "-r",
+        "600",
+        "-aa",
+        "no"
+      ],
+      "ms": 1771,
+      "file": "fontaa-off-600-27.png",
+      "w": 5100,
+      "h": 6600,
+      "cropW": 4253,
+      "cropH": 5925,
+      "bytes": 220365,
+      "inkFrac": 0.03161,
+      "greyFrac": 0.0,
+      "whiteRegions": 380,
+      "enclosed": 379,
+      "enclosedFrac": 0.1132,
+      "biggestWhiteFrac": 0.8841
+    },
+    {
+      "id": "noaa-900",
+      "label": "900 DPI, all antialiasing OFF",
+      "args": [
+        "-r",
+        "900",
+        "-aa",
+        "no",
+        "-aaVector",
+        "no"
+      ],
+      "ms": 3136,
+      "file": "noaa-900-27.png",
+      "w": 7650,
+      "h": 9900,
+      "cropW": 6382,
+      "cropH": 8888,
+      "bytes": 380299,
+      "inkFrac": 0.03148,
+      "greyFrac": 0.0,
+      "whiteRegions": 548,
+      "enclosed": 547,
+      "enclosedFrac": 0.115,
+      "biggestWhiteFrac": 0.8841
+    },
+    {
+      "id": "noaa-1200",
+      "label": "1200 DPI, all antialiasing OFF",
+      "args": [
+        "-r",
+        "1200",
+        "-aa",
+        "no",
+        "-aaVector",
+        "no"
+      ],
+      "ms": 4840,
+      "file": "noaa-1200-27.png",
+      "w": 10200,
+      "h": 13200,
+      "cropW": 8509,
+      "cropH": 11852,
+      "bytes": 569786,
+      "inkFrac": 0.03151,
+      "greyFrac": 0.0,
+      "whiteRegions": 667,
+      "enclosed": 666,
+      "enclosedFrac": 0.1156,
+      "biggestWhiteFrac": 0.8842
+    },
+    {
+      "id": "mono-900",
+      "label": "900 DPI, 1-bit monochrome",
+      "args": [
+        "-r",
+        "900",
+        "-mono"
+      ],
+      "ms": 702,
+      "file": "mono-900.png",
+      "w": 7650,
+      "h": 9900,
+      "cropW": 6382,
+      "cropH": 8888,
+      "bytes": 516818,
+      "inkFrac": 0.03148,
+      "greyFrac": 0.0,
+      "whiteRegions": 548,
+      "enclosed": 547,
+      "enclosedFrac": 0.115,
+      "biggestWhiteFrac": 0.8841
+    },
+    {
+      "id": "mono-1200",
+      "label": "1200 DPI, 1-bit monochrome",
+      "args": [
+        "-r",
+        "1200",
+        "-mono"
+      ],
+      "ms": 1232,
+      "file": "mono-1200.png",
+      "w": 10200,
+      "h": 13200,
+      "cropW": 8509,
+      "cropH": 11852,
+      "bytes": 748402,
+      "inkFrac": 0.03151,
+      "greyFrac": 0.0,
+      "whiteRegions": 667,
+      "enclosed": 666,
+      "enclosedFrac": 0.1156,
+      "biggestWhiteFrac": 0.8842
+    }
+  ]
+}
