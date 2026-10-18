@@ -172,17 +172,76 @@ Two physics errors were caught by rendering it and looking:
   smoothstep between — which is the grammar that was declared for it in
   stage 7 and simply had not been implemented in the build.
 
+### The action, corrected at the gate
+
+Franz, 2026-10-18: the loading connection is **below** the diaphragm, so
+air drives the plate **up** and the spring compresses **upward**. The IOM
+says the same on this very drawing (`50A8379-C`, the bench-set figure):
+*"the upper psig loading pressure retracts actuator stem."* The drawing's
+own travel-scale arrow points up, which agrees.
+
+Two builds had this wrong in opposite directions before it was read in the
+manual rather than inferred from the picture. The stem and everything on
+it now travel up; the lower spring seat and the spring adjuster ride with
+the stem, because turning the adjuster runs the seat along it, which is
+what sets preload.
+
+### The stem is one rod
+
+It was never segments. The painted stem is nine pieces separated by eight
+regular ~25 px gaps between y 639 and 1077 — exactly where the **coil
+crosses in front of it**. The 657 solves the same thing by DOM order, the
+rod drawn between the back and front coil layers. Gaps bridged; occlusion
+preserved.
+
+### The travel scale is a ruler — and it calibrates the model
+
+The 657's build states the convention: *ten graduations, zero at the
+header edge, the tenth at rated travel.* Measured on the 667's plate:
+**10 graduations, 11.0 px pitch, zero at y 1449.5, rated at y 1563.5 —
+114.0 px of rated travel**, the 5th and 10th marked long, and the
+indicator disk sitting at the bottom graduation at rest, as a retracting
+stem should.
+
+So px-per-inch follows from the IOM table: **152.0 px/in at size 30**,
+101.3 at 34, 76.0 at 40, 57.0 at 45 and 60. The model reads travel in
+inches.
+
+### Symmetric by construction
+
+What makes the 657 read as machined rather than traced is that its turned
+parts are symmetrised about the centreline. Measured here, the painted
+centres drift steadily right going down — stem 529.0, adjuster 530.5,
+disk 532.5, nuts 534.5 — which is drafting and painting tolerance, not
+geometry. Seat, adjuster, connector, disk and both nuts are mirrored about
+the stem axis and unioned, so each centres on 529.0 exactly.
+
+### Constructed, not traced
+
+- **Travel scale plate** — rounded body, dark header (y 1437–1448), ten
+  graduations, OPEN rotated, the up arrow, two slots at x 638–645 each
+  split by a fixing screw. Every number measured off the 667's plate.
+- **Adjuster threads** — generated at the measured 4.0 px pitch, on the
+  **stem** passing through the adjuster, not across the adjuster casting.
+  The first pass had them across the casting.
+
+### Caught by rendering it and looking
+
+- the spring extended instead of compressing (seat on the wrong list)
+- the diaphragm detached from the casing (drawn rigid instead of warped)
+- the threads ran across the adjuster body instead of the stem
+- the hex **jam** nut stayed behind while everything else retracted — a
+  lock nut that does not travel with what it locks is not locking anything
+
 ## Still open, and both are yours
 
 **The sign-off.** Nothing here has been through your gate. The asymmetry
 figure per part is in `refined-parts.json`; the centreline (525.0) and the
 stem axis (529.0) still differ by 4 px and the build uses the stem's.
 
-**The scale.** Figure 6 is drawn for sizes 30–60, so the drawing does not
-fix one px-per-inch and the model says so on its face. The IOM's own table
-is in the page for the choice: size 30 is 0.75 in travel, a 2-1/8 in yoke
-boss and a 3/8 in valve stem; size 60 is 2 in and 3-9/16 in. Travel is
-shown as a fraction of rated, never as inches, until that is settled.
+**Which size.** The scale fixes px-per-inch *given* a rated travel, and
+Figure 6 serves sizes 30–60. The model defaults to size 30 and shows the
+resulting px-per-inch; which size this model represents is your call.
 
 ## Why the logs are kept
 

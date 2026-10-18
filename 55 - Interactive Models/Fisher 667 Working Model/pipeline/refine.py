@@ -44,29 +44,87 @@ MODEL = os.path.dirname(HERE)
 PARTS = os.path.join(HERE, "parts")
 INDEX = os.path.join(HERE, "parts-index.json")
 
-EPS = 2.5          # contour simplification, px
+# 0.8, not 2.5. Franz, 2026-10-18: "The left armpit is wrong."
+# At 2.5 the yoke's left shoulder fillet collapsed to ONE CHORD --
+# (393,513) to (383,527) -- which rasterises within 2 px of the arc, so
+# every area check passed, but DRAWS as a straight chamfer. The right
+# fillet happened to keep two segments and stayed a curve, which is why
+# the two armpits looked like different castings.
+#
+# A tolerance that is invisible to a rasterised comparison is not
+# invisible on screen. 0.8 keeps 12 points on each fillet instead of
+# 4 and 5, and the whole yoke path goes from 78 points to 230.
+EPS = 0.8          # contour simplification, px
+SNAP_MAX = 150     # px: longer runs keep their real slope
 ANG_TOL = 6.0      # degrees within which a segment is called ortho
 MIN_AREA = 150     # px, a contour below this is noise
 SEG_MIN = 6.0      # px, segments shorter than this are not snapped
 
 
-def snap_ortho(pts, tol=ANG_TOL):
-    """Near-vertical and near-horizontal runs become exactly so."""
+def snap_ortho(pts, tol=ANG_TOL, ref=None):
+    """Near-vertical and near-horizontal runs become exactly so.
+
+    SNAPPED TO WHERE THE PAINT IS, not to the midpoint of the run.
+
+    Franz, 2026-10-18: "Why is the inner curve wrong on the left yoke
+    anyways? The paint is exact." It is -- this moved it. The yoke's
+    left wall tapers from x 368 at the top to 370 at the bottom, which
+    is 0.19 degrees and so well inside any tolerance; snapping both
+    endpoints to their average put the line at 369 and shifted the
+    whole wall. Measured through the stages: painted 367-368,
+    findContours 362-368, approxPolyDP 367, snap_ortho 369.
+
+    Done per wall, that turned the painting's +4 px left-right
+    difference at the shoulder into -2 -- which is the asymmetric
+    "armpit" that kept being chased in the yoke itself.
+
+    With `ref` (the contour the run came from) the snapped line takes
+    the MEDIAN of the real boundary points along it, so the wall ends
+    up where it was painted. Without it the old midpoint is used, so
+    every existing caller behaves exactly as before.
+    """
+    def _median_along(a, b, axis):
+        if ref is None or not len(ref):
+            return None
+        lo, hi = (min(a[1 - axis], b[1 - axis]),
+                  max(a[1 - axis], b[1 - axis]))
+        sel = ref[(ref[:, 1 - axis] >= lo - 1) & (ref[:, 1 - axis] <= hi + 1)]
+        if len(sel) < 3:
+            return None
+        mid = (a[axis] + b[axis]) / 2.0
+        sel = sel[np.abs(sel[:, axis] - mid) <= 6]
+        return float(np.median(sel[:, axis])) if len(sel) >= 3 else None
+
     pts = [list(p) for p in pts]
     n = len(pts)
     for i in range(n):
         x0, y0 = pts[i]
         x1, y1 = pts[(i + 1) % n]
         dx, dy = x1 - x0, y1 - y0
-        if (dx * dx + dy * dy) ** 0.5 < SEG_MIN:
+        seg = (dx * dx + dy * dy) ** 0.5
+        if seg < SEG_MIN:
+            continue
+        # DO NOT FLATTEN A LONG RUN. Over a short edge, snapping to
+        # vertical is a rounding; over a 600-row wall it is a decision,
+        # and it erased a real taper. The yoke's left wall runs x 383
+        # inner at the top and drifts 2 px down the drawing -- 0.19
+        # degrees, inside any tolerance -- so the whole wall was
+        # collapsed onto one x and moved. The SOURCE has the left inner
+        # face at 383 and the right at 661: a genuine 4 px difference
+        # that the painting reproduces exactly and this stage removed.
+        if seg > SNAP_MAX:
             continue
         a = abs(math.degrees(math.atan2(dy, dx))) % 180
         if a < tol or a > 180 - tol:
-            ym = (y0 + y1) / 2.0
+            ym = _median_along(pts[i], pts[(i + 1) % n], 1)
+            if ym is None:
+                ym = (y0 + y1) / 2.0
             pts[i][1] = ym
             pts[(i + 1) % n][1] = ym
         elif abs(a - 90) < tol:
-            xm = (x0 + x1) / 2.0
+            xm = _median_along(pts[i], pts[(i + 1) % n], 0)
+            if xm is None:
+                xm = (x0 + x1) / 2.0
             pts[i][0] = xm
             pts[(i + 1) % n][0] = xm
     return [tuple(p) for p in pts]
@@ -95,7 +153,8 @@ def trace(mask, eps=EPS, min_area=MIN_AREA):
             ap = c.reshape(-1, 2).astype(float)
         if len(ap) < 3:
             continue
-        rings.append(snap_ortho([tuple(p) for p in ap]))
+        rings.append(snap_ortho([tuple(p) for p in ap],
+                                ref=c.reshape(-1, 2).astype(float)))
     rings.sort(key=lambda r: -abs(cv2.contourArea(
         np.array(r, np.float32).reshape(-1, 1, 2))))
     return rings
