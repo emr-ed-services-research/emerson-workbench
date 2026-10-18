@@ -1,3 +1,7 @@
 # Trial renders — regenerable by `python lab/trials/rasterize.py`, and a
 # full grid is ~6 MB of PNGs. results.json IS tracked: it is the finding.
 trials/out/
+
+# Painter session logs posted by the lab server at runtime. The ones that
+# matter are copied into the model they belong to, as ground truth.
+painter/sessions/

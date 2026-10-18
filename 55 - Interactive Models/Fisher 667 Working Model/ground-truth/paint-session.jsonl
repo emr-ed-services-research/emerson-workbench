@@ -1,0 +1,1524 @@
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[162,172],"t":30742,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[172,163],"t":31457,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[189,157],"t":31864,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[209,150],"t":32200,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[220,146],"t":32528,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[237,142],"t":32884,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[251,140],"t":33259,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[270,136],"t":33644,"img":"1015x1825"}
+{"op":"ink","mode":"click","size":1,"part":null,"at":[269,141],"t":54251,"img":"1015x1825"}
+{"op":"ink","mode":"drag","size":1,"part":null,"pts":[[269,141],[269,141],[269,141],[269,141],[269,141],[268,141],[268,141],[268,142],[267,142],[267,142],[266,142],[266,142],[265,142],[265,142]],"t":54769,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[274,135],"t":62652,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[288,135],"t":63531,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[309,132],"t":64053,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[331,132],"t":64477,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[351,134],"t":65593,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[472,130],"t":66979,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[452,131],"t":67578,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[419,132],"t":68118,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[406,133],"t":68524,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[381,133],"t":68900,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[481,129],"t":70559,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[151,182],"t":72193,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[145,195],"t":72603,"img":"1015x1825"}
+{"op":"ink","mode":"click","size":1,"part":null,"at":[267,142],"t":88331,"img":"1015x1825"}
+{"op":"ink","mode":"drag","size":1,"part":null,"pts":[[267,142],[267,142],[267,142],[268,142],[268,141],[269,141],[269,141],[269,141],[269,141]],"t":88731,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[74,321],"t":98407,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[74,327],"t":101425,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[75,323],"t":105923,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[75,323],[75,323],[75,323],[74,323],[74,323],[74,323],[73,323],[73,323],[73,323],[73,323],[73,323],[72,323],[72,323],[72,323],[72,323],[72,323],[72,323],[71,323],[71,323],[71,323],[70,323],[70,323],[70,323],[70,323],[70,323],[69,323],[69,324],[69,324],[69,324],[69,324],[68,324],[68,324],[68,324],[68,324],[67,324],[67,324],[67,324],[67,324],[67,324],[66,324],[66,324],[66,324],[66,324],[66,324],[66,324],[65,324],[65,324],[65,324],[65,323],[65,323],[65,323],[65,323],[65,323],[66,323],[67,323],[67,323],[67,323],[67,323],[68,323],[68,323],[68,323],[69,323],[69,323],[69,323],[69,323],[69,323],[70,323],[70,323],[70,323],[71,323],[72,323],[72,323],[72,323],[73,323],[73,323],[73,323],[74,324],[74,324],[75,324],[75,324],[75,324],[76,324]],"t":109603,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[76,323],"t":109896,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[76,323],[76,323]],"t":110014,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[77,323],"t":110317,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[78,323],"t":110761,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[78,323],[78,323],[78,323]],"t":110852,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[84,323],"t":111659,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[84,323],"t":112163,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[84,323],[84,323],[84,323],[84,324],[85,324],[85,324],[86,324],[86,324],[87,324],[87,324],[88,324],[88,324],[88,324],[88,324],[88,324],[89,324],[90,324],[91,324],[92,324],[93,324],[93,324],[93,324],[94,324],[94,324],[94,324],[94,324],[94,324],[94,324],[95,324],[95,324],[95,324],[95,324],[96,324],[96,324],[96,324],[96,324]],"t":113473,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[96,324],"t":113763,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[98,324],"t":114262,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[97,323],"t":114689,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[96,323],"t":114998,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[96,323],[96,324],[96,324],[95,324],[95,324],[94,324],[93,324],[93,324],[92,324],[91,324],[91,324],[90,324],[90,324],[89,324],[89,324],[88,324],[88,324],[87,324],[87,324],[87,324],[87,324],[87,324],[86,324],[86,323],[86,323],[86,323],[85,323],[85,323],[85,323],[85,323]],"t":116188,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[105,324],"t":116995,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[105,324],[105,324],[105,324]],"t":117102,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[105,324],"t":117429,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[105,324],[105,324],[106,325],[106,325],[107,325],[108,325],[108,325],[109,325],[109,325]],"t":117781,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[107,324],"t":118120,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[107,324],[107,324],[106,324],[106,325],[106,325],[106,326],[106,326],[106,326],[106,326],[106,325],[106,325],[106,325],[106,325],[106,325],[106,325],[107,325],[107,325],[107,325],[108,325],[109,325],[110,325],[110,325],[111,325],[111,325],[112,325],[113,325],[113,325],[113,325],[113,325],[113,325],[113,325],[114,325],[114,325],[114,325],[115,325],[116,325],[116,325],[116,325],[116,325],[117,325],[117,325],[117,325],[117,325],[117,325],[117,325],[118,325],[118,325],[118,325],[118,325],[118,325],[119,325],[119,325],[119,325],[118,325],[117,325],[116,325],[115,325],[114,325],[112,325],[111,325],[111,325],[111,325],[110,325],[110,324],[110,324],[110,324],[110,324],[110,324],[109,324],[110,324],[110,324],[111,325],[113,325],[114,326],[115,326],[115,326],[116,326],[117,326],[117,326],[117,326],[117,326],[118,326],[118,327],[118,327],[119,327],[119,327],[119,327],[119,327],[119,327],[120,327],[120,327],[120,327],[120,327],[120,327],[120,327],[119,326]],"t":122165,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[127,324],"t":122893,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[127,324],[127,324],[127,324],[127,325],[127,325],[127,325],[128,325],[128,326],[128,326],[129,326],[128,326],[128,326],[128,326]],"t":123457,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[127,324],"t":123748,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[127,324],[127,325],[127,325],[127,326]],"t":124003,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[126,324],"t":124268,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[126,324],[126,324],[126,325],[126,325],[126,326],[126,326],[127,326]],"t":124565,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[126,325],"t":124936,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[126,325],[126,325],[127,325],[127,325],[128,325],[128,326],[128,326],[129,326],[129,326],[129,326],[129,326],[130,326]],"t":125376,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[131,325],"t":125687,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[131,325],[131,325],[130,325],[130,326],[129,326],[129,326],[129,326],[128,326],[128,327],[128,327]],"t":126140,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[128,327],"t":126307,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[128,327],[128,328]],"t":126418,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[129,327],"t":126889,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[129,327],[129,327]],"t":126965,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[129,327],"t":127096,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[129,327],[129,328]],"t":127176,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[129,328],"t":127390,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[129,328],[129,328],[129,327]],"t":127434,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[131,326],"t":127716,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[131,326],[131,326],[131,326]],"t":127799,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[132,326],"t":127930,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[132,326],[132,326]],"t":127992,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[132,324],"t":128280,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[132,324],"t":128493,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[132,324],[132,325]],"t":128555,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[113,329],"t":131016,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[113,329],[114,329],[115,329],[116,329],[117,329],[119,329],[120,329],[120,329],[120,329],[121,329],[121,329]],"t":131459,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[114,329],"t":132077,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[114,329],[114,330],[114,330],[115,330],[116,330],[116,330],[117,330],[117,330],[118,330],[118,330],[119,330],[119,330],[119,330],[120,330],[120,330],[120,330],[121,330],[121,330],[122,330],[122,330],[122,330],[123,330],[123,330],[123,330]],"t":133378,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[123,330],"t":133589,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[117,329],"t":133961,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[117,329],[117,329],[117,329],[116,329],[116,329],[114,329],[114,329],[113,329],[113,329],[113,329],[113,329],[113,330]],"t":134398,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[113,330],"t":134532,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[113,330],[113,330],[114,330],[114,330],[114,330],[114,330]],"t":134706,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[99,330],"t":135495,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[99,330],[99,330],[99,330],[99,330],[99,330],[99,330]],"t":135637,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[99,330],"t":135863,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[99,330],[100,330],[100,330],[101,330],[101,330],[101,330]],"t":136085,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[100,330],"t":136466,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[100,330],[101,330],[101,330],[101,330],[102,330],[102,330]],"t":136670,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[104,330],"t":137033,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[104,330],[104,330]],"t":137150,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[102,328],"t":137625,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[102,328],[102,328],[101,328],[101,327],[101,327],[101,327],[101,327],[100,326],[100,326],[99,326],[99,325],[99,325],[99,325],[99,325],[98,324],[98,324],[98,324],[97,324],[97,323],[96,323],[96,323],[96,323],[96,323]],"t":138562,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[75,323],"t":151574,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[75,323],[75,323],[76,323],[77,323],[77,323],[77,323],[77,323],[78,323],[78,323],[78,323],[77,323],[77,323],[76,323],[75,323],[73,323],[73,323],[72,323],[71,323],[70,323],[70,323],[68,323],[67,323],[67,323],[67,323],[66,323],[66,323],[65,323],[65,323],[65,323],[65,323],[65,323],[65,323],[65,323],[65,323],[65,323],[64,323],[64,323],[64,323],[64,323],[64,323],[64,323]],"t":154170,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[69,322],"t":158071,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[66,324],"t":158817,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[68,324],"t":159152,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[71,323],"t":159343,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[73,323],"t":159513,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[77,323],"t":159805,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[77,323],"t":160005,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":6,"part":null,"at":[74,326],"t":167889,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":6,"part":null,"pts":[[74,326],[75,326],[75,326],[75,326],[75,326],[75,326],[75,326],[75,326],[75,326],[75,326],[75,325],[75,325],[75,325],[75,325],[75,325],[75,325],[75,325],[75,325],[74,325],[74,325],[74,325],[73,325],[73,325],[73,325],[72,325],[72,325],[72,325],[71,325],[71,325],[71,325],[70,325],[70,325],[70,325],[70,325],[70,325],[69,325],[69,325],[69,325],[69,325],[69,325],[69,325],[69,325],[68,325],[68,325],[68,325],[68,325],[68,325],[68,325],[67,325],[67,325],[67,325],[67,325],[67,325],[67,325],[67,325],[67,325],[67,325],[66,325],[66,325],[66,325],[66,324],[66,324],[66,325],[67,325],[67,325],[68,325],[68,325],[68,325],[69,325],[69,325],[69,325],[70,325],[70,325],[70,325],[71,325],[71,325],[72,325],[72,325],[73,325],[73,325],[73,325],[74,325],[74,325],[74,325],[74,325],[75,325],[75,325],[75,325],[75,325]],"t":172357,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[72,325],"t":175558,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[77,322],"t":176692,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[78,324],"t":177144,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[78,323],"t":177537,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[78,322],"t":177864,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[77,327],"t":178552,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[77,328],"t":178772,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[77,328],"t":178936,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[73,328],"t":179246,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[70,328],"t":179433,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[72,328],"t":179773,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[72,328],"t":179978,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[65,322],"t":180394,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[67,321],"t":180873,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[65,321],"t":181394,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[64,321],"t":181680,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[63,321],"t":181935,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[63,322],"t":182222,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[63,322],"t":182621,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[89,325],"t":183448,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[89,323],"t":184011,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[91,323],"t":184412,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[93,322],"t":184603,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[93,321],"t":184853,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[94,323],"t":185190,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[94,324],"t":185391,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[93,324],"t":185603,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[88,323],"t":185847,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[84,324],"t":186129,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[86,324],"t":186455,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[86,324],"t":186647,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[89,324],"t":186846,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[93,323],"t":187022,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[95,323],"t":187228,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[97,323],"t":187399,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[97,324],"t":187629,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[97,327],"t":187869,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[99,330],"t":188310,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[99,330],"t":188577,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[99,325],"t":189024,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[97,324],"t":189453,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[95,324],"t":189732,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[96,324],"t":190111,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[96,324],"t":190315,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[96,323],"t":190650,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[97,322],"t":191009,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[96,323],"t":191543,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[91,323],"t":191755,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[92,324],"t":192117,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[92,324],"t":192274,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[92,324],"t":192452,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[92,323],"t":192639,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[91,323],"t":192793,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[88,324],"t":193016,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[88,324],"t":193189,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[86,324],"t":193383,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[85,323],"t":193582,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[85,324],"t":193797,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[85,324],"t":193998,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[84,323],"t":194429,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[84,323],"t":194710,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[86,323],"t":195007,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[87,323],"t":195257,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[87,323],"t":195484,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[88,323],"t":195667,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[88,324],"t":195855,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[91,324],"t":196204,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[91,324],"t":196415,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[87,324],"t":196894,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[86,324],"t":197116,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[83,323],"t":198423,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[111,324],"t":199042,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[109,325],"t":199908,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[110,324],"t":200273,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[108,324],"t":200492,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[107,324],"t":200685,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[108,324],"t":200877,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[108,325],"t":201082,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[107,325],"t":201267,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[107,325],"t":201438,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[116,325],"t":201998,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[116,325],"t":202169,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[117,325],"t":202349,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[117,325],"t":202497,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[117,327],"t":202700,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[117,329],"t":202897,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[116,330],"t":203115,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[114,330],"t":203353,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[115,330],"t":203594,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[113,330],"t":203930,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[117,330],"t":204439,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[119,330],"t":204707,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[121,330],"t":204905,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[122,330],"t":205182,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[122,330],"t":205418,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[118,330],"t":205669,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[119,330],"t":206008,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[123,329],"t":206639,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[118,325],"t":207818,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[115,325],"t":208411,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[112,325],"t":208967,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[111,325],"t":209275,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[110,325],"t":209545,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[110,324],"t":209845,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[108,323],"t":210083,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[110,324],"t":210401,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[109,324],"t":210636,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[109,324],"t":210804,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[109,324],"t":210971,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[106,325],"t":212565,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[106,324],"t":212931,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[105,325],"t":213363,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[104,324],"t":214098,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[114,325],"t":215115,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[128,321],"t":215701,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[129,326],"t":216553,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[126,325],"t":217086,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[128,327],"t":217543,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[129,327],"t":217914,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[131,326],"t":218311,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[131,325],"t":218596,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[131,325],"t":218934,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[129,327],"t":219139,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[129,327],"t":219353,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[126,327],"t":219601,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[126,326],"t":219827,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[126,325],"t":220055,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[127,326],"t":220321,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[127,326],"t":220512,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[126,325],"t":220830,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[125,324],"t":221077,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[126,325],"t":221336,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[125,325],"t":221733,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[130,326],"t":222608,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[138,308],"t":224835,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[138,287],"t":225592,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[138,267],"t":226091,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[140,250],"t":226596,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[137,229],"t":227123,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[140,214],"t":227729,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[139,203],"t":228508,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[144,196],"t":228860,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[151,185],"t":229386,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[162,171],"t":233174,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[173,161],"t":233529,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[185,159],"t":233898,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[201,152],"t":234261,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[216,149],"t":234625,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[235,143],"t":235079,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[248,139],"t":235497,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[268,137],"t":235938,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[288,133],"t":236338,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[313,135],"t":236853,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[332,135],"t":237400,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[358,132],"t":237895,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[377,132],"t":238363,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[402,132],"t":238858,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[430,132],"t":239301,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[446,131],"t":239850,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[468,131],"t":240490,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[481,128],"t":242698,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[558,130],"t":243730,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[569,129],"t":244079,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[588,129],"t":244408,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[610,130],"t":248408,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[633,127],"t":248892,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[654,129],"t":249317,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[672,129],"t":249740,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[696,129],"t":250156,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[717,127],"t":250560,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[736,127],"t":251047,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[762,130],"t":251518,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[793,134],"t":251997,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[820,141],"t":252855,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[851,146],"t":253370,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[881,161],"t":254465,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[898,196],"t":255456,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[899,214],"t":255955,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[900,241],"t":256596,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[904,266],"t":257150,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[903,288],"t":257650,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[905,307],"t":258325,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[930,315],"t":259049,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[955,317],"t":259551,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[972,315],"t":260033,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[979,338],"t":267361,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[970,334],"t":267913,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[947,334],"t":268462,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[930,335],"t":269015,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[907,338],"t":269777,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[888,390],"t":271035,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[820,416],"t":272180,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[796,423],"t":272782,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[772,429],"t":273274,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[745,431],"t":273792,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[725,432],"t":274332,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[705,432],"t":274908,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[684,433],"t":275749,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[669,430],"t":276681,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[553,138],"t":291783,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[548,125],"t":292454,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[546,115],"t":292954,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[538,105],"t":293856,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[484,108],"t":294852,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[494,120],"t":295256,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[499,129],"t":295849,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[489,138],"t":296711,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[484,139],"t":297371,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[485,137],"t":297685,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[483,138],"t":299323,"img":"1015x1825"}
+{"op":"fill","part":"3 · Diaphragm","at":[173,291],"t":548815,"img":"1015x1825"}
+{"op":"fill","part":"3 · Diaphragm","at":[178,292],"t":549876,"img":"1015x1825"}
+{"op":"fill","part":"3 · Diaphragm","at":[181,294],"t":550326,"img":"1015x1825"}
+{"op":"fill","part":"3 · Diaphragm","at":[183,295],"t":550515,"img":"1015x1825"}
+{"op":"fill","part":"3 · Diaphragm","at":[182,297],"t":552184,"img":"1015x1825"}
+{"op":"fill","part":"3 · Diaphragm","at":[172,290],"t":554319,"img":"1015x1825"}
+{"op":"fill","part":"3 · Diaphragm","at":[176,291],"t":554642,"img":"1015x1825"}
+{"op":"fill","part":"3 · Diaphragm","at":[180,292],"t":554955,"img":"1015x1825"}
+{"op":"fill","part":"3 · Diaphragm","at":[181,294],"t":555265,"img":"1015x1825"}
+{"op":"fill","part":"3 · Diaphragm","at":[150,297],"t":557194,"img":"1015x1825"}
+{"op":"fill","part":"3 · Diaphragm","at":[162,291],"t":557865,"img":"1015x1825"}
+{"op":"fill","part":"3 · Diaphragm","at":[162,291],"t":558031,"img":"1015x1825"}
+{"op":"fill","part":"3 · Diaphragm","at":[162,291],"t":558166,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":6,"part":"3 · Diaphragm","at":[170,291],"t":561291,"img":"1015x1825"}
+{"op":"fill","part":"3 · Diaphragm","at":[178,293],"t":565852,"img":"1015x1825"}
+{"op":"fill","part":"3 · Diaphragm","at":[169,291],"t":566315,"img":"1015x1825"}
+{"op":"fill","part":"3 · Diaphragm","at":[174,291],"t":566740,"img":"1015x1825"}
+{"op":"fill","part":"3 · Diaphragm","at":[175,278],"t":567063,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":9,"part":"3 · Diaphragm","at":[65,335],"t":602048,"img":"1015x1825"}
+{"op":"paint","mode":"shift-line","size":9,"part":"3 · Diaphragm","from":[65,335],"to":[123,335],"t":604566,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[64,335],"t":614673,"img":"1015x1825"}
+{"op":"paint","mode":"shift-line","size":8,"part":"3 · Diaphragm","from":[64,335],"to":[124,335],"t":618084,"img":"1015x1825"}
+{"op":"paint","mode":"shift-line","size":8,"part":"3 · Diaphragm","from":[124,335],"to":[136,328],"t":622521,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":8,"part":"3 · Diaphragm","pts":[[136,328],[136,328]],"t":622606,"img":"1015x1825"}
+{"op":"paint","mode":"shift-line","size":8,"part":"3 · Diaphragm","from":[136,328],"to":[132,332],"t":627187,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[128,335],"t":631143,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[132,333],"t":632334,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[135,329],"t":634412,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[138,325],"t":635561,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[141,321],"t":637593,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[143,318],"t":639421,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[145,313],"t":641831,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[146,309],"t":643134,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[147,304],"t":644356,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[149,301],"t":646659,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[153,297],"t":647808,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[156,293],"t":648750,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":8,"part":"3 · Diaphragm","pts":[[156,293],[156,293],[157,293]],"t":648871,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[152,297],"t":652098,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[156,294],"t":654232,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[160,291],"t":656080,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[165,290],"t":657993,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[170,289],"t":660343,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":8,"part":"3 · Diaphragm","pts":[[170,289],[170,289]],"t":660441,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[175,291],"t":661908,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[179,293],"t":663115,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":8,"part":"3 · Diaphragm","pts":[[179,293],[179,293]],"t":663210,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[183,296],"t":664768,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[187,300],"t":666113,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[190,305],"t":667573,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[189,306],"t":669229,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[191,311],"t":671509,"img":"1015x1825"}
+{"op":"paint","mode":"shift-line","size":8,"part":"3 · Diaphragm","from":[191,311],"to":[206,391],"t":674769,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[208,395],"t":680702,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[211,398],"t":681867,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":8,"part":"3 · Diaphragm","pts":[[211,398],[211,398]],"t":681969,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[214,401],"t":682887,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[217,403],"t":683857,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":8,"part":"3 · Diaphragm","pts":[[217,403],[217,403],[217,403]],"t":683962,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[222,404],"t":685913,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[224,405],"t":687298,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[220,405],"t":689098,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[228,405],"t":690342,"img":"1015x1825"}
+{"op":"paint","mode":"shift-line","size":8,"part":"3 · Diaphragm","from":[228,405],"to":[477,403],"t":695609,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[482,401],"t":704477,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[560,400],"t":709100,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":8,"part":"3 · Diaphragm","pts":[[560,400],[560,400]],"t":709174,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[565,401],"t":709984,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":8,"part":"3 · Diaphragm","pts":[[565,401],[565,401],[565,401]],"t":710049,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[570,401],"t":710859,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":8,"part":"3 · Diaphragm","pts":[[570,401],[571,401]],"t":710958,"img":"1015x1825"}
+{"op":"paint","mode":"shift-line","size":8,"part":"3 · Diaphragm","from":[571,401],"to":[814,398],"t":718544,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[819,397],"t":721940,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[825,397],"t":722798,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[818,397],"t":726596,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[824,396],"t":728378,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":8,"part":"3 · Diaphragm","pts":[[824,396],[824,396]],"t":728498,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[829,393],"t":730212,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":8,"part":"3 · Diaphragm","pts":[[829,393],[829,393]],"t":730308,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[833,389],"t":731966,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[831,391],"t":733142,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[836,384],"t":734875,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[837,378],"t":736847,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[838,378],"t":737663,"img":"1015x1825"}
+{"op":"paint","mode":"shift-line","size":8,"part":"3 · Diaphragm","from":[838,378],"to":[852,294],"t":741359,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[854,290],"t":745418,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[857,286],"t":746984,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[861,284],"t":748574,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[864,281],"t":750025,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[867,280],"t":751030,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[872,280],"t":755749,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[878,281],"t":757240,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":8,"part":"3 · Diaphragm","pts":[[878,281],[878,281]],"t":757314,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[883,283],"t":758372,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[887,286],"t":759506,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":8,"part":"3 · Diaphragm","pts":[[887,286],[887,286]],"t":759601,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[891,290],"t":760434,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[893,294],"t":763060,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[895,300],"t":765442,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[895,304],"t":766662,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[897,309],"t":767547,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[900,313],"t":768453,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[902,317],"t":769401,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":8,"part":"3 · Diaphragm","pts":[[902,317],[902,317]],"t":769509,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[907,320],"t":772017,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[910,322],"t":773127,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[913,324],"t":775120,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":8,"part":"3 · Diaphragm","pts":[[913,324],[913,324],[913,324]],"t":775225,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":8,"part":"3 · Diaphragm","at":[918,325],"t":775887,"img":"1015x1825"}
+{"op":"paint","mode":"shift-line","size":8,"part":"3 · Diaphragm","from":[918,325],"to":[978,325],"t":778122,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"3 · Diaphragm","at":[61,337],"t":797709,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"3 · Diaphragm","at":[62,337],"t":798310,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"3 · Diaphragm","at":[61,332],"t":799443,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"3 · Diaphragm","at":[61,337],"t":800921,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":3,"part":null,"at":[58,336],"t":805451,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":3,"part":null,"at":[58,337],"t":806008,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":3,"part":null,"at":[58,336],"t":806468,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":3,"part":null,"at":[58,337],"t":806894,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":3,"part":null,"at":[58,336],"t":807348,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[215,364],"t":833308,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[214,378],"t":833713,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[216,393],"t":834359,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[250,397],"t":835451,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[273,397],"t":835944,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[299,397],"t":836411,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[318,397],"t":836867,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[340,396],"t":837368,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[363,396],"t":837820,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[382,395],"t":838424,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[405,395],"t":838968,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[428,394],"t":839784,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[449,393],"t":840238,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[463,390],"t":840659,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[473,380],"t":841064,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[476,361],"t":841460,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[480,343],"t":841893,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[485,324],"t":842510,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[490,313],"t":843147,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[577,310],"t":847887,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[571,318],"t":848282,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[565,334],"t":848667,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[564,355],"t":849088,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[565,377],"t":849523,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[560,391],"t":850072,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[622,393],"t":850639,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[644,394],"t":851060,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[665,392],"t":851437,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[683,392],"t":851851,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[706,390],"t":852295,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[728,392],"t":852764,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[757,391],"t":853219,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[778,389],"t":853699,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[802,390],"t":854159,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[819,385],"t":854590,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[827,372],"t":855060,"img":"1015x1825"}
+{"op":"fill","part":"4 · Upper Diaphragm Plate","at":[829,358],"t":855494,"img":"1015x1825"}
+{"op":"fill","part":"7 · Bushing, Seal","at":[461,459],"t":879961,"img":"1015x1825"}
+{"op":"fill","part":"7 · Bushing, Seal","at":[473,470],"t":880429,"img":"1015x1825"}
+{"op":"fill","part":"7 · Bushing, Seal","at":[478,481],"t":881107,"img":"1015x1825"}
+{"op":"fill","part":"7 · Bushing, Seal","at":[475,507],"t":881705,"img":"1015x1825"}
+{"op":"fill","part":"7 · Bushing, Seal","at":[475,531],"t":882303,"img":"1015x1825"}
+{"op":"fill","part":"7 · Bushing, Seal","at":[476,550],"t":882803,"img":"1015x1825"}
+{"op":"fill","part":"7 · Bushing, Seal","at":[483,569],"t":883312,"img":"1015x1825"}
+{"op":"fill","part":"7 · Bushing, Seal","at":[478,596],"t":884676,"img":"1015x1825"}
+{"op":"fill","part":"7 · Bushing, Seal","at":[580,595],"t":886502,"img":"1015x1825"}
+{"op":"fill","part":"7 · Bushing, Seal","at":[578,582],"t":886898,"img":"1015x1825"}
+{"op":"fill","part":"7 · Bushing, Seal","at":[574,563],"t":887329,"img":"1015x1825"}
+{"op":"fill","part":"7 · Bushing, Seal","at":[574,544],"t":887748,"img":"1015x1825"}
+{"op":"fill","part":"7 · Bushing, Seal","at":[573,527],"t":888198,"img":"1015x1825"}
+{"op":"fill","part":"7 · Bushing, Seal","at":[567,512],"t":888911,"img":"1015x1825"}
+{"op":"fill","part":"7 · Bushing, Seal","at":[573,496],"t":889698,"img":"1015x1825"}
+{"op":"fill","part":"7 · Bushing, Seal","at":[570,478],"t":890432,"img":"1015x1825"}
+{"op":"fill","part":"7 · Bushing, Seal","at":[573,460],"t":890925,"img":"1015x1825"}
+{"op":"fill","part":"7 · Bushing, Seal","at":[561,453],"t":892693,"img":"1015x1825"}
+{"op":"fill","part":"7 · Bushing, Seal","at":[589,476],"t":893707,"img":"1015x1825"}
+{"op":"fill","part":"7 · Bushing, Seal","at":[582,483],"t":894711,"img":"1015x1825"}
+{"op":"fill","part":"7 · Bushing, Seal","at":[581,483],"t":895654,"img":"1015x1825"}
+{"op":"fill","part":"8 · O-Ring (upper)","at":[485,461],"t":921265,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[484,457],"t":933522,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[484,466],"t":939715,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[485,466],"t":940467,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[486,466],"t":940883,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"8 · O-Ring (upper)","pts":[[486,466],[486,466],[487,466]],"t":940978,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[487,466],"t":941382,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[487,463],"t":943797,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[487,461],"t":944440,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"8 · O-Ring (upper)","pts":[[487,461],[487,461]],"t":944531,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[486,462],"t":944973,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"8 · O-Ring (upper)","pts":[[486,462],[486,462],[486,463],[486,463],[486,463],[486,463],[486,463],[486,463],[486,463],[486,463],[486,464],[486,464],[486,464],[486,464],[486,464],[487,464],[487,464],[487,464],[487,464],[487,464],[487,464],[486,464],[486,464],[486,464],[486,464],[486,464],[486,464],[486,464],[486,464],[486,464],[485,464],[485,464],[485,464],[485,464],[485,464],[485,464],[485,464],[485,464],[485,464],[485,464],[485,464],[485,464],[485,464],[485,463],[485,463],[485,463],[485,463],[485,463],[485,463],[485,463],[485,463],[485,463],[485,463],[485,462],[485,462],[485,462],[485,462],[485,462],[485,462],[485,462],[485,461],[485,461],[485,461],[485,461],[485,461],[485,461],[485,461],[485,461],[485,460],[485,460],[485,460],[485,460],[485,460],[485,460],[485,460],[485,460],[485,460],[485,460],[485,460],[485,459],[484,459],[484,459],[484,459],[484,459],[484,459],[484,459],[484,459],[484,459],[484,459]],"t":948322,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[485,459],"t":949247,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"8 · O-Ring (upper)","pts":[[485,459],[485,459]],"t":949334,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[484,461],"t":949721,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"8 · O-Ring (upper)","pts":[[484,461],[484,461],[484,461]],"t":949803,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[484,462],"t":950079,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"8 · O-Ring (upper)","pts":[[484,462],[484,462]],"t":950163,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[485,463],"t":951639,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"8 · O-Ring (upper)","pts":[[485,463],[485,464]],"t":951705,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[485,462],"t":952141,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[485,460],"t":952566,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[485,458],"t":953141,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[486,458],"t":954219,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[487,459],"t":954874,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[487,464],"t":956890,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[485,464],"t":958665,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[484,462],"t":959409,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[485,460],"t":960115,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"8 · O-Ring (upper)","pts":[[485,460],[485,460]],"t":960200,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[484,458],"t":961059,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[485,460],"t":961820,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[484,460],"t":962582,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[485,464],"t":963747,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[484,464],"t":964820,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[486,462],"t":966234,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"8 · O-Ring (upper)","pts":[[486,462],[486,462]],"t":966330,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[487,458],"t":968308,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[485,465],"t":971006,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"8 · O-Ring (upper)","pts":[[485,465],[485,465],[485,465]],"t":971101,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[486,465],"t":971608,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[486,464],"t":972005,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[487,464],"t":972748,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[487,462],"t":973386,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[487,461],"t":973971,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"8 · O-Ring (upper)","pts":[[487,461],[487,461]],"t":974055,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[486,460],"t":974461,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[487,459],"t":975062,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[487,458],"t":976189,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"8 · O-Ring (upper)","pts":[[487,458],[487,458]],"t":976298,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[487,462],"t":978891,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[487,464],"t":979806,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[487,465],"t":980500,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[560,457],"t":984348,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[560,457],"t":984948,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[560,457],"t":985391,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"8 · O-Ring (upper)","pts":[[560,457],[560,458]],"t":985486,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[560,458],"t":985769,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"8 · O-Ring (upper)","pts":[[560,458],[561,458],[561,458],[561,458]],"t":985864,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[560,459],"t":987299,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[560,460],"t":987748,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"8 · O-Ring (upper)","pts":[[560,460],[560,460],[560,460]],"t":987827,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[560,461],"t":988142,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"8 · O-Ring (upper)","pts":[[560,461],[560,461],[560,461],[560,461],[560,461]],"t":988241,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[560,462],"t":988543,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"8 · O-Ring (upper)","pts":[[560,462],[560,462],[560,462],[560,462],[560,462]],"t":988633,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[560,463],"t":988904,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"8 · O-Ring (upper)","pts":[[560,463],[560,463],[560,463]],"t":988988,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[560,464],"t":989289,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"8 · O-Ring (upper)","pts":[[560,464],[560,465],[560,465]],"t":989386,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[560,465],"t":989724,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"8 · O-Ring (upper)","pts":[[560,465],[560,465]],"t":989831,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[560,466],"t":990257,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[558,465],"t":991053,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[558,465],"t":991601,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[558,463],"t":992055,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[557,462],"t":992384,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"8 · O-Ring (upper)","pts":[[557,462],[557,462],[557,461],[557,461]],"t":992466,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[557,460],"t":992691,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"8 · O-Ring (upper)","pts":[[557,460],[557,460],[557,460],[557,460]],"t":992780,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[558,459],"t":993088,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"8 · O-Ring (upper)","pts":[[558,459],[558,459],[558,459],[558,459]],"t":993161,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[558,458],"t":993405,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"8 · O-Ring (upper)","pts":[[558,458],[558,458],[557,458],[557,458]],"t":993497,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[557,457],"t":993823,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[558,457],"t":994430,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"8 · O-Ring (upper)","pts":[[558,457],[558,457],[558,457]],"t":994518,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[557,465],"t":995804,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[560,458],"t":997168,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[560,458],"t":998164,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"8 · O-Ring (upper)","pts":[[560,458],[560,458]],"t":998236,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[558,458],"t":998847,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[558,457],"t":999246,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"8 · O-Ring (upper)","pts":[[558,457],[558,457],[558,457],[558,457],[559,457]],"t":999334,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[560,457],"t":999828,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[560,460],"t":1000233,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"8 · O-Ring (upper)","pts":[[560,460],[560,460]],"t":1000316,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[560,461],"t":1000557,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"8 · O-Ring (upper)","pts":[[560,461],[560,461],[560,461],[560,461]],"t":1000652,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[560,465],"t":1001158,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[560,465],"t":1001584,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[560,466],"t":1002140,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[559,465],"t":1003183,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[558,465],"t":1003661,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[557,465],"t":1004168,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[560,465],"t":1005118,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"8 · O-Ring (upper)","pts":[[560,465],[560,465],[560,465]],"t":1005219,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"8 · O-Ring (upper)","at":[561,465],"t":1005566,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"8 · O-Ring (upper)","pts":[[561,465],[561,465]],"t":1005618,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"9 · O-Ring (lower)","at":[485,586],"t":1015339,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"9 · O-Ring (lower)","at":[487,586],"t":1016207,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"9 · O-Ring (lower)","pts":[[487,586],[487,586],[487,587]],"t":1016282,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"9 · O-Ring (lower)","at":[489,586],"t":1016797,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"9 · O-Ring (lower)","at":[490,587],"t":1017365,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"9 · O-Ring (lower)","pts":[[490,587],[490,587]],"t":1017434,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"9 · O-Ring (lower)","at":[490,588],"t":1017756,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"9 · O-Ring (lower)","pts":[[490,588],[490,588],[490,588]],"t":1017842,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"9 · O-Ring (lower)","at":[490,590],"t":1018145,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"9 · O-Ring (lower)","pts":[[490,590],[490,590],[490,590]],"t":1018217,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"9 · O-Ring (lower)","at":[490,592],"t":1018603,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"9 · O-Ring (lower)","pts":[[490,592],[490,593]],"t":1018698,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"9 · O-Ring (lower)","at":[490,595],"t":1019151,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"9 · O-Ring (lower)","at":[490,595],"t":1019714,"img":"1015x1825"}
+{"op":"paint","mode":"shift-line","size":3,"part":"9 · O-Ring (lower)","from":[490,595],"to":[485,595],"t":1022319,"img":"1015x1825"}
+{"op":"paint","mode":"shift-line","size":3,"part":"9 · O-Ring (lower)","from":[485,595],"to":[485,588],"t":1023619,"img":"1015x1825"}
+{"op":"paint","mode":"shift-line","size":3,"part":"9 · O-Ring (lower)","from":[485,588],"to":[487,589],"t":1024293,"img":"1015x1825"}
+{"op":"paint","mode":"shift-line","size":3,"part":"9 · O-Ring (lower)","from":[487,589],"to":[487,592],"t":1024969,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"9 · O-Ring (lower)","pts":[[487,592],[487,592]],"t":1025051,"img":"1015x1825"}
+{"op":"paint","mode":"shift-line","size":3,"part":"9 · O-Ring (lower)","from":[487,592],"to":[487,593],"t":1025401,"img":"1015x1825"}
+{"op":"paint","mode":"shift-line","size":3,"part":"9 · O-Ring (lower)","from":[487,593],"to":[488,590],"t":1025985,"img":"1015x1825"}
+{"op":"paint","mode":"shift-line","size":3,"part":"9 · O-Ring (lower)","from":[488,590],"to":[488,589],"t":1026301,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"9 · O-Ring (lower)","at":[557,586],"t":1029930,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"9 · O-Ring (lower)","pts":[[557,586],[557,586]],"t":1030008,"img":"1015x1825"}
+{"op":"paint","mode":"shift-line","size":3,"part":"9 · O-Ring (lower)","from":[557,586],"to":[562,586],"t":1031175,"img":"1015x1825"}
+{"op":"paint","mode":"shift-line","size":3,"part":"9 · O-Ring (lower)","from":[562,586],"to":[563,586],"t":1032499,"img":"1015x1825"}
+{"op":"paint","mode":"shift-line","size":3,"part":"9 · O-Ring (lower)","from":[563,586],"to":[563,594],"t":1034725,"img":"1015x1825"}
+{"op":"paint","mode":"shift-line","size":3,"part":"9 · O-Ring (lower)","from":[563,594],"to":[557,594],"t":1036830,"img":"1015x1825"}
+{"op":"paint","mode":"shift-line","size":3,"part":"9 · O-Ring (lower)","from":[557,594],"to":[557,588],"t":1038291,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"9 · O-Ring (lower)","at":[559,588],"t":1039076,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"9 · O-Ring (lower)","pts":[[559,588],[559,588]],"t":1039157,"img":"1015x1825"}
+{"op":"paint","mode":"shift-line","size":3,"part":"9 · O-Ring (lower)","from":[559,588],"to":[560,591],"t":1039782,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"9 · O-Ring (lower)","at":[561,588],"t":1040448,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"9 · O-Ring (lower)","pts":[[561,588],[561,588]],"t":1040558,"img":"1015x1825"}
+{"op":"paint","mode":"shift-line","size":3,"part":"9 · O-Ring (lower)","from":[561,588],"to":[561,592],"t":1041124,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"9 · O-Ring (lower)","pts":[[561,592],[561,592]],"t":1041243,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"9 · O-Ring (lower)","at":[558,589],"t":1041747,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"9 · O-Ring (lower)","pts":[[558,589],[558,589]],"t":1041830,"img":"1015x1825"}
+{"op":"paint","mode":"shift-line","size":3,"part":"9 · O-Ring (lower)","from":[558,589],"to":[559,592],"t":1042264,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":3,"part":"9 · O-Ring (lower)","pts":[[559,592],[559,592]],"t":1042375,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":3,"part":"9 · O-Ring (lower)","at":[558,594],"t":1044354,"img":"1015x1825"}
+{"op":"fill","part":"7 · Bushing, Seal","at":[489,598],"t":1053970,"img":"1015x1825"}
+{"op":"fill","part":"7 · Bushing, Seal","at":[565,593],"t":1058684,"img":"1015x1825"}
+{"op":"fill","part":"7 · Bushing, Seal","at":[573,595],"t":1059602,"img":"1015x1825"}
+{"op":"fill","part":"7 · Bushing, Seal","at":[572,596],"t":1060063,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[517,74],"t":1126096,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[521,86],"t":1126626,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[518,94],"t":1127918,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[519,81],"t":1129341,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[518,78],"t":1129873,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[518,81],"t":1130330,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[518,69],"t":1132015,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[510,99],"t":1133729,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[526,98],"t":1134258,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[531,106],"t":1134963,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[512,104],"t":1135775,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[507,113],"t":1136532,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[529,111],"t":1137291,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[531,119],"t":1137991,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[525,120],"t":1138851,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[525,123],"t":1139304,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[531,128],"t":1140450,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[504,128],"t":1141324,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[504,121],"t":1142008,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":3,"part":null,"at":[529,128],"t":1145800,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":3,"part":null,"pts":[[529,128],[529,129],[529,129]],"t":1145857,"img":"1015x1825"}
+{"op":"erase","mode":"shift-line","size":3,"part":null,"from":[529,129],"to":[509,128],"t":1148037,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":3,"part":null,"pts":[[509,128],[509,128]],"t":1148099,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":3,"part":null,"at":[508,124],"t":1149176,"img":"1015x1825"}
+{"op":"erase","mode":"shift-line","size":3,"part":null,"from":[508,124],"to":[526,125],"t":1149998,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":13,"part":null,"at":[513,121],"t":1155936,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":13,"part":null,"pts":[[513,121],[513,121],[513,121],[513,121]],"t":1156011,"img":"1015x1825"}
+{"op":"erase","mode":"shift-line","size":13,"part":null,"from":[513,121],"to":[520,121],"t":1156593,"img":"1015x1825"}
+{"op":"erase","mode":"shift-line","size":13,"part":null,"from":[520,121],"to":[522,123],"t":1157157,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":13,"part":null,"pts":[[522,123],[523,123]],"t":1157240,"img":"1015x1825"}
+{"op":"erase","mode":"shift-line","size":13,"part":null,"from":[523,123],"to":[524,123],"t":1157732,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":13,"part":null,"pts":[[524,123],[524,123]],"t":1157811,"img":"1015x1825"}
+{"op":"erase","mode":"shift-line","size":13,"part":null,"from":[524,123],"to":[524,119],"t":1158405,"img":"1015x1825"}
+{"op":"erase","mode":"shift-line","size":13,"part":null,"from":[524,119],"to":[524,116],"t":1158917,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":13,"part":null,"pts":[[524,116],[524,116]],"t":1159010,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":13,"part":null,"at":[525,107],"t":1160224,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":13,"part":null,"at":[525,110],"t":1161111,"img":"1015x1825"}
+{"op":"erase","mode":"shift-line","size":13,"part":null,"from":[525,110],"to":[525,115],"t":1161982,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":13,"part":null,"pts":[[525,115],[525,115]],"t":1162056,"img":"1015x1825"}
+{"op":"erase","mode":"shift-line","size":13,"part":null,"from":[525,115],"to":[525,118],"t":1162478,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":13,"part":null,"pts":[[525,118],[525,118]],"t":1162567,"img":"1015x1825"}
+{"op":"erase","mode":"shift-line","size":13,"part":null,"from":[525,118],"to":[525,123],"t":1163351,"img":"1015x1825"}
+{"op":"erase","mode":"shift-line","size":13,"part":null,"from":[525,123],"to":[510,123],"t":1165063,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":13,"part":null,"pts":[[510,123],[510,123]],"t":1165162,"img":"1015x1825"}
+{"op":"erase","mode":"shift-line","size":13,"part":null,"from":[510,123],"to":[510,112],"t":1166105,"img":"1015x1825"}
+{"op":"erase","mode":"shift-line","size":13,"part":null,"from":[510,112],"to":[510,106],"t":1167228,"img":"1015x1825"}
+{"op":"erase","mode":"shift-line","size":13,"part":null,"from":[510,106],"to":[510,104],"t":1167867,"img":"1015x1825"}
+{"op":"erase","mode":"shift-line","size":13,"part":null,"from":[510,104],"to":[517,104],"t":1168928,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":13,"part":null,"pts":[[517,104],[517,104],[517,104]],"t":1169040,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":13,"part":null,"at":[518,112],"t":1169618,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":13,"part":null,"at":[521,104],"t":1171412,"img":"1015x1825"}
+{"op":"erase","mode":"shift-line","size":13,"part":null,"from":[521,104],"to":[525,104],"t":1172245,"img":"1015x1825"}
+{"op":"erase","mode":"shift-line","size":13,"part":null,"from":[525,104],"to":[526,104],"t":1173093,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":13,"part":null,"at":[526,110],"t":1174362,"img":"1015x1825"}
+{"op":"erase","mode":"shift-line","size":13,"part":null,"from":[526,110],"to":[526,117],"t":1175609,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":13,"part":null,"at":[526,123],"t":1177113,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[520,113],"t":1184267,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[507,98],"t":1185861,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[506,100],"t":1186091,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[505,100],"t":1186458,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[505,100],"t":1186645,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[505,100],"t":1186830,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[507,97],"t":1187005,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[510,97],"t":1187374,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[514,97],"t":1187555,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[517,97],"t":1187703,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[520,98],"t":1187894,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[521,97],"t":1188066,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[522,97],"t":1188250,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[523,97],"t":1188414,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[525,97],"t":1188582,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[526,97],"t":1188757,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[527,98],"t":1188940,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[528,98],"t":1189108,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[529,99],"t":1189272,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[529,99],"t":1189465,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[530,100],"t":1189633,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[531,101],"t":1189852,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[531,101],"t":1190005,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[531,105],"t":1190228,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[531,106],"t":1190403,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[531,107],"t":1190579,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[531,107],"t":1190762,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[531,112],"t":1190943,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[531,114],"t":1191121,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[531,117],"t":1191289,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[531,118],"t":1191461,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[531,119],"t":1191676,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[531,121],"t":1191865,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[531,123],"t":1192056,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[531,124],"t":1192301,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[530,125],"t":1192472,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[530,126],"t":1192686,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[530,127],"t":1192847,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[530,128],"t":1193029,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[530,129],"t":1193209,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[530,129],"t":1193375,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[524,128],"t":1193637,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[519,128],"t":1193819,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[517,128],"t":1194004,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[515,128],"t":1194177,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[514,128],"t":1194334,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[511,128],"t":1194508,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[510,129],"t":1194725,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[509,129],"t":1194901,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[507,128],"t":1195072,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[506,127],"t":1195275,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[505,126],"t":1195496,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[517,128],"t":1196942,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[514,129],"t":1197220,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[511,128],"t":1197446,"img":"1015x1825"}
+{"op":"fill","part":"17 · Vent Assembly","at":[510,128],"t":1197642,"img":"1015x1825"}
+{"op":"fill","part":"1 · Upper Diaphragm Casing","at":[524,138],"t":1215505,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[510,279],"t":1258115,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[550,278],"t":1259102,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[499,279],"t":1260188,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[527,316],"t":1260691,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[530,367],"t":1265998,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[529,369],"t":1266440,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[529,370],"t":1266672,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[528,373],"t":1266858,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[527,376],"t":1267051,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[527,379],"t":1267208,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[527,381],"t":1267371,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[527,384],"t":1267535,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[528,387],"t":1267705,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[528,389],"t":1267879,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[528,392],"t":1268051,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[528,394],"t":1268213,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[528,396],"t":1268358,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[529,399],"t":1268533,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[529,401],"t":1268703,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[529,403],"t":1268871,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[529,406],"t":1269035,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[528,402],"t":1269344,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[528,400],"t":1269542,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[528,399],"t":1269896,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[528,398],"t":1270098,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[528,398],"t":1270272,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[529,399],"t":1270453,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[531,407],"t":1270658,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[531,410],"t":1270806,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[531,411],"t":1270989,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[531,414],"t":1271161,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[531,416],"t":1271342,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[531,418],"t":1271513,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[531,419],"t":1271692,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[531,420],"t":1271852,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[532,421],"t":1272036,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[532,423],"t":1272209,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[532,424],"t":1272392,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[532,426],"t":1272592,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[532,427],"t":1272779,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[532,428],"t":1272959,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[532,430],"t":1273134,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[532,431],"t":1273315,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[531,432],"t":1273500,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[531,433],"t":1273672,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[531,435],"t":1273873,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[531,437],"t":1274043,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[531,438],"t":1274227,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[532,440],"t":1274417,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[532,441],"t":1274591,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[532,443],"t":1274789,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[532,445],"t":1274946,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[532,447],"t":1275139,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[532,449],"t":1275323,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[532,450],"t":1275486,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[532,451],"t":1275653,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[532,454],"t":1275850,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[532,455],"t":1276010,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[530,460],"t":1279328,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[513,460],"t":1280382,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[512,457],"t":1280678,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[512,456],"t":1280858,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[512,455],"t":1281044,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[512,453],"t":1281211,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[512,452],"t":1281355,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[512,451],"t":1281529,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[512,450],"t":1281687,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[512,447],"t":1281838,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[512,447],"t":1281993,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[512,445],"t":1282183,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[512,447],"t":1282448,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[510,449],"t":1282656,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[510,449],"t":1282827,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[511,446],"t":1283032,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[514,443],"t":1283215,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[515,442],"t":1283383,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[517,441],"t":1283541,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[518,438],"t":1283727,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[518,435],"t":1283890,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[517,434],"t":1284072,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[516,430],"t":1284265,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[516,427],"t":1284438,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[515,424],"t":1284618,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[515,423],"t":1284792,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[516,420],"t":1284995,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[516,417],"t":1285189,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[516,415],"t":1285381,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[515,413],"t":1285570,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[514,411],"t":1285738,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[514,409],"t":1285948,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[516,405],"t":1286136,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[517,404],"t":1286315,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[517,403],"t":1286506,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[516,401],"t":1286709,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[514,399],"t":1286891,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[513,398],"t":1287070,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[513,396],"t":1287242,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[514,391],"t":1287621,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[514,390],"t":1287825,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[514,388],"t":1288022,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[513,387],"t":1288188,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[512,385],"t":1288381,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[512,383],"t":1288556,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[512,382],"t":1288779,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[513,380],"t":1288976,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[513,379],"t":1289160,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[513,379],"t":1289337,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[513,377],"t":1289539,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[514,375],"t":1289720,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[514,374],"t":1289906,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[514,373],"t":1290086,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[514,372],"t":1290290,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[514,371],"t":1290495,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[515,369],"t":1290712,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[515,367],"t":1290953,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[514,365],"t":1291158,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[511,363],"t":1291520,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[509,363],"t":1291970,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[509,364],"t":1292396,"img":"1015x1825"}
+{"op":"fill","part":"2 · Travel Stop Spacer","at":[488,294],"t":1307349,"img":"1015x1825"}
+{"op":"fill","part":"2 · Travel Stop Spacer","at":[494,299],"t":1307748,"img":"1015x1825"}
+{"op":"fill","part":"2 · Travel Stop Spacer","at":[546,293],"t":1309005,"img":"1015x1825"}
+{"op":"fill","part":"2 · Travel Stop Spacer","at":[551,297],"t":1309370,"img":"1015x1825"}
+{"op":"fill","part":"2 · Travel Stop Spacer","at":[554,302],"t":1310061,"img":"1015x1825"}
+{"op":"fill","part":"2 · Travel Stop Spacer","at":[495,303],"t":1311812,"img":"1015x1825"}
+{"op":"fill","part":"31 · Stem Connector Assembly","at":[477,1463],"t":1371384,"img":"1015x1825"}
+{"op":"fill","part":"31 · Stem Connector Assembly","at":[486,1472],"t":1371757,"img":"1015x1825"}
+{"op":"fill","part":"31 · Stem Connector Assembly","at":[488,1489],"t":1372186,"img":"1015x1825"}
+{"op":"fill","part":"31 · Stem Connector Assembly","at":[489,1509],"t":1372652,"img":"1015x1825"}
+{"op":"fill","part":"31 · Stem Connector Assembly","at":[493,1527],"t":1373218,"img":"1015x1825"}
+{"op":"fill","part":"31 · Stem Connector Assembly","at":[504,1541],"t":1376427,"img":"1015x1825"}
+{"op":"fill","part":"31 · Stem Connector Assembly","at":[517,1549],"t":1377007,"img":"1015x1825"}
+{"op":"fill","part":"31 · Stem Connector Assembly","at":[592,1556],"t":1378540,"img":"1015x1825"}
+{"op":"fill","part":"31 · Stem Connector Assembly","at":[584,1547],"t":1379456,"img":"1015x1825"}
+{"op":"fill","part":"31 · Stem Connector Assembly","at":[578,1531],"t":1379852,"img":"1015x1825"}
+{"op":"fill","part":"31 · Stem Connector Assembly","at":[576,1517],"t":1380265,"img":"1015x1825"}
+{"op":"fill","part":"31 · Stem Connector Assembly","at":[576,1494],"t":1380875,"img":"1015x1825"}
+{"op":"fill","part":"31 · Stem Connector Assembly","at":[578,1471],"t":1381350,"img":"1015x1825"}
+{"op":"fill","part":"31 · Stem Connector Assembly","at":[569,1461],"t":1383165,"img":"1015x1825"}
+{"op":"fill","part":"31 · Stem Connector Assembly","at":[553,1519],"t":1384403,"img":"1015x1825"}
+{"op":"fill","part":"31 · Stem Connector Assembly","at":[566,1466],"t":1391432,"img":"1015x1825"}
+{"op":"fill","part":"31 · Stem Connector Assembly","at":[501,1466],"t":1393351,"img":"1015x1825"}
+{"op":"fill","part":"31 · Stem Connector Assembly","at":[581,1562],"t":1397426,"img":"1015x1825"}
+{"op":"fill","part":"31 · Stem Connector Assembly","at":[501,1562],"t":1398533,"img":"1015x1825"}
+{"op":"fill","part":"31 · Stem Connector Assembly","at":[577,1561],"t":1427064,"img":"1015x1825"}
+{"op":"fill","part":"32 · Travel Indicator Scale","at":[619,1565],"t":1434685,"img":"1015x1825"}
+{"op":"fill","part":"32 · Travel Indicator Scale","at":[620,1459],"t":1436675,"img":"1015x1825"}
+{"op":"fill","part":"32 · Travel Indicator Scale","at":[621,1466],"t":1437251,"img":"1015x1825"}
+{"op":"fill","part":"32 · Travel Indicator Scale","at":[642,1487],"t":1439642,"img":"1015x1825"}
+{"op":"fill","part":"32 · Travel Indicator Scale","at":[642,1494],"t":1440439,"img":"1015x1825"}
+{"op":"fill","part":"32 · Travel Indicator Scale","at":[637,1491],"t":1441131,"img":"1015x1825"}
+{"op":"fill","part":"32 · Travel Indicator Scale","at":[647,1491],"t":1442475,"img":"1015x1825"}
+{"op":"fill","part":"32 · Travel Indicator Scale","at":[641,1461],"t":1444335,"img":"1015x1825"}
+{"op":"fill","part":"32 · Travel Indicator Scale","at":[642,1509],"t":1445326,"img":"1015x1825"}
+{"op":"fill","part":"32 · Travel Indicator Scale","at":[642,1541],"t":1445914,"img":"1015x1825"}
+{"op":"fill","part":"32 · Travel Indicator Scale","at":[643,1567],"t":1446923,"img":"1015x1825"}
+{"op":"fill","part":"32 · Travel Indicator Scale","at":[643,1559],"t":1447539,"img":"1015x1825"}
+{"op":"fill","part":"32 · Travel Indicator Scale","at":[643,1556],"t":1447753,"img":"1015x1825"}
+{"op":"fill","part":"32 · Travel Indicator Scale","at":[643,1554],"t":1447974,"img":"1015x1825"}
+{"op":"fill","part":"32 · Travel Indicator Scale","at":[643,1552],"t":1448265,"img":"1015x1825"}
+{"op":"fill","part":"32 · Travel Indicator Scale","at":[645,1491],"t":1450148,"img":"1015x1825"}
+{"op":"fill","part":"32 · Travel Indicator Scale","at":[648,1488],"t":1450632,"img":"1015x1825"}
+{"op":"fill","part":"32 · Travel Indicator Scale","at":[658,1491],"t":1451634,"img":"1015x1825"}
+{"op":"fill","part":"33 · Screw, Self Tapping","at":[642,1486],"t":1486279,"img":"1015x1825"}
+{"op":"fill","part":"33 · Screw, Self Tapping","at":[641,1488],"t":1486893,"img":"1015x1825"}
+{"op":"fill","part":"33 · Screw, Self Tapping","at":[641,1487],"t":1487136,"img":"1015x1825"}
+{"op":"fill","part":"33 · Screw, Self Tapping","at":[641,1487],"t":1487359,"img":"1015x1825"}
+{"op":"fill","part":"33 · Screw, Self Tapping","at":[640,1494],"t":1487681,"img":"1015x1825"}
+{"op":"fill","part":"33 · Screw, Self Tapping","at":[641,1495],"t":1488048,"img":"1015x1825"}
+{"op":"fill","part":"33 · Screw, Self Tapping","at":[641,1487],"t":1488378,"img":"1015x1825"}
+{"op":"fill","part":"33 · Screw, Self Tapping","at":[641,1486],"t":1488577,"img":"1015x1825"}
+{"op":"fill","part":"33 · Screw, Self Tapping","at":[641,1485],"t":1488734,"img":"1015x1825"}
+{"op":"fill","part":"33 · Screw, Self Tapping","at":[641,1488],"t":1488921,"img":"1015x1825"}
+{"op":"fill","part":"33 · Screw, Self Tapping","at":[642,1490],"t":1489324,"img":"1015x1825"}
+{"op":"fill","part":"33 · Screw, Self Tapping","at":[642,1488],"t":1489761,"img":"1015x1825"}
+{"op":"fill","part":"32 · Travel Indicator Scale","at":[640,1494],"t":1503847,"img":"1015x1825"}
+{"op":"fill","part":"32 · Travel Indicator Scale","at":[641,1503],"t":1504352,"img":"1015x1825"}
+{"op":"fill","part":"32 · Travel Indicator Scale","at":[642,1554],"t":1505575,"img":"1015x1825"}
+{"op":"fill","part":"32 · Travel Indicator Scale","at":[643,1559],"t":1506279,"img":"1015x1825"}
+{"op":"fill","part":"32 · Travel Indicator Scale","at":[642,1555],"t":1506640,"img":"1015x1825"}
+{"op":"fill","part":"32 · Travel Indicator Scale","at":[641,1546],"t":1507028,"img":"1015x1825"}
+{"op":"fill","part":"32 · Travel Indicator Scale","at":[643,1553],"t":1507521,"img":"1015x1825"}
+{"op":"fill","part":"32 · Travel Indicator Scale","at":[641,1463],"t":1508557,"img":"1015x1825"}
+{"op":"fill","part":"32 · Travel Indicator Scale","at":[641,1566],"t":1509569,"img":"1015x1825"}
+{"op":"fill","part":"34 · Disk, Travel Indicator","at":[578,1562],"t":1515619,"img":"1015x1825"}
+{"op":"fill","part":"34 · Disk, Travel Indicator","at":[502,1563],"t":1516764,"img":"1015x1825"}
+{"op":"fill","part":"39 · Nameplate","at":[426,730],"t":1524586,"img":"1015x1825"}
+{"op":"fill","part":"39 · Nameplate","at":[400,723],"t":1540220,"img":"1015x1825"}
+{"op":"fill","part":"39 · Nameplate","at":[403,709],"t":1541131,"img":"1015x1825"}
+{"op":"fill","part":"39 · Nameplate","at":[385,719],"t":1541716,"img":"1015x1825"}
+{"op":"fill","part":"39 · Nameplate","at":[389,733],"t":1542074,"img":"1015x1825"}
+{"op":"fill","part":"39 · Nameplate","at":[408,749],"t":1542568,"img":"1015x1825"}
+{"op":"fill","part":"39 · Nameplate","at":[401,761],"t":1542935,"img":"1015x1825"}
+{"op":"fill","part":"39 · Nameplate","at":[401,776],"t":1543268,"img":"1015x1825"}
+{"op":"fill","part":"39 · Nameplate","at":[399,790],"t":1543697,"img":"1015x1825"}
+{"op":"fill","part":"39 · Nameplate","at":[408,810],"t":1544476,"img":"1015x1825"}
+{"op":"fill","part":"39 · Nameplate","at":[407,685],"t":1545662,"img":"1015x1825"}
+{"op":"fill","part":"39 · Nameplate","at":[404,688],"t":1546387,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[65,342],"t":1555255,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[76,345],"t":1555602,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[102,345],"t":1556036,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[125,345],"t":1556550,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[135,352],"t":1556975,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[138,366],"t":1557347,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[145,383],"t":1557927,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[153,394],"t":1558449,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[168,406],"t":1558940,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[181,413],"t":1559322,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[199,420],"t":1559745,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[216,425],"t":1560134,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[231,429],"t":1560552,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[248,434],"t":1560912,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[264,436],"t":1561270,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[287,439],"t":1561688,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[300,438],"t":1562142,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[320,439],"t":1562616,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[342,436],"t":1563414,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[368,435],"t":1569079,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[392,436],"t":1570071,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[307,438],"t":1572652,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[305,436],"t":1574708,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[308,435],"t":1575307,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[309,434],"t":1575526,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[309,434],"t":1575888,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[308,434],"t":1576108,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[308,434],"t":1576309,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[309,435],"t":1576520,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[309,435],"t":1576735,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[308,435],"t":1576915,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[307,435],"t":1577087,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[307,435],"t":1577255,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[306,436],"t":1577419,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[306,436],"t":1577591,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[306,436],"t":1577764,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[305,437],"t":1577939,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[304,437],"t":1578111,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[303,437],"t":1578268,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[302,437],"t":1578435,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[302,438],"t":1578620,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[301,439],"t":1578819,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[300,439],"t":1578996,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[302,439],"t":1579162,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[299,440],"t":1579387,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[299,440],"t":1579581,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[299,440],"t":1579753,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[300,440],"t":1579957,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[301,439],"t":1580121,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[305,437],"t":1580400,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[307,436],"t":1580653,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[307,436],"t":1580868,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[306,435],"t":1581080,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[306,435],"t":1581243,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[310,434],"t":1581660,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[310,433],"t":1581926,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[311,433],"t":1582189,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[313,433],"t":1582829,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[299,440],"t":1584082,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[298,440],"t":1584504,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[298,440],"t":1584726,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[375,438],"t":1586341,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[465,436],"t":1609941,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[567,438],"t":1611613,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[643,432],"t":1613676,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[629,438],"t":1615588,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[624,437],"t":1615897,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[623,436],"t":1616109,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[623,435],"t":1616292,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[621,434],"t":1616564,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[630,437],"t":1616945,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[630,437],"t":1617334,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[630,438],"t":1617549,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[628,437],"t":1617744,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[628,437],"t":1617924,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[670,429],"t":1622458,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[677,432],"t":1622774,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[699,431],"t":1623181,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[718,431],"t":1623541,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[747,432],"t":1623931,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[767,430],"t":1624310,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[794,425],"t":1624688,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[821,421],"t":1625104,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[851,413],"t":1625728,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[887,391],"t":1626790,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[910,336],"t":1627835,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[950,334],"t":1628697,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[965,334],"t":1629180,"img":"1015x1825"}
+{"op":"fill","part":"64 · Lower Diaphragm Casing","at":[979,338],"t":1630400,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[465,489],"t":1660565,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[465,489],[465,489]],"t":1660647,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[466,490],"t":1661438,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[466,490],[466,490]],"t":1661526,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[466,489],"t":1662079,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[466,491],"t":1662690,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[466,492],"t":1663074,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[466,492],[466,492]],"t":1663168,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[466,493],"t":1663352,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[466,493],[466,493],[466,494]],"t":1663438,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[466,495],"t":1663590,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[466,495],[466,495]],"t":1663671,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[467,495],"t":1663835,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[467,495],[467,495]],"t":1663880,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[467,496],"t":1664038,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[467,496],[467,496],[467,496],[467,497]],"t":1664145,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[466,497],"t":1664583,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[466,497],[466,497]],"t":1664698,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[466,497],"t":1665050,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[466,497],[466,497]],"t":1665156,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[465,497],"t":1665360,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[465,497],[465,497],[465,497]],"t":1665448,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[464,497],"t":1665604,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[464,497],[464,497],[464,497]],"t":1665702,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[464,497],"t":1665853,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[464,497],[464,497]],"t":1665906,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[464,497],"t":1666044,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[464,497],[464,497]],"t":1666131,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[463,497],"t":1666298,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[463,497],[463,497],[463,497]],"t":1666392,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[463,496],"t":1666537,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[463,496],[463,496]],"t":1666596,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[463,495],"t":1666748,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[463,495],[463,495],[463,495],[463,495]],"t":1666830,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[463,494],"t":1666971,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[463,494],[463,494],[463,494]],"t":1667053,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[462,493],"t":1667215,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[462,493],[462,493],[462,492],[462,492]],"t":1667295,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[462,491],"t":1667465,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[462,491],[462,491],[462,491],[462,491]],"t":1667536,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[462,489],"t":1667973,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[463,488],"t":1668472,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[464,489],"t":1669133,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[464,489],[464,489]],"t":1669221,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[466,489],"t":1669600,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[466,489],[466,489]],"t":1669701,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[577,487],"t":1672017,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[577,487],[577,487]],"t":1672085,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[577,490],"t":1731911,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[577,492],"t":1732290,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[577,492],[577,492],[577,492]],"t":1732392,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[577,493],"t":1732538,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[577,493],[577,493],[577,493]],"t":1732632,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[577,494],"t":1732755,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[577,494],[577,494],[578,494]],"t":1732827,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[578,495],"t":1732995,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[578,495],[578,495],[578,495],[578,496]],"t":1733082,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[578,497],"t":1733348,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[578,497],[578,497]],"t":1733422,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[580,496],"t":1734302,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[582,497],"t":1734760,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[580,497],"t":1735336,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[580,497],[580,497]],"t":1735429,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[580,494],"t":1735696,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[580,494],[580,494]],"t":1735790,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[580,493],"t":1735924,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[580,493],[580,493]],"t":1736007,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[580,492],"t":1736160,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[580,492],[580,492],[580,492]],"t":1736227,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[580,490],"t":1736382,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[580,490],[580,490],[580,490],[580,490],[580,489]],"t":1736458,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[580,489],"t":1736590,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[580,489],[580,489],[580,489]],"t":1736662,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[580,487],"t":1736918,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[580,487],[580,487]],"t":1737013,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[581,488],"t":1737443,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[581,488],[581,488],[581,488]],"t":1737552,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[581,490],"t":1737769,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[581,490],[581,490],[581,490],[581,490],[581,490],[581,491]],"t":1737897,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[581,492],"t":1738080,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[581,492],[581,492],[581,492],[581,492]],"t":1738152,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[581,493],"t":1738303,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[581,493],[581,493],[581,493]],"t":1738392,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[581,494],"t":1738540,"img":"1015x1825"}
+{"op":"paint","mode":"drag","size":4,"part":"70 · Gasket / O-Ring","pts":[[581,494],[581,494],[581,494],[581,495]],"t":1738628,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[581,495],"t":1738870,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[577,496],"t":1739922,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"70 · Gasket / O-Ring","at":[577,495],"t":1740566,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"73 · Yoke","at":[447,448],"t":1773786,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"73 · Yoke","at":[446,451],"t":1775150,"img":"1015x1825"}
+{"op":"paint","mode":"click","size":4,"part":"73 · Yoke","at":[449,450],"t":1776620,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[447,448],"t":1782981,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[442,457],"t":1784829,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[432,470],"t":1785227,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[457,482],"t":1786216,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[451,478],"t":1787121,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[453,502],"t":1788092,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[437,499],"t":1788633,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[416,498],"t":1789027,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[388,495],"t":1789436,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[362,493],"t":1789832,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[347,495],"t":1790253,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[334,505],"t":1790691,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[374,545],"t":1791392,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[376,578],"t":1792159,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[374,597],"t":1794698,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[377,617],"t":1795035,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[374,634],"t":1795383,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[728,445],"t":1797495,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[720,448],"t":1797826,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[703,451],"t":1798219,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[680,452],"t":1798613,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[664,457],"t":1799304,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[627,450],"t":1799936,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[620,456],"t":1800354,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[625,472],"t":1801031,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[617,482],"t":1801320,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[612,493],"t":1801626,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[599,502],"t":1802189,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[586,506],"t":1803308,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[586,506],"t":1805551,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[585,506],"t":1806103,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[673,518],"t":1808989,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[685,504],"t":1809356,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[700,498],"t":1809730,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[714,495],"t":1810132,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[728,491],"t":1810908,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[673,553],"t":1811764,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[671,578],"t":1814435,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[670,600],"t":1814827,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[671,619],"t":1815204,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[672,641],"t":1815605,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[672,660],"t":1815998,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[673,684],"t":1816430,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[673,688],"t":1819200,"img":"1015x1825"}
+{"op":"ink","mode":"click","size":1,"part":null,"at":[679,693],"t":1827123,"img":"1015x1825"}
+{"op":"ink","mode":"drag","size":1,"part":null,"pts":[[679,693],[679,694],[679,694],[679,694],[679,694],[679,694],[679,694],[679,694],[679,694],[679,695],[679,695],[679,695],[679,695],[679,695],[679,695],[679,695],[679,695],[679,696],[679,696],[679,696],[679,696],[679,696]],"t":1827827,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[669,685],"t":1835076,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[669,702],"t":1835424,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[672,726],"t":1835844,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[670,747],"t":1836260,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[670,778],"t":1840982,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[671,795],"t":1841299,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[677,821],"t":1841702,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[670,845],"t":1842250,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[672,889],"t":1843129,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[674,910],"t":1843599,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[674,932],"t":1844035,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[675,958],"t":1844446,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[676,976],"t":1844829,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[674,998],"t":1845447,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[674,1015],"t":1845911,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[673,1047],"t":1846778,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[675,1068],"t":1847374,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[680,1085],"t":1847888,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[684,1113],"t":1848451,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[683,1136],"t":1848928,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[677,1148],"t":1849564,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[379,844],"t":1854995,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[379,858],"t":1855385,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[379,888],"t":1855930,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[379,915],"t":1856481,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[380,930],"t":1857092,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[380,957],"t":1857551,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[381,975],"t":1858031,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[381,990],"t":1858512,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[380,1013],"t":1858982,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[378,1036],"t":1859514,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[382,1061],"t":1860294,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[380,1083],"t":1860830,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[378,1103],"t":1861409,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[371,1120],"t":1862928,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[361,1145],"t":1863279,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[367,1137],"t":1864025,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[352,1164],"t":1864534,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[347,1179],"t":1865105,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[339,1189],"t":1866156,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[353,1207],"t":1866533,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[362,1290],"t":1871994,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[701,1716],"t":1879587,"img":"1015x1825"}
+{"op":"ink","mode":"click","size":1,"part":null,"at":[730,1508],"t":1891948,"img":"1015x1825"}
+{"op":"ink","mode":"drag","size":1,"part":null,"pts":[[730,1508],[730,1508],[730,1508],[730,1508],[730,1509],[730,1509],[730,1509],[730,1509],[730,1509],[730,1509],[730,1509],[730,1509],[730,1509],[730,1509],[730,1509],[730,1509],[730,1509],[730,1509],[730,1509]],"t":1892486,"img":"1015x1825"}
+{"op":"ink","mode":"click","size":1,"part":null,"at":[731,1509],"t":1894236,"img":"1015x1825"}
+{"op":"ink","mode":"click","size":1,"part":null,"at":[731,1509],"t":1894692,"img":"1015x1825"}
+{"op":"ink","mode":"drag","size":1,"part":null,"pts":[[731,1509],[731,1509],[731,1509]],"t":1894773,"img":"1015x1825"}
+{"op":"ink","mode":"click","size":1,"part":null,"at":[731,1509],"t":1894921,"img":"1015x1825"}
+{"op":"ink","mode":"click","size":1,"part":null,"at":[731,1513],"t":1896579,"img":"1015x1825"}
+{"op":"ink","mode":"click","size":1,"part":null,"at":[731,1513],"t":1896955,"img":"1015x1825"}
+{"op":"ink","mode":"click","size":1,"part":null,"at":[334,1341],"t":1907498,"img":"1015x1825"}
+{"op":"ink","mode":"drag","size":1,"part":null,"pts":[[334,1341],[334,1341],[334,1341],[334,1341],[334,1342],[334,1342],[334,1342],[334,1342],[334,1342],[334,1342],[334,1342],[334,1342],[334,1342],[334,1342],[334,1342],[334,1342],[334,1342],[334,1342],[334,1342],[334,1342],[334,1342],[334,1342]],"t":1908104,"img":"1015x1825"}
+{"op":"ink","mode":"click","size":1,"part":null,"at":[334,1342],"t":1909672,"img":"1015x1825"}
+{"op":"ink","mode":"click","size":1,"part":null,"at":[335,1342],"t":1910280,"img":"1015x1825"}
+{"op":"ink","mode":"click","size":1,"part":null,"at":[335,1342],"t":1910753,"img":"1015x1825"}
+{"op":"ink","mode":"drag","size":1,"part":null,"pts":[[335,1342],[335,1342],[335,1342],[335,1342],[335,1342]],"t":1910845,"img":"1015x1825"}
+{"op":"ink","mode":"click","size":1,"part":null,"at":[334,1342],"t":1911031,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[332,1341],"t":1916356,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[333,1342],"t":1916717,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[333,1342],[333,1342],[333,1342]],"t":1916794,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[333,1342],"t":1916911,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[333,1342],[333,1342]],"t":1916989,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[333,1341],"t":1917346,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[333,1341],"t":1917572,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[338,1325],"t":1921176,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[717,1230],"t":1923543,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[538,1771],"t":1926134,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[453,1752],"t":1927207,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[447,1765],"t":1927467,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[440,1778],"t":1927811,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[439,1795],"t":1928227,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[470,1799],"t":1928894,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[608,1798],"t":1930429,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[624,1797],"t":1931593,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[635,1786],"t":1932075,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[639,1777],"t":1932379,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[645,1761],"t":1932726,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[652,1753],"t":1933401,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[538,1798],"t":1934608,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[537,1798],"t":1934787,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[538,1791],"t":1935129,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[687,1497],"t":1940002,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[641,1515],"t":1943487,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[641,1569],"t":1944463,"img":"1015x1825"}
+{"op":"fill","part":"73 · Yoke","at":[642,1541],"t":1945074,"img":"1015x1825"}
+{"op":"fill","part":"74 · Spring Adjuster","at":[584,1349],"t":1966626,"img":"1015x1825"}
+{"op":"fill","part":"74 · Spring Adjuster","at":[579,1336],"t":1966902,"img":"1015x1825"}
+{"op":"fill","part":"74 · Spring Adjuster","at":[577,1320],"t":1967187,"img":"1015x1825"}
+{"op":"fill","part":"74 · Spring Adjuster","at":[578,1302],"t":1967532,"img":"1015x1825"}
+{"op":"fill","part":"74 · Spring Adjuster","at":[579,1280],"t":1967952,"img":"1015x1825"}
+{"op":"fill","part":"74 · Spring Adjuster","at":[579,1259],"t":1968432,"img":"1015x1825"}
+{"op":"fill","part":"74 · Spring Adjuster","at":[575,1237],"t":1969148,"img":"1015x1825"}
+{"op":"fill","part":"74 · Spring Adjuster","at":[571,1219],"t":1969647,"img":"1015x1825"}
+{"op":"fill","part":"74 · Spring Adjuster","at":[499,1353],"t":1970810,"img":"1015x1825"}
+{"op":"fill","part":"74 · Spring Adjuster","at":[496,1341],"t":1971323,"img":"1015x1825"}
+{"op":"fill","part":"74 · Spring Adjuster","at":[491,1324],"t":1971667,"img":"1015x1825"}
+{"op":"fill","part":"74 · Spring Adjuster","at":[489,1305],"t":1971998,"img":"1015x1825"}
+{"op":"fill","part":"74 · Spring Adjuster","at":[488,1285],"t":1972332,"img":"1015x1825"}
+{"op":"fill","part":"74 · Spring Adjuster","at":[484,1262],"t":1972652,"img":"1015x1825"}
+{"op":"fill","part":"74 · Spring Adjuster","at":[484,1244],"t":1973131,"img":"1015x1825"}
+{"op":"fill","part":"74 · Spring Adjuster","at":[482,1228],"t":1973655,"img":"1015x1825"}
+{"op":"fill","part":"74 · Spring Adjuster","at":[485,1201],"t":1977155,"img":"1015x1825"}
+{"op":"fill","part":"74 · Spring Adjuster","at":[568,1202],"t":1978047,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[516,1138],"t":1984215,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[542,1175],"t":1988289,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[545,1182],"t":1988542,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[545,1195],"t":1988719,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[545,1202],"t":1988890,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[545,1213],"t":1989059,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[545,1233],"t":1989239,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[546,1255],"t":1989403,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[547,1283],"t":1989567,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[549,1298],"t":1989731,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[551,1315],"t":1989888,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[549,1337],"t":1990045,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[549,1358],"t":1990215,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[516,1175],"t":1998814,"img":"1015x1825"}
+{"op":"erase","mode":"drag","size":1,"part":null,"pts":[[516,1175],[516,1175],[516,1176],[516,1176],[516,1176],[516,1177],[516,1177],[516,1178],[516,1178]],"t":1999319,"img":"1015x1825"}
+{"op":"erase","mode":"shift-line","size":1,"part":null,"from":[516,1178],"to":[515,1381],"t":2002674,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":1,"part":null,"at":[542,1381],"t":2004469,"img":"1015x1825"}
+{"op":"erase","mode":"shift-line","size":1,"part":null,"from":[542,1381],"to":[545,1176],"t":2008078,"img":"1015x1825"}
+{"op":"fill","part":"74 · Spring Adjuster","at":[534,1196],"t":2016476,"img":"1015x1825"}
+{"op":"fill","part":"74 · Spring Adjuster","at":[544,1185],"t":2017447,"img":"1015x1825"}
+{"op":"fill","part":"74 · Spring Adjuster","at":[544,1189],"t":2017778,"img":"1015x1825"}
+{"op":"fill","part":"74 · Spring Adjuster","at":[541,1193],"t":2018135,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[549,1221],"t":2029390,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[544,1218],"t":2031017,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":6,"part":null,"at":[530,1178],"t":2047639,"img":"1015x1825"}
+{"op":"erase","mode":"click","size":6,"part":null,"at":[530,1178],"t":2048187,"img":"1015x1825"}
+{"op":"erase","mode":"shift-line","size":6,"part":null,"from":[530,1178],"to":[533,1395],"t":2052731,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[532,1359],"t":2058611,"img":"1015x1825"}
+{"op":"ink","mode":"click","size":1,"part":null,"at":[548,1421],"t":2070730,"img":"1015x1825"}
+{"op":"ink","mode":"drag","size":1,"part":null,"pts":[[548,1421],[548,1421],[548,1421]],"t":2070870,"img":"1015x1825"}
+{"op":"ink","mode":"click","size":1,"part":null,"at":[548,1421],"t":2071242,"img":"1015x1825"}
+{"op":"ink","mode":"click","size":1,"part":null,"at":[536,1390],"t":2076977,"img":"1015x1825"}
+{"op":"ink","mode":"drag","size":1,"part":null,"pts":[[536,1390],[536,1390],[535,1390],[535,1390],[535,1390],[535,1390],[535,1390],[535,1389],[534,1389],[534,1389],[534,1389],[534,1389],[533,1388],[533,1388],[533,1388],[533,1388],[533,1388],[533,1387],[532,1387],[532,1387],[532,1387],[532,1386],[532,1386],[532,1386],[531,1386],[531,1386],[531,1386],[531,1386],[531,1385],[531,1385],[531,1385],[531,1385],[530,1385],[530,1385],[530,1385],[530,1385],[530,1385],[530,1385],[530,1385],[530,1385],[530,1385],[530,1384],[530,1384],[530,1384]],"t":2077921,"img":"1015x1825"}
+{"op":"ink","mode":"click","size":1,"part":null,"at":[535,1383],"t":2087760,"img":"1015x1825"}
+{"op":"ink","mode":"drag","size":1,"part":null,"pts":[[535,1383],[535,1383],[535,1383],[534,1383],[533,1383],[532,1382],[532,1382],[532,1382],[531,1382],[531,1382],[531,1382],[530,1382],[530,1381],[530,1381],[529,1381],[529,1381],[528,1381]],"t":2088331,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[533,1345],"t":2094582,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[554,1392],"t":2095374,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[558,1384],"t":2095817,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[516,1381],"t":2096941,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[558,1380],"t":2097642,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[524,1389],"t":2098343,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[516,1399],"t":2098689,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[511,1417],"t":2099086,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[513,1439],"t":2099507,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[513,1460],"t":2099928,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[512,1478],"t":2100368,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[510,1492],"t":2101120,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[552,1493],"t":2102183,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[555,1482],"t":2102470,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[555,1460],"t":2102849,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[556,1440],"t":2103191,"img":"1015x1825"}
+{"op":"fill","part":"19 · Seat, Lower Spring","at":[647,1148],"t":2135163,"img":"1015x1825"}
+{"op":"fill","part":"19 · Seat, Lower Spring","at":[640,1154],"t":2135487,"img":"1015x1825"}
+{"op":"fill","part":"19 · Seat, Lower Spring","at":[620,1156],"t":2135938,"img":"1015x1825"}
+{"op":"fill","part":"19 · Seat, Lower Spring","at":[599,1157],"t":2138630,"img":"1015x1825"}
+{"op":"fill","part":"19 · Seat, Lower Spring","at":[586,1168],"t":2139251,"img":"1015x1825"}
+{"op":"fill","part":"19 · Seat, Lower Spring","at":[582,1181],"t":2139611,"img":"1015x1825"}
+{"op":"fill","part":"19 · Seat, Lower Spring","at":[571,1192],"t":2140370,"img":"1015x1825"}
+{"op":"fill","part":"19 · Seat, Lower Spring","at":[581,1128],"t":2141262,"img":"1015x1825"}
+{"op":"fill","part":"19 · Seat, Lower Spring","at":[604,1136],"t":2142536,"img":"1015x1825"}
+{"op":"fill","part":"19 · Seat, Lower Spring","at":[568,1129],"t":2152130,"img":"1015x1825"}
+{"op":"fill","part":"19 · Seat, Lower Spring","at":[492,1132],"t":2153218,"img":"1015x1825"}
+{"op":"fill","part":"19 · Seat, Lower Spring","at":[483,1127],"t":2154003,"img":"1015x1825"}
+{"op":"fill","part":"19 · Seat, Lower Spring","at":[480,1140],"t":2154388,"img":"1015x1825"}
+{"op":"fill","part":"19 · Seat, Lower Spring","at":[480,1152],"t":2154767,"img":"1015x1825"}
+{"op":"fill","part":"19 · Seat, Lower Spring","at":[480,1178],"t":2155226,"img":"1015x1825"}
+{"op":"fill","part":"19 · Seat, Lower Spring","at":[475,1193],"t":2155638,"img":"1015x1825"}
+{"op":"fill","part":"19 · Seat, Lower Spring","at":[470,1205],"t":2156264,"img":"1015x1825"}
+{"op":"fill","part":"19 · Seat, Lower Spring","at":[435,1161],"t":2156953,"img":"1015x1825"}
+{"op":"fill","part":"19 · Seat, Lower Spring","at":[420,1162],"t":2157452,"img":"1015x1825"}
+{"op":"fill","part":"19 · Seat, Lower Spring","at":[410,1164],"t":2158281,"img":"1015x1825"}
+{"op":"fill","part":"19 · Seat, Lower Spring","at":[408,1164],"t":2159306,"img":"1015x1825"}
+{"op":"fill","part":"19 · Seat, Lower Spring","at":[409,1163],"t":2159983,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[441,1121],"t":2172915,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[449,1123],"t":2173271,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[453,1126],"t":2173646,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[457,1134],"t":2174062,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[460,1139],"t":2174600,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[467,1119],"t":2175765,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[596,1131],"t":2177126,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[607,1136],"t":2177624,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[612,1139],"t":2178094,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[620,1141],"t":2178516,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[624,1143],"t":2179017,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[617,1122],"t":2179617,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[615,1118],"t":2180075,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[609,1112],"t":2180432,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[603,1106],"t":2180812,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[600,1101],"t":2181244,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[584,1101],"t":2181532,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[600,1102],"t":2182492,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[485,1095],"t":2184537,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[500,1074],"t":2184877,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[573,1035],"t":2187448,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[489,1032],"t":2188895,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[484,1007],"t":2189256,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[576,978],"t":2190157,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[485,976],"t":2190898,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[472,952],"t":2191153,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[484,919],"t":2191709,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[478,893],"t":2192052,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[482,857],"t":2192579,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[482,839],"t":2192850,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[482,798],"t":2193435,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[480,780],"t":2193747,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[482,738],"t":2194692,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[483,715],"t":2194972,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[487,678],"t":2195713,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[481,660],"t":2196036,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[478,615],"t":2198652,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[568,625],"t":2199524,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[570,679],"t":2200302,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[574,739],"t":2200980,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[573,798],"t":2201720,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[573,860],"t":2202605,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[570,913],"t":2203317,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[548,1031],"t":2206436,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[534,971],"t":2206940,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[531,909],"t":2207475,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[527,853],"t":2208052,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[530,797],"t":2208635,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[524,740],"t":2209221,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[522,686],"t":2209964,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[517,617],"t":2210798,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[436,593],"t":2222055,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[443,596],"t":2222578,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[448,603],"t":2222985,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[451,606],"t":2223379,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[456,611],"t":2223937,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[598,577],"t":2226487,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[602,580],"t":2226741,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[606,582],"t":2226986,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[608,584],"t":2227201,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[610,586],"t":2227393,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[613,590],"t":2227591,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[615,594],"t":2227986,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[591,570],"t":2228655,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[457,559],"t":2230026,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[452,553],"t":2230403,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[449,548],"t":2230731,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[443,543],"t":2231056,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[441,538],"t":2231453,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[433,533],"t":2231808,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[431,533],"t":2232486,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[434,534],"t":2232856,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[433,532],"t":2233662,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[432,532],"t":2234258,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[431,532],"t":2234612,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[616,530],"t":2237604,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[613,525],"t":2237930,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[608,521],"t":2238245,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[603,518],"t":2238582,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[597,514],"t":2238904,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[589,513],"t":2239326,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[429,513],"t":2241345,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[433,516],"t":2241665,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[440,519],"t":2242021,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[448,520],"t":2242560,"img":"1015x1825"}
+{"op":"fill","part":"18 · Spring","at":[456,522],"t":2242962,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[499,528],"t":2253156,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[498,503],"t":2253616,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[521,535],"t":2254320,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[542,526],"t":2254787,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[547,513],"t":2255154,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[547,492],"t":2255556,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[547,470],"t":2256042,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[548,449],"t":2256497,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[546,430],"t":2256891,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[498,483],"t":2257868,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[494,454],"t":2258499,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[496,440],"t":2258889,"img":"1015x1825"}
+{"op":"fill","part":"144 · Actuator Stem","at":[495,421],"t":2259809,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[411,412],"t":2438944,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[424,410],"t":2440130,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[423,416],"t":2447981,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[486,427],"t":2449401,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[484,419],"t":2450025,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[488,406],"t":2450660,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[492,391],"t":2451426,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[493,381],"t":2451867,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[491,372],"t":2452559,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[474,411],"t":2453571,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[465,409],"t":2454334,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[572,429],"t":2459039,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[568,425],"t":2459315,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[566,417],"t":2459614,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[559,413],"t":2460029,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[554,409],"t":2460386,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[550,402],"t":2460749,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[549,394],"t":2461146,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[547,381],"t":2461519,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[549,375],"t":2461969,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[584,408],"t":2463725,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[589,412],"t":2464400,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[596,409],"t":2464796,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[611,408],"t":2465497,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[619,414],"t":2466300,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[623,407],"t":2466873,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[630,410],"t":2467431,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[633,416],"t":2467992,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[580,414],"t":2469005,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[581,415],"t":2472214,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[459,416],"t":2475533,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[456,411],"t":2476024,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[454,409],"t":2476838,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[443,410],"t":2477262,"img":"1015x1825"}
+{"op":"fill","part":"71 · Lower Diaphragm Plate","at":[430,412],"t":2477775,"img":"1015x1825"}
+{"op":"fill","part":"69 · Nut, Hex, Jam","at":[514,1598],"t":2546062,"img":"1015x1825"}
+{"op":"fill","part":"69 · Nut, Hex, Jam","at":[530,1598],"t":2546357,"img":"1015x1825"}
+{"op":"fill","part":"69 · Nut, Hex, Jam","at":[554,1598],"t":2546878,"img":"1015x1825"}
+{"op":"fill","part":"75 · Nut, Hex","at":[512,1570],"t":2554867,"img":"1015x1825"}
+{"op":"fill","part":"75 · Nut, Hex","at":[537,1573],"t":2555339,"img":"1015x1825"}
+{"op":"fill","part":"75 · Nut, Hex","at":[552,1575],"t":2556067,"img":"1015x1825"}
+{"op":"fill","part":"14 · Hex Nut","at":[964,348],"t":2596772,"img":"1015x1825"}
+{"op":"fill","part":"14 · Hex Nut","at":[952,348],"t":2597145,"img":"1015x1825"}
+{"op":"fill","part":"14 · Hex Nut","at":[940,348],"t":2597554,"img":"1015x1825"}
+{"op":"fill","part":"14 · Hex Nut","at":[103,356],"t":2601653,"img":"1015x1825"}
+{"op":"fill","part":"14 · Hex Nut","at":[93,360],"t":2602040,"img":"1015x1825"}
+{"op":"fill","part":"14 · Hex Nut","at":[78,357],"t":2602714,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[76,313],"t":2614114,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[88,314],"t":2614520,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[101,314],"t":2615244,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[91,368],"t":2618453,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[965,303],"t":2621619,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[953,305],"t":2621986,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[938,302],"t":2622627,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[954,357],"t":2623727,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[714,419],"t":2628560,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[704,420],"t":2629046,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[688,419],"t":2629796,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[327,424],"t":2631769,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[341,425],"t":2632150,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[356,424],"t":2633073,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[428,430],"t":2652544,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[440,431],"t":2653213,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[454,434],"t":2654015,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[587,430],"t":2655770,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[595,429],"t":2656172,"img":"1015x1825"}
+{"op":"fill","part":"13 · Hex hd Cap Screw","at":[611,427],"t":2657014,"img":"1015x1825"}

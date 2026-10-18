@@ -35,7 +35,7 @@ LPE.boot(()=>LPE.title({
   /* The fluid, drawn smooth on its own layer. Falls back to the pixel version
      inside the art itself when the hi-res layer is switched off. */
   drawFx: (g,k)=>LPE_TITLE_FX(g,k,FRAME),
-  chrome: ()=>LPE_JAM.glow(FRAME),
+  chrome: ()=>{ LPE_JAM.glow(FRAME); LPE_SCENE.sound(FRAME); },
   /* Frames are wanted while EITHER the instrument is armed or the line is
      running. Neither is true on arrival, so the screen you land on is still
      a still painting and costs no rAF at all. */
@@ -44,7 +44,7 @@ LPE.boot(()=>LPE.title({
      the art besides the lamp that does anything. */
   hits: [{x:238, y:140, r:28, hit:()=>LPE_SCENE.toggle()}],
   onEnter: ()=>LPE_JAM.startMusic(),
-  onLeave: ()=>LPE_JAM.teardown(),
+  onLeave: ()=>{ LPE_JAM.teardown(); LPE_SCENE.silence(); },
   /* On the habitat airlock, where the status lamp used to be. Small on
      purpose - you have to notice it. Throwing it brings up the instrument
      panel; throwing it back puts it away. */

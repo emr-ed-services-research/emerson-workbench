@@ -12,7 +12,17 @@ status: Recommendation ready. Not yet adopted into any pipeline.
 
 # TRIAL — rasterize, 667 Figure 6
 
-**Recommendation: `pdftoppm -mono -r 900`.** Zero antialiasing halo, 547
+> **RECOMMENDATION WITHDRAWN, 2026-10-17.** The figure is not vector. It is
+> an embedded CCITT G4 **stencil bitmap at 300 ppi** (667 p.27: 1678x1884;
+> 657 p.24: 926x1098) — `pdfimages -list` says so. Rendering the page at
+> 900 DPI therefore UPSAMPLES a 300 ppi bitmap 3x, and the "more enclosed
+> regions at higher DPI" result below (379 -> 547 -> 666) is counting
+> interpolation artifacts, not recovered detail. **Extract the stencil at
+> native resolution with `pdfimages -png` instead of rendering the page.**
+> Everything below is left as recorded; read it as a measurement of
+> upsampling behaviour.
+
+**Superseded recommendation: `pdftoppm -mono -r 900`.** Zero antialiasing halo, 547
 enclosed fillable regions against the 657 baseline's 379, and 702 ms
 against the baseline's 1810 — better input, 2.6× faster.
 
@@ -164,8 +174,16 @@ via distance transform on the ink:
 | mono-900 | 2.0 | 2.0 | 4.0 | 8.0 | 12.4 |
 | mono-1200 | 2.0 | 2.8 | 5.6 | 10.0 | **16.0** |
 
-The thin population is **pinned at 2.0 px at every resolution** — the
-renderer's minimum stroke, a floor. The thick population scales with DPI:
+The thin population is **pinned at 2.0 px at every resolution** — read in
+2026-10-17 as the renderer's minimum stroke. It is not. It is ONE PIXEL OF
+A 300 ppi SOURCE BITMAP, surviving every upsample. At native resolution the
+whole distribution is p25 2.0 / p50 2.0 / p75 2.0 / p90 4.0: every line in
+the drawing is one pixel wide and the thickest are two. The spread below is
+manufactured by interpolation, which is why no threshold built on it ever
+separated a leader from a part boundary — in the source they are the same
+width.
+
+The original (wrong) reading follows. The renderer's minimum stroke, a floor. The thick population scales with DPI:
 p75 goes 6.0 → 10.0, p90 goes 8.4 → 16.0.
 
 So the gap between them roughly doubles from 600 to 1200. An opening sized
@@ -186,6 +204,14 @@ survives. That is the next trial, and it is a small one.
 ## Next
 
 Two, in order of value:
+
+> **Answered, 2026-10-17, and the answer is no.** Item 1 below was tried
+> four ways and all four fail. The thin population is NOT cleanly the
+> leaders: on a Fisher actuator cutaway a yoke wall is also long, straight
+> and thin, and no threshold separates them. See
+> `PATH — segmentation without painting.md`. The stroke-width table below
+> is still correct and is what explained the failure — but it does not
+> support the hopeful reading given it here.
 
 1. **Try reviving stage 2 at 1200 DPI.** Morphological opening on the mono
    render, then look at what survives. If leaders go and boundaries stay,

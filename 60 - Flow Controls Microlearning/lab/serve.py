@@ -309,6 +309,17 @@ class Handler(BaseHTTPRequestHandler):
         return self._send(404, {"error": "no such route"})
 
     # ---- POST ---------------------------------------------------------
+    def _raw_body(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        return self.rfile.read(n) if n else b""
+
+    def do_OPTIONS(self):                                 # noqa: N802
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Headers", "*")
+        self.send_header("Access-Control-Allow-Methods", "POST, GET, OPTIONS")
+        self.end_headers()
+
     def do_POST(self):                                    # noqa: N802
         path = self.path.split("?")[0]
 
@@ -339,6 +350,26 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as exc:                      # noqa: BLE001
                 return self._send(409, {"error": str(exc)})
             return self._send(200, {"ok": True, "label": st["name"]})
+
+        if path == "/painter-log":
+            # The painter posts what Franz actually does -- every erase
+            # stroke and every fill, in order, with coordinates. Two uses:
+            # it is ground truth for the leader removal (his strokes ARE
+            # the correct answer), and each fill is a labelled point
+            # prompt, which is exactly what SAM wants.
+            #
+            # Sent as text/plain so the browser treats it as a simple
+            # request and skips the CORS preflight a file:// page would
+            # otherwise fail.
+            raw = self._raw_body()
+            d = os.path.join(PROJECT, "lab", "painter", "sessions")
+            os.makedirs(d, exist_ok=True)
+            f = os.path.join(d, time.strftime("%Y-%m-%d") + ".jsonl")
+            with open(f, "a", encoding="utf-8",
+                      newline=chr(10)) as fh:
+                fh.write(raw.decode("utf-8", "replace")
+                         .rstrip(chr(10)) + chr(10))
+            return self._send(200, {"ok": True})
 
         if path == "/ask":
             prompt = (self._body().get("prompt") or "").strip()

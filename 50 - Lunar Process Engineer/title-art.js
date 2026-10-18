@@ -50,6 +50,30 @@ const LPE_STARS=(function(){
    stillness of that screen is the thing worth keeping. A drained line that
    fills from the supply when the valve is opened is the honest reading of the
    same hardware, and it keeps the arrival frame exactly as it was. */
+/* ---- WHAT YOU HEAR, ON A SURFACE WITH NO AIR ----
+   There is nothing out there to carry a sound, so what reaches you is what
+   the STRUCTURE conducts: a handwheel through your gloves, a running line
+   through the pipe and the ground. That means no highs, no room, no tail -
+   close, dry and dull.
+   The engine already works this way and already has the vocabulary, so none
+   of this is new sound: audio.flow() is noise through a 760Hz lowpass and
+   its own comment calls it a dull rumble, which IS what structure-borne
+   sound is like; audio.rush() is the restriction-noise voice, levelled
+   against the flow hum by measurement. Reusing them also means the title
+   cannot drift away from how the levels sound. */
+function sceneAudio(){ return (typeof LPE!=='undefined') && LPE.audio; }
+function wheelSound(){
+  const AU=sceneAudio();
+  if(!AU||!AU.ready||!AU.on) return;
+  /* Twelve detents over the turn, then the stem seating. Bandpassed low so
+     it is all body - a bright click would be a sound travelling through air
+     that is not there. */
+  for(let i=0;i<12;i++) setTimeout(()=>{
+    if(AU.on) AU.burst(215+Math.random()*90, 1.2, 0.05, 0.05);
+  }, 40+i*110);
+  setTimeout(()=>{ if(AU.on&&AU.clunk) AU.clunk(); }, 40+12*110);
+}
+
 const LPE_SCENE=(function(){
   const S={open:false, t0:-99, from:0};
   /* The fluid is drawn smooth on its own device-resolution layer. Add
@@ -62,7 +86,19 @@ const LPE_SCENE=(function(){
   const now=()=>performance.now()/1000;
   const ease=u=>u<0?0:u>1?1:u*u*(3-2*u);
   return {
-    toggle(){ const t=now(); S.from=this.fill(t); S.open=!S.open; S.t0=t; },
+    toggle(){ const t=now(); S.from=this.fill(t); S.open=!S.open; S.t0=t;
+      wheelSound(); },
+    /* Ridden every frame from the fill, so the line is heard to establish
+       rather than switched on. Choking it brings up the restriction. */
+    sound(viz){
+      const AU=sceneAudio(); if(!AU||!AU.ready) return;
+      if(!AU.flowGain) AU.startFlow();
+      const f=this.fill();
+      AU.flow(f<0.002?0:f*0.5);
+      AU.rush(viz&&viz.choke?viz.choke*0.75:0);
+    },
+    /* The line does not follow you off the title screen. */
+    silence(){ const AU=sceneAudio(); if(AU&&AU.ready){ AU.flow(0); AU.rush(0); } },
     get isOpen(){ return S.open; },
     /* 0 = drained, 1 = full to the right-hand edge of frame. */
     fill(t){
@@ -211,6 +247,22 @@ const LPE_WAVE=(function(){
           grad= a2*k*Math.cos(ph);
         }
         out.dx+=d; out.dens*=1/(1+grad);
+      }
+      /* A snare is a crack on the STRUCTURE, not a wave in the fluid. A blow
+         on a pipe crosses a span in about two milliseconds, so it arrives
+         everywhere at once - and that is exactly what tells it apart from
+         the kick at a glance: the kick travels, the snare just happens. The
+         ripple is fixed in x rather than moving, because what is ringing is
+         the span itself and a span rings in place.
+
+         It had no term here at all before - it was a 1.7px jitter of the
+         particles and nothing else, which against a field already drifting
+         is not an impact, it is a shiver. Now it swells and brightens the
+         whole line for a moment, which is what a hit looks like. */
+      if(viz.chat>0.02){
+        const k2=viz.chat*viz.chat;
+        const ring=0.5+0.5*Math.sin(x*0.55);
+        out.dens*=1+k2*(0.70+ring*0.90);
       }
       /* A kick is a compression pulse: every particle shifted forward by a
          travelling bump, which bunches them on its leading face and opens
@@ -390,11 +442,22 @@ function LPE_TITLE(g, viz){
      can actually count. Off-beat it dims rather than vanishing, so it reads
      as a lamp blinking and not as a lamp that keeps disappearing. */
   let bcon='#ff5050', bhalo=null;
-  if(viz && viz.pos>=0 && (viz.loopState==='armed'||viz.loopState==='rec')){
-    const armed=viz.loopState==='armed';
-    const lit=((viz.pos*4)%1)<0.35;
-    bcon = lit ? (armed?'#39ff6a':'#ff6b6b') : (armed?'#1d6b35':'#5e1f1f');
-    if(lit) bhalo = armed?'rgba(57,255,106,0.34)':'rgba(255,107,107,0.34)';
+  if(viz && viz.pos>=0){
+    const armed=viz.loopState==='armed', rec=viz.loopState==='rec';
+    if(armed||rec){
+      /* Four flashes to the bar, and a DOUBLE on the first, so the turn of
+         the loop is legible from the art and not only from the panel. */
+      const lit = viz.pos<0.25 ? ((viz.pos*8)%1)<0.45 : ((viz.pos*4)%1)<0.35;
+      bcon = lit ? (armed?'#39ff6a':'#ff6b6b') : (armed?'#1d6b35':'#5e1f1f');
+      if(lit) bhalo = armed?'rgba(57,255,106,0.34)':'rgba(255,107,107,0.34)';
+    } else if(viz.loopState==='play' && viz.pos<0.13){
+      /* Playing, the beacon goes back to being scenery - except for one
+         green double-blink as the loop comes round. That is the thing you
+         want to feel while you are watching the line rather than the panel,
+         and it is all you want: a beacon that marked every beat forever
+         would be a metronome bolted to the skyline. */
+      if(((viz.pos*16)%1)<0.5){ bcon='#39ff6a'; bhalo='rgba(57,255,106,0.30)'; }
+    }
   }
   if(bhalo){ g.fillStyle=bhalo; g.fillRect(dx-2,dy-dr-13,5,5); }
   g.fillStyle=bcon; g.fillRect(dx-1,dy-dr-12,3,3);                    // beacon
@@ -528,7 +591,10 @@ function LPE_TITLE_FX(g, k, viz){
      resting waterline by design, and a clip set to the waterline removed
      exactly the thing the breathing was for. 166..178 is the drawn pipe, so
      the fluid can rise into the lit crown and still never escape the metal. */
-  const pTop=pipeY-pr-3, pBot=pipeY+pr+3;           // room for the bulge
+  /* Wide enough for the SNARE's bulge, not just the music's. At pr+4 the
+     crest of a full hit landed exactly on the clip and came back flat-topped,
+     which reads as a drawing error rather than as an impact. */
+  const pTop=pipeY-pr-6, pBot=pipeY+pr+6;
   g.save();
   g.beginPath();
   g.rect(0,pTop*k,208*k,(pBot-pTop)*k);
@@ -562,7 +628,13 @@ function LPE_TITLE_FX(g, k, viz){
      And it is pinned at the supports. A pipe cannot flex where it is clamped,
      so the swell goes to zero at each one - which is both correct and the
      reason the bulge never collides with the support blocks. */
-  const SUP=[40,110,300], SWMAX=1.6, SW=2.4;
+  /* The hit gets MORE headroom than the music does. 1.6px is what a note is
+     allowed, and a sustained one sits at that ceiling - so a snare fed the
+     same allowance cannot move the edge at all, which is exactly how it ended
+     up reading as a shrug. An impact is permitted to push the line further
+     than anything you can hold down. */
+  const SUP=[40,110,300], SW=2.4;
+  const SWMAX=1.6+(viz&&viz.chat>0.02 ? viz.chat*viz.chat*1.1 : 0);
   const nodeF=x=>{ let f=1;
     for(let s=0;s<SUP.length;s++){ const dd=Math.abs(x-SUP[s])/9; if(dd<f) f=dd; }
     return f>1?1:f; };
@@ -640,7 +712,7 @@ function LPE_TITLE_FX(g, k, viz){
        travelling in lanes. Decorrelated per tracer and moving in time, so it
        boils rather than shivers in place. */
     if(chat>0.02){
-      const j=chat*1.7;
+      const j=chat*chat*2.8;                  // squared: it hits, then lets go
       x+=Math.sin(i*12.9898+t*41)*j;
       y+=Math.sin(i*78.233 +t*37)*j*0.45;
     }
@@ -690,6 +762,25 @@ function LPE_TITLE_FX(g, k, viz){
       if(d>=-0.02) continue;
       g.fillStyle='rgba(5,22,32,'+Math.min(0.30,-d*0.50).toFixed(3)+')';
       g.fillRect(x*k,(top+0.6)*k,2*k,(bot-top)*k);
+    }
+  }
+
+  /* ---- THE SNARE LANDING ----
+     Its own layer, deliberately NOT routed through the density the note is
+     already using. The swell is capped and the tracer brightness is clamped,
+     and a sustained note sits at BOTH ceilings - so an impact fed through the
+     same channel arrives with nowhere left to go. Measured that way it lifted
+     the line 23% and moved the edge a quarter of a pixel, which is not a hit,
+     it is a shrug. On top of everything, it cannot be swallowed by whatever
+     happens to be playing underneath it.
+     Squared, so it lands hard and lets go; and the ripple is fixed in x
+     because what is ringing is the span, and a span rings in place. */
+  if(viz && viz.chat>0.02){
+    const k2=viz.chat*viz.chat;
+    for(let x=0;x<head;x+=2){
+      const ring=0.5+0.5*Math.sin(x*0.55);
+      g.fillStyle='rgba(236,255,255,'+(k2*(0.20+ring*0.45)).toFixed(3)+')';
+      g.fillRect(x*k,(top-1)*k,2*k,(bot-top+3)*k);
     }
   }
   g.restore();

@@ -138,6 +138,15 @@ canvas.rig:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
    push the art upward, which moved the lamp out from under the cursor that
    had just opened it, so a second click could never close it. */
 #jamHost{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);}
+/* The looper's own position display. A looper HAS one; the landscape does
+   not need to carry it, and the bore already has a wave in it. Every fourth
+   segment is marked so the bar can be read and not just the step. */
+#steps{display:flex;gap:3px;margin-top:6px;justify-content:center;}
+#steps .st{width:14px;height:4px;background:var(--metal-dk);}
+#steps .st.bar{background:#3c4650;}
+#steps .st.on{background:var(--phosphor);}
+#steps.rec .st.on{background:var(--warn);}
+#steps.armed .st.on{background:var(--amber);}
 #titleStage{position:relative;line-height:0;width:min(96vw,1000px);}
 #titleCv{image-rendering:pixelated;width:100%;height:auto;display:block;}
 /* The fluid layer: device resolution, exactly over the pixel art. The
@@ -13344,6 +13353,30 @@ const LPE_STARS=(function(){
    stillness of that screen is the thing worth keeping. A drained line that
    fills from the supply when the valve is opened is the honest reading of the
    same hardware, and it keeps the arrival frame exactly as it was. */
+/* ---- WHAT YOU HEAR, ON A SURFACE WITH NO AIR ----
+   There is nothing out there to carry a sound, so what reaches you is what
+   the STRUCTURE conducts: a handwheel through your gloves, a running line
+   through the pipe and the ground. That means no highs, no room, no tail -
+   close, dry and dull.
+   The engine already works this way and already has the vocabulary, so none
+   of this is new sound: audio.flow() is noise through a 760Hz lowpass and
+   its own comment calls it a dull rumble, which IS what structure-borne
+   sound is like; audio.rush() is the restriction-noise voice, levelled
+   against the flow hum by measurement. Reusing them also means the title
+   cannot drift away from how the levels sound. */
+function sceneAudio(){ return (typeof LPE!=='undefined') && LPE.audio; }
+function wheelSound(){
+  const AU=sceneAudio();
+  if(!AU||!AU.ready||!AU.on) return;
+  /* Twelve detents over the turn, then the stem seating. Bandpassed low so
+     it is all body - a bright click would be a sound travelling through air
+     that is not there. */
+  for(let i=0;i<12;i++) setTimeout(()=>{
+    if(AU.on) AU.burst(215+Math.random()*90, 1.2, 0.05, 0.05);
+  }, 40+i*110);
+  setTimeout(()=>{ if(AU.on&&AU.clunk) AU.clunk(); }, 40+12*110);
+}
+
 const LPE_SCENE=(function(){
   const S={open:false, t0:-99, from:0};
   /* The fluid is drawn smooth on its own device-resolution layer. Add
@@ -13356,7 +13389,19 @@ const LPE_SCENE=(function(){
   const now=()=>performance.now()/1000;
   const ease=u=>u<0?0:u>1?1:u*u*(3-2*u);
   return {
-    toggle(){ const t=now(); S.from=this.fill(t); S.open=!S.open; S.t0=t; },
+    toggle(){ const t=now(); S.from=this.fill(t); S.open=!S.open; S.t0=t;
+      wheelSound(); },
+    /* Ridden every frame from the fill, so the line is heard to establish
+       rather than switched on. Choking it brings up the restriction. */
+    sound(viz){
+      const AU=sceneAudio(); if(!AU||!AU.ready) return;
+      if(!AU.flowGain) AU.startFlow();
+      const f=this.fill();
+      AU.flow(f<0.002?0:f*0.5);
+      AU.rush(viz&&viz.choke?viz.choke*0.75:0);
+    },
+    /* The line does not follow you off the title screen. */
+    silence(){ const AU=sceneAudio(); if(AU&&AU.ready){ AU.flow(0); AU.rush(0); } },
     get isOpen(){ return S.open; },
     /* 0 = drained, 1 = full to the right-hand edge of frame. */
     fill(t){
@@ -13505,6 +13550,22 @@ const LPE_WAVE=(function(){
           grad= a2*k*Math.cos(ph);
         }
         out.dx+=d; out.dens*=1/(1+grad);
+      }
+      /* A snare is a crack on the STRUCTURE, not a wave in the fluid. A blow
+         on a pipe crosses a span in about two milliseconds, so it arrives
+         everywhere at once - and that is exactly what tells it apart from
+         the kick at a glance: the kick travels, the snare just happens. The
+         ripple is fixed in x rather than moving, because what is ringing is
+         the span itself and a span rings in place.
+
+         It had no term here at all before - it was a 1.7px jitter of the
+         particles and nothing else, which against a field already drifting
+         is not an impact, it is a shiver. Now it swells and brightens the
+         whole line for a moment, which is what a hit looks like. */
+      if(viz.chat>0.02){
+        const k2=viz.chat*viz.chat;
+        const ring=0.5+0.5*Math.sin(x*0.55);
+        out.dens*=1+k2*(0.70+ring*0.90);
       }
       /* A kick is a compression pulse: every particle shifted forward by a
          travelling bump, which bunches them on its leading face and opens
@@ -13684,11 +13745,22 @@ function LPE_TITLE(g, viz){
      can actually count. Off-beat it dims rather than vanishing, so it reads
      as a lamp blinking and not as a lamp that keeps disappearing. */
   let bcon='#ff5050', bhalo=null;
-  if(viz && viz.pos>=0 && (viz.loopState==='armed'||viz.loopState==='rec')){
-    const armed=viz.loopState==='armed';
-    const lit=((viz.pos*4)%1)<0.35;
-    bcon = lit ? (armed?'#39ff6a':'#ff6b6b') : (armed?'#1d6b35':'#5e1f1f');
-    if(lit) bhalo = armed?'rgba(57,255,106,0.34)':'rgba(255,107,107,0.34)';
+  if(viz && viz.pos>=0){
+    const armed=viz.loopState==='armed', rec=viz.loopState==='rec';
+    if(armed||rec){
+      /* Four flashes to the bar, and a DOUBLE on the first, so the turn of
+         the loop is legible from the art and not only from the panel. */
+      const lit = viz.pos<0.25 ? ((viz.pos*8)%1)<0.45 : ((viz.pos*4)%1)<0.35;
+      bcon = lit ? (armed?'#39ff6a':'#ff6b6b') : (armed?'#1d6b35':'#5e1f1f');
+      if(lit) bhalo = armed?'rgba(57,255,106,0.34)':'rgba(255,107,107,0.34)';
+    } else if(viz.loopState==='play' && viz.pos<0.13){
+      /* Playing, the beacon goes back to being scenery - except for one
+         green double-blink as the loop comes round. That is the thing you
+         want to feel while you are watching the line rather than the panel,
+         and it is all you want: a beacon that marked every beat forever
+         would be a metronome bolted to the skyline. */
+      if(((viz.pos*16)%1)<0.5){ bcon='#39ff6a'; bhalo='rgba(57,255,106,0.30)'; }
+    }
   }
   if(bhalo){ g.fillStyle=bhalo; g.fillRect(dx-2,dy-dr-13,5,5); }
   g.fillStyle=bcon; g.fillRect(dx-1,dy-dr-12,3,3);                    // beacon
@@ -13822,7 +13894,10 @@ function LPE_TITLE_FX(g, k, viz){
      resting waterline by design, and a clip set to the waterline removed
      exactly the thing the breathing was for. 166..178 is the drawn pipe, so
      the fluid can rise into the lit crown and still never escape the metal. */
-  const pTop=pipeY-pr-3, pBot=pipeY+pr+3;           // room for the bulge
+  /* Wide enough for the SNARE's bulge, not just the music's. At pr+4 the
+     crest of a full hit landed exactly on the clip and came back flat-topped,
+     which reads as a drawing error rather than as an impact. */
+  const pTop=pipeY-pr-6, pBot=pipeY+pr+6;
   g.save();
   g.beginPath();
   g.rect(0,pTop*k,208*k,(pBot-pTop)*k);
@@ -13856,7 +13931,13 @@ function LPE_TITLE_FX(g, k, viz){
      And it is pinned at the supports. A pipe cannot flex where it is clamped,
      so the swell goes to zero at each one - which is both correct and the
      reason the bulge never collides with the support blocks. */
-  const SUP=[40,110,300], SWMAX=1.6, SW=2.4;
+  /* The hit gets MORE headroom than the music does. 1.6px is what a note is
+     allowed, and a sustained one sits at that ceiling - so a snare fed the
+     same allowance cannot move the edge at all, which is exactly how it ended
+     up reading as a shrug. An impact is permitted to push the line further
+     than anything you can hold down. */
+  const SUP=[40,110,300], SW=2.4;
+  const SWMAX=1.6+(viz&&viz.chat>0.02 ? viz.chat*viz.chat*1.1 : 0);
   const nodeF=x=>{ let f=1;
     for(let s=0;s<SUP.length;s++){ const dd=Math.abs(x-SUP[s])/9; if(dd<f) f=dd; }
     return f>1?1:f; };
@@ -13934,7 +14015,7 @@ function LPE_TITLE_FX(g, k, viz){
        travelling in lanes. Decorrelated per tracer and moving in time, so it
        boils rather than shivers in place. */
     if(chat>0.02){
-      const j=chat*1.7;
+      const j=chat*chat*2.8;                  // squared: it hits, then lets go
       x+=Math.sin(i*12.9898+t*41)*j;
       y+=Math.sin(i*78.233 +t*37)*j*0.45;
     }
@@ -13984,6 +14065,25 @@ function LPE_TITLE_FX(g, k, viz){
       if(d>=-0.02) continue;
       g.fillStyle='rgba(5,22,32,'+Math.min(0.30,-d*0.50).toFixed(3)+')';
       g.fillRect(x*k,(top+0.6)*k,2*k,(bot-top)*k);
+    }
+  }
+
+  /* ---- THE SNARE LANDING ----
+     Its own layer, deliberately NOT routed through the density the note is
+     already using. The swell is capped and the tracer brightness is clamped,
+     and a sustained note sits at BOTH ceilings - so an impact fed through the
+     same channel arrives with nowhere left to go. Measured that way it lifted
+     the line 23% and moved the edge a quarter of a pixel, which is not a hit,
+     it is a shrug. On top of everything, it cannot be swallowed by whatever
+     happens to be playing underneath it.
+     Squared, so it lands hard and lets go; and the ripple is fixed in x
+     because what is ringing is the span, and a span rings in place. */
+  if(viz && viz.chat>0.02){
+    const k2=viz.chat*viz.chat;
+    for(let x=0;x<head;x+=2){
+      const ring=0.5+0.5*Math.sin(x*0.55);
+      g.fillStyle='rgba(236,255,255,'+(k2*(0.20+ring*0.45)).toFixed(3)+')';
+      g.fillRect(x*k,(top-1)*k,2*k,(bot-top+3)*k);
     }
   }
   g.restore();
@@ -14053,7 +14153,49 @@ function jamOut(){
 const STEP=0.380;                               // one sixteenth, same as the loop
 const MOD={l1:null,l2:null,comp:null,lfo:null,lfoG:null,
            exc:null,excG:null,seqTimer:null,seqI:0,seqHz:0,seqV:null,seqLast:-1,
-           t0:0, n:{ladder:0,grit:0}};
+           t0:0, lad:null, seq:null, walk:0, n:{ladder:0,grit:0}};
+
+/* ---- THE ROLL ----
+   Both of these were one-offs: every press did the identical thing, so you
+   heard each once and had heard it. Randomising a synth's PARAMETERS is the
+   obvious fix and the wrong one - most of parameter space sounds bad, and
+   you end up spending the gesture re-rolling until something is merely not
+   awful. These are hand-picked characters instead, so every roll is one of
+   six things already judged worth having, and pressing repeatedly becomes a
+   gesture rather than a shrug.
+
+   The name goes on the cap, because a roll you cannot recognise is a roll
+   you cannot chase: hit one you like and you can see what it was.
+
+   The depth of each still has to stay under its base cutoff - the LFO is
+   summed into the cutoff, and a deeper one drives the filter through zero
+   and stops it passing anything. That is checked below, not assumed. */
+const LADDERS=[
+  {n:'SLO',  cut:340,  q:11, comp:0.25, glide:1.40, hz:1/(STEP*2), dep:260},
+  {n:'SNAP', cut:260,  q:16, comp:0.18, glide:0.25, hz:1/(STEP*2), dep:120},
+  {n:'OPEN', cut:300,  q:12, comp:0.22, glide:1.30, hz:1/(STEP*2), dep:200, up:6000},
+  {n:'GATE', cut:700,  q:9,  comp:0.30, glide:0.18, hz:1/STEP,     dep:620},
+  {n:'WIDE', cut:1200, q:7,  comp:0.35, glide:1.00, hz:1/(STEP*8), dep:900},
+  {n:'BARK', cut:450,  q:14, comp:0.20, glide:0.90, hz:1/(STEP*3), dep:340},
+];
+LADDERS.forEach(L=>{ if(L.dep>=L.cut) throw new Error('ladder '+L.n+' depth >= cutoff'); });
+/* Patterns, not sounds. What makes an arpeggiator musical is the SHAPE it
+   walks and whether it leaves gaps - a run of notes with no rhythm in it is
+   a scale. */
+const SEQS=[
+  {n:'UP',   f:(i,n)=>({k:i%n,o:0})},
+  {n:'DOWN', f:(i,n)=>({k:n-1-(i%n),o:0})},
+  {n:'UPDN', f:(i,n)=>{ const p=n>1?2*n-2:1, j=i%p; return {k:j<n?j:p-j,o:0}; }},
+  {n:'OCT',  f:(i,n)=>({k:Math.floor(i/2)%n,o:i%2})},
+  {n:'WALK', f:(i,n)=>{ MOD.walk=Math.max(0,Math.min(n-1,
+                MOD.walk+(Math.random()<0.5?-1:1))); return {k:MOD.walk,o:0}; }},
+  {n:'REST', f:(i,n)=>(i%4===3?null:{k:i%n,o:0})},
+];
+const roll=a=>a[Math.floor(Math.random()*a.length)];
+function setCap(k,txt){
+  const el=capOf(k); if(!el) return;
+  const i=el.querySelector('i'); if(i) i.textContent=txt;
+}
 function buildLadder(){
   const c=A.ctx;
   MOD.l1=c.createBiquadFilter(); MOD.l1.type='lowpass';
@@ -14122,8 +14264,10 @@ function seqTick(){
   Object.keys(voices).forEach(k=>{ if(PAD[k]&&PAD[k].f) held.push(PAD[k].f); });
   if(TROMB_LIVE.sounding) held.push(TROMB_LIVE.pitch);
   const notes=held.length?held.sort((a,b)=>a-b):SEQ_IDLE;
-  const f=notes[MOD.seqI++%notes.length];
-  if(MOD.seqV) releaseVoice(MOD.seqV);
+  const pat=(MOD.seq||SEQS[0]).f(MOD.seqI++,notes.length);
+  if(MOD.seqV){ releaseVoice(MOD.seqV); MOD.seqV=null; }
+  if(!pat){ MOD.seqHz=0; return; }             // a rest is part of the pattern
+  const f=notes[pat.k]*(pat.o?2:1);
   MOD.seqV=startLead(f);
   MOD.seqHz=f;
 }
@@ -14132,8 +14276,9 @@ function seqTick(){
    get it by THROTTLING a valve, not by playing a burble through one. */
 function chokeAmount(){
   if(!MOD.n.ladder||!A.ready) return 0;
-  const u=(A.ctx.currentTime-MOD.t0)/1.4;
-  return u<0?0:u>1?1:u;
+  const g=(MOD.lad&&MOD.lad.glide)||1.4;
+  let u=(A.ctx.currentTime-MOD.t0)/g; u=u<0?0:u>1?1:u;
+  return (MOD.lad&&MOD.lad.up) ? 1-u : u;      // OPEN opens the valve
 }
 function modOn(kind){
   if(!A.ready||!A.on||!MOD.l1) return;
@@ -14154,23 +14299,30 @@ function modOn(kind){
        one gesture - stabbing it in rhythm. So the filter now closes
        PROGRESSIVELY for as long as it is held, and opens again from wherever
        it got to. How long you hold it is the amount. */
+    const L=MOD.lad=roll(LADDERS); setCap('2',L.n);
     excite(true);
     MOD.t0=now;
-    setCut(340,11,0.25,1.4);
+    if(L.up){
+      /* OPEN runs the other way: shut to begin with, opening for as long as
+         you hold it. Snap down first, then climb. */
+      setCut(L.cut,L.q,L.comp,0.05);
+      setTimeout(()=>{ if(MOD.n.ladder) setCut(L.up,L.q,L.comp,L.glide); },70);
+    } else setCut(L.cut,L.q,L.comp,L.glide);
     MOD.lfo=c.createOscillator(); MOD.lfo.type='triangle';
-    MOD.lfo.frequency.value=1/(STEP*2);         // one wobble per eighth
+    MOD.lfo.frequency.value=L.hz;
     MOD.lfo.connect(MOD.lfoG);
     MOD.lfo.start(nextStep());                  // ...landing on the beat
     MOD.lfoG.gain.cancelScheduledValues(now);
     MOD.lfoG.gain.setValueAtTime(0,now);
-    MOD.lfoG.gain.linearRampToValueAtTime(260,now+1.4);
+    MOD.lfoG.gain.linearRampToValueAtTime(L.dep,now+L.glide);
   } else {
     /* The SEQUENCER. Sample-and-hold was the other obvious Moog thing to
        reach for, and it was the wrong one: unpitched, so it could never join
        the melody, and the line reads PITCH - so it was mute in the picture as
        well as in the music. This steps the held notes a sixteenth at a time,
        which is just as much Moog land and is played rather than applied. */
-    MOD.seqI=0; MOD.seqLast=-1; seqTick();
+    MOD.seq=roll(SEQS); setCap('3',MOD.seq.n);
+    MOD.seqI=0; MOD.seqLast=-1; MOD.walk=0; seqTick();
     MOD.seqTimer=setInterval(seqTick,40);
   }
 }
@@ -14219,9 +14371,28 @@ function readBands(){
    Quantised to thirteen steps before it is written. The value changes every
    frame and a style write every frame is a layout recalculation every frame,
    for a difference nobody can see. */
-let glowKey='';
+let glowKey='', stepKey='';
 function padGlow(v){
   if(!JAM.host) return;
+  /* The sixteen steps, lit one at a time. Written only when the step
+     actually changes - sixteen className writes every frame is a layout
+     recalculation every frame for something that moves six times a second. */
+  const steps=JAM.host.querySelector('#steps');
+  if(steps){
+    const st=(v&&v.step>=0)?v.step:-1;
+    /* Keyed on the STATE as well as the step. Keyed on the step alone, a
+       transition part way through one - armed to recording, say - did not
+       repaint until the next sixteenth, so the strip wore the wrong colour
+       for up to 380ms after the thing it is there to report. */
+    const k=st+'|'+((v&&v.loopState)||'');
+    if(k!==stepKey){
+      stepKey=k;
+      steps.className=(v&&v.step>=0)?v.loopState:'';
+      const kids=steps.children;
+      for(let i=0;i<kids.length;i++)
+        kids[i].className='st'+(i%4===0?' bar':'')+(i===st?' on':'');
+    }
+  }
   const pad=JAM.host.querySelector('#pad'); if(!pad) return;
   const col = !v                      ? '54,224,255'
             : v.loopState==='rec'     ? '255,80,80'
@@ -14270,7 +14441,9 @@ function vizState(){
     step=Math.floor(pos*16);
   }
   return {t:now, amp:amp, hz:hz, bands:bands,
-          chat:Math.max(0,1-(now-VIZ.chat)/0.22),
+          /* 0.30, not 0.22. A snare should be short, but the old window
+             was gone before the eye had finished arriving at it. */
+          chat:Math.max(0,1-(now-VIZ.chat)/0.30),
           surges:VIZ.surge.map(t0=>(now-t0)/1.6),
           pos:pos, step:step, loopState:LOOP.state,
           /* What the line is being made to do. The art reads these, not the
@@ -14751,8 +14924,14 @@ function reveal(host){
     return;
   }
   JAM.host=document.createElement('div'); JAM.host.id='jamHost';
+  /* PAD_HTML deliberately leaves #pad open so the hint lands INSIDE the row
+     with the caps, which is where it has always sat. The step strip wants
+     its own line underneath, so the row has to be closed first - appended
+     without that it became one more flex item in the row and squeezed the
+     hint into a four-line column at the edge. */
   JAM.host.innerHTML=PAD_HTML+
-    '<div class="hint" id="loopHint" style="margin-top:4px"></div>';
+    '<div class="hint" id="loopHint" style="margin-top:4px"></div></div>'+
+    '<div id="steps">'+new Array(16).fill('<span class="st"></span>').join('')+'</div>';
   host.appendChild(JAM.host);
   /* Open the bus NOW rather than on the first note. The looper can be armed
      before anything has been played, and the count-in is drawn off viz() -
@@ -18881,7 +19060,7 @@ LPE.boot(()=>LPE.title({
   /* The fluid, drawn smooth on its own layer. Falls back to the pixel version
      inside the art itself when the hi-res layer is switched off. */
   drawFx: (g,k)=>LPE_TITLE_FX(g,k,FRAME),
-  chrome: ()=>LPE_JAM.glow(FRAME),
+  chrome: ()=>{ LPE_JAM.glow(FRAME); LPE_SCENE.sound(FRAME); },
   /* Frames are wanted while EITHER the instrument is armed or the line is
      running. Neither is true on arrival, so the screen you land on is still
      a still painting and costs no rAF at all. */
@@ -18890,7 +19069,7 @@ LPE.boot(()=>LPE.title({
      the art besides the lamp that does anything. */
   hits: [{x:238, y:140, r:28, hit:()=>LPE_SCENE.toggle()}],
   onEnter: ()=>LPE_JAM.startMusic(),
-  onLeave: ()=>LPE_JAM.teardown(),
+  onLeave: ()=>{ LPE_JAM.teardown(); LPE_SCENE.silence(); },
   /* On the habitat airlock, where the status lamp used to be. Small on
      purpose - you have to notice it. Throwing it brings up the instrument
      panel; throwing it back puts it away. */

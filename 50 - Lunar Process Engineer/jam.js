@@ -60,7 +60,49 @@ function jamOut(){
 const STEP=0.380;                               // one sixteenth, same as the loop
 const MOD={l1:null,l2:null,comp:null,lfo:null,lfoG:null,
            exc:null,excG:null,seqTimer:null,seqI:0,seqHz:0,seqV:null,seqLast:-1,
-           t0:0, n:{ladder:0,grit:0}};
+           t0:0, lad:null, seq:null, walk:0, n:{ladder:0,grit:0}};
+
+/* ---- THE ROLL ----
+   Both of these were one-offs: every press did the identical thing, so you
+   heard each once and had heard it. Randomising a synth's PARAMETERS is the
+   obvious fix and the wrong one - most of parameter space sounds bad, and
+   you end up spending the gesture re-rolling until something is merely not
+   awful. These are hand-picked characters instead, so every roll is one of
+   six things already judged worth having, and pressing repeatedly becomes a
+   gesture rather than a shrug.
+
+   The name goes on the cap, because a roll you cannot recognise is a roll
+   you cannot chase: hit one you like and you can see what it was.
+
+   The depth of each still has to stay under its base cutoff - the LFO is
+   summed into the cutoff, and a deeper one drives the filter through zero
+   and stops it passing anything. That is checked below, not assumed. */
+const LADDERS=[
+  {n:'SLO',  cut:340,  q:11, comp:0.25, glide:1.40, hz:1/(STEP*2), dep:260},
+  {n:'SNAP', cut:260,  q:16, comp:0.18, glide:0.25, hz:1/(STEP*2), dep:120},
+  {n:'OPEN', cut:300,  q:12, comp:0.22, glide:1.30, hz:1/(STEP*2), dep:200, up:6000},
+  {n:'GATE', cut:700,  q:9,  comp:0.30, glide:0.18, hz:1/STEP,     dep:620},
+  {n:'WIDE', cut:1200, q:7,  comp:0.35, glide:1.00, hz:1/(STEP*8), dep:900},
+  {n:'BARK', cut:450,  q:14, comp:0.20, glide:0.90, hz:1/(STEP*3), dep:340},
+];
+LADDERS.forEach(L=>{ if(L.dep>=L.cut) throw new Error('ladder '+L.n+' depth >= cutoff'); });
+/* Patterns, not sounds. What makes an arpeggiator musical is the SHAPE it
+   walks and whether it leaves gaps - a run of notes with no rhythm in it is
+   a scale. */
+const SEQS=[
+  {n:'UP',   f:(i,n)=>({k:i%n,o:0})},
+  {n:'DOWN', f:(i,n)=>({k:n-1-(i%n),o:0})},
+  {n:'UPDN', f:(i,n)=>{ const p=n>1?2*n-2:1, j=i%p; return {k:j<n?j:p-j,o:0}; }},
+  {n:'OCT',  f:(i,n)=>({k:Math.floor(i/2)%n,o:i%2})},
+  {n:'WALK', f:(i,n)=>{ MOD.walk=Math.max(0,Math.min(n-1,
+                MOD.walk+(Math.random()<0.5?-1:1))); return {k:MOD.walk,o:0}; }},
+  {n:'REST', f:(i,n)=>(i%4===3?null:{k:i%n,o:0})},
+];
+const roll=a=>a[Math.floor(Math.random()*a.length)];
+function setCap(k,txt){
+  const el=capOf(k); if(!el) return;
+  const i=el.querySelector('i'); if(i) i.textContent=txt;
+}
 function buildLadder(){
   const c=A.ctx;
   MOD.l1=c.createBiquadFilter(); MOD.l1.type='lowpass';
@@ -129,8 +171,10 @@ function seqTick(){
   Object.keys(voices).forEach(k=>{ if(PAD[k]&&PAD[k].f) held.push(PAD[k].f); });
   if(TROMB_LIVE.sounding) held.push(TROMB_LIVE.pitch);
   const notes=held.length?held.sort((a,b)=>a-b):SEQ_IDLE;
-  const f=notes[MOD.seqI++%notes.length];
-  if(MOD.seqV) releaseVoice(MOD.seqV);
+  const pat=(MOD.seq||SEQS[0]).f(MOD.seqI++,notes.length);
+  if(MOD.seqV){ releaseVoice(MOD.seqV); MOD.seqV=null; }
+  if(!pat){ MOD.seqHz=0; return; }             // a rest is part of the pattern
+  const f=notes[pat.k]*(pat.o?2:1);
   MOD.seqV=startLead(f);
   MOD.seqHz=f;
 }
@@ -139,8 +183,9 @@ function seqTick(){
    get it by THROTTLING a valve, not by playing a burble through one. */
 function chokeAmount(){
   if(!MOD.n.ladder||!A.ready) return 0;
-  const u=(A.ctx.currentTime-MOD.t0)/1.4;
-  return u<0?0:u>1?1:u;
+  const g=(MOD.lad&&MOD.lad.glide)||1.4;
+  let u=(A.ctx.currentTime-MOD.t0)/g; u=u<0?0:u>1?1:u;
+  return (MOD.lad&&MOD.lad.up) ? 1-u : u;      // OPEN opens the valve
 }
 function modOn(kind){
   if(!A.ready||!A.on||!MOD.l1) return;
@@ -161,23 +206,30 @@ function modOn(kind){
        one gesture - stabbing it in rhythm. So the filter now closes
        PROGRESSIVELY for as long as it is held, and opens again from wherever
        it got to. How long you hold it is the amount. */
+    const L=MOD.lad=roll(LADDERS); setCap('2',L.n);
     excite(true);
     MOD.t0=now;
-    setCut(340,11,0.25,1.4);
+    if(L.up){
+      /* OPEN runs the other way: shut to begin with, opening for as long as
+         you hold it. Snap down first, then climb. */
+      setCut(L.cut,L.q,L.comp,0.05);
+      setTimeout(()=>{ if(MOD.n.ladder) setCut(L.up,L.q,L.comp,L.glide); },70);
+    } else setCut(L.cut,L.q,L.comp,L.glide);
     MOD.lfo=c.createOscillator(); MOD.lfo.type='triangle';
-    MOD.lfo.frequency.value=1/(STEP*2);         // one wobble per eighth
+    MOD.lfo.frequency.value=L.hz;
     MOD.lfo.connect(MOD.lfoG);
     MOD.lfo.start(nextStep());                  // ...landing on the beat
     MOD.lfoG.gain.cancelScheduledValues(now);
     MOD.lfoG.gain.setValueAtTime(0,now);
-    MOD.lfoG.gain.linearRampToValueAtTime(260,now+1.4);
+    MOD.lfoG.gain.linearRampToValueAtTime(L.dep,now+L.glide);
   } else {
     /* The SEQUENCER. Sample-and-hold was the other obvious Moog thing to
        reach for, and it was the wrong one: unpitched, so it could never join
        the melody, and the line reads PITCH - so it was mute in the picture as
        well as in the music. This steps the held notes a sixteenth at a time,
        which is just as much Moog land and is played rather than applied. */
-    MOD.seqI=0; MOD.seqLast=-1; seqTick();
+    MOD.seq=roll(SEQS); setCap('3',MOD.seq.n);
+    MOD.seqI=0; MOD.seqLast=-1; MOD.walk=0; seqTick();
     MOD.seqTimer=setInterval(seqTick,40);
   }
 }
@@ -226,9 +278,28 @@ function readBands(){
    Quantised to thirteen steps before it is written. The value changes every
    frame and a style write every frame is a layout recalculation every frame,
    for a difference nobody can see. */
-let glowKey='';
+let glowKey='', stepKey='';
 function padGlow(v){
   if(!JAM.host) return;
+  /* The sixteen steps, lit one at a time. Written only when the step
+     actually changes - sixteen className writes every frame is a layout
+     recalculation every frame for something that moves six times a second. */
+  const steps=JAM.host.querySelector('#steps');
+  if(steps){
+    const st=(v&&v.step>=0)?v.step:-1;
+    /* Keyed on the STATE as well as the step. Keyed on the step alone, a
+       transition part way through one - armed to recording, say - did not
+       repaint until the next sixteenth, so the strip wore the wrong colour
+       for up to 380ms after the thing it is there to report. */
+    const k=st+'|'+((v&&v.loopState)||'');
+    if(k!==stepKey){
+      stepKey=k;
+      steps.className=(v&&v.step>=0)?v.loopState:'';
+      const kids=steps.children;
+      for(let i=0;i<kids.length;i++)
+        kids[i].className='st'+(i%4===0?' bar':'')+(i===st?' on':'');
+    }
+  }
   const pad=JAM.host.querySelector('#pad'); if(!pad) return;
   const col = !v                      ? '54,224,255'
             : v.loopState==='rec'     ? '255,80,80'
@@ -277,7 +348,9 @@ function vizState(){
     step=Math.floor(pos*16);
   }
   return {t:now, amp:amp, hz:hz, bands:bands,
-          chat:Math.max(0,1-(now-VIZ.chat)/0.22),
+          /* 0.30, not 0.22. A snare should be short, but the old window
+             was gone before the eye had finished arriving at it. */
+          chat:Math.max(0,1-(now-VIZ.chat)/0.30),
           surges:VIZ.surge.map(t0=>(now-t0)/1.6),
           pos:pos, step:step, loopState:LOOP.state,
           /* What the line is being made to do. The art reads these, not the
@@ -758,8 +831,14 @@ function reveal(host){
     return;
   }
   JAM.host=document.createElement('div'); JAM.host.id='jamHost';
+  /* PAD_HTML deliberately leaves #pad open so the hint lands INSIDE the row
+     with the caps, which is where it has always sat. The step strip wants
+     its own line underneath, so the row has to be closed first - appended
+     without that it became one more flex item in the row and squeezed the
+     hint into a four-line column at the edge. */
   JAM.host.innerHTML=PAD_HTML+
-    '<div class="hint" id="loopHint" style="margin-top:4px"></div>';
+    '<div class="hint" id="loopHint" style="margin-top:4px"></div></div>'+
+    '<div id="steps">'+new Array(16).fill('<span class="st"></span>').join('')+'</div>';
   host.appendChild(JAM.host);
   /* Open the bus NOW rather than on the first note. The looper can be armed
      before anything has been played, and the count-in is drawn off viz() -

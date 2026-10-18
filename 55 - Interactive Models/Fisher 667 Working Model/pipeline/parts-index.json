@@ -1,0 +1,453 @@
+{
+  "frame": [
+    1015,
+    1825
+  ],
+  "source": {
+    "pdf": "20 - Source Library/Equipment Manuals/Actuators/d100310x012-667-diaphragm-actuator-sizes-30-30i-76-76i-and-87-fisher.pdf",
+    "page": 27,
+    "figure": "Figure 6, drawing 50A8379-C",
+    "nativePpi": 300,
+    "bodyCrop": [
+      295,
+      50,
+      1310,
+      1875
+    ]
+  },
+  "centrelineX": 525.0,
+  "parts": [
+    {
+      "key": 1,
+      "name": "Upper Diaphragm Casing",
+      "file": "001-upper-diaphragm-casing.png",
+      "rgb": [
+        224,
+        24,
+        24
+      ],
+      "px": 16428,
+      "pieces": 1,
+      "bbox": [
+        60,
+        101,
+        981,
+        330
+      ]
+    },
+    {
+      "key": 2,
+      "name": "Travel Stop Spacer",
+      "file": "002-travel-stop-spacer.png",
+      "rgb": [
+        192,
+        0,
+        240
+      ],
+      "px": 416,
+      "pieces": 2,
+      "bbox": [
+        483,
+        291,
+        556,
+        305
+      ]
+    },
+    {
+      "key": 3,
+      "name": "Diaphragm",
+      "file": "003-diaphragm.png",
+      "rgb": [
+        248,
+        224,
+        0
+      ],
+      "px": 8108,
+      "pieces": 2,
+      "bbox": [
+        60,
+        276,
+        980,
+        408
+      ]
+    },
+    {
+      "key": 4,
+      "name": "Upper Diaphragm Plate",
+      "file": "004-upper-diaphragm-plate.png",
+      "rgb": [
+        0,
+        128,
+        80
+      ],
+      "px": 11949,
+      "pieces": 2,
+      "bbox": [
+        207,
+        304,
+        834,
+        400
+      ]
+    },
+    {
+      "key": 7,
+      "name": "Bushing, Seal",
+      "file": "007-bushing-seal.png",
+      "rgb": [
+        16,
+        240,
+        0
+      ],
+      "px": 7485,
+      "pieces": 2,
+      "bbox": [
+        454,
+        450,
+        590,
+        599
+      ]
+    },
+    {
+      "key": 8,
+      "name": "O-Ring (upper)",
+      "file": "008-o-ring-upper.png",
+      "rgb": [
+        64,
+        240,
+        112
+      ],
+      "px": 180,
+      "pieces": 2,
+      "bbox": [
+        482,
+        454,
+        562,
+        467
+      ]
+    },
+    {
+      "key": 9,
+      "name": "O-Ring (lower)",
+      "file": "009-o-ring-lower.png",
+      "rgb": [
+        96,
+        96,
+        240
+      ],
+      "px": 203,
+      "pieces": 2,
+      "bbox": [
+        483,
+        584,
+        564,
+        596
+      ]
+    },
+    {
+      "key": 13,
+      "name": "Hex hd Cap Screw",
+      "file": "013-hex-hd-cap-screw.png",
+      "rgb": [
+        240,
+        112,
+        112
+      ],
+      "px": 13539,
+      "pieces": 9,
+      "bbox": [
+        71,
+        260,
+        969,
+        463
+      ]
+    },
+    {
+      "key": 14,
+      "name": "Hex Nut",
+      "file": "014-hex-nut.png",
+      "rgb": [
+        64,
+        144,
+        0
+      ],
+      "px": 1143,
+      "pieces": 2,
+      "bbox": [
+        72,
+        341,
+        969,
+        368
+      ]
+    },
+    {
+      "key": 17,
+      "name": "Vent Assembly",
+      "file": "017-vent-assembly.png",
+      "rgb": [
+        0,
+        64,
+        240
+      ],
+      "px": 3400,
+      "pieces": 1,
+      "bbox": [
+        472,
+        67,
+        563,
+        130
+      ]
+    },
+    {
+      "key": 18,
+      "name": "Spring",
+      "file": "018-spring.png",
+      "rgb": [
+        248,
+        128,
+        248
+      ],
+      "px": 66929,
+      "pieces": 14,
+      "bbox": [
+        425,
+        508,
+        627,
+        1147
+      ]
+    },
+    {
+      "key": 19,
+      "name": "Seat, Lower Spring",
+      "file": "019-seat-lower-spring.png",
+      "rgb": [
+        176,
+        16,
+        96
+      ],
+      "px": 7510,
+      "pieces": 2,
+      "bbox": [
+        407,
+        1120,
+        653,
+        1209
+      ]
+    },
+    {
+      "key": 31,
+      "name": "Stem Connector Assembly",
+      "file": "031-stem-connector-assembly.png",
+      "rgb": [
+        160,
+        168,
+        168
+      ],
+      "px": 7910,
+      "pieces": 2,
+      "bbox": [
+        472,
+        1458,
+        595,
+        1561
+      ]
+    },
+    {
+      "key": 32,
+      "name": "Travel Indicator Scale",
+      "file": "032-travel-indicator-scale.png",
+      "rgb": [
+        136,
+        80,
+        40
+      ],
+      "px": 8937,
+      "pieces": 1,
+      "bbox": [
+        597,
+        1437,
+        660,
+        1589
+      ]
+    },
+    {
+      "key": 34,
+      "name": "Disk, Travel Indicator",
+      "file": "034-disk-travel-indicator.png",
+      "rgb": [
+        160,
+        224,
+        24
+      ],
+      "px": 370,
+      "pieces": 2,
+      "bbox": [
+        474,
+        1559,
+        591,
+        1565
+      ]
+    },
+    {
+      "key": 39,
+      "name": "Nameplate",
+      "file": "039-nameplate.png",
+      "rgb": [
+        128,
+        208,
+        248
+      ],
+      "px": 6932,
+      "pieces": 1,
+      "bbox": [
+        367,
+        679,
+        417,
+        820
+      ]
+    },
+    {
+      "key": 64,
+      "name": "Lower Diaphragm Casing",
+      "file": "064-lower-diaphragm-casing.png",
+      "rgb": [
+        0,
+        168,
+        200
+      ],
+      "px": 11526,
+      "pieces": 4,
+      "bbox": [
+        60,
+        329,
+        981,
+        444
+      ]
+    },
+    {
+      "key": 69,
+      "name": "Nut, Hex, Jam",
+      "file": "069-nut-hex-jam.png",
+      "rgb": [
+        32,
+        96,
+        160
+      ],
+      "px": 1564,
+      "pieces": 1,
+      "bbox": [
+        506,
+        1584,
+        563,
+        1612
+      ]
+    },
+    {
+      "key": 70,
+      "name": "Gasket / O-Ring",
+      "file": "070-gasket-o-ring.png",
+      "rgb": [
+        144,
+        160,
+        80
+      ],
+      "px": 234,
+      "pieces": 2,
+      "bbox": [
+        460,
+        484,
+        582,
+        499
+      ]
+    },
+    {
+      "key": 71,
+      "name": "Lower Diaphragm Plate",
+      "file": "071-lower-diaphragm-plate.png",
+      "rgb": [
+        176,
+        144,
+        0
+      ],
+      "px": 3901,
+      "pieces": 2,
+      "bbox": [
+        406,
+        368,
+        636,
+        433
+      ]
+    },
+    {
+      "key": 73,
+      "name": "Yoke",
+      "file": "073-yoke.png",
+      "rgb": [
+        248,
+        80,
+        0
+      ],
+      "px": 107700,
+      "pieces": 3,
+      "bbox": [
+        312,
+        440,
+        733,
+        1803
+      ]
+    },
+    {
+      "key": 74,
+      "name": "Spring Adjuster",
+      "file": "074-spring-adjuster.png",
+      "rgb": [
+        96,
+        0,
+        128
+      ],
+      "px": 8230,
+      "pieces": 2,
+      "bbox": [
+        472,
+        1197,
+        589,
+        1357
+      ]
+    },
+    {
+      "key": 75,
+      "name": "Nut, Hex",
+      "file": "075-nut-hex.png",
+      "rgb": [
+        144,
+        240,
+        128
+      ],
+      "px": 1463,
+      "pieces": 1,
+      "bbox": [
+        506,
+        1557,
+        563,
+        1584
+      ]
+    },
+    {
+      "key": 144,
+      "name": "Actuator Stem",
+      "file": "144-actuator-stem.png",
+      "rgb": [
+        56,
+        0,
+        184
+      ],
+      "px": 46820,
+      "pieces": 9,
+      "bbox": [
+        486,
+        407,
+        567,
+        1497
+      ]
+    }
+  ]
+}

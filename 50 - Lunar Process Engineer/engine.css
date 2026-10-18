@@ -134,6 +134,15 @@ canvas.rig:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
    push the art upward, which moved the lamp out from under the cursor that
    had just opened it, so a second click could never close it. */
 #jamHost{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);}
+/* The looper's own position display. A looper HAS one; the landscape does
+   not need to carry it, and the bore already has a wave in it. Every fourth
+   segment is marked so the bar can be read and not just the step. */
+#steps{display:flex;gap:3px;margin-top:6px;justify-content:center;}
+#steps .st{width:14px;height:4px;background:var(--metal-dk);}
+#steps .st.bar{background:#3c4650;}
+#steps .st.on{background:var(--phosphor);}
+#steps.rec .st.on{background:var(--warn);}
+#steps.armed .st.on{background:var(--amber);}
 #titleStage{position:relative;line-height:0;width:min(96vw,1000px);}
 #titleCv{image-rendering:pixelated;width:100%;height:auto;display:block;}
 /* The fluid layer: device resolution, exactly over the pixel art. The
