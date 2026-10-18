@@ -254,8 +254,14 @@ class Handler(BaseHTTPRequestHandler):
                 with open(spec_p, encoding="utf-8") as fh:
                     spec = json.load(fh)
             if os.path.exists(res_p):
-                with open(res_p, encoding="utf-8") as fh:
-                    res = json.load(fh)
+                # The harness rewrites this file at the end of a run. A read
+                # landing mid-write used to throw here, 500 the route, and
+                # leave the panel looking empty rather than broken.
+                try:
+                    with open(res_p, encoding="utf-8") as fh:
+                        res = json.load(fh)
+                except ValueError:
+                    res = None
             return self._send(200, {"spec": spec, "results": res})
 
         if path.startswith("/trialart/"):

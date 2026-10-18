@@ -264,8 +264,26 @@ $('#askf').onsubmit = e => {
 };
 $('#stop').onclick = () => post('/stop');
 
+// Any JS error used to leave a panel silently empty with no way to tell
+// that apart from "no data". It now says so, in the page.
+window.addEventListener('error', e => {
+  const box = $('#trials');
+  if (box) box.innerHTML = '<div class="tlab" style="padding:8px;color:var(--accent-alt)">'
+    + 'script error: ' + esc(e.message) + ' (' + esc(e.filename||'') + ':' + e.lineno + ')</div>';
+});
+
 async function loadTrials(){
-  const r = await fetch('/trials').then(r => r.json());
+  try { await _loadTrials(); }
+  catch (err) {
+    $('#trials').innerHTML = '<div class="tlab" style="padding:8px;color:var(--accent-alt)">'
+      + 'could not load trials: ' + esc(err && err.message || err) + '</div>';
+  }
+}
+
+async function _loadTrials(){
+  const resp = await fetch('/trials');
+  if (!resp.ok) throw new Error('/trials returned HTTP ' + resp.status);
+  const r = await resp.json();
   const res = (r.results && r.results.results) || [];
   if (!res.length){ $('#trials').innerHTML =
     '<div class="tlab" style="padding:8px">No trial has been run yet.</div>'; return; }

@@ -108,8 +108,90 @@ mono**; a figure with real grey fills would come out dithered or flat.
   settings would change every mask downstream of it, and the model is
   built from the committed ones.
 
+## The step that isolates the schematic does not exist
+
+Franz asked which step removes the callouts and leader lines and isolates
+the schematic. The answer is that **no step does**, and finding that out
+is worth more than the rasterize recommendation above.
+
+`preprocess.py` documents six stages. Only the first is used:
+
+| | | |
+|---|---|---|
+| s0 | crop to the figure body | **the only one anything reads** |
+| s1 | grayscale → inverted binary | dead |
+| s2 | **thin-structure removal (leader lines / callout strokes)** | **dead, and a pass-through even when run** |
+| s3 | hatch close | dead |
+| s4 | whisker shave | dead |
+| s5 | connected components → per-part masks | dead |
+
+Stage 2 is the one Franz was asking after, and its body is:
+
+```python
+s2 = s1
+cv2.imwrite(f"{OUT}/s2_noleaders.png", s2)
+```
+
+It writes a file called `s2_noleaders.png` with the leaders still in it.
+The comment above it says why it was given up:
+
+> leaders are only ~1px thinner than part boundaries at this scale, so
+> thickness-based removal kills boundaries too. Leave them: after closing,
+> a leader either vanishes into a part blob (harmless) or bridges two
+> parts, and bridges are handled by the measured CUTS below.
+
+And `cuts.json` — the hand-measured fallback — **is not on disk**. Nothing
+reads s1 through s5, nothing reads cuts.json, and `ground-truth/` holds
+exactly three files: the page render, the crop, and the painted crop.
+
+**So the automatic segmentation was attempted, abandoned, and replaced by
+painting by hand.** The painting is not a step that happens to be manual.
+It is the thing that was put there when this stopped working.
+
+That makes it the automation target, and it reframes the whole question:
+the job is not "can painting be sped up" but "can stage 2 be revived".
+
+## Why the reason it was abandoned may no longer hold
+
+The stated obstacle is a thickness one — at 600 DPI leaders and boundaries
+are too close to separate with a morphological opening. That is a claim
+about pixels, so it can be measured. Stroke widths from the trial renders,
+via distance transform on the ink:
+
+| | p10 | p25 | p50 | p75 | p90 |
+|---|---|---|---|---|---|
+| mono-600 | 2.0 | 2.0 | 2.8 | 6.0 | 8.4 |
+| mono-900 | 2.0 | 2.0 | 4.0 | 8.0 | 12.4 |
+| mono-1200 | 2.0 | 2.8 | 5.6 | 10.0 | **16.0** |
+
+The thin population is **pinned at 2.0 px at every resolution** — the
+renderer's minimum stroke, a floor. The thick population scales with DPI:
+p75 goes 6.0 → 10.0, p90 goes 8.4 → 16.0.
+
+So the gap between them roughly doubles from 600 to 1200. An opening sized
+to remove ≤6 px strokes eats p75 boundaries at 600 — exactly the failure
+the comment describes — and is comfortably clear of 10–16 px boundaries at
+1200.
+
+The code's own numbers corroborate the reading: it says leaders ~2-3 px and
+boundaries 4-6 px at 600 DPI, which is p25 = 2.0 and p75 = 6.0 almost
+exactly. The measurement and the abandoned comment agree about 600; they
+disagree about what happens above it, and nobody has tried above it.
+
+**Not yet demonstrated:** that the thin population IS the leaders and the
+thick one IS the boundaries. The correspondence is strong and the code says
+so, but the honest test is to run an opening at 1200 and look at what
+survives. That is the next trial, and it is a small one.
+
 ## Next
 
-Run the 657's Figure 6 through the same grid. That is one edit to
-`rasterize-spec.json` — the source block — and it answers whether this is
-a default or a per-document call.
+Two, in order of value:
+
+1. **Try reviving stage 2 at 1200 DPI.** Morphological opening on the mono
+   render, then look at what survives. If leaders go and boundaries stay,
+   the most expensive step in the pipeline has a path to automation. If
+   they do not, the measurement above is wrong about which population is
+   which and that is worth knowing too.
+2. Run the 657's Figure 6 through the same rasterize grid — one edit to
+   the source block in `rasterize-spec.json` — to see whether the mono
+   recommendation is a pipeline default or a per-document call.
