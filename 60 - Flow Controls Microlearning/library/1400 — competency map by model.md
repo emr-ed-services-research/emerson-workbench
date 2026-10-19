@@ -11,8 +11,16 @@ updated: 2026-10-16
 # 1400 — competency map by model
 
 Every competency in the 1400 course map, sorted by the model it is performed
-on. **41 competencies across 3 models.** 8 are covered by the shipped
+on. **43 competencies across 3 models.** 10 are covered by the shipped
 `Fisher 657 Calibration and Setup` module — the Micro column names which.
+
+> **Stale beyond these three models (noted 2026-10-19).** The curriculum has
+> since grown `mnt.667.*` (12) and `mnt.dvc6200.*` (35) blocks, which have
+> their own models and are not represented in this map at all. Extending it
+> to cover them is a separate editorial pass, not done here.
+>
+> This file has no generator — "regenerate" above means by hand against the
+> curriculum. That is why it drifts.
 
 Derived from `10 - Courses/14101 Valve Trim and Body Maintenance/Curriculum — 14101.md`,
 which is the source of truth. Regenerate rather than edit.
@@ -20,7 +28,7 @@ which is the source of truth. Regenerate rather than edit.
 | Model | Competencies |
 |---|---|
 | easy-e body | 25 |
-| 657 spring & diaphragm | 13 |
+| 657 spring & diaphragm | 15 |
 | 585C / 685 piston | 3 |
 
 **Coverage.** This map reaches 11 of the course's 46 teaching modules —
@@ -64,12 +72,14 @@ module breakdown in `course.json` but no competency list yet.
 | 30 | 657 spring & diaphragm | ch3 | `bench-set` | understand | Explain bench set as the friction-free initial spring compression that fixes the diaphragm-pressure range for rated travel, and read the lower and upper bench-set pressures on a travel-vs-pressure plot. | 03 Bench set verification |
 | 31 | 657 spring & diaphragm | ch3 | `identify-sd-construction` | remember | Name the parts of a spring-and-diaphragm actuator top to bottom — the two diaphragm casings, diaphragm and plate, spring and spring seat, spring adjuster in the yoke — and state what the spring adjuster sets. | 01 Principle of operation |
 | 32 | 657 spring & diaphragm | ch3 | `read-nameplate` | remember | Read an actuator nameplate for the values that define a correct bench set — type and size, bench-set range, rated travel, maximum valve stem diameter. | 02 Spring adjuster setting |
-| 33 | 657 spring & diaphragm | ch3 | `relieve-spring-before-casing` | apply | Relieve all actuator-spring compression with the spring adjuster before removing any diaphragm-casing cap screw. |  |
-| 34 | 657 spring & diaphragm | ch3 | `set-travel` | apply | Set an actuator's stroke so the travel between the end-of-travel marks equals the nameplate rated travel. | 04 Travel setting |
-| 35 | 657 spring & diaphragm | ch3 | `mount-on-valve` | apply | Mount a spring-and-diaphragm actuator on the bonnet — valve plug and stem pushed down, actuator hoisted on, yoke locknut run down, actuator and valve stems not yet connected. | 04 Travel setting |
-| 36 | 657 spring & diaphragm | ch3 | `install-stem-connector` | apply | Install the two-piece stem connector with at least one stem diameter of thread engagement on each stem, then confirm full stroke against rated travel. | 04 Travel setting |
-| 37 | 657 spring & diaphragm | ch3 | `torque-diaphragm-casing` | apply | Reassemble the diaphragm casing clean and dry to the manual's crossing pattern and two-round final torque. |  |
-| 38 | 657 spring & diaphragm | ch3 | `measure-deadband` | apply | Measure the span and percent of deadband from the pressure difference at a common travel-reference point on the rising and falling strokes. |  |
-| 39 | 585C / 685 piston | ch4 | `explain-piston-operation` | understand | Explain how a double-acting piston actuator strokes (loading pressure on both sides of the piston) and how its fail action is determined. |  |
-| 40 | 585C / 685 piston | ch4 | `identify-piston-construction` | remember | Name the parts of a Fisher 585C / 685 piston actuator. |  |
-| 41 | 585C / 685 piston | ch4 | `service-piston-actuator` | apply | Disassemble, inspect, and reassemble a 585C piston actuator. |  |
+| 33 | 657 spring & diaphragm | ch3 | `set-spring-adjuster` | apply | Set the spring adjuster into or out of the yoke until the actuator stem's first movement occurs at the nameplate's lower bench-set pressure, with the actuator off the valve and loading pressure raised slowly from zero. | 02 Spring adjuster setting |
+| 34 | 657 spring & diaphragm | ch3 | `verify-bench-set` | apply | Verify the bench set by applying the nameplate's upper bench-set pressure, marking the stem, returning to the lower bench-set pressure, and measuring that the travel between the marks equals rated travel. | 03 Bench set verification |
+| 35 | 657 spring & diaphragm | ch3 | `relieve-spring-before-casing` | apply | Relieve all actuator-spring compression with the spring adjuster before removing any diaphragm-casing cap screw. |  |
+| 36 | 657 spring & diaphragm | ch3 | `set-travel` | apply | Set an actuator's stroke so the travel between the end-of-travel marks equals the nameplate rated travel. | 04 Travel setting |
+| 37 | 657 spring & diaphragm | ch3 | `mount-on-valve` | apply | Mount a spring-and-diaphragm actuator on the bonnet — valve plug and stem pushed down, actuator hoisted on, yoke locknut run down, actuator and valve stems not yet connected. | 04 Travel setting |
+| 38 | 657 spring & diaphragm | ch3 | `install-stem-connector` | apply | Install the two-piece stem connector with at least one stem diameter of thread engagement on each stem, then confirm full stroke against rated travel. | 04 Travel setting |
+| 39 | 657 spring & diaphragm | ch3 | `torque-diaphragm-casing` | apply | Reassemble the diaphragm casing clean and dry to the manual's crossing pattern and two-round final torque. |  |
+| 40 | 657 spring & diaphragm | ch3 | `measure-deadband` | apply | Measure the span and percent of deadband from the pressure difference at a common travel-reference point on the rising and falling strokes. |  |
+| 41 | 585C / 685 piston | ch4 | `explain-piston-operation` | understand | Explain how a double-acting piston actuator strokes (loading pressure on both sides of the piston) and how its fail action is determined. |  |
+| 42 | 585C / 685 piston | ch4 | `identify-piston-construction` | remember | Name the parts of a Fisher 585C / 685 piston actuator. |  |
+| 43 | 585C / 685 piston | ch4 | `service-piston-actuator` | apply | Disassemble, inspect, and reassemble a 585C piston actuator. |  |

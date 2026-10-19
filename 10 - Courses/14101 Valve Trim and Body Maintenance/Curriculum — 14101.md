@@ -169,6 +169,10 @@ cognitive-level axis.
     statement: "Name the parts of a spring-and-diaphragm actuator top to bottom — the two diaphragm casings, diaphragm and plate, spring and spring seat, spring adjuster in the yoke — and state what the spring adjuster sets." }
 - { id: mnt.actuator.read-nameplate, bloom: remember,
     statement: "Read an actuator nameplate for the values that define a correct bench set — type and size, bench-set range, rated travel, maximum valve stem diameter." }
+- { id: mnt.actuator.set-spring-adjuster, bloom: apply,
+    statement: "Set the spring adjuster into or out of the yoke until the actuator stem's first movement occurs at the nameplate's lower bench-set pressure, with the actuator off the valve and loading pressure raised slowly from zero." }
+- { id: mnt.actuator.verify-bench-set, bloom: apply,
+    statement: "Verify the bench set by applying the nameplate's upper bench-set pressure, marking the stem, returning to the lower bench-set pressure, and measuring that the travel between the marks equals rated travel." }
 - { id: mnt.actuator.relieve-spring-before-casing, bloom: apply,
     statement: "Relieve all actuator-spring compression with the spring adjuster before removing any diaphragm-casing cap screw." }
 - { id: mnt.actuator.set-travel, bloom: apply,
