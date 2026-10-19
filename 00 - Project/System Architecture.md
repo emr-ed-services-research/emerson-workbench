@@ -112,6 +112,55 @@ Not yet built; currently the "pipeline" is really just a set of conventions ([[C
 
 ---
 
+## Interactive Models — a second architecture, not a Courseware layer
+
+Added 2026-10-19. The four layers above are **Courseware**. `55 - Interactive
+Models` is a different thing Workbench contains, with its own structure, and
+until now that structure was not written down anywhere — it existed only as
+conventions inside the folder and in whoever's session had last built one.
+
+An interactive model is a **library** plus three assemblies built from it.
+The order is the build order, and each assembly has a gate that stops it
+being silently wrong:
+
+```
+Library  >  Drawing  >  Drafting Sheet  >  Lesson
+             audit        page check        ledger check, then Franz
+```
+
+| | What it is |
+|---|---|
+| **Library** | `55 - Interactive Models/lib/` — casting finish and the binding shape audit, the parametric standard parts, the approved part geometry, and the Drafting Sheet itself. Every model inherits it; no model forks it. |
+| **Drawing** | The traced geometry. Franz's hand-painted part masks are immutable ground truth; declared facts name what is true about the part; refinement and the casting method turn masks into drawable contours. `castfinish.audit` raises on drift, so a build cannot quietly change a casting's shape. |
+| **Drafting Sheet** | The page the drawing is operated in — title block along the bottom, lessons rail down the right, the drawing centred in a sheet, instrument cards placed in the margins. Copied verbatim from the 657, never re-approximated. |
+| **Lesson** | What it teaches. Derives from a Subject-Matter Index entry, declares the competency ids it meets, and registers in the Model Ledger's `Micro` column. Script, narration and choreography hang off that declaration. |
+
+**"Drafting Sheet" is reserved**, the way "Cartridge" is reserved for Layer 3.
+Do not call it "the shell" — `castfinish.shell()` is a different thing in the
+same codebase (a constant-thickness casting wall), and the collision has
+already cost time.
+
+**The Lesson is where this architecture meets Courseware.** A lesson does not
+invent its scope. `10 - Courses/14101 .../Curriculum — 14101.md` is the source
+of truth for competencies; `60 - Flow Controls Microlearning` derives the
+by-model competency map and the Model Ledger from it, and the ledger's `Micro`
+column is the slot a lesson registers itself in. The subject matter comes from
+a Subject-Matter Index entry in `20 - Source Library` — `Subject-Matter
+Index — bench-set-657.md` is the precedent, built cold from a named topic.
+
+The 657 Working Model is the declared baseline; the 667 is the second build,
+and the difference between them is the finding. The 657 was solved part by
+part — seventeen scripts, roughly one per casting. The 667 is solved once and
+declared: six files, because the knowledge moved into named grammars and
+shared generators. That move is what replicates to the next model, not the
+artwork.
+
+Detail lives in the folder, which carries its own `CLAUDE.md`: read
+`55 - Interactive Models/CLAUDE.md` first, then `Building a Model.md` for the
+route and `Modelling Conventions.md` for why each rule exists.
+
+---
+
 ## Current state summary (as of this session)
 
 > [!tip] Living companion: [[System Map]]

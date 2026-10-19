@@ -47,6 +47,17 @@ chrome  >  scenario  >  flow-field  >  dynamics  >  schem-view | phys-view
 
 "Cartridge" is **reserved** for Workbench Layer 3. Do not use it for anything else.
 
+**Interactive Models layers** (`00 - Project/System Architecture.md`, and
+`55 - Interactive Models/CLAUDE.md`) — how a model reaches a learner:
+
+```
+Library  >  Drawing  >  Drafting Sheet  >  Lesson
+```
+
+"Drafting Sheet" is **reserved** for the model page furniture — the bottom title
+block, the lessons rail, the instrument cards. Do not call it "the shell":
+`castfinish.shell()` is a constant-thickness casting wall in the same codebase.
+
 ---
 
 ## Folders
@@ -62,7 +73,7 @@ chrome  >  scenario  >  flow-field  >  dynamics  >  schem-view | phys-view
 | `40 - Engine` | The shared course runtime. Courses **vendor** a built copy + lock file |
 | `45 - Process Core` | The shared process model — netlist, schematic view, later dynamics. Consumers vendor a copy + lock. **Not part of the game** |
 | `50 - Lunar Process Engineer` | The process-simulation game |
-| `55 - Interactive Models` | Exact-geometry equipment models people operate. First: the Fisher 657 Working Model. Moved out of the Source Library 2026-10-12 — a library holds documents, and these are products with their own pipelines |
+| `55 - Interactive Models` | Exact-geometry equipment models people operate, and the microlearning built on them. The Fisher 657 Working Model is the baseline; the 667 is the second build. Moved out of the Source Library 2026-10-12 — a library holds documents, and these are products. **Has its own `CLAUDE.md`** |
 | `60 - Flow Controls Microlearning` | The microlearning programme and the **asset library** it exists to build. Models, the Model Ledger and its generator, Tom's deck work, and the Automation Lab. Moved out of `00 - Project` 2026-10-17 |
 | `99 - Attachments` | PDFs, images, exports |
 | `docs` | What GitHub Pages serves, from **`main`** - so it lags any work branch |
@@ -72,6 +83,10 @@ chrome  >  scenario  >  flow-field  >  dynamics  >  schem-view | phys-view
 `45 - Process Core` has its own `CLAUDE.md` and `README.md`. Read them before touching
 anything in it — in particular, never hand-edit a consumer's
 `vendor/process-core/` copy. Edit the core, run `node test.js`, re-vendor.
+
+`55 - Interactive Models` has its own `CLAUDE.md` too. Read it before touching a
+model — in particular, never rebuild by hand a part that `lib/partlib.py` already
+generates, and never re-approximate the Drafting Sheet in `lib/sheet/`.
 
 > `00 - Project/Vault Structure.md` carries the same table in more detail. Both were
 > reconciled against the real folder list on 2026-10-14. Add a top-level folder to
