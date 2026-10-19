@@ -133,6 +133,38 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-s
 .panel{flex:1 1 300px;max-width:480px;}
 .pagehead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px;}
 h1{font-size:19px;margin:0;}
+/* ===== Task card (2026-10-19). The learner-facing half of the
+   assessment. Panel, border and type come from the sheet's own tokens --
+   no new palette, no new geometry. ===== */
+#taskCard{position:fixed;left:50%;bottom:calc(var(--tb-h) + 26px);
+  transform:translateX(-50%);z-index:9;width:min(520px,calc(100vw - 48px));
+  background:var(--panel);border:1px solid var(--border-strong);
+  border-radius:10px;padding:14px 18px 12px;
+  box-shadow:0 6px 24px rgba(10,20,35,0.18);}
+#taskCard[hidden]{display:none;}
+.tc-head{display:flex;justify-content:space-between;align-items:baseline;
+  margin-bottom:6px;}
+.tc-eyebrow{font-size:11px;font-weight:700;letter-spacing:1.2px;
+  text-transform:uppercase;color:var(--accent);}
+.tc-count{font-size:12px;color:var(--muted);
+  font-variant-numeric:tabular-nums;}
+.tc-statement{margin:0 0 8px;font-size:14.5px;line-height:1.5;
+  color:var(--ink);}
+.tc-feedback{margin:0 0 10px;font-size:13.5px;line-height:1.45;
+  color:var(--sub);min-height:1.45em;}
+.tc-feedback strong{color:var(--ink);font-weight:700;}
+.tc-feedback.ok strong{color:var(--good);}
+.tc-actions{display:flex;gap:8px;justify-content:flex-end;}
+.tc-btn{font:inherit;font-size:13px;padding:6px 14px;border-radius:7px;
+  border:1px solid var(--border-strong);background:var(--bg);
+  color:var(--ink);cursor:pointer;}
+.tc-btn:hover{border-color:var(--accent);}
+.tc-primary{background:var(--accent);border-color:var(--accent);
+  color:#fff;font-weight:600;}
+.tc-primary:hover{filter:brightness(1.08);}
+/* the suppressed readout: present, so the row does not jump, but saying
+   nothing -- which is what the real actuator says */
+.tc-dark{color:var(--muted);opacity:0.5;}
 #theme-toggle{font-size:15px;line-height:1;padding:7px 10px;border:1px solid var(--border-strong);
   background:var(--panel);color:var(--ink);border-radius:8px;cursor:pointer;}
 /* Base (mobile-safe) hide for the corner button's text label -- only the
@@ -1772,6 +1804,21 @@ body.lesson-playing #valveRow{opacity:0.45;pointer-events:none;cursor:not-allowe
   <div class="mlrow"><b>RANGE</b><span>3&ndash;15 PSI</span></div>
 </div>
 <div id="cap"></div>
+<!-- The task card. Not #cap: that one is pointer-events:none, so a button
+     inside it could never be clicked. Its own element, in the sheet's own
+     tokens, sitting where the caption would be. -->
+<div id="taskCard" hidden>
+  <div class="tc-head">
+    <span class="tc-eyebrow">Task</span>
+    <span class="tc-count" id="tcCount"></span>
+  </div>
+  <p class="tc-statement" id="tcStatement"></p>
+  <p class="tc-feedback" id="tcFeedback"></p>
+  <div class="tc-actions">
+    <button type="button" id="tcCheck" class="tc-btn tc-primary">Check</button>
+    <button type="button" id="tcDone" class="tc-btn">Leave task</button>
+  </div>
+</div>
 <!-- Play All lesson-to-lesson interstitial (2026-10-03, Franz: the jump from
      one lesson straight into the next felt abrupt, wanted "a transition
      that says the title on screen and allows for a space to read it";
@@ -2042,6 +2089,22 @@ const STOP=217;  // measured plate-to-lower-casing gap: the lower travel stop
 // Franz's stated 490). Travel = clamp(F_net/k, 0, rated) -- Hooke's law on
 // the net of air force (P*area) against spring preload force, not a
 // pressure-window curve fit.
+// THE NAMEPLATE, AS DATA (2026-10-19). These values already existed on
+// this page, but only as artwork -- the <text> runs inside #nameplate,
+// measured box-for-box from the supplied nameplate image. A task that asks
+// the learner to "set the adjuster to the plate's lower bench set" has to
+// read that number from the plate rather than carry a literal 3, or adding
+// a second size later is a rewrite instead of a row of data.
+const PLATE = {
+  type: "657", size: "30",
+  benchSet: [3, 11],        // psig -- #np-benchset "BENCH SET 3-11"
+  operRange: [3, 15],       // psig -- #np-range    "OPER RANGE 3-15"
+  travelIn: 0.75,           //  in  -- #np-travel   "TRAVEL 3/4 Inch"
+  pressUnits: "PSI",        //        #np-units
+  source: "Fisher 657 size 30 actuator nameplate, supplied image; the "
+        + "drawn plate in #nameplate is measured from it. Only size 30's "
+        + "plate is held -- no other size is assumed."
+};
 const DIA_AREA = 46;          // sq in, effective diaphragm area
 const SPRING_RATE = 490;      // lbs/in, back-solved from the real 3-11psig/0.75in spec
 const RATED_TRAVEL_IN = 0.75; // in
@@ -2374,9 +2437,13 @@ function updateDesktopGauge(adj, P, P0, inWindow){
   needle.setAttribute('x2', nx.toFixed(1)); needle.setAttribute('y2', ny.toFixed(1));
   needle.classList.toggle('inwin', inWindow);
   document.getElementById('gaugeHub').classList.toggle('inwin', inWindow);
+  // The arc starts AT the crack pressure, so drawing it during the
+  // adjuster task shows the learner the answer on the gauge face. A real
+  // 657's gauge has no such band -- it is ours.
   const bandLo = Math.max(0,P0), bandHi = Math.min(18,P0+BENCH_SPAN);
   document.getElementById('gaugeBand').setAttribute('d',
-    bandHi>bandLo ? describeArc(GCX,GCY,GR2, valueToAngle(bandLo,0,18), valueToAngle(bandHi,0,18)) : '');
+    (bandHi>bandLo && !taskHides('benchBand'))
+      ? describeArc(GCX,GCY,GR2, valueToAngle(bandLo,0,18), valueToAngle(bandHi,0,18)) : '');
 
   // Franz (2026-09-27): "the slider on its far left is still making contact
   // with the actuator". Root cause: this thumb never got the same
@@ -2393,7 +2460,11 @@ function updateDesktopGauge(adj, P, P0, inWindow){
   document.getElementById('fillPress').style.width = xP+'px';
   const xLo = PRESS_THUMB_R + pct(bandLo,0,18)*xSpan, xHi = PRESS_THUMB_R + pct(bandHi,0,18)*xSpan;
   const pBand = document.getElementById('bandPress');
-  pBand.style.left = xLo+'px'; pBand.style.width = Math.max(0,xHi-xLo)+'px';
+  // the track's strip starts at P0 exactly like the gauge arc does, so it
+  // leaks the same number and goes with it
+  const hideBand = taskHides('benchBand');
+  pBand.style.left = xLo+'px';
+  pBand.style.width = hideBand ? '0px' : Math.max(0,xHi-xLo)+'px';
 
   // Correction (2026-09-29, second pass): the adjuster's own slider, same
   // thumb-radius inset technique as pressure's (ADJ_THUMB_R = PRESS_THUMB_R,
@@ -2458,7 +2529,13 @@ function updateDesktopGauge(adj, P, P0, inWindow){
   // which is the sole state that earns the green "Bench set" treatment.
   const inDeadZone = (adj - (-24))/48 <= ADJ_DEADZONE_PCT;
   const atCalibration = adj === CAL_ADJ;
-  document.getElementById('adjBenchSet').innerHTML = inDeadZone
+  // "Initial movement - 2.9 psig" IS the answer to the adjuster task, so
+  // during it this line says what a real actuator says: nothing. The
+  // learner finds first movement by raising pressure and watching, which
+  // is the procedure.
+  document.getElementById('adjBenchSet').innerHTML = taskHides('crackReadout')
+    ? `<span class="tc-dark">&mdash;</span>`
+    : inDeadZone
     ? `<strong>Dead zone</strong> &ndash; spring not engaged`
     : atCalibration
       ? `Bench set <strong>${P0.toFixed(1)}&ndash;${(P0+BENCH_SPAN).toFixed(1)} psig</strong>`
@@ -2697,8 +2774,15 @@ function update(){
   // pure unit conversion (turns * pitch), no separate physics.
   const adjTurns = preloadTurns(adj);
   const adjInches = adjTurns * THREAD_PITCH_IN;
-  document.getElementById('preloadOut').innerHTML =
-    `${adjTurns.toFixed(1)} Turns<span class="readout-sub">(${adjInches.toFixed(2)} in)</span>`;
+  // Turns is a REAL reading -- you count turns on a real adjuster -- but
+  // lesson 02 teaches the relationship explicitly (two turns gives 2 psig,
+  // four and a half gives 4), so a learner can interpolate straight to the
+  // answer from this number without ever watching the stem. Franz,
+  // 2026-10-19: suppress it during the task. It is the last path to the
+  // answer that does not involve doing the procedure.
+  document.getElementById('preloadOut').innerHTML = taskHides('turnsReadout')
+    ? `<span class="tc-dark">&mdash;</span>`
+    : `${adjTurns.toFixed(1)} Turns<span class="readout-sub">(${adjInches.toFixed(2)} in)</span>`;
   const inWindow = P >= P0 && P <= (P0+BENCH_SPAN);
   const pressoutEl = document.getElementById('pressout');
   pressoutEl.textContent = `${P.toFixed(1)} psig`;
@@ -2720,7 +2804,14 @@ function update(){
   // a real bench-set calibration at all. Same dead-zone gate as adjBenchSet
   // above, checked first so it overrides every other state while true.
   const inDeadZoneStatus = (adj - (-24))/48 <= ADJ_DEADZONE_PCT;
-  document.getElementById('pressStatus').innerHTML = inDeadZoneStatus
+  // "Below bench set, stem at rest" compares P against P0 continuously --
+  // which is the direction the Check is supposed to deliver, handed over
+  // for free on every frame. Live feedback turns the task into hunting a
+  // value and makes the attempt count meaningless, so during the task this
+  // says only what the learner can already see.
+  document.getElementById('pressStatus').innerHTML = taskHides('crackReadout')
+    ? '<span class="tc-dark">&mdash;</span>'
+    : inDeadZoneStatus
     ? '<strong>Dead zone,</strong> spring not engaged'
     : P < P0 ? '<strong>Below bench set,</strong> stem at rest'
     : inWindow ? '<strong>In bench set,</strong> stem traveling'
@@ -4516,7 +4607,10 @@ function playAllFinish(){
   pendingAdvanceTimer = setTimeout(()=>{
     pendingAdvanceTimer = null;
     hideLessonTransition();
-    playAllMode = false;
+    // Lesson 02 hands over to its task when it ends naturally and alone --
+  // not mid-Play-All, which has its own interstitial flow above.
+  if(finishedIdx === TASK_SECTION_IDX) taskEnter();
+  playAllMode = false;
     setControlsFrozen(false);
     updateTopicButtons();
     setPress(0); focus(); hl(); update();
@@ -4554,13 +4648,218 @@ let activeSection = -1;   // which SECTIONS entry is currently playing, or -1 if
 // exact point the stem starts to move," a real, useful thing to land on at
 // ANY adjuster setting, not just at the one calibration point. The adjuster
 // snaps to CAL_ADJ, the one real fleet-calibration position (85%, 3.0psig).
+/* ============================================================
+   ASSESSMENT -- judging a learner's setting against a declared
+   target, and recording how they got there.
+
+   Model-agnostic on purpose. This file knows nothing about psig,
+   spring adjusters or valves: the model supplies a target, a band
+   and a measured value, and gets back a verdict and a history.
+   That is what lets the 667 and the next model inherit it.
+
+   WHY THIS EXISTS. A quiz measures recall. The model can measure
+   the job -- "set the spring adjuster until first stem movement
+   occurs at the nameplate's lower bench-set pressure" is a task
+   whose correctness the physics already decides. The verdict was
+   always being computed; it was displayed as feedback and thrown
+   away. This keeps it.
+
+   THREE DECISIONS, Franz 2026-10-19, and the reasons:
+
+   1. ASSISTING AFFORDANCES GO OFF WHILE ASSESSING. A model that
+      snaps the control to the right answer is doing the work. The
+      model reads `assessing` and suppresses its own snaps; this
+      file only owns the flag, because which affordances assist is
+      a fact about that model, not about assessment.
+
+   2. A BAND, NOT A POINT. Sourced reason, not a convenience:
+      D100306X012 step 8 says spring free-length and spring-rate
+      tolerances may produce a slightly different bench set than
+      specified. Real work has a tolerance, so the assessment does.
+      The WIDTH is a teaching choice and is declared as one -- see
+      `band` on the spec, and do not dress it up as a spec value.
+
+   3. ATTEMPTS ARE RECORDED. How many tries, how far off, and from
+      which side, is assessment data no multiple-choice question can
+      produce. Approaching the target from loosen vs tighten is a
+      real distinction in the procedure, so direction is kept.
+
+   WHAT THIS IS NOT. It is training evidence, not certification.
+   Nothing here is tamper-proof, and a result that leaves the page
+   can be shared. Say which you are claiming.
+   ============================================================ */
+
+function Assessment(spec){
+  /* spec:
+       id          stable identifier for this task
+       competency  the ledger id it provides evidence for
+       statement   the task, in the learner's words
+       target      the correct value
+       band        +/- tolerance around target, in the same units
+       units       for display only
+       bandNote    why this width -- required, because an
+                   undefended tolerance is an invented spec
+       suppress    names of the affordances this task turns off.
+                   PER TASK, not per mode: what gives away the
+                   answer differs by task. For "set the adjuster
+                   to the plate's lower bench set" the crack-
+                   pressure readout IS the answer; for a travel
+                   task it would be something else entirely, and
+                   the travel scale -- real hardware on a real
+                   657 -- would stay. The rule the names encode:
+                   REAL HARDWARE STAYS, COMPUTED OVERLAYS GO.   */
+  if (!spec || typeof spec.target !== "number" || typeof spec.band !== "number")
+    throw new Error("Assessment needs a numeric target and band");
+  if (!spec.bandNote)
+    throw new Error("Assessment needs bandNote: a tolerance without a "
+                  + "stated reason is an invented specification");
+  this.spec = spec;
+  this.spec.suppress = spec.suppress || [];
+  this.history = [];
+  this.assessing = false;
+}
+
+/* Does this task hide `name` right now? The model asks per affordance,
+   so one global "assessing" branch never has to know what every task
+   considers a giveaway. Off when not assessing, always. */
+Assessment.prototype.hides = function(name){
+  return this.assessing && this.spec.suppress.indexOf(name) !== -1;
+};
+
+/* Begin: clears history. Separate from the constructor so a model can
+   build the task once and run it many times. */
+Assessment.prototype.begin = function(){
+  this.history = [];
+  this.assessing = true;
+  return this;
+};
+
+Assessment.prototype.end = function(){
+  this.assessing = false;
+  return this;
+};
+
+/* Judge a value without recording it -- for live feedback while the
+   learner is still moving the control. */
+Assessment.prototype.judge = function(value){
+  var d = value - this.spec.target;
+  return {
+    value: value,
+    delta: d,
+    ok: Math.abs(d) <= this.spec.band,
+    /* which side they are on, in the control's own terms: a value
+       BELOW target means not enough preload, i.e. too loose */
+    direction: Math.abs(d) <= this.spec.band ? "on" : (d < 0 ? "low" : "high")
+  };
+};
+
+/* Record a submitted attempt. This is the one that counts. */
+Assessment.prototype.attempt = function(value){
+  var r = this.judge(value);
+  r.n = this.history.length + 1;
+  r.at = Date.now();
+  this.history.push(r);
+  return r;
+};
+
+/* The result, for a ledger row or a report. */
+Assessment.prototype.summary = function(){
+  var h = this.history, passed = false, firstPassAt = null, best = null;
+  for (var i = 0; i < h.length; i++){
+    if (h[i].ok && !passed){ passed = true; firstPassAt = h[i].n; }
+    if (best === null || Math.abs(h[i].delta) < Math.abs(best.delta)) best = h[i];
+  }
+  return {
+    id: this.spec.id,
+    competency: this.spec.competency,
+    target: this.spec.target,
+    band: this.spec.band,
+    units: this.spec.units || "",
+    passed: passed,
+    attempts: h.length,
+    /* 1 means they got it first time, which is worth distinguishing
+       from getting there on the ninth */
+    firstPassAt: firstPassAt,
+    closest: best ? best.delta : null,
+    /* approach direction of the first attempt -- whether they came at
+       it from loose or tight before any correction */
+    openedFrom: h.length ? h[0].direction : null,
+    history: h.map(function(a){
+      return {n: a.n, value: a.value, delta: a.delta, ok: a.ok,
+              direction: a.direction};
+    })
+  };
+};
+
+/* A short human line, for the model to show without inventing wording. */
+Assessment.prototype.line = function(){
+  var s = this.summary(), u = s.units ? " " + s.units : "";
+  if (!s.attempts) return "Not attempted.";
+  if (!s.passed)
+    return "Not yet — closest was " + s.closest.toFixed(2) + u
+         + " off after " + s.attempts
+         + (s.attempts === 1 ? " attempt." : " attempts.");
+  return "Set correctly on attempt " + s.firstPassAt
+       + " of " + s.attempts + ", within ±" + s.band + u + ".";
+};
+
+/* ---- THE 657'S OWN TASK ----------------------------------------------
+   D100306X012, Bench Set Spring Adjustment, step 2: raise the loading
+   pressure slowly toward the nameplate's lower bench-set pressure while
+   checking for the first linear movement of the actuator stem; if movement
+   occurs before or after that pressure, adjust the spring adjuster into or
+   out of the yoke until it is first detected there.
+
+   The model already computes crack pressure continuously from the adjuster
+   (preloadForce / DIA_AREA), which IS "the pressure at which the stem
+   begins to move". So the measured value is that, and the target is the
+   plate's own lower bench set -- read from PLATE, never written as 3.
+
+   Competency: mnt.actuator.set-spring-adjuster (apply), added to the
+   curriculum 2026-10-19 and tied to lesson 02.                          */
+const BENCH_BAND = 0.25;   // psig
+const BENCH_TASK = new Assessment({
+  id: "657-set-spring-adjuster",
+  competency: "mnt.actuator.set-spring-adjuster",
+  statement: "Set the spring adjuster so the stem first moves at the "
+           + "nameplate's lower bench-set pressure.",
+  target: PLATE.benchSet[0],
+  band: BENCH_BAND,
+  units: "psig",
+  /* REAL HARDWARE STAYS, COMPUTED OVERLAYS GO. The plate, the gauge and
+     the travel scale are all things a real 657 on a bench has. The
+     crack-pressure line and the green bench-set arc are conveniences we
+     added, and both print the answer. */
+  suppress: ["adjSnap", "pressSnap", "crackReadout", "benchBand",
+             "turnsReadout"],
+  bandNote: "A TEACHING CHOICE, not a specification. D100306X012 step 8 "
+          + "gives the sourced reason a band is right at all -- spring "
+          + "free-length and spring-rate tolerances may produce a slightly "
+          + "different bench set than specified -- but states no width. "
+          + "0.25 psig is about 1.8 adjuster units, roughly 3.6x the "
+          + "suppressed snap, so it asks for real care without becoming a "
+          + "pixel hunt. Franz to confirm or change; it is one number."
+});
+/* The measured quantity: where the stem actually starts to move, right now. */
+function crackPressure(){ return preloadForce(ADJ) / DIA_AREA; }
+
 const CAL_ADJ = -24 + ADJ_CAL_PCT*48;   // 16.8 -- the adj value at the 85% calibration point
 const PRESS_SNAP_TOL = 0.15;   // psig
 const ADJ_SNAP_TOL = 0.5;      // adj units, out of the -24..24 range
+// Both snaps go OFF while assessing (Franz, 2026-10-19). The adjuster snap
+// is the obvious one -- it lands the control on the right answer. The
+// PRESSURE snap is the subtler and worse one: at a crack pressure of 3.1 a
+// learner who sets the gauge to 3.0 would have pressure pulled TO 3.1, the
+// stem would move, and a wrong setting would read as correct. Any band
+// wider than PRESS_SNAP_TOL is unmeasurable with it on.
+function taskHides(name){
+  return typeof BENCH_TASK !== "undefined" && BENCH_TASK.hides(name);
+}
 function setPress(v){
   v = Math.min(18, Math.max(0, Math.round(+v*10)/10));
   const crack = preloadForce(ADJ) / DIA_AREA;
-  PRESS = Math.abs(v-crack) <= PRESS_SNAP_TOL ? crack : v;
+  const tol = taskHides("pressSnap") ? 0 : PRESS_SNAP_TOL;
+  PRESS = Math.abs(v-crack) <= tol ? crack : v;
 }
 // Bug fix (2026-09-28): this used to round to the nearest whole integer on
 // every call. The old dial's own drag handler called setAdj(ADJ + d/15)
@@ -4574,7 +4873,11 @@ function setPress(v){
 // .toFixed() rounding, so none of them needed a change for this.
 function setAdj(v){
   v = Math.min(24, Math.max(-24, +v));
-  ADJ = Math.abs(v-CAL_ADJ) <= ADJ_SNAP_TOL ? CAL_ADJ : v;
+  // ADJ_SNAP_TOL of 0.5 units is about 0.07 psig of crack pressure (21.6
+  // adjuster units span 3.0 psig across the active range), so with the snap
+  // on, every band wider than that is satisfied for free.
+  const tol = taskHides("adjSnap") ? 0 : ADJ_SNAP_TOL;
+  ADJ = Math.abs(v-CAL_ADJ) <= tol ? CAL_ADJ : v;
 }
 // getFn added 2026-09-29 when this became a two-caller function (adjustor
 // slider added alongside pressure's): the keyboard handler used to hardcode
@@ -5008,6 +5311,65 @@ function pbFrame(){
   update();
   requestAnimationFrame(pbFrame);
 }
+/* ===== THE ADJUSTER TASK, learner-facing ==============================
+   Entered when lesson 02 finishes on its own. The lesson is NOT trimmed:
+   it still demonstrates the set, and then hands over -- "watch me, now
+   you". Cutting Franz's recorded narration to make room is a separate
+   decision and not one to take silently.
+
+   Feedback is given only on a submitted Check, never live. The library
+   can judge continuously, but using it live turns the task into hunting
+   a value and makes the attempt count meaningless.
+
+   Direction is given, because D100306X012 step 2 gives it: if movement
+   occurs before or after the lower bench-set pressure, adjust in or out.
+   Withholding it would be stricter than the manual.
+   ===================================================================== */
+const TASK_SECTION_IDX = 1;          // SECTIONS[1] = 'Set Spring Adjuster'
+const tcEl = document.getElementById('taskCard');
+function taskRender(fb, ok){
+  document.getElementById('tcStatement').textContent = BENCH_TASK.spec.statement;
+  const n = BENCH_TASK.history.length;
+  document.getElementById('tcCount').textContent =
+    n ? (n === 1 ? '1 attempt' : n + ' attempts') : '';
+  const f = document.getElementById('tcFeedback');
+  f.innerHTML = fb || '';
+  f.classList.toggle('ok', !!ok);
+}
+function taskEnter(){
+  BENCH_TASK.begin();
+  tcEl.hidden = false;
+  // start from a clean bench, the way the procedure does: no loading
+  // pressure, and the adjuster backed out of any previous answer
+  setPress(0); setAdj(-24 + ADJ_DEADZONE_PCT*48); update();
+  taskRender('Read the nameplate, then set the adjuster. '
+           + 'Raise pressure and watch the stem.');
+}
+function taskLeave(){
+  BENCH_TASK.end();
+  tcEl.hidden = true;
+  update();          // restores the readout and the band
+}
+function taskCheck(){
+  const r = BENCH_TASK.attempt(crackPressure());
+  const u = BENCH_TASK.spec.units;
+  if (r.ok){
+    taskRender('<strong>Correct.</strong> First movement at '
+      + r.value.toFixed(1) + ' ' + u + '. ' + BENCH_TASK.line(), true);
+  } else {
+    // the manual's own framing: early means too much preload
+    taskRender(r.direction === 'high'
+      ? '<strong>Moves too late</strong> &mdash; the stem does not break '
+        + 'free until ' + r.value.toFixed(1) + ' ' + u
+        + '. There is too much preload; back the adjuster out.'
+      : '<strong>Moves too early</strong> &mdash; the stem is already '
+        + 'moving by ' + r.value.toFixed(1) + ' ' + u
+        + '. There is not enough preload; turn the adjuster in.');
+  }
+}
+document.getElementById('tcCheck').addEventListener('click', taskCheck);
+document.getElementById('tcDone').addEventListener('click', taskLeave);
+
 function pbStop(){
   playing=false; paused=false; audio.pause();
   const finishedIdx = activeSection;
