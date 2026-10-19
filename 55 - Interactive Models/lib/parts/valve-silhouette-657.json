@@ -1,0 +1,11 @@
+{
+ "source": "Fisher 657 Working Model, class=vsil -- the deliberately muted, non-cutaway valve body silhouette",
+ "stemWidthPx": 40,
+ "d": "M 527,2150 L 957,2150 L 957,2192 L 887,2192 L 872,2290 L 1010,2330 L 1092,2330 L 1092,2560 L 1010,2560 L 940,2540 L 545,2540 L 475,2560 L 392,2560 L 392,2330 L 475,2330 L 613,2290 L 598,2192 L 527,2192 Z",
+ "bbox": [
+  392.0,
+  2150.0,
+  1092.0,
+  2560.0
+ ]
+}

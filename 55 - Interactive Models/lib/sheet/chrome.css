@@ -1,0 +1,462 @@
+.panel{flex:1 1 300px;max-width:480px;}
+#ctrlbar{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;}
+/* This selector's higher specificity (#id .class tag) than the desktop
+   media query's plain ".ctl label" rule below meant that rule's font-size
+   change was silently never actually applying, regardless of source order
+   -- specificity beats cascade position. Franz: "the font size of the
+   controls seemed unchanged" (2026-09-27, round 6) -- it genuinely hadn't.
+   Sized directly here instead, and bumped more assertively this time. */
+/* Scales together with the rest of .ctl (see fitScale/placeAt, round 9) --
+   sized for how it reads at the resulting ~0.7 shared scale, not inflated
+   to compensate for it in isolation (round 8's mistake). */
+#ctrlbar .ctl label{display:block;font-size:20px;font-weight:700;color:var(--sub);}
+#ctrlbar .readout{display:block;margin-top:2px;white-space:nowrap;overflow:hidden;
+  font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums;transition:color 0.2s ease;}
+#ctrlbar .readout.inwin{color:var(--good);font-weight:700;}
+/* Desktop-only title block (round 11) -- without this, a bare div defaults
+   to display:block and would show up inside #ctrlbar's MOBILE flex row too,
+   mixed in with the Play/Practice buttons mobile still needs there.
+   #titleblock{display:flex}
+in the desktop media query turns it back on. */
+#titleblock{display:none;}
+/* Stage 1 (2026-09-28): the desktop-only topic list moved from a plain
+   left-margin list (#sopTopics, round 12) into the template-style index
+   rail on the right edge (#indexRail). Same reasoning as #titleblock above
+   -- hidden by default so a bare block-level nav doesn't show up in
+   mobile's flow; the desktop media query turns it on. */
+#indexRail{display:none;}
+/* Mobile lesson list (2026-10-03) -- hidden by default for the same reason
+   #indexRail is above: a bare block-level list shouldn't show up outside
+   its own media query. */
+#mobileLessons{display:none;}
+/* Play All (2026-10-05): "a prominent 'Play all lessons' row" per the
+   approved template this rail panel/mobile list are otherwise already
+   built from -- an accent-colored top-level action, not just another
+   numbered lesson, so it reads as a distinct control sitting above the
+   list rather than lesson "0". Unscoped (not inside either media query)
+   so the same look applies to both #playAllBtn (desktop) and #mPlayAllBtn
+   (mobile) -- their own display:none/flex rules, already scoped per
+   viewport, are what actually controls which one shows. */
+.play-all-btn{border:1px solid var(--accent);border-radius:6px;
+  color:var(--accent);font-weight:700;}
+.play-all-btn:hover{background:var(--ring);}
+.play-all-btn .num{border-color:var(--accent);color:var(--accent);
+  font-size:.7rem;}
+.play-all-btn.playing{color:var(--good);border-color:var(--good);}
+.play-all-btn.playing .num{color:var(--good);border-color:var(--good);}
+/* Frozen controls (2026-10-05, Franz: "when a lesson is running, the
+   controls should be frozen to interaction... otherwise there might be
+   issues with [what] information the lesson is showing"). setControlsFrozen()
+   toggles this class alongside the real functional guards already added to
+   bindHSlider/bindVRod/bindMobileVSlider and the valve checkbox's own
+   `disabled` -- this is the visual half (dimmed, not-allowed cursor), not
+   the only thing stopping interaction, so JS and CSS can't disagree even
+   if one half is ever touched without the other. Covers every slider hit
+   area on both desktop (.hslide) and mobile (.mtrackwrap), plus the valve
+   checkbox row -- anything a lesson's own choreography might set that a
+   drag could fight. */
+body.lesson-playing .hslide, body.lesson-playing .mtrackwrap,
+body.lesson-playing #valveRow{opacity:0.45;pointer-events:none;cursor:not-allowed;}
+/* ===== Desktop-only gauge + slider controls (approved 2026-09-27, slider
+   unified 2026-09-29): both the diaphragm-pressure gauge and the spring-
+   adjustor dial are pure displays, each driven by an identical .hslide
+   slider underneath -- same layout, same interaction, matched pair. The
+   adjustor's hex nut genuinely rotates (the one view where that's honest,
+   not faked perspective); a bench-set line sits below its slider, real
+   computed physics -- see .dial-benchset further down.
+   Desktop only -- mobile keeps its own separate rail sliders untouched;
+   these controls live inside .ctl, which the mobile media query already
+   hides in full. ===== */
+.instrument{display:flex;flex-direction:column;align-items:center;gap:10px;}
+.gaugeface{fill:var(--panel);stroke:var(--border);stroke-width:2;}
+.gaugearc{fill:none;stroke:var(--border);stroke-width:10;stroke-linecap:round;}
+.gaugeband{fill:none;stroke:var(--good);stroke-width:10;stroke-linecap:butt;opacity:0.65;}
+.gaugetick{stroke:var(--c-cast-line);stroke-width:2;opacity:0.55;}
+.gaugetickmaj{stroke:var(--c-cast-line);stroke-width:2.5;}
+.gaugenum{font-family:system-ui;font-size:17px;fill:var(--sub);text-anchor:middle;}
+#ctrlbar .digitalreadout{font-size:24px;font-weight:700;}
+/* Correction (2026-09-29): the spring adjustor is a fixed-position rotary
+   dial (same top-down hex nut, built from the same polarPt hex-point math,
+   the one view where its rotation is honest) driven by a linear slider
+   below it, not by dragging the dial itself or by Loosen/Tighten buttons --
+   Franz found the dial's own drag interaction "not fluid" and asked for
+   "the same kind of layout" as the pressure control, which is a display-only
+   gauge driven by a slider underneath. The slider reuses .hslide/.htrack/
+   .hfill/.hthumb/.endrow verbatim (see the pressure control below). The
+   decorative clockwise-tighten arc (.dialcw/.dialcwhead) is removed -- with
+   the slider's own "Loosen"/"Tighten" end labels making direction explicit,
+   the arc was redundant, and Franz couldn't tell what it was for anyway. The
+   turns readout is removed too (Franz: "turns is inaccurate... we don't want
+   to confuse anybody") -- the bench-set line stays, it's real computed
+   physics, not an invented figure. */
+.dialSvg{pointer-events:none;}
+.dialface{fill:var(--panel);stroke:var(--border);stroke-width:2;}
+.dialtick{stroke:var(--c-cast-line);stroke-width:2;opacity:0.55;}
+.dialtickmaj{stroke:var(--c-cast-line);stroke-width:2.5;}
+.dialnut polygon{fill:var(--c-yoke);stroke:var(--c-cast-line);stroke-width:2.5;}
+.dialnut .hexmark{fill:var(--c-cast-line);opacity:0.55;}
+/* Smoothing the rotation (Franz: wants "a little bit of a smoother
+   rotation") is done in JS (see the animateDial() rAF loop near DCX/DCY),
+   not a CSS transition -- confirmed by direct testing that a plain
+   `transition:transform` on this element, whose only rotation comes from
+   the SVG presentation attribute (not a CSS transform: value), renders
+   correctly for some target angles but silently gets stuck at a stale
+   rotation for others: the transform ATTRIBUTE updates every time (verified
+   via getAttribute), but the PAINTED shape doesn't move, with no pattern
+   simple enough to work around. A real browser bug/edge case in that
+   specific attribute+transition combination, not a race in our own code --
+   removed rather than chased further. */
+.dial-benchset{font-size:13px;color:var(--sub);}
+.dial-benchset strong{color:var(--good);font-weight:700;}
+.gauge-status{font-size:13.5px;color:var(--sub);text-align:center;}
+.gauge-status strong{color:var(--ink);font-weight:700;}
+/* ===== Mobile-only sandbox controls: real HTML, positioned from the SVG's
+   own real empty-canvas geometry (verified with check_safe_zones.py), not
+   guessed. Desktop keeps the .panel reference layout untouched -- these are
+   display:none until the mobile media query turns them on. ===== */
+/* overflow:hidden (2026-10-03, Franz: the actuator illustration bleeding
+   straight through the buttons/lesson list/nameplate on his phone) -- a
+   hard, unconditional clamp so the SVG can never visually overflow its own
+   box into whatever comes after it in the page, regardless of which
+   media-query branch (mobile vs desktop) actually ends up active or why a
+   height calculation might come out wrong in some embedding context this
+   wasn't tested against. Safe either way: when .fig is sized correctly
+   already, this clips nothing. */
+.fig{position:relative;overflow:hidden;}
+#railLeft, #railRight, #mobileLegend{display:none;}
+/* display:none is the real default (set above with #railLeft/#railRight) --
+   this was wrongly re-declaring display:flex unconditionally, which stayed
+   invisible while desktop's .fig was a small boxed card but started
+   colliding with the new full-bleed #npLegend the moment the illustration
+   grew to fill the screen (found 2026-09-27). Only max-width:700px below
+   turns this on. */
+#mobileLegend{position:absolute;flex-direction:column;justify-content:center;
+  gap:10px;overflow:hidden;}
+/* ===== Desktop: single full-bleed background, no card, no side panel
+   (approved 2026-09-27). The actuator fills the screen exactly like the
+   mobile fig already does; the gauge/hex-slider/legend stay DOM children of
+   #ctrlbar (unchanged) but escape to the viewport via position:fixed and
+   are placed by layoutDesktopControls() in the SAME verified-empty
+   SVG-space rectangles already proven for the mobile rails (they're facts
+   about the drawing itself, not the screen, so they hold at any scale).
+   Play/Practice move into a slim fixed bottom bar; the nameplate becomes a
+   collapsed drawer with a pull-tab, off by default, so it's available
+   without permanently taking up screen real estate. ===== */
+/* Restored guard (2026-10-18): the first extraction pass stripped every
+   /* Base rules for the corner theme button. The first extraction pass took
+   the two body.rail-open variants below but not the rules they vary,
+   so the button fell back to a default inline box in page flow. */
+#theme-toggle{font-size:15px;line-height:1;padding:7px 10px;border:1px solid var(--border-strong);
+  background:var(--panel);color:var(--ink);border-radius:8px;cursor:pointer;}
+.theme-label{display:none;font-size:13px;color:var(--ink);white-space:nowrap;}
+@media wrapper, so these (max-width:700px) rules applied at every
+   width. That is how a mobile kill-switch ended up hiding a desktop
+   panel. Rules themselves are byte-identical to the 657. */
+@media (max-width:700px){
+/* The sandbox view: the fig fills the first screen (Franz -- mobile is a
+     real-estate constraint, so the illustration gets priority), with the
+     new rail sliders/legend positioned in its own genuinely-empty canvas
+     space instead of a separate control bar stealing room from the picture.
+     Everything #ctrlbar used to hold that isn't Play/Practice moves into
+     the rails; the nameplate/valve controls stay reachable by scrolling
+     below the fig, not removed. */
+  body{padding:0;}
+#lessonTransition .lt-title{font-size:30px;}
+#lessonTransition .lt-num{font-size:14px;}
+.panel{max-width:none;}
+#ctrlbar{display:flex;gap:8px;margin-bottom:8px;}
+#ctrlbar .ctl, #statusline, #npLegend, #pb-status{display:none;}
+#railLeft, #railRight{display:flex;}
+/* Stage 1 drafting-template shell (2026-09-28): the index rail and the
+     inert lesson note/leader stubs are desktop-only, defensively hidden
+     here too even though #indexRail already defaults to display:none
+     above -- matches this file's existing pattern of an explicit mobile
+     kill switch for every desktop-only addition. */
+  #indexRail, .note, .leader{display:none;}
+/* Touch target bump (44px+, matching this list's own established
+     guidance) -- the desktop rail's .row-stop stays the smaller 30px
+     mouse-sized version. Matches the Play All row too, since #mPlayAllBtn
+     carries .mobile-lesson-row alongside .play-all-btn. */
+  .mobile-lesson-row ~ .row-stop{width:44px;height:44px;
+    margin:0;border-radius:0;border-width:0 0 0 1px;align-self:stretch;}
+}
+/* Restored guard (2026-10-18): the first extraction pass stripped every
+   @media wrapper, so these (min-width:701px) rules applied at every
+   width. That is how a mobile kill-switch ended up hiding a desktop
+   panel. Rules themselves are byte-identical to the 657. */
+@media (min-width:701px){
+/* Correction (2026-09-28): the base body{padding:18px} rule (pre-existing,
+     from before the drafting-template layout) was never overridden here --
+     only mobile's own media query zeroes it. Harmless while the SVG was
+     hardcoded to 92vh (8vh of slack absorbed the offset invisibly), but once
+     the SVG was tightened to fill the new bordered/padded .fig box exactly,
+     that same un-zeroed 18px surfaced as a real, measured overlap between
+     the figure's bottom edge and the fixed-position titleblock above it (all
+     spacing here is meant to come from --sheet-inset / .fig's own padding,
+     not a leftover base rule). Mirrors mobile's existing body{padding:0}. */
+  body{padding:0;overflow:hidden;}
+/* Correction (2026-09-28): the figure now lives INSIDE the bordered sheet
+     inset, clear of the titleblock (bottom) and the index rail (right) --
+     previously it filled the raw viewport via vh/vw units with no awareness
+     of either. Padding on .fig reserves that clearance; the padding-right
+     widens in lockstep with the rail via the same var(--railw-*) swap every
+     other edge-anchored element already uses. The SVG itself switches from
+     hardcoded vh/vw to height:100%/width:auto of this now-correctly-sized
+     box, so it's never wider/taller than the space actually left for it --
+     #asm's live getBoundingClientRect() (which every placement function in
+     this file reads) reflects the new, smaller box automatically; no other
+     function needs to change. */
+  .fig{width:100%;height:100%;background:none;border:none;border-radius:0;
+    box-sizing:border-box;
+    padding:var(--sheet-inset) var(--railw-collapsed) calc(var(--tb-h) + var(--sheet-inset)) var(--sheet-inset);
+    display:flex;align-items:center;justify-content:center;
+    transition:padding-right .3s ease;}
+body.rail-open .fig{padding-right:var(--railw-open);}
+/* Decorative single border around the whole sheet (figure + both
+     instrument columns + titleblock + rail + corner) -- purely visual,
+     inert (pointer-events:none), sits at the same inset every fixed element
+     below is anchored to. Static regardless of rail state, matching the
+     reference (only the interior content reflows, not the outer frame). */
+  #sheetBorder{position:fixed;top:var(--sheet-inset);left:var(--sheet-inset);
+    right:var(--sheet-inset);bottom:var(--sheet-inset);border:1px solid var(--rule);
+    box-sizing:border-box;pointer-events:none;z-index:1;}
+/* .panel's own box disappears (no flex-basis, no leftover width) while its
+     children -- all position:fixed once placed -- still render normally. */
+  .panel{display:contents;}
+/* Stage 1 (2026-09-28): #ctrlbar's own box no longer needs to visually
+     BE the title block -- that job moves onto #titleblock directly below,
+     which also now leaves room on its right for the index rail and reflows
+     with it. #ctrlbar stays in normal flow (harmless, zero footprint) so
+     mobile's own #ctrlbar flex-row markup is completely untouched; only
+     its diagnostic children stay hidden on desktop. */
+  #ctrlbar audio, #statusline, #pb-status{display:none;}
+/* Title block: bottom bar, left edge to the index rail's near edge
+     (var(--railw-collapsed), widening to var(--railw-open) when the rail
+     opens -- .transition on `right` is what makes the whole bar reflow in
+     sync with the rail instead of being covered by it). */
+  #titleblock{position:fixed;left:var(--sheet-inset);
+    right:calc(var(--railw-collapsed) + var(--sheet-inset));bottom:var(--sheet-inset);
+    height:var(--tb-h);display:flex;align-items:center;justify-content:space-between;
+    gap:28px;padding:0 28px;margin:0;background:var(--panel);
+    border-top:1px solid var(--border-strong);z-index:6;box-sizing:border-box;
+    transition:right .3s ease;}
+body.rail-open #titleblock{right:calc(var(--railw-open) + var(--sheet-inset));}
+.tb-brand{font-family:Arial,Helvetica,sans-serif;font-weight:800;font-size:19px;
+    letter-spacing:1.5px;color:var(--ink);flex:0 0 auto;}
+/* Correction (2026-09-29): flex-centering .tb-title in the space left over
+     between .tb-brand and .tb-provenance only centers it on the TITLEBLOCK's
+     own leftover space -- not on the actuator, since brand and provenance
+     are different widths (Franz: "the title isn't centered... on the
+     actuator"). Taken out of flex flow and positioned by JS instead
+     (positionTitle(), called from layoutDesktopControls() alongside the
+     other real-geometry-driven placement in this file) directly on top of
+     the figure's true horizontal center (#asm's own getBoundingClientRect,
+     the same reference the instruments are already centered against) --
+     #titleblock's position:fixed makes it the containing block. brand/
+     provenance stay flex children of #titleblock and keep hugging their own
+     edges via justify-content:space-between once .tb-title is out of flow. */
+  .tb-title{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    text-align:center;min-width:0;}
+.tb-title-main{font-size:15px;font-weight:700;letter-spacing:0.4px;color:var(--ink);}
+.tb-title-sub{font-size:12px;color:var(--sub);margin-top:2px;}
+.tb-provenance{flex:0 0 auto;font-size:11px;color:var(--muted);text-align:right;
+    max-width:260px;}
+  #theme-toggle{position:fixed;top:auto;left:auto;right:var(--sheet-inset);
+    bottom:var(--sheet-inset);
+    width:var(--railw-collapsed);height:var(--tb-h);margin:0;padding:0;
+    border:1px solid var(--border-strong);border-right:none;border-radius:0;
+    border-top:1px solid var(--border-strong);background:var(--panel);
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    box-sizing:border-box;z-index:8;transition:width .3s ease;}
+  body.rail-open #theme-toggle{width:var(--railw-open);}
+/* Correction (2026-09-28): the reference (final-panel-open.png) shows the
+     corner button carrying a text label ("Dark mode"/"Light mode") once the
+     rail panel is open, icon-only when collapsed -- same pattern as the
+     approved template's own .theme-label rule. #theme-glyph/.theme-label
+     are separate children now (paint() below sets both) rather than one
+     textContent overwrite, which only ever fit the icon alone. Base hide
+     (mobile-safe) is a plain, non-media rule below; this just re-shows it
+     once desktop's rail is open. */
+  body.rail-open .theme-label{display:inline;}
+/* display/font-size/color/weight are set on the higher-specificity
+     "#ctrlbar .ctl label" rule above -- this only adds what that rule
+     doesn't set, so there's no repeat of the specificity bug fixed there. */
+  .ctl label{letter-spacing:0.4px;text-transform:uppercase;margin-bottom:8px;}
+/* #valveRow stays a DOM child of #ctrlbar/#panel (mobile needs it there,
+     unchanged) but is laid out into the top-right bar on desktop by
+     layoutTopBar() (JS), which sets position/top/left directly -- no
+     position or offsets set here, just the visual sizing that JS-driven
+     placement doesn't touch. */
+  #valveRow{display:flex;align-items:center;margin:0;z-index:9;font-size:12.5px;
+    background:var(--panel);padding:6px 10px;border-radius:6px;
+    border:1px solid var(--border);}
+  /* Correction (2026-09-28): Franz -- "the stem connector stuff is in the
+     way." Doesn't appear anywhere in the real approved template
+     (final-panel-open.png reference). Hidden on desktop only; mobile keeps
+     it exactly as it is. The underlying valve-coupling mechanism
+     (setValve(), the #valve checkbox's own change handler, PB state) stays
+     fully intact -- only the manual desktop toggle is hidden.
+     Not extracted in the first pass, which is why a model built on this
+     shell grew a floating control bar the template never had. */
+  #valveRow{display:none;}
+/* Index rail (Stage 1, 2026-09-28): replaces the round-12 left-margin
+     #sopTopics list. Right edge of the sheet, collapsed to a numbered-dot
+     strip by default, opens to a full lesson-name list; widening it is
+     what pushes #titleblock/#theme-toggle over via the shared
+     var(--railw-*) custom properties (see body.rail-open rules above).
+     layoutDesktopControls() reads this element's live width so the
+     pressure-gauge margin shrinks to stay clear of it when open -- see the
+     JS comment there. */
+  #indexRail{display:flex;flex-direction:column;align-items:center;gap:12px;
+    position:fixed;top:var(--sheet-inset);right:var(--sheet-inset);
+    bottom:calc(var(--tb-h) + var(--sheet-inset));width:var(--railw-collapsed);
+    padding:14px 0;background:var(--panel);border-left:1px solid var(--border-strong);
+    box-sizing:border-box;overflow:hidden;z-index:7;transition:width .3s ease;}
+body.rail-open #indexRail{width:var(--railw-open);align-items:stretch;padding:0;}
+.rail-toggle{flex:none;width:34px;height:34px;border:1px solid var(--border-strong);
+    background:transparent;border-radius:4px;display:grid;place-items:center;
+    cursor:pointer;color:var(--ink);}
+.rail-toggle:hover{border-color:var(--accent);}
+/* Bug fix (2026-09-28): this used to only reposition the toggle (margin)
+     when the rail opened, leaving it visible alongside the panel's own
+     Close button -- two disconnected-looking controls instead of the
+     reference's one. The whole collapsed strip (toggle + numbered dots)
+     hides together when the panel opens; only the panel's own header
+     Close button is the close affordance, matching the reference exactly. */
+  body.rail-open .rail-toggle{display:none;}
+/* Rail label (2026-10-05, Franz: the collapsed strip is a bare hamburger
+     over bare numbers, with nothing saying what they are -- "it is not
+     completely obvious that the lessons are in the sandwich menu or that
+     the 1,2,3,4 are lessons"). Adds height, not width, so the collapsed
+     rail stays exactly as narrow as it is now -- a vertical nav-rail label
+     is a standard pattern for exactly this. */
+  .rail-label{flex:none;writing-mode:vertical-rl;font-size:.68rem;
+    font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);user-select:none;}
+body.rail-open .rail-label{display:none;}
+.rail-nums{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;
+    align-items:center;gap:9px;overflow-y:auto;}
+body.rail-open .rail-nums{display:none;}
+.num-btn{--p:0;flex:none;width:32px;height:32px;border-radius:50%;border:0;
+    padding:2.5px;cursor:pointer;
+    background:conic-gradient(var(--accent) calc(var(--p)*1%), var(--border-strong) 0);}
+.num-btn span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;
+    background:var(--panel);font-family:system-ui;font-weight:700;font-size:.9rem;
+    color:var(--ink);}
+.num-btn.playing{background:conic-gradient(var(--good) 100%, var(--border-strong) 0);}
+.num-btn.playing span{color:var(--good);}
+.rail-panel{display:none;}
+body.rail-open .rail-panel{display:flex;flex-direction:column;height:100%;
+    padding:16px 18px;box-sizing:border-box;animation:railFadeIn .25s ease;}
+.rail-panel-head{display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:14px;}
+.rail-panel-head h2{font-family:var(--display);font-weight:600;font-size:1.3rem;
+    margin:0;color:var(--ink);}
+/* Row + stop button (2026-10-05): each lesson row is now a flex PAIR,
+     not a single button -- a <button> can't nest another <button>, so the
+     row (play/pause) and its X (stop) are laid out side by side as
+     siblings inside the <li>/.row-wrap instead. .sop-topic/.mobile-lesson-
+     row go from width:100% to flex:1 so the stop button still fits. */
+  .rp-list li, .row-wrap{display:flex;align-items:stretch;gap:4px;}
+#railList li:last-child .sop-topic{border-bottom:none;}
+.sop-topic{display:flex;align-items:center;gap:10px;flex:1;min-width:0;
+    text-align:left;background:none;border:none;border-bottom:1px solid var(--border);
+    padding:9px 6px;cursor:pointer;font-size:15px;font-weight:600;color:var(--ink);
+    font-family:inherit;border-radius:4px;}
+.sop-topic:hover{background:var(--ring);}
+/* Circled number badge (2026-09-29): matches the reference template's own
+     opened-panel row numbering (a thin-outlined circle around the digit),
+     not the plain "1." text this had before -- Franz caught the mismatch
+     against final-panel-open.png directly. Same visual family as the
+     collapsed rail's .num-btn dots, just unfilled/simpler for an inline row. */
+  .sop-topic .num{flex:0 0 auto;width:22px;height:22px;box-sizing:border-box;
+    border:1.5px solid var(--border-strong);border-radius:50%;
+    display:grid;place-items:center;font-size:.8rem;font-weight:700;color:var(--sub);}
+.sop-topic.playing{color:var(--good);}
+.sop-topic.playing .num{color:var(--good);border-color:var(--good);}
+/* Correction (2026-09-28): rail panel content rebuilt to match the real
+     approved template (final-panel-open.png) -- a prominent "Play all
+     lessons" row with the total duration, each lesson row showing its own
+     duration, and a References section (Objectives/Parts/Procedure) below
+     the list. Durations are computed from TIMING/SECTIONS, not invented. */
+  .sop-topic .dur{margin-left:auto;flex:0 0 auto;color:var(--sub);
+    font-size:.82rem;font-weight:400;font-variant-numeric:tabular-nums;}
+.rail-divider{border:0;border-top:1px solid var(--border);margin:18px 0 10px;}
+/* Stop (X) buttons (2026-10-05): hidden[hidden] unless its own row is the
+     active one (see updateTopicButtons) -- a quiet square icon button, not
+     styled to compete with the row's own play/pause state. */
+  .row-stop{flex:0 0 auto;align-self:center;width:30px;height:30px;
+    border:1px solid var(--border-strong);border-radius:4px;background:none;
+    color:var(--sub);cursor:pointer;font-size:.85rem;line-height:1;
+    display:grid;place-items:center;}
+.row-stop:hover{color:#c0392b;border-color:#c0392b;}
+.row-stop[hidden]{display:none;}
+.rail-refs-head{font-size:.75rem;font-weight:700;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--muted);margin:0 0 8px;}
+.rail-ref-link{display:block;background:none;border:0;padding:6px 0;
+    text-align:left;cursor:pointer;font-size:.92rem;color:var(--accent);
+    text-decoration:underline;font-family:inherit;}
+/* Same bug class as #anConfirmOverlay earlier this session: the native
+     [hidden] attribute and this class's own display:block are equal
+     specificity, so without this, whichever is declared first loses --
+     hiding Objectives/Parts/Procedure for external review (2026-10-05)
+     silently did nothing without this override. */
+  .rail-ref-link[hidden]{display:none;}
+.rail-ref-link:hover{color:var(--accent-alt);}
+/* Physics reference sheet (2026-09-30, rebuilt again -- Franz: "nuke it
+     all... use our actual models... synthesize the handwritten parts into
+     our new attempt"). Third pass. What survives from the last two:
+     staying inside the app's own panel/token system (theme-aware, not a
+     separate world), replacing exactly #adjCtl/#pressrow/.fig and leaving
+     pagehead/rail/titleblock CHROME untouched (only titleblock's TEXT
+     updates -- see openPhysicsSheet()), and the handwritten Caveat layer
+     for labels/equations as an ACCENT. What's gone: the small invented
+     sketch-icon doodles, and the three-separate-card-overlay structure.
+     New structure -- one unified overlay laid out in two columns: LEFT is
+     the real full assembly (every part this model actually draws, cloned
+     live rather than redrawn -- see openPhysicsSheet()) with three
+     handwritten callouts + leader lines; RIGHT is three stacked rows, each
+     a real cropped rendering of one part plus its physics detail. Every
+     rendered part keeps its OWN real classes/colors (.cast/.sp-coil/
+     .sp-adj/...) -- nothing here is restyled into ink linework anymore.
+     Positioned against .fig's OWN reserved safe area (--sheet-inset/
+     --railw-open/--tb-h -- the exact tokens .fig's padding already uses)
+     rather than inset:0, which ignores an ancestor's padding and is why
+     earlier attempts kept landing under the rail/titleblock. */
+  body.physics-open #adjCtl>label, body.physics-open #adjCtl .instrument,
+  body.physics-open #pressrow>label, body.physics-open #pressrow .instrument,
+  body.physics-open #asm{visibility:hidden;}
+#psFull{display:none;position:absolute;
+    top:var(--sheet-inset); left:var(--sheet-inset);
+    right:var(--railw-open); bottom:calc(var(--tb-h) + var(--sheet-inset));
+    box-sizing:border-box;gap:22px;}
+/* No separate "Back to schematic" button (2026-09-30, Franz: "just make
+     it so when we click the physics button to open, we can click it again
+     to close"). #physicsRefLink is the one control now -- toggled by
+     openPhysicsSheet()/closePhysicsSheet() checking body's own
+     physics-open class -- and this active state is how "click again to
+     close" stays discoverable: bold, green (the same "currently active"
+     color this rail already uses for .rail-playall.playing), underline
+     dropped so it doesn't read as a plain navigation link anymore. The
+     LABEL TEXT itself changes to "Close Physics" too (set in JS), which is
+     the actually-unambiguous part -- the color is reinforcement, not the
+     whole signal. */
+  #physicsRefLink.active{color:var(--good);font-weight:700;text-decoration:none;}
+body.rail-open #animatorPanel{right:calc(var(--railw-open) + var(--sheet-inset));}
+/* Fixed to the viewport, not .fig (2026-10-05, Franz: the card "seemed low
+   and to the right" -- .fig is only one flex child of .row, sized to its
+   own content rather than the full window, so centering inside it doesn't
+   read as centered in the window itself). z-index 20 clears the pagehead
+   (9) and every other fixed overlay on the page. pointer-events stays none
+   so a click on a lesson row/dot underneath still reaches it -- that's how
+   playAllAdvance()'s pending timer gets cancelled if the viewer jumps
+   ahead during the card instead of waiting it out. */
+#lessonTransition{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:10px;background:var(--panel);
+  opacity:0;pointer-events:none;transition:opacity 0.4s ease;}
+#lessonTransition.visible{opacity:1;}
+#lessonTransition .lt-num{font-size:17px;letter-spacing:0.08em;text-transform:uppercase;
+  color:var(--accent);font-weight:700;}
+#lessonTransition .lt-title{font-size:44px;font-weight:700;color:var(--ink);text-align:center;
+  max-width:80%;}
+}

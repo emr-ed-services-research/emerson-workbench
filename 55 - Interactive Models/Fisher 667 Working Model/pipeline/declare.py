@@ -74,6 +74,13 @@ KEY_CAPSCREW = 13     # hex hd cap screw
 # 13's FIXED heads are hex too -- the moving one is excluded
 # below, since it is a whole screw and is built separately.
 HEX_NUT_KEYS = (13, 14, 69, 75)
+# Keys 69 "Nut, Hex, Jam" and 75 "Nut, Hex" sit on the stem axis below the
+# yoke: they are the stem-CONNECTION nuts, which lock the actuator stem to
+# the valve stem. They exist only when the actuator is bolted to a valve,
+# so they are valve-side and hide with the rest of it. Franz, 2026-10-19:
+# "the valve stem nuts are just hanging in the air right now" -- they were,
+# because they were the only valve-side hardware never marked .vside.
+VSIDE_NUT_KEYS = (69, 75)
 SEAL_KEYS = (8, 9, 70)
 LIPPED = (1, 64)   # casings whose clamp lips get a round cap
 BRIDGED = (1, 64)  # castings the stem/plate cut in front of
@@ -902,6 +909,124 @@ def main():
               "bore %dx%d" % (sw, gax, y_top, y_bot, sock_w,
                               sock_end - y_top, bore_w, y_bot - bore_end))
 
+    # ---- grammar 3c: THE VALVE STEM ----
+    # Franz, 2026-10-18: the valve, valve stem, stem connector and
+    # indicator disk have to be ready for the microlearning, mirroring
+    # the 657's coupling stage.
+    #
+    # The connector, disk and both nuts are already here and already
+    # traced from this figure. What was missing is the stem they clamp.
+    #
+    # WIDTH COMES FROM THE BORE IT ENTERS, not from the IOM table, and
+    # the two disagree: size 30 is a 3/8 in valve stem, and the travel
+    # plate calibrates at 152 px/in, so 3/8 in would be 57 px -- while
+    # the bore drawn in the figure is 27. The figure's bore is simply
+    # not drawn to the travel scale. The 657 met the same thing and
+    # resolved it the same way, its valve stem being 40 px rather than
+    # its own IOM dimension ("all dims measured from the painted
+    # masks"). Recorded here rather than reconciled, because the
+    # drawing is the authority for how the model LOOKS and the plate is
+    # the authority for what it MEASURES.
+    sh = out["declared"].get("stemShaft")
+    if sh:
+        bore = sh["valveStemBore"]
+        top = sh["yBottom"] - bore["depthPx"]      # up inside the bore
+        out["declared"]["valveStem"] = {
+            "axisX": gax, "widthPx": bore["widthPx"],
+            "yTop": top, "yBottom": int(ref["frame"][1]),  # extended below
+            "iomStemIn": "3/8", "iomWouldBePx": 57,
+            "rule": "sized to the bore it enters (27 px). The IOM's "
+                    "3/8 in would be 57 px at the plate's 152 px/in, so "
+                    "the figure's bore is not drawn to the travel scale"}
+        print("  valve stem: %d px wide, y %d..%d (bore-sized; the IOM's "
+              "3/8 in would be 57 px)"
+              % (bore["widthPx"], top, ref["frame"][1]))
+
+    # ---- grammar 3d: THE BONNET MOUNTING STACK ----
+    # easy-e IOM D100397X012, Figure 8 "Typical Bonnets", PLAIN BONNET
+    # panel, keyed to Table 13 -- the same source the 657's coupling
+    # stage used. Table 11 of that manual pairs a 3/8 in stem with a
+    # 2-1/8 in yoke boss, which is exactly this actuator's size 30, so
+    # it is the bonnet a 667-30 mounts on.
+    #
+    # Proportioned off Figure 8's own valve stem and rebuilt on the
+    # 667's, since that is the one dimension both drawings carry.
+    vs = out["declared"].get("valveStem")
+    yk = load(KEY["yoke"])
+    if vs and yk is not None:
+        # the boss is the SOLID run at the yoke's bottom -- the neck
+        # goes up inside it and the locknut bears down on its top
+        rows_solid = [y for y in range(yk.shape[0])
+                      if yk[y].any()
+                      and len(np.split(np.nonzero(yk[y])[0],
+                              np.nonzero(np.diff(np.nonzero(yk[y])[0])
+                                         > 1)[0] + 1)) == 1]
+        boss_bottom = int(max(rows_solid))
+        boss_top = int(min(y for y in rows_solid
+                           if y > boss_bottom - 120))
+        # THE 657'S MOUNT, not a fresh build of easy-e Figure 8.
+        # Franz, 2026-10-18: "Why aren't you just using the 657 one.
+        # It's close enough for now." The first attempt rebuilt the
+        # whole figure, got the assembly order wrong, and was still a
+        # pile of rectangles. The 657's is three parts and signed off.
+        parts, bot = partlib.bonnet_mount(gax, boss_top, boss_bottom,
+                                          vs["widthPx"])
+        faces = partlib.locknut_faces(gax, boss_top, vs["widthPx"])
+        out["declared"]["bonnetStack"] = {
+            "assembly": "bonnet on the body; a threaded neck rises from "
+                        "it; the yoke base wraps DOWN around the neck "
+                        "and rests on the bonnet; the yoke locknut "
+                        "threads on above the base and tightens it "
+                        "down; the packing flange studs rise past the "
+                        "base with nuts on top, so the packing is "
+                        "adjusted from ABOVE the actuator (Franz, "
+                        "2026-10-18)",
+            "source": "the 657 Working Model's own mount (itself from "
+                      "easy-e IOM D100397X012 Figure 8, keys per "
+                      "Table 13), rebuilt on the 667's valve stem",
+            "locknutFaces": [[round(v, 1) for v in f] for f in faces],
+            "axisX": gax, "bottomY": round(bot, 1),
+            "stemWidthPx": vs["widthPx"],
+            "bossY": [boss_top, boss_bottom],
+            "parts": [{"name": n, "key": k, "d": dd,
+                       "behind": bool(bk)}
+                      for n, k, dd, bk in parts],
+            "rule": "proportioned from Figure 8 against its own valve "
+                    "stem, rebuilt on the 667's -- the IOM's physical "
+                    "sizes do not scale to either figure"}
+        # threads on the neck's exposed run, and the muted valve body
+        nk = next((q for q in parts if q[0] == "Bonnet neck"), None)
+        if nk:
+            import re as _r
+            q = _r.findall(r"(-?\d+\.?\d*),(-?\d+\.?\d*)", nk[2])
+            nx = [float(a) for a, b in q]
+            ny = [float(b) for a, b in q]
+            out["declared"]["bonnetStack"]["neckThreads"] = [
+                [round(v, 1) for v in t] for t in
+                partlib.neck_threads(gax, max(nx) - min(nx), min(ny),
+                                     boss_top - 2, vs["widthPx"])]
+        sil_top = bot - 12.0 * (vs["widthPx"] / 40.0)
+        sil = partlib.valve_silhouette(gax, sil_top, vs["widthPx"])
+        sq = __import__("re").findall(r"(-?\d+\.?\d*),(-?\d+\.?\d*)", sil)
+        sil_bot = max(float(b) for a, b in sq)
+        out["declared"]["valveSilhouette"] = {
+            "source": "Fisher 657 Working Model, class=vsil -- the "
+                      "deliberately muted, non-cutaway body; it is "
+                      "context, not the subject",
+            "d": sil, "topY": round(sil_top, 1),
+            "bottomY": round(sil_bot, 1)}
+        print("  valve body: muted silhouette from the 657, y %.0f..%.0f"
+              % (sil_top, sil_bot))
+        out["frameExtendedTo"] = int(sil_bot + 30)
+        # the stem runs THROUGH the bonnet to the plug below, so it has
+        # to reach the new frame bottom -- it was cut at the old one,
+        # which left it stopping inside the packing
+        vs["yBottom"] = int(sil_bot + 30)
+        print("  bonnet stack: %d parts, boss y %d..%d, stack to "
+              "%.0f; frame extends to %d"
+              % (len(parts), boss_top, boss_bottom, bot,
+                 bot + 40))
+
     # ---- grammar 4a: THE CAP SCREW THAT MOVES ----
     # Franz, 2026-10-18: "The cap screw screws into the top of the stem
     # and moves during actuation as a part of the stem/plate assembly."
@@ -1091,14 +1216,41 @@ def main():
         cx, top = gax, box[1]
         if kk == 19:
             t = tiers(m, 3)
+            # THE TIERS MUST SPAN THE WHOLE PART. tiers() groups rows by
+            # width and keeps the three largest groups, so the rows
+            # where one tier transitions into the next are dropped --
+            # the three heights summed to 79 against a painted 90. The
+            # transition rows belong to the tiers either side of them,
+            # so the shortfall is shared out in proportion.
+            want = box[3] - box[1] + 1
+            have = sum(h for _w, h in t)
+            if have and want > have:
+                k2 = want / float(have)
+                t = [(w, int(round(h * k2))) for w, h in t]
+                t[-1] = (t[-1][0], t[-1][1] + want - sum(h for _w, h in t))
             dd = partlib.spring_seat(cx, top, t[0], t[1], t[2])
             dims = {"boss": t[0], "flange": t[1], "hub": t[2]}
         else:
             a657 = partlib.REF_657["adjuster"]
+            prof_f = a657["flats"]   # (w, h) on the 657
             rodw = max(w for _y, _a, _b, w in width_profile(m))
-            rodl = box[3] - box[1]
+            # THE FLATS ARE INSIDE THE PAINTED EXTENT, NOT BELOW IT.
+            # Franz, 2026-10-18: "The spring adjuster seems too long
+            # compared to the paint." It was -- 208 px against 161. The
+            # rod was given the FULL painted height and the wrench
+            # flats then appended underneath, so the part ran 46 px
+            # past where the painting ends. The painted box covers the
+            # whole adjuster, flats included, so the rod gets what is
+            # left after the flats.
+            # SAME BASIS AS partlib. spring_adjuster() derives the
+            # flats from the ROD width (the 657's 48/118), so deriving
+            # them here from the flats' own width (48/140) left a 7 px
+            # disagreement -- and the part overshot by exactly that.
+            flats_h = rodw * (prof_f[1] / float(a657["rod"][0]))
+            rodl = (box[3] - box[1]) - flats_h
             dd = partlib.spring_adjuster(cx, top, (rodw, rodl))
-            dims = {"rod": [rodw, rodl],
+            dims = {"rod": [rodw, round(rodl, 1)],
+                    "flatsPx": round(flats_h, 1),
                     "flatsFrom657Proportion": list(a657["flats"])}
         out["declared"].setdefault("partsFrom657", {})[str(kk)] = {
             "part": k657, "fromModel": "fisher-657",
@@ -1215,6 +1367,7 @@ def main():
             "faces": [[round(v, 1) for v in f]
                       for f in partlib.hex_nut_faces(cx, top - ch,
                                                      wmax, h)],
+            "vside": kk in VSIDE_NUT_KEYS,
             "rule": "hex nut across corners: 25|50|25 faces, chamfered "
                     "ends. Measured on this figure as 14|26|15 of 58, "
                     "which is that within a pixel"}
@@ -1222,6 +1375,53 @@ def main():
               % (kk, idx, wmax, h, cx, ch))
     if nuts:
         out["declared"]["hexNuts"] = nuts
+
+    # ---- SEAT THE CLAMP FASTENERS ON THE FINISHED LIPS ----
+    # Franz, 2026-10-18: "the hex bolts on the casing lips are still not
+    # on top of the lip." They were not: the head ran y 288..304 against
+    # a lip top of 299, so 5 px of it sat inside the casting. Shifting
+    # them with the raised lip kept that overlap, because the overlap
+    # predated the lift.
+    #
+    # A bolt head bears ON what it clamps, so the head's BOTTOM goes to
+    # the upper lip's TOP and the nut's TOP to the lower lip's BOTTOM,
+    # each read at that fastener's own x.
+    #
+    # RUNS HERE, after the casings are finished. Measuring the PAINTED
+    # casing seats them on the pre-lift lip -- the same stale-input
+    # mistake the diaphragm legs made one stage down.
+    nuts_d = out["declared"].get("hexNuts") or {}
+    upF = cv2.imread(os.path.join(PARTS, "sym-001.png"),
+                     cv2.IMREAD_GRAYSCALE)
+    loF = cv2.imread(os.path.join(PARTS, "sym-064.png"),
+                     cv2.IMREAD_GRAYSCALE)
+    moved = 0
+    for kname, v in nuts_d.items():
+        if v["top"] >= 400:
+            continue
+        head = v["key"] == KEY_CAPSCREW
+        mF = upF if head else loF
+        if mF is None:
+            continue
+        col = np.nonzero(mF[:, int(round(v["cx"]))])[0]
+        col = col[(col > 280) & (col < 400)]
+        if not len(col):
+            continue
+        newtop = (int(col.min()) - v["h"]) if head else int(col.max()) + 1
+        if abs(newtop - v["top"]) > 0.5:
+            v["top"] = newtop
+            v["seatedOn"] = ("upper lip top" if head
+                             else "lower lip bottom")
+            v["d"] = partlib.hex_nut(v["cx"], newtop, v["w"], v["h"],
+                                     v["chamferPx"])
+            v["faces"] = [[round(q, 1) for q in f] for f in
+                          partlib.hex_nut_faces(v["cx"], newtop,
+                                                v["w"], v["h"])]
+            moved += 1
+    if moved:
+        print("  clamp fasteners: %d seated on the finished lip faces"
+              % moved)
+
 
     # ---- grammar 4e: THE SEALS, GENERATED AS A PAIR ----
     # Franz, 2026-10-18: "Check the source for the o-rings and gasket
@@ -1271,6 +1471,100 @@ def main():
                     "source is 0.90-0.96, so NOT circles (pi/4=0.785)"}
         print("  seals: %d generated, median %.0f x %.0f px"
               % (len(seals), mw, mh))
+
+    # ---- grammar 3e: THE OVER-STROKE STOP ----
+    # The 657's coupling stage: "coupled, the plug seats at exactly
+    # rated travel; off the valve, over-stroke ends at the measured
+    # plate-on-casing stop."
+    #
+    # THE 667 RETRACTS, so its over-stroke runs UP and the stop is the
+    # upper diaphragm plate meeting the upper casing's inner face --
+    # not the lower pair. Measured across the plate's span: 159 px of
+    # clearance against 114 px of rated travel.
+    sm4 = sym.get(4)
+    upm2 = load(1)
+    ts2 = out["declared"].get("travelScale")
+    if sm4 and upm2 is not None and ts2:
+        # WHICHEVER MOVING PART ARRIVES FIRST STOPS IT. Franz, 2026-10-19:
+        # "the stem cap screw is not being stopped by the upper casing,
+        # it's colliding through." It was: this measured the upper
+        # diaphragm plate alone, but the cap screw head stands 44 px
+        # PROUD of that plate, so it reaches the casing first. Measured:
+        # 119 px of head clearance against the plate's 160. Taking the
+        # plate's number let the stem travel 41 px past the screw's own
+        # contact, and the screw drew straight through the casing.
+        #
+        # So measure every part that rides up into the upper casing and
+        # take the minimum. Each candidate is (x0, x1, top, name).
+        riders = [(sm4["bbox"][0] + 40, sm4["bbox"][2] - 40,
+                   sm4["bbox"][1], "upper diaphragm plate")]
+        csm2 = out["declared"].get("capScrewMoving")
+        if csm2:
+            hw2 = csm2["head"][0]
+            riders.append((csm2["cx"] - hw2 / 2.0, csm2["cx"] + hw2 / 2.0,
+                           csm2["top"], "stem cap screw head"))
+        stops = []
+        for x0r, x1r, ytop, nm in riders:
+            gaps2 = []
+            for xg in range(int(x0r) + 4, int(x1r) - 4, 4):
+                col = np.nonzero(upm2[:, xg])[0]
+                above = col[col < ytop]
+                if len(above):
+                    gaps2.append(ytop - int(above.max()))
+            if gaps2:
+                stops.append((int(min(gaps2)), nm))
+        if stops:
+            stops.sort()
+            clear, who = stops[0]
+            out["declared"]["overStroke"] = {
+                "clearancePx": clear,
+                "stoppedBy": who,
+                "allClearances": {n: c for c, n in stops},
+                "ratedTravelPx": ts2["ratedTravelPx"],
+                "pctOfRated": round(100.0 * clear / ts2["ratedTravelPx"]),
+                "rule": "uncoupled there is no plug to seat, so the stem "
+                        "runs on until the first moving part meets the "
+                        "upper casing. Measured over every rider, not "
+                        "assumed to be the plate -- the cap screw head "
+                        "stands proud of it and arrives first"}
+            print("  over-stroke: %d px = %d%% of rated travel, stopped "
+                  "by the %s" % (clear,
+                                 round(100.0 * clear / ts2["ratedTravelPx"]),
+                                 who))
+            for c, n in stops[1:]:
+                print("      (%s would allow %d px)" % (n, c))
+
+    # ---- grammar 5: THE NAMEPLATE ----
+    # Franz supplied the actual 667 nameplate, 2026-10-18. This is the
+    # first CALIBRATION data the model has had: everything before it was
+    # geometry off the drawing plus the IOM's size table.
+    #
+    #   ACTUATOR / Fisher Controls      TYPE        667
+    #   SERIAL NO  XXXXXXXXX            BENCH SET   7-15
+    #   SIZE       30                   PRESS UNITS PSI
+    #   TRAVEL     3/4 Inch             OPER RANGE  0-18
+    #
+    # TRAVEL 3/4 in and SIZE 30 agree with the IOM table the model
+    # already carries, which is the check that this plate belongs to
+    # this actuator.
+    #
+    # BENCH SET 7-15 is what makes a pressure gauge possible at all: the
+    # spring starts to move at 7 psi and reaches rated travel at 15, so
+    # travel follows from pressure instead of being the input. The 657
+    # works the same way and that is why its gauge reads psig.
+    out["declared"]["nameplate"] = {
+        "source": "Fisher 667 actuator nameplate, supplied by Franz "
+                  "2026-10-18",
+        "type": "667", "size": "30", "travel": "3/4 Inch",
+        "pressUnits": "PSI", "benchSet": [7, 15], "operRange": [0, 18],
+        "maker": "Fisher Controls",
+        "agreesWithIOM": {"travelIn": 0.75, "size": "30"},
+        "rule": "bench set is the spring's own range: below 7 psi "
+                "nothing moves, at 15 psi the stem is at rated travel. "
+                "Only size 30's plate is held -- other sizes are not "
+                "assumed"}
+    print("  nameplate: type 667 size 30, bench set %d-%d %s, "
+          "oper range %d-%d" % (7, 15, "PSI", 0, 18))
 
     # ---- what the gate still has to decide ----
     # THE ACTION, FROM THE IOM ITSELF. Franz, 2026-10-18: the pressure

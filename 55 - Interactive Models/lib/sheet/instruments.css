@@ -1,0 +1,151 @@
+.readout{font-family:ui-monospace,monospace;font-size:13px;color:var(--accent);}
+/* This selector's higher specificity (#id .class tag) than the desktop
+   media query's plain ".ctl label" rule below meant that rule's font-size
+   change was silently never actually applying, regardless of source order
+   -- specificity beats cascade position. Franz: "the font size of the
+   controls seemed unchanged" (2026-09-27, round 6) -- it genuinely hadn't.
+   Sized directly here instead, and bumped more assertively this time. */
+/* Scales together with the rest of .ctl (see fitScale/placeAt, round 9) --
+   sized for how it reads at the resulting ~0.7 shared scale, not inflated
+   to compensate for it in isolation (round 8's mistake). */
+#ctrlbar .ctl label{display:block;font-size:20px;font-weight:700;color:var(--sub);}
+#ctrlbar .readout{display:block;margin-top:2px;white-space:nowrap;overflow:hidden;
+  font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums;transition:color 0.2s ease;}
+#ctrlbar .readout.inwin{color:var(--good);font-weight:700;}
+.readout-pulse{animation:readoutPulse 0.35s ease;display:inline-block;}
+/* Frozen controls (2026-10-05, Franz: "when a lesson is running, the
+   controls should be frozen to interaction... otherwise there might be
+   issues with [what] information the lesson is showing"). setControlsFrozen()
+   toggles this class alongside the real functional guards already added to
+   bindHSlider/bindVRod/bindMobileVSlider and the valve checkbox's own
+   `disabled` -- this is the visual half (dimmed, not-allowed cursor), not
+   the only thing stopping interaction, so JS and CSS can't disagree even
+   if one half is ever touched without the other. Covers every slider hit
+   area on both desktop (.hslide) and mobile (.mtrackwrap), plus the valve
+   checkbox row -- anything a lesson's own choreography might set that a
+   drag could fight. */
+body.lesson-playing .hslide, body.lesson-playing .mtrackwrap,
+body.lesson-playing #valveRow{opacity:0.45;pointer-events:none;cursor:not-allowed;}
+/* ===== Desktop-only gauge + slider controls (approved 2026-09-27, slider
+   unified 2026-09-29): both the diaphragm-pressure gauge and the spring-
+   adjustor dial are pure displays, each driven by an identical .hslide
+   slider underneath -- same layout, same interaction, matched pair. The
+   adjustor's hex nut genuinely rotates (the one view where that's honest,
+   not faked perspective); a bench-set line sits below its slider, real
+   computed physics -- see .dial-benchset further down.
+   Desktop only -- mobile keeps its own separate rail sliders untouched;
+   these controls live inside .ctl, which the mobile media query already
+   hides in full. ===== */
+.instrument{display:flex;flex-direction:column;align-items:center;gap:10px;}
+.gaugeface{fill:var(--panel);stroke:var(--border);stroke-width:2;}
+.gaugearc{fill:none;stroke:var(--border);stroke-width:10;stroke-linecap:round;}
+.gaugeband{fill:none;stroke:var(--good);stroke-width:10;stroke-linecap:butt;opacity:0.65;}
+.gaugetick{stroke:var(--c-cast-line);stroke-width:2;opacity:0.55;}
+.gaugetickmaj{stroke:var(--c-cast-line);stroke-width:2.5;}
+.gaugenum{font-family:system-ui;font-size:17px;fill:var(--sub);text-anchor:middle;}
+.needle{stroke:var(--accent);stroke-width:3;stroke-linecap:round;transition:stroke 0.2s ease;}
+.needle.inwin{stroke:var(--good);}
+.needlehub{fill:var(--panel);stroke:var(--accent);stroke-width:3;transition:stroke 0.2s ease;}
+.needlehub.inwin{stroke:var(--good);}
+#ctrlbar .digitalreadout{font-size:24px;font-weight:700;}
+/* Secondary caliper-verification reference (2026-09-29, Franz): the smaller
+   "(0.19 in)" alongside "2.3 Turns" -- inline in the SAME readout line
+   rather than a stacked second line, deliberately, so the adjuster's
+   readout stays exactly one row tall like pressure's "0.0 psig" and the two
+   cards' rows keep lining up (see the row-alignment fix earlier today). */
+.readout-sub{font-size:15px;font-weight:500;color:var(--sub);margin-left:6px;}
+.hslide{width:100%;max-width:260px;display:flex;flex-direction:column;align-items:center;gap:10px;margin:8px auto 0;}
+.htrackwrap{position:relative;width:100%;height:40px;display:flex;align-items:center;
+  touch-action:none;cursor:grab;}
+.htrackwrap:active{cursor:grabbing;}
+.htrackwrap:focus{outline:none;}
+.htrackwrap:focus-visible .htrack{box-shadow:inset 0 1px 3px var(--track-shadow), 0 0 0 3px var(--accent);}
+.htrack{position:relative;width:100%;height:12px;border-radius:6px;background:var(--track);
+  box-shadow:inset 0 1px 3px var(--track-shadow);}
+.hfill{position:absolute;top:0;bottom:0;left:0;background:var(--c-yoke);border-radius:6px 0 0 6px;}
+.hband{position:absolute;top:0;bottom:0;background:var(--good);opacity:0.55;}
+.hband-dead{background:var(--muted);opacity:0.35;}
+.hthumb{position:absolute;top:50%;width:30px;height:30px;margin-top:-15px;margin-left:-15px;
+  border-radius:50%;background:var(--panel);border:4px solid var(--accent);
+  box-shadow:0 2px 5px rgba(20,40,70,0.3);box-sizing:border-box;}
+.endlbl{font-size:17px;font-weight:600;color:var(--sub);}
+.endrow{display:flex;justify-content:space-between;width:100%;}
+/* Correction (2026-09-29): the spring adjustor is a fixed-position rotary
+   dial (same top-down hex nut, built from the same polarPt hex-point math,
+   the one view where its rotation is honest) driven by a linear slider
+   below it, not by dragging the dial itself or by Loosen/Tighten buttons --
+   Franz found the dial's own drag interaction "not fluid" and asked for
+   "the same kind of layout" as the pressure control, which is a display-only
+   gauge driven by a slider underneath. The slider reuses .hslide/.htrack/
+   .hfill/.hthumb/.endrow verbatim (see the pressure control below). The
+   decorative clockwise-tighten arc (.dialcw/.dialcwhead) is removed -- with
+   the slider's own "Loosen"/"Tighten" end labels making direction explicit,
+   the arc was redundant, and Franz couldn't tell what it was for anyway. The
+   turns readout is removed too (Franz: "turns is inaccurate... we don't want
+   to confuse anybody") -- the bench-set line stays, it's real computed
+   physics, not an invented figure. */
+.dialSvg{pointer-events:none;}
+.dialface{fill:var(--panel);stroke:var(--border);stroke-width:2;}
+.dialtick{stroke:var(--c-cast-line);stroke-width:2;opacity:0.55;}
+.dialtickmaj{stroke:var(--c-cast-line);stroke-width:2.5;}
+.dialnut polygon{fill:var(--c-yoke);stroke:var(--c-cast-line);stroke-width:2.5;}
+.dialnut .hexmark{fill:var(--c-cast-line);opacity:0.55;}
+/* Smoothing the rotation (Franz: wants "a little bit of a smoother
+   rotation") is done in JS (see the animateDial() rAF loop near DCX/DCY),
+   not a CSS transition -- confirmed by direct testing that a plain
+   `transition:transform` on this element, whose only rotation comes from
+   the SVG presentation attribute (not a CSS transform: value), renders
+   correctly for some target angles but silently gets stuck at a stale
+   rotation for others: the transform ATTRIBUTE updates every time (verified
+   via getAttribute), but the PAINTED shape doesn't move, with no pattern
+   simple enough to work around. A real browser bug/edge case in that
+   specific attribute+transition combination, not a race in our own code --
+   removed rather than chased further. */
+.dial-benchset{font-size:13px;color:var(--sub);}
+.dial-benchset strong{color:var(--good);font-weight:700;}
+.gauge-status{font-size:13.5px;color:var(--sub);text-align:center;}
+.gauge-status strong{color:var(--ink);font-weight:700;}
+/* Restored guard (2026-10-18): the first extraction pass stripped every
+   @media wrapper, so these (max-width:700px) rules applied at every
+   width. That is how a mobile kill-switch ended up hiding a desktop
+   panel. Rules themselves are byte-identical to the 657. */
+@media (max-width:700px){
+#ctrlbar .ctl, #statusline, #npLegend, #pb-status{display:none;}
+}
+/* Restored guard (2026-10-18): the first extraction pass stripped every
+   @media wrapper, so these (min-width:701px) rules applied at every
+   width. That is how a mobile kill-switch ended up hiding a desktop
+   panel. Rules themselves are byte-identical to the 657. */
+@media (min-width:701px){
+.ctl{position:fixed;transform:translate(-50%,-50%);width:max-content;z-index:5;
+    text-align:center;}
+/* display/font-size/color/weight are set on the higher-specificity
+     "#ctrlbar .ctl label" rule above -- this only adds what that rule
+     doesn't set, so there's no repeat of the specificity bug fixed there. */
+  .ctl label{letter-spacing:0.4px;text-transform:uppercase;margin-bottom:8px;}
+/* Physics reference sheet (2026-09-30, rebuilt again -- Franz: "nuke it
+     all... use our actual models... synthesize the handwritten parts into
+     our new attempt"). Third pass. What survives from the last two:
+     staying inside the app's own panel/token system (theme-aware, not a
+     separate world), replacing exactly #adjCtl/#pressrow/.fig and leaving
+     pagehead/rail/titleblock CHROME untouched (only titleblock's TEXT
+     updates -- see openPhysicsSheet()), and the handwritten Caveat layer
+     for labels/equations as an ACCENT. What's gone: the small invented
+     sketch-icon doodles, and the three-separate-card-overlay structure.
+     New structure -- one unified overlay laid out in two columns: LEFT is
+     the real full assembly (every part this model actually draws, cloned
+     live rather than redrawn -- see openPhysicsSheet()) with three
+     handwritten callouts + leader lines; RIGHT is three stacked rows, each
+     a real cropped rendering of one part plus its physics detail. Every
+     rendered part keeps its OWN real classes/colors (.cast/.sp-coil/
+     .sp-adj/...) -- nothing here is restyled into ink linework anymore.
+     Positioned against .fig's OWN reserved safe area (--sheet-inset/
+     --railw-open/--tb-h -- the exact tokens .fig's padding already uses)
+     rather than inset:0, which ignores an ancestor's padding and is why
+     earlier attempts kept landing under the rail/titleblock. */
+  body.physics-open #adjCtl>label, body.physics-open #adjCtl .instrument,
+  body.physics-open #pressrow>label, body.physics-open #pressrow .instrument,
+  body.physics-open #asm{visibility:hidden;}
+body.animator-open #adjCtl>label, body.animator-open #adjCtl .instrument,
+  body.animator-open #pressrow>label, body.animator-open #pressrow .instrument{visibility:hidden;}
+}

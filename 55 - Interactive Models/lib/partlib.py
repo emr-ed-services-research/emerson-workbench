@@ -393,3 +393,213 @@ def cap_screw(cx, top, head, shank, thread, chamfer=None):
         _rect(cx - tw / 2.0, y2, tw, th, 1.5),
     ])
     return body, hex_nut_faces(cx, top, hw, hh), (y2, y3, tw)
+
+
+# easy-e IOM D100397X012, Figure 8 "Typical Bonnets", PLAIN BONNET panel,
+# keyed to Table 13. Proportions measured off that panel against its own
+# valve stem (28 px there), so they carry to any model by its own stem.
+#
+#   key 1  Bonnet          key 5  Packing Flange Nut
+#   key 3  Packing Flange  key 6  Packing set
+#   key 4  Packing Flange Stud   key 13 Packing Follower
+#   key 8  Spring          key 15 Yoke Locknut
+#
+# Table 11 of the same manual pairs a 3/8 in stem with a 2-1/8 in yoke
+# boss -- which is exactly the 667's size 30, so this bonnet is the one
+# that actuator mounts on.
+BONNET_FIG8 = {
+    "flange":    (8.0, 1.4),    # key 3,  x stem width / x stem width
+    "flangeNut": (2.2, 1.0),    # key 5
+    "stud":      (1.1, 5.0),    # key 4
+    "studSpan":  6.6,           # centre-to-centre, x stem
+    "follower":  (3.2, 2.2),    # key 13
+    "locknut":   (2.4, 1.1),    # key 15
+    "neck":      (6.9, 5.0),    # key 1, the cylinder the yoke wraps
+    "lowerFlange": (8.8, 1.6),  # key 1's bolting flange
+}
+
+
+# THE 657'S OWN MOUNT, lifted verbatim and expressed against its valve
+# stem (40 px there) so it carries to any model by that model's stem.
+#
+# Franz, 2026-10-18: "Why aren't you just using the 657 one. It's close
+# enough for now." Quite right -- the first attempt rebuilt the whole of
+# easy-e Figure 8 from scratch, got the assembly order wrong, and was
+# still a pile of rectangles. The 657's mount is three parts, already
+# signed off, and it is the baseline.
+#
+# Measured off the 657 (CX 742.5, valve stem 40 px):
+#   bonnet neck      x 642.5 y 2028 w 200 h 140   -> 5.00 x 3.50 stems
+#   yoke locknut     x 617.5 y 2052 w 250 h  46   -> 6.25 x 1.15 stems
+#     hex faces at x 700 / 785                    -> +-1.06 stems
+#   packing follower x 694.5 y 1972 w  96 h  10   -> 2.40 x 0.25 stems
+#                    x 698.5 y 1975 w  88 h  60   -> 2.20 x 1.50 stems
+# and their vertical spacing: follower top is 1.40 stems above the neck
+# top, which is 0.60 stems above the locknut top.
+MOUNT_657 = {
+    "neck":       (5.00, 3.50),
+    "locknut":    (6.25, 1.15),
+    "faceAt":     1.06,
+    "followerCap": (2.40, 0.25),
+    "follower":   (2.20, 1.50),
+    "neckAboveLocknut": 0.60,
+    "followerAboveNeck": 1.40,
+}
+
+
+def bonnet_mount(cx, boss_top, boss_bottom, stem_w, prop=None):
+    """The 657's bonnet mount, rebuilt on another model's valve stem.
+
+    The actuator's yoke base rests on the bonnet and wraps the neck, so
+    the LOCKNUT sits at the base's underside and the neck runs up behind
+    it -- the neck and the follower are returned marked `behind` for the
+    yoke to draw over.
+
+    Returns (parts, bottom); each part is (name, key, path, behind),
+    keys per easy-e IOM Table 13.
+    """
+    p = prop or MOUNT_657
+    s = float(stem_w)
+    out = []
+
+    lw, lh = p["locknut"][0] * s, p["locknut"][1] * s
+    nw, nh = p["neck"][0] * s, p["neck"][1] * s
+    cw, ch = p["followerCap"][0] * s, p["followerCap"][1] * s
+    ow, oh = p["follower"][0] * s, p["follower"][1] * s
+
+    # THE LOCKNUT SITS ON TOP OF THE BASE.
+    #
+    # Franz, 2026-10-18: "The 657 had it wrong too. If you could put the
+    # yoke lock nut on top of the actuator base, I think right now it
+    # basically looks like it's below it, that would be more accurate."
+    #
+    # It follows from how the joint works, which he described earlier:
+    # the neck rises out of the bonnet, the yoke base drops down over
+    # it, and the locknut threads DOWN THE NECK FROM ABOVE to clamp the
+    # base onto the bonnet. A nut under the base cannot tighten
+    # anything -- there is nothing above it to pull against.
+    #
+    # So the locknut bears on the boss's TOP face, and the neck has to
+    # run up past it for the nut to have thread to run on.
+    lock_y = float(boss_top) - p["locknut"][1] * s
+    neck_y = lock_y - p["neckAboveLocknut"] * s
+    fol_y = neck_y - p["followerAboveNeck"] * s
+
+    # the neck runs from above the locknut all the way down into the
+    # bonnet, so it is what the base wraps AND what the nut threads on
+    out.append(("Bonnet neck", 1,
+                _rect(cx - nw / 2.0, neck_y, nw,
+                      float(boss_bottom) + nh - neck_y, 2.0), True))
+    out.append(("Packing Follower", 13,
+                _rect(cx - cw / 2.0, fol_y, cw, ch, 1.0), True))
+    out.append(("Packing Follower", 13,
+                _rect(cx - ow / 2.0, fol_y + ch, ow,
+                      neck_y - (fol_y + ch), 1.0), True))
+    out.append(("Yoke Locknut", 15,
+                _rect(cx - lw / 2.0, lock_y, lw, lh, 5.0), False))
+    return out, float(boss_bottom) + nh
+
+
+def locknut_faces(cx, boss_top, stem_w, prop=None):
+    """The two lines that make the locknut read as a hex, as the 657 does."""
+    p = prop or MOUNT_657
+    s = float(stem_w)
+    y0 = float(boss_top) - p["locknut"][1] * s
+    y1 = float(boss_top)
+    return [(cx - p["faceAt"] * s, y0, cx - p["faceAt"] * s, y1),
+            (cx + p["faceAt"] * s, y0, cx + p["faceAt"] * s, y1)]
+
+
+def _bonnet_stack_old(cx, top, stem_w, prop=None):
+
+    """The plain-bonnet mounting stack, proportioned from Figure 8.
+
+    Returns a list of (name, key, path) from the top down, so a caller
+    can colour each by material and title it from Table 13.
+
+    Everything scales off the TARGET's own valve stem width, because
+    that is the one dimension both drawings share and the only one that
+    can be measured on each. The IOM's physical sizes do not scale to
+    either figure -- the 667's bore is 27 px where 3/8 in would be 57 --
+    so they are recorded, not used.
+    """
+    p = prop or BONNET_FIG8
+    s = float(stem_w)
+    y = float(top)
+    out = []
+
+    nw, nh = p["neck"][0] * s, p["neck"][1] * s
+    fw, fh = p["flange"][0] * s, p["flange"][1] * s
+    sw, sh = p["stud"][0] * s, p["stud"][1] * s
+    span = p["studSpan"] * s / 2.0
+    ow, oh = p["follower"][0] * s, p["follower"][1] * s
+    lw, lh = p["locknut"][0] * s, p["locknut"][1] * s
+    bw, bh = p["lowerFlange"][0] * s, p["lowerFlange"][1] * s
+    nut_w, nut_h = p["flangeNut"][0] * s, p["flangeNut"][1] * s
+
+    # studs run from the flange down into the bonnet's shoulder
+    sy = y + nut_h
+    for sgn in (-1, 1):
+        out.append(("Packing Flange Stud", 4,
+                    _rect(cx + sgn * span - sw / 2.0, sy, sw, sh, 1.0)))
+    for sgn in (-1, 1):
+        out.append(("Packing Flange Nut", 5,
+                    hex_nut(cx + sgn * span, y, nut_w, nut_h)))
+    y += nut_h
+    out.append(("Packing Flange", 3, _rect(cx - fw / 2.0, y, fw, fh, 2.0)))
+    y += fh
+    out.append(("Packing Follower", 13,
+                _rect(cx - ow / 2.0, y, ow, oh, 1.5)))
+    for sgn in (-1, 1):
+        out.append(("Yoke Locknut", 15,
+                    hex_nut(cx + sgn * (nw / 2.0 + lw / 2.0), y, lw, lh)))
+    y += oh
+    out.append(("Bonnet", 1, _rect(cx - nw / 2.0, y, nw, nh, 3.0)))
+    y += nh
+    out.append(("Bonnet flange", 1, _rect(cx - bw / 2.0, y, bw, bh, 2.0)))
+    return out, y + bh
+
+
+def neck_threads(cx, neck_w, y0, y1, stem_w):
+    """Threads on the exposed run of the bonnet neck, as the 657 does.
+
+    The 657 draws them only where the neck shows ABOVE the yoke base --
+    3 lines at pitch 7 over y 2032-2050 on a 140-tall neck -- because
+    that is the only part you can see, and it is what makes the neck
+    read as a threaded cylinder the locknut screws down. Without them
+    the neck is just a slab behind the base.
+
+    Pitch scales with the stem: 7/40 on the 657.
+    """
+    pitch = max(3.0, 7.0 * float(stem_w) / 40.0)
+    inset = max(1.0, 2.5 * float(stem_w) / 40.0)
+    slant = max(1.0, 2.0 * float(stem_w) / 40.0)
+    x0, x1 = cx - neck_w / 2.0 + inset, cx + neck_w / 2.0 - inset
+    out, y = [], float(y0) + pitch
+    while y < float(y1):
+        out.append((x0, y + slant, x1, y - slant))
+        y += pitch
+    return out
+
+
+def valve_silhouette(cx, top, stem_w, model="valve-silhouette-657"):
+    """The muted, non-cutaway valve body, from the 657.
+
+    The 657 draws the body deliberately plain -- no section, no
+    hatching, its own flat --c-vsil tone -- so the eye stays on the
+    actuator above it. The body is context, not the subject.
+
+    700 x 410 there against a 40 px stem, so 17.5 x 10.25 stems.
+    """
+    with io.open(os.path.join(LIB, model + ".json"), encoding="utf-8") as fh:
+        lib = json.load(fh)
+    k = float(stem_w) / float(lib["stemWidthPx"])
+    x0, y0, x1, _y1 = lib["bbox"]
+    sx = cx - ((x0 + x1) / 2.0 - (x0 + x1) / 2.0)   # keep centred below
+
+    def _m(mo):
+        a, b = float(mo.group(1)), float(mo.group(2))
+        return "%.1f,%.1f" % (cx + (a - (x0 + x1) / 2.0) * k,
+                              float(top) + (b - y0) * k)
+
+    return re.sub(r"(-?\d+\.?\d*),(-?\d+\.?\d*)", _m, lib["d"])

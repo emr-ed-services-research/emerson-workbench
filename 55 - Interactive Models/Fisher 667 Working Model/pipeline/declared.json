@@ -1868,6 +1868,129 @@
    ],
    "rule": "a shaft is ONE width on ONE axis. Width is the median painted piece width; the socket and bore are open-ended concavities measured from the section. Never symmetrise a multi-piece part -- the mirror-OR widens it"
   },
+  "valveStem": {
+   "axisX": 524.0,
+   "widthPx": 27,
+   "yTop": 1399,
+   "yBottom": 2196,
+   "iomStemIn": "3/8",
+   "iomWouldBePx": 57,
+   "rule": "sized to the bore it enters (27 px). The IOM's 3/8 in would be 57 px at the plate's 152 px/in, so the figure's bore is not drawn to the travel scale"
+  },
+  "bonnetStack": {
+   "assembly": "bonnet on the body; a threaded neck rises from it; the yoke base wraps DOWN around the neck and rests on the bonnet; the yoke locknut threads on above the base and tightens it down; the packing flange studs rise past the base with nuts on top, so the packing is adjusted from ABOVE the actuator (Franz, 2026-10-18)",
+   "source": "the 657 Working Model's own mount (itself from easy-e IOM D100397X012 Figure 8, keys per Table 13), rebuilt on the 667's valve stem",
+   "locknutFaces": [
+    [
+     495.4,
+     1721.0,
+     495.4,
+     1752.0
+    ],
+    [
+     552.6,
+     1721.0,
+     552.6,
+     1752.0
+    ]
+   ],
+   "axisX": 524.0,
+   "bottomY": 1897.5,
+   "stemWidthPx": 27,
+   "bossY": [
+    1752,
+    1803
+   ],
+   "parts": [
+    {
+     "name": "Bonnet neck",
+     "key": 1,
+     "d": "M 458.5,1704.8 L 589.5,1704.8 Q 591.5,1704.8 591.5,1706.8 L 591.5,1895.5 Q 591.5,1897.5 589.5,1897.5 L 458.5,1897.5 Q 456.5,1897.5 456.5,1895.5 L 456.5,1706.8 Q 456.5,1704.8 458.5,1704.8 Z",
+     "behind": true
+    },
+    {
+     "name": "Packing Follower",
+     "key": 13,
+     "d": "M 492.6,1667.0 L 555.4,1667.0 Q 556.4,1667.0 556.4,1668.0 L 556.4,1672.7 Q 556.4,1673.7 555.4,1673.7 L 492.6,1673.7 Q 491.6,1673.7 491.6,1672.7 L 491.6,1668.0 Q 491.6,1667.0 492.6,1667.0 Z",
+     "behind": true
+    },
+    {
+     "name": "Packing Follower",
+     "key": 13,
+     "d": "M 495.3,1673.7 L 552.7,1673.7 Q 553.7,1673.7 553.7,1674.7 L 553.7,1703.8 Q 553.7,1704.8 552.7,1704.8 L 495.3,1704.8 Q 494.3,1704.8 494.3,1703.8 L 494.3,1674.7 Q 494.3,1673.7 495.3,1673.7 Z",
+     "behind": true
+    },
+    {
+     "name": "Yoke Locknut",
+     "key": 15,
+     "d": "M 444.6,1721.0 L 603.4,1721.0 Q 608.4,1721.0 608.4,1726.0 L 608.4,1747.0 Q 608.4,1752.0 603.4,1752.0 L 444.6,1752.0 Q 439.6,1752.0 439.6,1747.0 L 439.6,1726.0 Q 439.6,1721.0 444.6,1721.0 Z",
+     "behind": false
+    }
+   ],
+   "rule": "proportioned from Figure 8 against its own valve stem, rebuilt on the 667's -- the IOM's physical sizes do not scale to either figure",
+   "neckThreads": [
+    [
+     458.2,
+     1710.9,
+     589.8,
+     1708.2
+    ],
+    [
+     458.2,
+     1715.6,
+     589.8,
+     1712.9
+    ],
+    [
+     458.2,
+     1720.3,
+     589.8,
+     1717.6
+    ],
+    [
+     458.2,
+     1725.0,
+     589.8,
+     1722.3
+    ],
+    [
+     458.2,
+     1729.8,
+     589.8,
+     1727.1
+    ],
+    [
+     458.2,
+     1734.5,
+     589.8,
+     1731.8
+    ],
+    [
+     458.2,
+     1739.2,
+     589.8,
+     1736.5
+    ],
+    [
+     458.2,
+     1743.9,
+     589.8,
+     1741.2
+    ],
+    [
+     458.2,
+     1748.7,
+     589.8,
+     1746.0
+    ]
+   ]
+  },
+  "valveSilhouette": {
+   "source": "Fisher 657 Working Model, class=vsil -- the deliberately muted, non-cutaway body; it is context, not the subject",
+   "d": "M 378.9,1889.4 L 669.1,1889.4 L 669.1,1917.8 L 621.9,1917.8 L 611.8,1983.9 L 704.9,2010.9 L 760.2,2010.9 L 760.2,2166.2 L 704.9,2166.2 L 657.6,2152.7 L 391.0,2152.7 L 343.8,2166.2 L 287.8,2166.2 L 287.8,2010.9 L 343.8,2010.9 L 436.9,1983.9 L 426.8,1917.8 L 378.9,1917.8 Z",
+   "topY": 1889.4,
+   "bottomY": 2166.2
+  },
   "capScrewMoving": {
    "cx": 524.0,
    "top": 260,
@@ -1986,8 +2109,9 @@
     "dims": {
      "rod": [
       117,
-      160
+      112.4
      ],
+     "flatsPx": 47.6,
      "flatsFrom657Proportion": [
       140,
       48
@@ -2007,7 +2131,7 @@
       4
      ]
     },
-    "d": "M 468.5,1197.0 L 579.5,1197.0 Q 582.5,1197.0 582.5,1200.0 L 582.5,1354.0 Q 582.5,1357.0 579.5,1357.0 L 468.5,1357.0 Q 465.5,1357.0 465.5,1354.0 L 465.5,1200.0 Q 465.5,1197.0 468.5,1197.0 Z M 458.6,1357.0 L 589.4,1357.0 Q 593.4,1357.0 593.4,1361.0 L 593.4,1400.6 Q 593.4,1404.6 589.4,1404.6 L 458.6,1404.6 Q 454.6,1404.6 454.6,1400.6 L 454.6,1361.0 Q 454.6,1357.0 458.6,1357.0 Z",
+    "d": "M 468.5,1197.0 L 579.5,1197.0 Q 582.5,1197.0 582.5,1200.0 L 582.5,1306.4 Q 582.5,1309.4 579.5,1309.4 L 468.5,1309.4 Q 465.5,1309.4 465.5,1306.4 L 465.5,1200.0 Q 465.5,1197.0 468.5,1197.0 Z M 458.6,1309.4 L 589.4,1309.4 Q 593.4,1309.4 593.4,1313.4 L 593.4,1353.0 Q 593.4,1357.0 589.4,1357.0 L 458.6,1357.0 Q 454.6,1357.0 454.6,1353.0 L 454.6,1313.4 Q 454.6,1309.4 458.6,1309.4 Z",
     "rule": "the 657's FINAL form is a parametric construction generated in its build, NOT the traced contour in refined2-parts.js -- so it is reused by generating the same construction at dimensions measured on the 667's own mask (Franz, 2026-10-18)"
    },
    "19": {
@@ -2023,15 +2147,15 @@
     "dims": {
      "boss": [
       121,
-      23
+      26
      ],
      "flange": [
       245,
-      18
+      21
      ],
      "hub": [
       135,
-      38
+      43
      ]
     },
     "ref657": {
@@ -2048,7 +2172,7 @@
       49
      ]
     },
-    "d": "M 466.5,1120.0 L 581.5,1120.0 Q 584.5,1120.0 584.5,1123.0 L 584.5,1140.0 Q 584.5,1143.0 581.5,1143.0 L 466.5,1143.0 Q 463.5,1143.0 463.5,1140.0 L 463.5,1123.0 Q 463.5,1120.0 466.5,1120.0 Z M 404.5,1143.0 L 643.5,1143.0 Q 646.5,1143.0 646.5,1146.0 L 646.5,1158.0 Q 646.5,1161.0 643.5,1161.0 L 404.5,1161.0 Q 401.5,1161.0 401.5,1158.0 L 401.5,1146.0 Q 401.5,1143.0 404.5,1143.0 Z M 459.5,1161.0 L 588.5,1161.0 Q 591.5,1161.0 591.5,1164.0 L 591.5,1196.0 Q 591.5,1199.0 588.5,1199.0 L 459.5,1199.0 Q 456.5,1199.0 456.5,1196.0 L 456.5,1164.0 Q 456.5,1161.0 459.5,1161.0 Z",
+    "d": "M 466.5,1120.0 L 581.5,1120.0 Q 584.5,1120.0 584.5,1123.0 L 584.5,1143.0 Q 584.5,1146.0 581.5,1146.0 L 466.5,1146.0 Q 463.5,1146.0 463.5,1143.0 L 463.5,1123.0 Q 463.5,1120.0 466.5,1120.0 Z M 404.5,1146.0 L 643.5,1146.0 Q 646.5,1146.0 646.5,1149.0 L 646.5,1164.0 Q 646.5,1167.0 643.5,1167.0 L 404.5,1167.0 Q 401.5,1167.0 401.5,1164.0 L 401.5,1149.0 Q 401.5,1146.0 404.5,1146.0 Z M 459.5,1167.0 L 588.5,1167.0 Q 591.5,1167.0 591.5,1170.0 L 591.5,1207.0 Q 591.5,1210.0 588.5,1210.0 L 459.5,1210.0 Q 456.5,1210.0 456.5,1207.0 L 456.5,1170.0 Q 456.5,1167.0 459.5,1167.0 Z",
     "rule": "the 657's FINAL form is a parametric construction generated in its build, NOT the traced contour in refined2-parts.js -- so it is reused by generating the same construction at dimensions measured on the 667's own mask (Franz, 2026-10-18)"
    }
   },
@@ -2056,50 +2180,54 @@
    "13-3": {
     "key": 13,
     "cx": 93.2,
-    "top": 288.313889373278,
+    "top": 283.0,
     "w": 37,
     "h": 16.0,
     "chamferPx": 1.5,
-    "d": "M 76.2,288.3 L 110.2,288.3 L 111.7,289.8 L 111.7,302.8 L 110.2,304.3 L 76.2,304.3 L 74.7,302.8 L 74.7,289.8 Z",
+    "d": "M 76.2,283.0 L 110.2,283.0 L 111.7,284.5 L 111.7,297.5 L 110.2,299.0 L 76.2,299.0 L 74.7,297.5 L 74.7,284.5 Z",
     "faces": [
      [
       84.0,
-      288.3,
+      283.0,
       84.0,
-      304.3
+      299.0
      ],
      [
       102.5,
-      288.3,
+      283.0,
       102.5,
-      304.3
+      299.0
      ]
     ],
-    "rule": "hex nut across corners: 25|50|25 faces, chamfered ends. Measured on this figure as 14|26|15 of 58, which is that within a pixel"
+    "vside": false,
+    "rule": "hex nut across corners: 25|50|25 faces, chamfered ends. Measured on this figure as 14|26|15 of 58, which is that within a pixel",
+    "seatedOn": "upper lip top"
    },
    "13-2": {
     "key": 13,
     "cx": 954.8,
-    "top": 288.813889373278,
+    "top": 284.0,
     "w": 38,
     "h": 15.0,
     "chamferPx": 1.5,
-    "d": "M 937.3,288.8 L 972.3,288.8 L 973.8,290.3 L 973.8,302.3 L 972.3,303.8 L 937.3,303.8 L 935.8,302.3 L 935.8,290.3 Z",
+    "d": "M 937.3,284.0 L 972.3,284.0 L 973.8,285.5 L 973.8,297.5 L 972.3,299.0 L 937.3,299.0 L 935.8,297.5 L 935.8,285.5 Z",
     "faces": [
      [
       945.3,
-      288.8,
+      284.0,
       945.3,
-      303.8
+      299.0
      ],
      [
       964.3,
-      288.8,
+      284.0,
       964.3,
-      303.8
+      299.0
      ]
     ],
-    "rule": "hex nut across corners: 25|50|25 faces, chamfered ends. Measured on this figure as 14|26|15 of 58, which is that within a pixel"
+    "vside": false,
+    "rule": "hex nut across corners: 25|50|25 faces, chamfered ends. Measured on this figure as 14|26|15 of 58, which is that within a pixel",
+    "seatedOn": "upper lip top"
    },
    "13-7": {
     "key": 13,
@@ -2123,6 +2251,7 @@
       428.6
      ]
     ],
+    "vside": false,
     "rule": "hex nut across corners: 25|50|25 faces, chamfered ends. Measured on this figure as 14|26|15 of 58, which is that within a pixel"
    },
    "13-6": {
@@ -2147,6 +2276,7 @@
       428.1
      ]
     ],
+    "vside": false,
     "rule": "hex nut across corners: 25|50|25 faces, chamfered ends. Measured on this figure as 14|26|15 of 58, which is that within a pixel"
    },
    "13-9": {
@@ -2171,6 +2301,7 @@
       446.4
      ]
     ],
+    "vside": false,
     "rule": "hex nut across corners: 25|50|25 faces, chamfered ends. Measured on this figure as 14|26|15 of 58, which is that within a pixel"
    },
    "13-8": {
@@ -2195,55 +2326,60 @@
       446.4
      ]
     ],
+    "vside": false,
     "rule": "hex nut across corners: 25|50|25 faces, chamfered ends. Measured on this figure as 14|26|15 of 58, which is that within a pixel"
    },
    "14-2": {
     "key": 14,
     "cx": 93.6,
-    "top": 344.2822074899715,
+    "top": 351,
     "w": 37,
     "h": 18.0,
     "chamferPx": 1.5,
-    "d": "M 76.6,344.3 L 110.6,344.3 L 112.1,345.8 L 112.1,360.8 L 110.6,362.3 L 76.6,362.3 L 75.1,360.8 L 75.1,345.8 Z",
+    "d": "M 76.6,351.0 L 110.6,351.0 L 112.1,352.5 L 112.1,367.5 L 110.6,369.0 L 76.6,369.0 L 75.1,367.5 L 75.1,352.5 Z",
     "faces": [
      [
       84.3,
-      344.3,
+      351.0,
       84.3,
-      362.3
+      369.0
      ],
      [
       102.8,
-      344.3,
+      351.0,
       102.8,
-      362.3
+      369.0
      ]
     ],
-    "rule": "hex nut across corners: 25|50|25 faces, chamfered ends. Measured on this figure as 14|26|15 of 58, which is that within a pixel"
+    "vside": false,
+    "rule": "hex nut across corners: 25|50|25 faces, chamfered ends. Measured on this figure as 14|26|15 of 58, which is that within a pixel",
+    "seatedOn": "lower lip bottom"
    },
    "14-1": {
     "key": 14,
     "cx": 954.4,
-    "top": 344.7822074899715,
+    "top": 351,
     "w": 37,
     "h": 17.0,
     "chamferPx": 1.0,
-    "d": "M 936.9,344.8 L 971.9,344.8 L 972.9,345.8 L 972.9,360.8 L 971.9,361.8 L 936.9,361.8 L 935.9,360.8 L 935.9,345.8 Z",
+    "d": "M 936.9,351.0 L 971.9,351.0 L 972.9,352.0 L 972.9,367.0 L 971.9,368.0 L 936.9,368.0 L 935.9,367.0 L 935.9,352.0 Z",
     "faces": [
      [
       945.1,
-      344.8,
+      351.0,
       945.1,
-      361.8
+      368.0
      ],
      [
       963.6,
-      344.8,
+      351.0,
       963.6,
-      361.8
+      368.0
      ]
     ],
-    "rule": "hex nut across corners: 25|50|25 faces, chamfered ends. Measured on this figure as 14|26|15 of 58, which is that within a pixel"
+    "vside": false,
+    "rule": "hex nut across corners: 25|50|25 faces, chamfered ends. Measured on this figure as 14|26|15 of 58, which is that within a pixel",
+    "seatedOn": "lower lip bottom"
    },
    "69-1": {
     "key": 69,
@@ -2267,6 +2403,7 @@
       1612.7
      ]
     ],
+    "vside": true,
     "rule": "hex nut across corners: 25|50|25 faces, chamfered ends. Measured on this figure as 14|26|15 of 58, which is that within a pixel"
    },
    "75-1": {
@@ -2291,6 +2428,7 @@
       1585.5
      ]
     ],
+    "vside": true,
     "rule": "hex nut across corners: 25|50|25 faces, chamfered ends. Measured on this figure as 14|26|15 of 58, which is that within a pixel"
    }
   },
@@ -2374,8 +2512,41 @@
     13.0
    ],
    "rule": "solid rounded rectangles, one median size for all, paired about the axis. Measured fill ratio in the source is 0.90-0.96, so NOT circles (pi/4=0.785)"
+  },
+  "overStroke": {
+   "clearancePx": 119,
+   "stoppedBy": "stem cap screw head",
+   "allClearances": {
+    "stem cap screw head": 119,
+    "upper diaphragm plate": 160
+   },
+   "ratedTravelPx": 114.0,
+   "pctOfRated": 104,
+   "rule": "uncoupled there is no plug to seat, so the stem runs on until the first moving part meets the upper casing. Measured over every rider, not assumed to be the plate -- the cap screw head stands proud of it and arrives first"
+  },
+  "nameplate": {
+   "source": "Fisher 667 actuator nameplate, supplied by Franz 2026-10-18",
+   "type": "667",
+   "size": "30",
+   "travel": "3/4 Inch",
+   "pressUnits": "PSI",
+   "benchSet": [
+    7,
+    15
+   ],
+   "operRange": [
+    0,
+    18
+   ],
+   "maker": "Fisher Controls",
+   "agreesWithIOM": {
+    "travelIn": 0.75,
+    "size": "30"
+   },
+   "rule": "bench set is the spring's own range: below 7 psi nothing moves, at 15 psi the stem is at rated travel. Only size 30's plate is held -- other sizes are not assumed"
   }
  },
+ "frameExtendedTo": 2196,
  "action": {
   "loadingPressure": "below the diaphragm",
   "stemUnderPressure": "retracts (up)",

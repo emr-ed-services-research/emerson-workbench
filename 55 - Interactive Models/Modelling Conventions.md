@@ -720,3 +720,173 @@ The flange tips were never actually misaligned: measured on the geometry
 they are flush at x 60.0 at every smoothing level. What looked like a
 5 px mismatch in the render is a tapered nose being covered by its own
 2.5 px rim — which is how the 657's tips read too.
+
+## The shell is copied, and a copy loses what it does not match
+
+`lib/sheet/` holds the 657's page as files a second model can be built
+from: `chrome.css`, `instruments.css`, `chrome.js`, `playback.js`,
+`slider.js`, `instruments.js`. They were pulled out of the 657 by matching
+selectors and function names. Three things went wrong doing that, and all
+three look the same from the outside: the page builds, nothing errors, and
+it just isn't the 657.
+
+**A selector filter cannot see an `@media` wrapper.** The first pass
+flattened every media block, so `#ctrlbar .ctl{display:none}` — a
+*mobile* kill switch — and `.ctl{position:fixed}` — a *desktop* placement —
+ended up adjacent in one unguarded stream. Both then applied at every
+width. The guards are restored in both files now, and each restored block
+carries a comment saying so. When extracting from a page again, carry each
+rule's enclosing media condition with it or the rules will contradict each
+other silently.
+
+**Rules hang off ancestors the new page may not have.** Every readout and
+label size in the 657 is written `#ctrlbar .digitalreadout{...}`, because
+the 657's panels are DOM children of `#ctrlbar` and escape to the viewport
+via `position:fixed`. The 667 put its two `.ctl` panels at top level, so
+every one of those rules missed and the readouts fell back to 13 px. The
+fix is to match the 657's DOM, not to rewrite the rule.
+
+**A rule not matched is a rule not taken.** `#theme-toggle`'s own base and
+desktop rules were never extracted — only the two `body.rail-open`
+variants that *vary* them — so the corner button rendered as an inline box
+in page flow at the top of the sheet. Same for `#valveRow{display:none}`:
+the 657 hides the stem-connector row on desktop (Franz: "the stem
+connector stuff is in the way"), and without that rule the 667 grew a
+floating control bar the template never had.
+
+**Instruments need tokens, not just rules.** `.htrack` paints
+`background:var(--track)`; `--track`, `--track-shadow`, `--ring` and
+`--display` were not in the 667's palette, so the slider track rendered
+transparent — a thumb floating on nothing. An undefined custom property
+fails silently to the initial value. After copying instrument CSS, check
+`var(--x)` against the defined set before looking anywhere else.
+
+### What the instruments are
+
+The gauge, the dial and both sliders are the 657's builders verbatim
+(`instruments.js`) — `GSWEEP`/`polarPt`/`describeArc`/`valueToAngle` and
+the two IIFEs. Do not rebuild them. An earlier pass hand-rolled
+approximations that looked close at a glance and had 20 ticks where the
+657 has 19 plus a needle.
+
+The green band is the **nameplate bench set**, drawn twice: as an arc on
+the gauge and as a strip on the pressure track, both from the same two
+numbers. On the 667 those are printed — BENCH SET 7-15 — so the band is
+fixed. On the 657 it moves, because the 657 has a sourced force-balance
+curve behind its adjuster and the 667 does not yet. `#deadZoneAdj` exists
+on the 667's adjuster track with zero width for exactly that reason: the
+structure matches, the physics is absent and is not invented to fill it.
+
+`dialTargetDeg` is the only thing an update sets. `animateDial()`'s rAF
+loop owns what is actually drawn, easing 30% of the remaining angle each
+frame. Setting the nut's transform directly from an update handler skips
+the easing and the dial snaps.
+
+## Where the instrument panels go is not a styling choice
+
+`lib/sheet/layout.js` is the 657's `layoutDesktopControls()` and its two
+helpers, verbatim. The 667 did not use it at first — it pinned both cards
+with static CSS offsets (`#adjCtl{left:calc(var(--sheet-inset) + 26px)}`
+and a mirrored `right:` for pressure). That produces a picture that looks
+plausible in one window and is wrong in every other one, and it throws
+away a dozen rounds of work. Use the module.
+
+What it actually does, and why none of it is reproducible by eye:
+
+**The real estate is outside the SVG, not inside it.** Rounds 2-10 of the
+657 tried to fit the instruments into verified-empty rectangles *within*
+the drawing's coordinate box, re-verifying against part geometry every
+time the drawing changed. The drawing is tall and narrow and
+height-constrained, so on any wide window the actual open space is page
+margin the SVG never occupies. Placing there structurally cannot overlap
+the actuator — the cards are not inside its box at all — and ends the
+wall-coordinate bookkeeping completely.
+
+**The canvas has to be defined symmetrically.** `canvasLeft` is the sheet
+inset; `canvasRight` is `innerWidth - railW`. An earlier version used the
+raw viewport edge on the left and the rail-excluded edge on the right, and
+that single inconsistency is why Franz read the actuator as off-centre and
+the gauges as closer to the edges than to the drawing. The sheet centres
+the actuator against one definition of the canvas; the instruments must
+use the same one.
+
+**`inset*2` is not a typo.** `cx` works out to the exact midpoint of the
+margin only if the breathing room is subtracted twice in `leftW`/`rightW`
+— it is styling, and it has to cancel, not bias the result to one side.
+
+**Read the rail's end-state width, never its live width.** `layoutAll()`
+runs synchronously from the rail toggle, before the 0.3s transition has
+moved anything, so `offsetWidth` still reports roughly the old value. The
+card would settle where the rail *was* and get covered as it finished
+opening. The end state is knowable up front: read `--railw-open` /
+`--railw-collapsed` off the root.
+
+**One shared scale, floored.** Both cards take
+`max(0.6, min(adjScale, pressScale))` so they stay the same size as each
+other, and so a narrowed window crowds them rather than shrinking them to
+nothing. A readable control slightly overlapping its neighbour beats an
+invisible one.
+
+**Level the labels, not the boxes.** The two cards are different heights
+(pressure has a readout line the adjuster has no counterpart for), so
+centring both boxes on one `cy` lands their label text at different
+heights. The fix measures both rendered labels and splits the difference.
+It is a second pass on real geometry, not a height-matching hack, and it
+survives any future content difference between the cards.
+
+**One call is not enough.** Three first-paint nets, each for a real bug:
+a synchronous call; `requestAnimationFrame(layoutAll)` because the label
+pass can read stale layout on the first run; and `document.fonts.ready`
+because a webfont swap reflows the labels long after that frame and
+nothing else re-triggers it. Plus a `ResizeObserver` — on the 657 it
+watches `.fig`; a model with no wrapper watches the SVG itself.
+
+Only two numbers belong to the model: `ADJ_CENTER_Y`, the spring
+adjuster part's own centre in SVG space, which both cards hang off
+vertically — measure it from the part's bbox, do not copy the 657's 1227
+— and `NP_ANCHOR`, optional, for the nameplate card.
+
+## A travel stop is whichever part arrives first
+
+The 667's over-stroke was declared by measuring the **upper diaphragm
+plate** against the upper casing: 160 px of clearance, 140% of rated
+travel. It drew the stem running 41 px past where it can physically go,
+with the cap screw passing straight through the casing.
+
+The cap screw head stands 44 px proud of that plate. Measured over the
+head's own span it has **119 px** of clearance — 104% of rated travel —
+so it reaches the casing first and it is the stop.
+
+The rule: a stop is the **minimum over every part that rides into the
+obstruction**, never the one that looks like the obvious candidate. The
+declaration now records all of them (`allClearances`) and names the winner
+(`stoppedBy`), so the next reader can see what was considered rather than
+having to trust that something was.
+
+The same shape of error is available anywhere two parts move together and
+only one is measured.
+
+## Do not reserve space for something that is placed by measurement
+
+The 667's drawing area reserved 300 px on each side for the instrument
+cards. But `layoutDesktopControls()` computes each card's margin from
+wherever the SVG actually lands — so the reservation paid for the same
+space twice, and the drawing was shrunk to create room that was then
+measured as available and left empty.
+
+The sheet reserves only what is genuinely fixed: the sheet inset, the
+lessons rail, and the title block's own height off the bottom. Everything
+placed by measurement must be given nothing in advance.
+
+Two related things, both caught at the same time:
+
+- **Centre against the top of the title block, not the bottom of the
+  viewport.** The bar is `position:fixed` and `--tb-h` tall; the drawing's
+  box has to end where the bar begins or the composition sits low.
+- **Delete offsets when you delete what they were for.** The drawing area
+  carried `+ 46px` of top offset for a top bar that had already been
+  removed, costing that much height every render.
+
+Measured effect of fixing these together with the viewBox: the drawing went
+from 354 x 767 to **452 x 813** in the same window — 28% wider — without
+anything being scaled up.
