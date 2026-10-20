@@ -1,0 +1,74 @@
+{
+  "note": "Footage cut from the model, for use as Synthesia scene media. Every clip here is REGENERABLE: capture-lesson.mjs replays the choreography deterministically, so re-running the command reproduces the frames exactly. This file is the provenance record -- what the clip shows, where it came from, and what was verified before it was uploaded.",
+  "clips": [
+    {
+      "file": "657-lesson02-turns-vs-pressure.mp4",
+      "shows": "The turns-to-pressure relationship: turning the spring adjuster in raises the pressure at which the stem first moves.",
+      "why": "The teaching core of lesson 02, and the thing a photograph cannot carry. It is also the direct answer to what Synthesia produced unaided -- an invented nameplate reading MODEL CV-4500 / 150 PSI / MFG APEX CONTROLS, under narration saying 3 to 11 psig.",
+      "source": {
+        "model": "657-working-model.html",
+        "lesson": "02 Set Spring Adjuster",
+        "sectionIndex": 1,
+        "fromSeconds": 36.4,
+        "toSeconds": 60.5,
+        "narrationRows": "SPRING_ADJ_ROWS rows 6-11"
+      },
+      "command": "node lib/capture-lesson.mjs \"Fisher 657 Working Model/657-working-model.html\" --section 1 --from 36.4 --to 60.5 --fps 25 --width 1920 --height 1080 --out <frames>",
+      "encode": "ffmpeg -framerate 25 -i %05d.png -c:v libx264 -pix_fmt yuv420p -crf 18 -preset slow",
+      "format": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 25,
+        "durationSeconds": 24.12,
+        "codec": "h264",
+        "bytes": 838948
+      },
+      "verifiedBeforeUpload": [
+        "At 46.20s, where the narration ends 'it begins to move at 2 psig', the gauge reads 2.0.",
+        "At 54.06s, where the narration ends 'that starting point rises to 4 psig', the gauge reads 4.0.",
+        "603 frames captured, all 1920x1080, motion present throughout (no stuck frames).",
+        "The title block stays in frame, so the provenance line travels with the picture."
+      ],
+      "synthesia": {
+        "assetId": "user.8c4730e6-3496-4e94-bb60-afdc006b7638",
+        "uploadedUtc": "2026-10-19",
+        "workspace": "Emerson Pilot 2026",
+        "creditsSpent": 0
+      }
+    },
+    {
+      "file": "657-nameplate.png",
+      "shows": "The 657 size 30 nameplate as the model draws it: TYPE 657, SIZE 30, BENCH SET 3-11, TRAVEL 3/4 Inch, PRESS UNITS PSI, OPER RANGE 3-15.",
+      "why": "The direct rebuttal. Asked to illustrate this same narration, Synthesia invented a plate reading MODEL CV-4500 / RATING 150 PSI / VOLTAGE 24V DC / MFG APEX CONTROLS -- a voltage rating on a spring-and-diaphragm actuator -- while the voice said 3 to 11 psig. This is the real one.",
+      "source": {
+        "model": "657-working-model.html",
+        "element": "#nameplate",
+        "provenance": "measured box-for-box from the supplied 657 size 30 nameplate image; SPRING_RATE=490 lbs/in is back-solved from this printed 3-11psig/0.75in spec"
+      },
+      "format": {
+        "width": 1920,
+        "height": 1080,
+        "codec": "png",
+        "bytes": 55309
+      },
+      "synthesia": {
+        "assetId": "user.84e8aec4-1bd8-4214-8fab-eb8e5b6be236",
+        "uploadedUtc": "2026-10-19",
+        "workspace": "Emerson Pilot 2026",
+        "creditsSpent": 0
+      }
+    }
+  ],
+  "apiNotes": {
+    "uploadHost": "https://upload.api.synthesia.io/v2/assets -- NOT api.synthesia.io, which 405s and looks like it should work",
+    "auth": "Authorization: <raw key>. The docs say 'Bearer <token>'; Bearer is REJECTED with 401 on the upload host. The raw key works on both hosts.",
+    "body": "raw binary, not multipart. Content-Type must be the real media type (video/mp4).",
+    "response": "201 with {id}. That id is what a scene's background references."
+  },
+  "synthesiaIds": {
+    "note": "Not discoverable through the API -- /v2/avatars 404s and there is no voices endpoint. Franz read these out of the app. Recorded here so a later session does not have to ask again.",
+    "avatarId": "cce1b2be-88c6-4d08-97c8-6fee27907703",
+    "voiceId": "f1fb26c4-633a-4f6e-afc9-2731c0e9203b",
+    "supersededAvatarId": "e9493060-80a0-4b50-8717-7ec9a1b5a328"
+  }
+}

@@ -133,6 +133,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-s
 .panel{flex:1 1 300px;max-width:480px;}
 .pagehead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px;}
 h1{font-size:19px;margin:0;}
+/* The presenter, in the lessons pane. Full pane width, 16:9, so a
+   1920x1080 render lands without letterboxing. No position:fixed and no
+   z-index -- it is a child of the panel and scrolls with it. */
+#presenterSlot{margin:0 0 14px;}
+#presenterSlot[hidden]{display:none;}
+#pb-video{display:block;width:100%;aspect-ratio:16/9;border-radius:8px;
+  border:1px solid var(--border-strong);background:#000;object-fit:cover;}
 /* ===== Task card (2026-10-19). The learner-facing half of the
    assessment. Panel, border and type come from the sheet's own tokens --
    no new palette, no new geometry. ===== */
@@ -1914,6 +1921,17 @@ body.lesson-playing #valveRow{opacity:0.45;pointer-events:none;cursor:not-allowe
   <div id="statusline"></div>
   <span class="readout" id="pb-status"></span>
   <audio id="pb-audio" preload="auto"></audio>
+<!-- THE PRESENTER (2026-10-19). A lesson may carry a video instead of an
+     audio track -- a Synthesia render of Franz, pulled back out via the
+     API's `download` field. It plays in the corner while the REAL model
+     animates in the main frame, which is the inverse of putting our model
+     into a Synthesia scene: there, our actuator would be flattened to a
+     background; here, their avatar is the overlay and the actuator stays
+     live and operable.
+
+     Inert unless a SECTIONS entry declares videoSrc. No declaration, and
+     this element never shows and the audio path is untouched. -->
+
   <!-- Title block (Franz, 2026-09-27, round 11): the page is being redrawn
        as a technical drafting template -- a large drawing area plus a real
        title block, not a web widget with buttons bolted on. #valveRow above
@@ -1964,6 +1982,15 @@ body.lesson-playing #valveRow{opacity:0.45;pointer-events:none;cursor:not-allowe
   <div id="railNums" class="rail-nums"></div>
   <div id="railPanel" class="rail-panel" aria-hidden="true">
     <div class="rail-panel-head"><h2>Lessons</h2><button id="railClose" class="rp-close">Close</button></div>
+    <!-- The presenter sits IN the pane (Franz, 2026-10-19), not floating over
+         the drawing. It was overlapping the spring adjuster -- the very part
+         the lesson asks you to operate. The rail already opens and closes,
+         so closing the pane dismisses the avatar with a gesture that exists;
+         the video keeps playing because it is the clock, and a hidden video
+         still runs. -->
+    <div id="presenterSlot" hidden>
+      <video id="pb-video" playsinline preload="auto"></video>
+    </div>
     <div class="row-wrap">
       <button type="button" id="playAllBtn" class="play-all-btn sop-topic" data-label="Play All Lessons">
         <span class="num">&#9654;</span><span class="label">Play All Lessons</span><span class="dur" id="playAllDur"></span>
@@ -5341,9 +5368,32 @@ const CHOREO_SET_TRAVEL = [
            else setPress((4.5-1*((p-0.8)/0.2)).toFixed(2)); }},                                         // 13. "since more pressure will be required to stroke the valve stem and plug through packing friction, process pressure, and other potential valve forces." -- double-lift sweep settling at 3.5psig, not 3.0: coupled, PACKING_FRICTION(0.5) adds directly to the crack pressure in update()'s own dn formula, so the real coupled threshold is P0+Ff=3.5 -- Franz: "it should show how initial movement begins after 3 now, instead of at 3 like it did when uncoupled."
 ];
 const CHOREO = [...CHOREO_PO_V2, ...CHOREO_SPRING_ADJ, ...CHOREO_VERIFY_BENCH_SET, ...CHOREO_SET_TRAVEL];
+/* WHICH MEDIUM IS THE CLOCK. Playback has always been narration-clocked:
+   pbFrame reads currentTime and drives the choreography from it. A <video>
+   exposes the same currentTime/play/pause/ended surface as an <audio>, so a
+   lesson that declares videoSrc simply hands the clock to the presenter.
+   Everything downstream -- segments, cues, ticks -- is unchanged. */
+const pbVideo = document.getElementById('pb-video');
+/* Turning the presenter on without forking the file. A lesson gets a video
+   by declaring videoSrc; for trying one out, ?presenter=<url> declares it
+   on lesson 02 at load. No query string, no presenter, and the page is
+   exactly what it was -- which is the point of the flag.
+     657-working-model.html?presenter=footage/presenter-placeholder.mp4 */
+(function(){
+  var m = /[?&]presenter=([^&]+)/.exec(location.search);
+  if (m && SECTIONS[1]) SECTIONS[1].videoSrc = decodeURIComponent(m[1]);
+})();
+function pbMediaFor(idx){
+  const sec = SECTIONS[idx];
+  return (sec && sec.videoSrc) ? pbVideo : audio;
+}
+function pbMedia(){
+  return activeSection >= 0 ? pbMediaFor(activeSection) : audio;
+}
+
 function pbFrame(){
   if(!playing || paused) return;
-  const t = audio.currentTime;
+  const t = pbMedia().currentTime;
   const sec = SECTIONS[activeSection];
   const secEndT = TIMING[sec.endIdx].start + TIMING[sec.endIdx].duration;
   if (t >= secEndT){ pbStop(); return; }
@@ -5422,7 +5472,8 @@ document.getElementById('tcCheck').addEventListener('click', taskCheck);
 document.getElementById('tcDone').addEventListener('click', taskLeave);
 
 function pbStop(){
-  playing=false; paused=false; audio.pause();
+  playing=false; paused=false; pbMedia().pause();
+  document.getElementById('presenterSlot').hidden = true;   // leaves with the lesson
   const finishedIdx = activeSection;
   activeSection = -1;
   document.getElementById('pb-status').textContent='';
@@ -5527,12 +5578,21 @@ function playSection(idx, continuingAll){
   playing=true; paused=false; curSeg=-1; activeSection=idx;
   setControlsFrozen(true);
   updateTopicButtons();
-  if (audio.getAttribute('data-cur-src') !== sec.audioSrc){
-    audio.setAttribute('data-cur-src', sec.audioSrc);
-    audio.src = sec.audioSrc;
+  const med = pbMediaFor(idx);
+  const src = sec.videoSrc || sec.audioSrc;
+  if (med.getAttribute('data-cur-src') !== src){
+    med.setAttribute('data-cur-src', src);
+    med.src = src;
   }
-  audio.currentTime = TIMING[sec.startIdx].start;
-  audio.play().then(()=>requestAnimationFrame(pbFrame)).catch(e=>{
+  // the presenter is visible only while a lesson that has one is running
+  const slot = document.getElementById('presenterSlot');
+  slot.hidden = !sec.videoSrc;
+  // open the pane for a lesson that has a presenter; the learner can close
+  // it again and the lesson keeps running, because a hidden video still
+  // plays and it is the clock
+  if (sec.videoSrc && !document.body.classList.contains('rail-open')) openIndexRail();
+  med.currentTime = TIMING[sec.startIdx].start;
+  med.play().then(()=>requestAnimationFrame(pbFrame)).catch(e=>{
     // Bug fix (2026-10-05, found while testing Play All's own pause): calling
     // audio.pause() while THIS play() promise is still pending (e.g. pausing
     // a lesson within the first instant of starting it) rejects it with a
@@ -5590,14 +5650,14 @@ function stopPlayback(){
 function pbPauseToggle(){
   if(!playing) return;
   paused = !paused;
-  if(paused){ audio.pause(); }
+  if(paused){ pbMedia().pause(); }
   else {
     // Mirrors playSection()'s own AbortError handling: if resuming fails
     // for a real reason (not just a rapid pause/resume race), fall back to
     // the paused state instead of leaving `paused` optimistically false
     // while the audio is actually still sitting there paused -- a silent
     // desync between what the row says and what's really playing.
-    audio.play().then(()=>requestAnimationFrame(pbFrame)).catch(e=>{
+    pbMedia().play().then(()=>requestAnimationFrame(pbFrame)).catch(e=>{
       if (e.name === 'AbortError') return;
       paused = true;
       updateTopicButtons();
@@ -5711,6 +5771,7 @@ function fmtDur(sec){
   document.getElementById('mPlayAllStop').addEventListener('click', stopPlayback);
 })();
 audio.addEventListener('ended', pbStop);
+pbVideo.addEventListener('ended', pbStop);
 // test hook: ?pbtest=N applies segments 1..N without audio
 const q=new URLSearchParams(location.search);
 if(q.get('pbtest')){

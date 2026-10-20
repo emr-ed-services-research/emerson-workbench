@@ -113,3 +113,8 @@ __pycache__/
 10 - Courses/_Domain-Tier Dry Run*/
 10 - Courses/_Preview*/
 10 - Courses/*/Presentation/build/_*-prototype/
+
+# Scaffolding, not an artifact: a stand-in presenter track for testing the
+# video embed before a real avatar render exists. Regenerate with ffmpeg
+# from a colour source plus the lesson narration (see footage.json).
+55 - Interactive Models/*/footage/presenter-placeholder.mp4
