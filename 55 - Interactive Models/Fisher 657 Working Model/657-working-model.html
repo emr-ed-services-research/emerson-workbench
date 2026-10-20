@@ -165,6 +165,12 @@ h1{font-size:19px;margin:0;}
 /* the suppressed readout: present, so the row does not jump, but saying
    nothing -- which is what the real actuator says */
 .tc-dark{color:var(--muted);opacity:0.5;}
+.tc-code{display:inline-block;margin-top:6px;font-size:12.5px;
+  color:var(--sub);}
+.tc-code code{font-family:ui-monospace,monospace;font-size:14px;
+  font-weight:700;letter-spacing:1px;color:var(--ink);
+  background:var(--bg);border:1px solid var(--border-strong);
+  border-radius:5px;padding:2px 8px;margin-left:4px;}
 #theme-toggle{font-size:15px;line-height:1;padding:7px 10px;border:1px solid var(--border-strong);
   background:var(--panel);color:var(--ink);border-radius:8px;cursor:pointer;}
 /* Base (mobile-safe) hide for the corner button's text label -- only the
@@ -4803,6 +4809,47 @@ Assessment.prototype.line = function(){
        + " of " + s.attempts + ", within ±" + s.band + u + ".";
 };
 
+/* ---- THE COMPLETION CODE -------------------------------------------
+   The result has to leave the page, and the page has nowhere to send it:
+   a model is a single file with no backend, and the Model Ledger is a
+   coverage map, not a results store.
+
+   So the learner carries it. On a pass the model shows a short code; the
+   Synthesia knowledge check asks for it. That division is the useful
+   part: SYNTHESIA ALREADY KNOWS WHO IS WATCHING, so it supplies identity,
+   and the code supplies the one thing Synthesia cannot see -- what they
+   did on the actuator.
+
+   The code is opaque on purpose. Attempts are folded into the hash rather
+   than printed, so a learner cannot read "7 attempts" off it and redo the
+   task to manufacture a cleaner one. `lib/read-code.py` recovers it by
+   trying each attempt count.
+
+   HONEST LIMIT: this is training evidence, not certification. The code
+   says a task was completed to this standard, NOT who completed it, and
+   it can be passed between people. Identity comes from Synthesia or it
+   does not exist. Claim accordingly.                                   */
+function fnv1a(str){
+  var h = 0x811c9dc5;
+  for (var i = 0; i < str.length; i++){
+    h ^= str.charCodeAt(i);
+    /* h * 16777619, as shifts, so it stays exact in 32 bits */
+    h = (h + ((h<<1) + (h<<4) + (h<<7) + (h<<8) + (h<<24))) >>> 0;
+  }
+  return h >>> 0;
+}
+/* no I, O, 0 or 1 -- this gets read off a screen and typed into a box */
+var CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+Assessment.prototype.code = function(){
+  var s = this.summary();
+  if (!s.passed) return null;          // nothing to carry
+  var seed = [this.spec.id, s.attempts, s.target, s.band].join("|");
+  var h = fnv1a(seed), out = "";
+  for (var i = 0; i < 5; i++){ out += CODE_ALPHABET[h & 31]; h = h >>> 5; }
+  return (this.spec.codePrefix || "XX") + "-" + out;
+};
+
 /* ---- THE 657'S OWN TASK ----------------------------------------------
    D100306X012, Bench Set Spring Adjustment, step 2: raise the loading
    pressure slowly toward the nameplate's lower bench-set pressure while
@@ -4820,6 +4867,7 @@ Assessment.prototype.line = function(){
 const BENCH_BAND = 0.25;   // psig
 const BENCH_TASK = new Assessment({
   id: "657-set-spring-adjuster",
+  codePrefix: "SA",
   competency: "mnt.actuator.set-spring-adjuster",
   statement: "Set the spring adjuster so the stem first moves at the "
            + "nameplate's lower bench-set pressure.",
@@ -5354,8 +5402,11 @@ function taskCheck(){
   const r = BENCH_TASK.attempt(crackPressure());
   const u = BENCH_TASK.spec.units;
   if (r.ok){
+    // the code is what carries the result off the page -- see code()
     taskRender('<strong>Correct.</strong> First movement at '
-      + r.value.toFixed(1) + ' ' + u + '. ' + BENCH_TASK.line(), true);
+      + r.value.toFixed(1) + ' ' + u + '. ' + BENCH_TASK.line()
+      + '<br><span class="tc-code">Completion code '
+      + '<code>' + BENCH_TASK.code() + '</code></span>', true);
   } else {
     // the manual's own framing: early means too much preload
     taskRender(r.direction === 'high'

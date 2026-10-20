@@ -16,13 +16,15 @@ This is **not** the place rules are explained. Every stage below points at
 Read the route; go to the ledger when it sends you or when you want to
 argue with a rule.
 
-> [!warning] Two gates below are designed, not yet built (2026-10-19)
-> The **page check** (stage 6) and the **ledger check** (stage 7) are
-> described here as they will work. Neither exists yet. Until they do,
-> those two gates are Franz's eye — which is exactly the gap they are being
-> built to close, so do not read their absence as permission to skip the
-> rules they enforce. The geometry audit in stage 4 **is** real and does
-> raise. Delete this note when the two checks land.
+> [!warning] One gate below is designed, not yet built (2026-10-19)
+> The **page check** (stage 6) does not exist yet. Until it does, that gate
+> is Franz's eye — which is exactly the gap it is being built to close, so
+> do not read its absence as permission to skip the rules it enforces.
+>
+> The geometry audit (stage 4) and the **ledger check** (stage 7) are both
+> real and both fail the build. Run the ledger check with
+> `python lib/check-competencies.py`. Delete this note when the page check
+> lands.
 
 > **Start from the library, never from a copy of the last model's folder.**
 > Copying a model folder carries its declared facts, its grammar choices and
@@ -244,9 +246,20 @@ segment reads as nervous.
 
 **Gates, both of them.**
 
-- *Provenance* is checkable: a lesson claiming a competency id that is not
-  in the curriculum fails, and the ledger's `Micro` column is regenerated
-  from these declarations rather than maintained by hand.
+- *Provenance* is checkable, and is checked. `python lib/check-competencies.py`
+  fails the build if a task claims a competency the curriculum does not
+  declare, if the Model Ledger ties that competency to no microlearning, or
+  if it ties it to a lesson this model does not have. That last one is the
+  quiet drift: a task can name the right competency and still sit in the
+  wrong lesson.
+- *The result leaves the page as a completion code.* A model is a single
+  file with no backend and the ledger is a coverage map, not a results
+  store, so the learner carries it: the model issues a short opaque code on
+  a pass, and the video's knowledge check asks for it. Synthesia already
+  knows who is watching, so it supplies identity and the code supplies what
+  Synthesia cannot see — what they did on the equipment. Read one back with
+  `python lib/read-code.py <code>`. Training evidence, not certification:
+  the code says a task was completed to a standard, never by whom.
 - *Pedagogy* is Franz. No script can tell you a lesson teaches the wrong
   thing at the wrong Bloom level. Script sign-off comes before anything is
   choreographed — re-cutting choreography against a revised script is the

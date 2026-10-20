@@ -152,3 +152,44 @@ Assessment.prototype.line = function(){
   return "Set correctly on attempt " + s.firstPassAt
        + " of " + s.attempts + ", within ±" + s.band + u + ".";
 };
+
+/* ---- THE COMPLETION CODE -------------------------------------------
+   The result has to leave the page, and the page has nowhere to send it:
+   a model is a single file with no backend, and the Model Ledger is a
+   coverage map, not a results store.
+
+   So the learner carries it. On a pass the model shows a short code; the
+   Synthesia knowledge check asks for it. That division is the useful
+   part: SYNTHESIA ALREADY KNOWS WHO IS WATCHING, so it supplies identity,
+   and the code supplies the one thing Synthesia cannot see -- what they
+   did on the actuator.
+
+   The code is opaque on purpose. Attempts are folded into the hash rather
+   than printed, so a learner cannot read "7 attempts" off it and redo the
+   task to manufacture a cleaner one. `lib/read-code.py` recovers it by
+   trying each attempt count.
+
+   HONEST LIMIT: this is training evidence, not certification. The code
+   says a task was completed to this standard, NOT who completed it, and
+   it can be passed between people. Identity comes from Synthesia or it
+   does not exist. Claim accordingly.                                   */
+function fnv1a(str){
+  var h = 0x811c9dc5;
+  for (var i = 0; i < str.length; i++){
+    h ^= str.charCodeAt(i);
+    /* h * 16777619, as shifts, so it stays exact in 32 bits */
+    h = (h + ((h<<1) + (h<<4) + (h<<7) + (h<<8) + (h<<24))) >>> 0;
+  }
+  return h >>> 0;
+}
+/* no I, O, 0 or 1 -- this gets read off a screen and typed into a box */
+var CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+Assessment.prototype.code = function(){
+  var s = this.summary();
+  if (!s.passed) return null;          // nothing to carry
+  var seed = [this.spec.id, s.attempts, s.target, s.band].join("|");
+  var h = fnv1a(seed), out = "";
+  for (var i = 0; i < 5; i++){ out += CODE_ALPHABET[h & 31]; h = h >>> 5; }
+  return (this.spec.codePrefix || "XX") + "-" + out;
+};
