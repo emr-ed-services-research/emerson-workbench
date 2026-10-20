@@ -4451,15 +4451,15 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutAll)
 // content change), so only t0/t1 change here; CHOREO_PO_V2 below is
 // untouched since every row's meaning is the same.
 const PO_V2_ROWS = [
-  {text:"The 657 is a direct acting pneumatic actuator. ", t0:1.32, t1:5.56, parts:[]},
-  {text:"Loading pressure applied to the upper diaphragm casing ", t0:6.50, t1:9.38, parts:['p-upper']},
-  {text:"acts on the diaphragm, converting that pressure into a downward force that displaces the ", t0:9.38, t1:15.46, parts:['p-upper','p-dia']},
-  {text:"diaphragm plate and the attached ", t0:15.46, t1:17.40, parts:['p-upper','p-dia','g-plate']},
-  {text:"actuator stem. As the plate assembly moves downward, it compresses the internal ", t0:17.40, t1:23.20, parts:['p-upper','g-plate','p-dia','g-stem']},
-  {text:"spring against the ", t0:23.20, t1:24.52, parts:['p-upper','p-dia','g-plate','g-stem',SPRING]},
-  {text:"spring seat, which is supported by the ", t0:24.52, t1:26.88, parts:['p-upper','g-plate','p-dia',SPRING,'sp-seat-g','g-stem']},
-  {text:"actuator yoke. ", t0:26.88, t1:27.70, parts:['p-yoke','p-upper','g-plate','p-dia',SPRING,'sp-seat-g','g-stem']},
-  {text:"When air is vented from the diaphragm chamber, the spring decompresses, pushing the diaphragm plate assembly to its upper travel stop against the upper diaphragm casing. ", t0:28.64, t1:39.52, parts:['p-upper','g-plate','p-dia',SPRING,'sp-seat-g','g-stem','p-yoke']},
+  {text:"The 657 is a direct acting pneumatic actuator. ", t0:0.60, t1:5.37, a0:1.32, a1:5.56, parts:[]},
+  {text:"Loading pressure applied to the upper diaphragm casing ", t0:5.37, t1:8.42, a0:6.50, a1:9.38, parts:['p-upper']},
+  {text:"acts on the diaphragm, converting that pressure into a downward force that displaces the ", t0:8.42, t1:13.63, a0:9.38, a1:15.46, parts:['p-upper','p-dia']},
+  {text:"diaphragm plate and the attached ", t0:13.63, t1:15.70, a0:15.46, a1:17.40, parts:['p-upper','p-dia','g-plate']},
+  {text:"actuator stem. As the plate assembly moves downward, it compresses the internal ", t0:15.70, t1:21.15, a0:17.40, a1:23.20, parts:['p-upper','g-plate','p-dia','g-stem']},
+  {text:"spring against the ", t0:21.15, t1:22.18, a0:23.20, a1:24.52, parts:['p-upper','p-dia','g-plate','g-stem',SPRING]},
+  {text:"spring seat, which is supported by the ", t0:22.18, t1:24.47, a0:24.52, a1:26.88, parts:['p-upper','g-plate','p-dia',SPRING,'sp-seat-g','g-stem']},
+  {text:"actuator yoke. ", t0:24.47, t1:26.30, a0:26.88, a1:27.70, parts:['p-yoke','p-upper','g-plate','p-dia',SPRING,'sp-seat-g','g-stem']},
+  {text:"When air is vented from the diaphragm chamber, the spring decompresses, pushing the diaphragm plate assembly to its upper travel stop against the upper diaphragm casing. ", t0:26.30, t1:36.32, a0:28.64, a1:39.52, parts:['p-upper','g-plate','p-dia',SPRING,'sp-seat-g','g-stem','p-yoke']},
 ];
 // Set the Spring Adjuster (2026-10-04, Franz: recorded narration + a single
 // row containing the full text -- "take that simple information and make
@@ -4479,25 +4479,25 @@ const PO_V2_ROWS = [
 // new script's own wording), confirmed by a 1:1 sentence match against the
 // new transcript; CHOREO_SPRING_ADJ below is untouched.
 const SPRING_ADJ_ROWS = [
-  {text:"Calibrating the actuator is performed by setting initial spring compression with the spring adjuster. ", t0:2.16, t1:8.34, parts:[]},
-  {text:"With no supply pressure applied, the stem rests at its upper travel stop. ", t0:9.10, t1:13.66, parts:['g-stem']},
-  {text:"As the adjuster threads upward, it travels freely through the yoke housing until it reaches the spring seat. ", t0:14.34, t1:21.12, parts:['g-stem','sp-adj-g','p-yoke','sp-seat-g']},
-  {text:"Contact at the seat marks the start of preload. ", t0:22.26, t1:25.50, parts:['g-stem','sp-adj-g','p-yoke','sp-seat-g']},
-  {text:"Continued travel from that point compresses the spring directly, and that compression is what sets the pressure at which the stem will begin to move. ", t0:26.34, t1:35.34, parts:['g-stem','sp-adj-g','p-yoke','sp-seat-g',SPRING,'g-plate']},
-  {text:"Turning the adjuster in roughly two turns, ", t0:36.44, t1:39.52, parts:['g-stem','sp-adj-g','p-yoke','sp-seat-g',SPRING,'g-plate']},
-  {text:"we raise pressure to see where the stem responds. ", t0:40.08, t1:42.74, parts:['g-stem','sp-adj-g','p-yoke','sp-seat-g',SPRING,'g-plate']},
-  {text:"It begins to move at 2 psig. ", t0:43.62, t1:46.20, parts:['g-stem','sp-adj-g','p-yoke','sp-seat-g',SPRING,'g-plate']},
-  {text:"Turn it further to roughly four and a half turns, ", t0:47.10, t1:50.16, parts:['g-stem','sp-adj-g','p-yoke','sp-seat-g',SPRING,'g-plate']},
-  {text:"and that starting point rises to 4 psig. ", t0:50.58, t1:54.06, parts:['g-stem','sp-adj-g','p-yoke','sp-seat-g',SPRING,'g-plate']},
-  {text:"Each position sets a different preload and a different pressure at which the stem responds. ", t0:54.06, t1:60.50, parts:['g-stem','sp-adj-g','p-yoke','sp-seat-g',SPRING,'g-plate']},
-  {text:"The actuator nameplate identifies the bench set range for this specific unit. ", t0:61.96, t1:66.40, parts:[]},
-  {text:"For this 657 size 30, ", t0:67.36, t1:69.88, parts:[]},
-  {text:"the nameplate specifies a bench set of 3 to 11 psig, ", t0:70.38, t1:75.04, parts:[]},
-  {text:"an operating range of 3 to 15 psig, ", t0:75.82, t1:79.60, parts:[]},
-  {text:"and a rated travel of three quarters of an inch. ", t0:79.64, t1:82.94, parts:[]},
-  {text:"With the actuator at zero supply pressure, the spring adjuster is turned in ", t0:82.94, t1:89.16, parts:['g-stem','sp-adj-g','p-yoke','sp-seat-g',SPRING,'g-plate']},
-  {text:"until the stem just begins to move at 3 psig, ", t0:89.16, t1:93.30, parts:['g-stem','sp-adj-g','p-yoke','sp-seat-g',SPRING,'g-plate']},
-  {text:"setting the lower bench set value for this unit. ", t0:93.96, t1:96.82, parts:['g-stem','sp-adj-g','p-yoke','sp-seat-g',SPRING,'g-plate']},
+  {text:"Calibrating the actuator is performed by setting initial spring compression with the spring adjuster. ", t0:0.60, t1:6.99, a0:2.16, a1:8.34, parts:[]},
+  {text:"With no supply pressure applied, the stem rests at its upper travel stop. ", t0:6.99, t1:12.19, a0:9.10, a1:13.66, parts:['g-stem']},
+  {text:"As the adjuster threads upward, it travels freely through the yoke housing until it reaches the spring seat. ", t0:12.19, t1:18.24, a0:14.34, a1:21.12, parts:['g-stem','sp-adj-g','p-yoke','sp-seat-g']},
+  {text:"Contact at the seat marks the start of preload. ", t0:18.24, t1:22.07, a0:22.26, a1:25.50, parts:['g-stem','sp-adj-g','p-yoke','sp-seat-g']},
+  {text:"Continued travel from that point compresses the spring directly, and that compression is what sets the pressure at which the stem will begin to move. ", t0:22.07, t1:30.39, a0:26.34, a1:35.34, parts:['g-stem','sp-adj-g','p-yoke','sp-seat-g',SPRING,'g-plate']},
+  {text:"Turning the adjuster in roughly two turns, ", t0:30.39, t1:33.09, a0:36.44, a1:39.52, parts:['g-stem','sp-adj-g','p-yoke','sp-seat-g',SPRING,'g-plate']},
+  {text:"we raise pressure to see where the stem responds. ", t0:33.09, t1:36.23, a0:40.08, a1:42.74, parts:['g-stem','sp-adj-g','p-yoke','sp-seat-g',SPRING,'g-plate']},
+  {text:"It begins to move at 2 psig. ", t0:36.23, t1:39.72, a0:43.62, a1:46.20, parts:['g-stem','sp-adj-g','p-yoke','sp-seat-g',SPRING,'g-plate']},
+  {text:"Turn it further to roughly four and a half turns, ", t0:39.72, t1:42.82, a0:47.10, a1:50.16, parts:['g-stem','sp-adj-g','p-yoke','sp-seat-g',SPRING,'g-plate']},
+  {text:"and that starting point rises to 4 psig. ", t0:42.82, t1:46.02, a0:50.58, a1:54.06, parts:['g-stem','sp-adj-g','p-yoke','sp-seat-g',SPRING,'g-plate']},
+  {text:"Each position sets a different preload and a different pressure at which the stem responds. ", t0:46.02, t1:52.02, a0:54.06, a1:60.50, parts:['g-stem','sp-adj-g','p-yoke','sp-seat-g',SPRING,'g-plate']},
+  {text:"The actuator nameplate identifies the bench set range for this specific unit. ", t0:52.02, t1:57.27, a0:61.96, a1:66.40, parts:[]},
+  {text:"For this 657 size 30, ", t0:57.27, t1:60.34, a0:67.36, a1:69.88, parts:[]},
+  {text:"the nameplate specifies a bench set of 3 to 11 psig, ", t0:60.34, t1:65.47, a0:70.38, a1:75.04, parts:[]},
+  {text:"an operating range of 3 to 15 psig, ", t0:65.47, t1:68.08, a0:75.82, a1:79.60, parts:[]},
+  {text:"and a rated travel of three quarters of an inch. ", t0:68.08, t1:72.29, a0:79.64, a1:82.94, parts:[]},
+  {text:"With the actuator at zero supply pressure, the spring adjuster is turned in ", t0:72.29, t1:76.53, a0:82.94, a1:89.16, parts:['g-stem','sp-adj-g','p-yoke','sp-seat-g',SPRING,'g-plate']},
+  {text:"until the stem just begins to move at 3 psig, ", t0:76.53, t1:79.31, a0:89.16, a1:93.30, parts:['g-stem','sp-adj-g','p-yoke','sp-seat-g',SPRING,'g-plate']},
+  {text:"setting the lower bench set value for this unit. ", t0:79.31, t1:82.62, a0:93.96, a1:96.82, parts:['g-stem','sp-adj-g','p-yoke','sp-seat-g',SPRING,'g-plate']},
 ];
 // Verifying Bench Set to Rated Travel narration rows: Franz's own exact
 // spoken text (not generated), timed against the real Whisper word-level
@@ -4512,16 +4512,16 @@ const SPRING_ADJ_ROWS = [
 // sentence (row 0) and a closing interpretive sentence (row 9), and makes
 // the vent-before-marking step explicit (row 6).
 const VERIFY_BENCH_SET_ROWS = [
-  {text:"The bench set pressure range can only be verified when the actuator is not connected to the valve body. ", t0:2.34, t1:8.46, parts:[]},
-  {text:"The bench set for this unit spans 3 to 11 psig, ", t0:9.56, t1:13.66, parts:['g-stem','sp-adj-g']},
-  {text:"an 8 psig range, ", t0:14.44, t1:16.38, parts:['g-stem','sp-adj-g']},
-  {text:"across which the stem travels its full rated 3 quarters of an inch. ", t0:16.66, t1:21.22, parts:['g-stem','sp-adj-g']},
-  {text:"At 3 psig, the stem begins travel and at 11 psig, it ends travel. ", t0:22.10, t1:28.96, parts:['g-stem','sp-adj-g']},
-  {text:"Set the spring adjuster so the stem just begins to move downward at 3 psig. ", t0:30.50, t1:35.78, parts:['g-stem','sp-adj-g']},
-  {text:"Fully vent the diaphragm chamber and mark the stem where it meets the spring adjuster. ", t0:36.92, t1:42.26, parts:['g-stem','sp-adj-g']},
-  {text:"Then raise supply pressure to 11 psig, the top of the bench set pressure range. ", t0:42.86, t1:48.86, parts:['g-stem','sp-adj-g']},
-  {text:"Measure the distance between the mark and the bottom of the spring adjuster to verify the actuator's rated travel of 3 quarters of an inch. ", t0:49.60, t1:58.16, parts:['g-stem','sp-adj-g']},
-  {text:"If the bench set range matches the actuator's rated travel, then the spring type and spring adjustment are correct. ", t0:59.12, t1:66.50, parts:['g-stem','sp-adj-g']},
+  {text:"The bench set pressure range can only be verified when the actuator is not connected to the valve body. ", t0:0.84, t1:7.17, a0:2.34, a1:8.46, parts:[]},
+  {text:"The bench set for this unit spans 3 to 11 psig, ", t0:7.17, t1:10.68, a0:9.56, a1:13.66, parts:['g-stem','sp-adj-g']},
+  {text:"an 8 psig range, ", t0:10.68, t1:11.92, a0:14.44, a1:16.38, parts:['g-stem','sp-adj-g']},
+  {text:"across which the stem travels its full rated 3 quarters of an inch. ", t0:11.92, t1:17.13, a0:16.66, a1:21.22, parts:['g-stem','sp-adj-g']},
+  {text:"At 3 psig, the stem begins travel and at 11 psig, it ends travel. ", t0:17.13, t1:22.89, a0:22.10, a1:28.96, parts:['g-stem','sp-adj-g']},
+  {text:"Set the spring adjuster so the stem just begins to move downward at 3 psig. ", t0:22.89, t1:28.31, a0:30.50, a1:35.78, parts:['g-stem','sp-adj-g']},
+  {text:"Fully vent the diaphragm chamber and mark the stem where it meets the spring adjuster. ", t0:28.31, t1:33.36, a0:36.92, a1:42.26, parts:['g-stem','sp-adj-g']},
+  {text:"Then raise supply pressure to 11 psig, the top of the bench set pressure range. ", t0:33.36, t1:39.44, a0:42.86, a1:48.86, parts:['g-stem','sp-adj-g']},
+  {text:"Measure the distance between the mark and the bottom of the spring adjuster to verify the actuator's rated travel of 3 quarters of an inch. ", t0:39.44, t1:47.36, a0:49.60, a1:58.16, parts:['g-stem','sp-adj-g']},
+  {text:"If the bench set range matches the actuator's rated travel, then the spring type and spring adjustment are correct. ", t0:47.36, t1:54.03, a0:59.12, a1:66.50, parts:['g-stem','sp-adj-g']},
 ];
 // Set Travel narration rows: Franz's own exact spoken text (not generated),
 // timed against the real Whisper word-level transcript of his recording --
@@ -4537,20 +4537,20 @@ const VERIFY_BENCH_SET_ROWS = [
 // as its own beat (rows 4-5) -- see g-valvestem-mark/g-stembracket-vt and
 // updateValveTravelBracket() above for the mechanism this motivated.
 const SET_TRAVEL_ROWS = [
-  {text:"With the actuator properly calibrated on the bench, it can now be secured to its valve body. ", t0:2.28, t1:8.66, parts:[]},
-  {text:"For a push down to close valve body, fully seat the valve plug at its lower travel stop ", t0:9.82, t1:15.92, parts:['g-vgrp']},
-  {text:"and fully vent the diaphragm chamber so the actuator stem is at its upper travel stop. ", t0:16.53, t1:22.12, parts:['g-stem']},
-  {text:"From the bottom of the actuator stem, measure down three quarters of an inch, the full rated travel, ", t0:23.28, t1:29.16, parts:['g-stem','g-vgrp']},
-  {text:"and mark the valve stem, ", t0:29.74, t1:30.96, parts:['g-vgrp']},
-  {text:"then lower the actuator stem to the mark. ", t0:31.82, t1:34.90, parts:['g-stem','g-vgrp']},
-  {text:"Use the stem connector to couple the actuator stem to the valve stem. ", t0:36.50, t1:40.56, parts:['g-stem','g-conn','g-vgrp']},
-  {text:"Minimum thread engagement for each stem should match its diameter. ", t0:41.76, t1:45.50, parts:['g-conn','g-stem','g-vgrp']},
-  {text:"Below the stem connector, thread the lock nuts up the valve stem to secure the indicator disc in place, ", t0:46.96, t1:53.74, parts:['g-vgrp','g-stem']},
-  {text:"then align the indicator scale to the disc. ", t0:54.34, t1:57.88, parts:['g-scale','g-vgrp']},
-  {text:"With everything coupled and aligned, run the actuator through its full operating range to confirm travel. ", t0:59.48, t1:66.10, parts:[]},
-  {text:"Total travel should be precise, with a tolerance of less than one sixteenth of an inch. ", t0:67.40, t1:72.46, parts:['g-stem','g-vgrp']},
-  {text:"Since the actuator stem is now connected to the valve stem, the bench set range can no longer be verified, ", t0:73.58, t1:79.86, parts:['g-stem','g-vgrp']},
-  {text:"since more pressure will be required to stroke the valve stem and plug through packing friction, process pressure, and other potential valve forces. ", t0:80.34, t1:89.92, parts:['g-vgrp']},
+  {text:"With the actuator properly calibrated on the bench, it can now be secured to its valve body. ", t0:0.92, t1:6.95, a0:2.28, a1:8.66, parts:[]},
+  {text:"For a push down to close valve body, fully seat the valve plug at its lower travel stop ", t0:6.95, t1:11.94, a0:9.82, a1:15.92, parts:['g-vgrp']},
+  {text:"and fully vent the diaphragm chamber so the actuator stem is at its upper travel stop. ", t0:11.94, t1:17.09, a0:16.53, a1:22.12, parts:['g-stem']},
+  {text:"From the bottom of the actuator stem, measure down three quarters of an inch, the full rated travel, ", t0:17.09, t1:22.45, a0:23.28, a1:29.16, parts:['g-stem','g-vgrp']},
+  {text:"and mark the valve stem, ", t0:22.45, t1:23.97, a0:29.74, a1:30.96, parts:['g-vgrp']},
+  {text:"then lower the actuator stem to the mark. ", t0:23.97, t1:27.43, a0:31.82, a1:34.90, parts:['g-stem','g-vgrp']},
+  {text:"Use the stem connector to couple the actuator stem to the valve stem. ", t0:27.43, t1:32.49, a0:36.50, a1:40.56, parts:['g-stem','g-conn','g-vgrp']},
+  {text:"Minimum thread engagement for each stem should match its diameter. ", t0:32.49, t1:37.30, a0:41.76, a1:45.50, parts:['g-conn','g-stem','g-vgrp']},
+  {text:"Below the stem connector, thread the lock nuts up the valve stem to secure the indicator disc in place, ", t0:37.30, t1:43.38, a0:46.96, a1:53.74, parts:['g-vgrp','g-stem']},
+  {text:"then align the indicator scale to the disc. ", t0:43.38, t1:46.67, a0:54.34, a1:57.88, parts:['g-scale','g-vgrp']},
+  {text:"With everything coupled and aligned, run the actuator through its full operating range to confirm travel. ", t0:46.67, t1:53.86, a0:59.48, a1:66.10, parts:[]},
+  {text:"Total travel should be precise, with a tolerance of less than one sixteenth of an inch. ", t0:53.86, t1:59.20, a0:67.40, a1:72.46, parts:['g-stem','g-vgrp']},
+  {text:"Since the actuator stem is now connected to the valve stem, the bench set range can no longer be verified, ", t0:59.20, t1:65.15, a0:73.58, a1:79.86, parts:['g-stem','g-vgrp']},
+  {text:"since more pressure will be required to stroke the valve stem and plug through packing friction, process pressure, and other potential valve forces. ", t0:65.15, t1:72.92, a0:80.34, a1:89.92, parts:['g-vgrp']},
 ];
 const TIMING = [
   ...PO_V2_ROWS.map(r=>({start:r.t0, duration:r.t1-r.t0, text:r.text, section:'Principle of Operation'})),
@@ -4661,10 +4661,24 @@ function playAllFinish(){
 // continuous playthrough -- with each lesson now its own separate
 // recording anyway, that concept doesn't apply.
 const SECTIONS = [
-  {name:'Principle of Operation', startIdx:0, endIdx:8, audioSrc:PO_V2_AUDIO_DATA_URI},
-  {name:'Set Spring Adjuster', startIdx:9, endIdx:27, audioSrc:SPRING_ADJ_AUDIO_DATA_URI},
-  {name:'Verify Bench Set to Rated Travel', startIdx:28, endIdx:37, audioSrc:VERIFY_BENCH_SET_AUDIO_DATA_URI},
-  {name:'Set Travel', startIdx:38, endIdx:51, audioSrc:SET_TRAVEL_AUDIO_DATA_URI},
+  // Lesson 01 is presented by Franz's own Synthesia avatar, built in the
+  // Studio editor (the API cannot address a Personal Avatar -- only
+  // Express-1 stock and Custom Studio avatars) and exported. The
+  // choreography was conformed to it with lib/retime-to-video.py against
+  // the render's own captions; each row keeps the recording's timings as
+  // a0/a1, so swapping back to audioSrc needs only those values.
+  {name:'Principle of Operation', startIdx:0, endIdx:8,
+   audioSrc:PO_V2_AUDIO_DATA_URI,
+   videoSrc:'footage/657-lesson01-principle.mp4'},
+  {name:'Set Spring Adjuster', startIdx:9, endIdx:27,
+   audioSrc:SPRING_ADJ_AUDIO_DATA_URI,
+   videoSrc:'footage/657-lesson02-spring-adjuster.mp4'},
+  {name:'Verify Bench Set to Rated Travel', startIdx:28, endIdx:37,
+   audioSrc:VERIFY_BENCH_SET_AUDIO_DATA_URI,
+   videoSrc:'footage/657-lesson03-verify-bench-set.mp4'},
+  {name:'Set Travel', startIdx:38, endIdx:51,
+   audioSrc:SET_TRAVEL_AUDIO_DATA_URI,
+   videoSrc:'footage/657-lesson04-set-travel.mp4'},
 ];
 let activeSection = -1;   // which SECTIONS entry is currently playing, or -1 if none
 // 0.1-step rounding: the original native <input type=range step="0.1">
@@ -5387,6 +5401,31 @@ function pbMediaFor(idx){
   const sec = SECTIONS[idx];
   return (sec && sec.videoSrc) ? pbVideo : audio;
 }
+/* THE PRESENTER IS ALWAYS THERE. On load the pane shows the first lesson's
+   video, paused on frame one, so the rail never jumps and the pane is never
+   an empty box. Playing a lesson swaps the source; finishing one leaves its
+   last frame. Franz: "maybe it is just the default lesson, the first one, to
+   begin with... the avatar just freeze there at the end."
+
+   preload="metadata" is enough to paint frame one and avoids pulling every
+   presenter track on load. */
+(function presenterAtRest(){
+  const first = SECTIONS.find(s => s.videoSrc);
+  if (!first) return;                     // a model with no presenters: nothing to show
+  const slot = document.getElementById('presenterSlot');
+  pbVideo.preload = 'metadata';
+  pbVideo.setAttribute('data-cur-src', first.videoSrc);
+  pbVideo.src = first.videoSrc;
+  slot.hidden = false;
+  /* The slot being visible is not enough: #indexRail itself defaults to the
+     collapsed dot-strip, so the presenter had nowhere to appear (Franz: "the
+     pane is not permanent, it starts closed instead of open"). A model with
+     presenters opens the rail on load -- the pane IS the presenter's home, so
+     it is open by default and the learner closes it if they want the width
+     back. One that has none keeps the 657's original collapsed default. */
+  if (typeof openIndexRail === 'function') openIndexRail();
+})();
+
 function pbMedia(){
   return activeSection >= 0 ? pbMediaFor(activeSection) : audio;
 }
@@ -5396,7 +5435,15 @@ function pbFrame(){
   const t = pbMedia().currentTime;
   const sec = SECTIONS[activeSection];
   const secEndT = TIMING[sec.endIdx].start + TIMING[sec.endIdx].duration;
-  if (t >= secEndT){ pbStop(); return; }
+  // A presented lesson runs to the VIDEO's end, not the script's. The
+  // choreography finishes with the last narration row, but the render has
+  // a beat of outro after it -- stopping at secEndT guillotined the
+  // presenter mid-breath (Franz: "cutting immediately after the audio
+  // stops"). The media's own 'ended' calls pbStop, and because nothing
+  // clears the frame, the avatar simply holds on his last one. The
+  // choreography cannot run past the end: `i` is already clamped to
+  // sec.endIdx below and tick's p clamps to 1.
+  if (!sec.videoSrc && t >= secEndT){ pbStop(); return; }
   let i = sec.startIdx;
   while(i<sec.endIdx && TIMING[i+1].start <= t) i++;
   if(i !== curSeg){ curSeg=i; capEl.textContent = TIMING[i].text;   // captions are off (see #cap's own CSS comment) -- harmless to keep setting on a hidden element
@@ -5473,7 +5520,10 @@ document.getElementById('tcDone').addEventListener('click', taskLeave);
 
 function pbStop(){
   playing=false; paused=false; pbMedia().pause();
-  document.getElementById('presenterSlot').hidden = true;   // leaves with the lesson
+  // The slot does NOT hide. Showing and hiding it reflowed the lesson list
+  // under the cursor every time a lesson started or stopped (Franz: "jarring
+  // to have the avatar window pop in and out and have the lessons jump up and
+  // down"). It stays, holding the last frame.
   const finishedIdx = activeSection;
   activeSection = -1;
   document.getElementById('pb-status').textContent='';
@@ -5586,7 +5636,7 @@ function playSection(idx, continuingAll){
   }
   // the presenter is visible only while a lesson that has one is running
   const slot = document.getElementById('presenterSlot');
-  slot.hidden = !sec.videoSrc;
+  if (sec.videoSrc) slot.hidden = false;   // never hidden again once shown
   // open the pane for a lesson that has a presenter; the learner can close
   // it again and the lesson keeps running, because a hidden video still
   // plays and it is the clock

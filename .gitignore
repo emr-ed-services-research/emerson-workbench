@@ -118,3 +118,6 @@ __pycache__/
 # video embed before a real avatar render exists. Regenerate with ffmpeg
 # from a colour source plus the lesson narration (see footage.json).
 55 - Interactive Models/*/footage/presenter-placeholder.mp4
+
+# Watermarked test renders: free, disposable, regenerate from the spec.
+55 - Interactive Models/*/synthesia/*-TEST-*.mp4

@@ -57,6 +57,114 @@
         "workspace": "Emerson Pilot 2026",
         "creditsSpent": 0
       }
+    },
+    {
+      "file": "657-lesson01-principle.mp4",
+      "shows": "Franz's avatar presenting lesson 01. RE-CUT 2026-10-20: the first pass was too fast, so this is a slower delivery -- 37.6s against the original 34.4s. Same Synthesia video id; he edited rather than remade.",
+      "role": "The presenter track for the lessons pane. Plays IN the pane while the live actuator animates in the main frame -- the inverse of putting the model into a Synthesia scene, where it would be flattened to a background.",
+      "builtIn": "The Synthesia Studio EDITOR, by Franz, not the API. The v2 video API cannot address a Personal Avatar: only Express-1 stock and Custom Studio avatars are API-compatible, which is why three valid avatar ids all returned 'Avatar not found'.",
+      "script": "synthesia/lesson-01-script.txt -- Franz's own recorded narration, verbatim. Verified at retime: the script and the render's captions matched to 547 characters against 547, 0.0% apart.",
+      "master": {
+        "note": "The 1920x1080 export is NOT in the repo. It is 24 MB at 5.7 Mbps, which is 20x what a 300px pane needs, and it exists in Synthesia and in Franz's Downloads.",
+        "synthesiaVideoId": "3495d265-7002-4bc2-b446-89b9d1779bf8",
+        "duration": "0:00:34.364"
+      },
+      "paneEncode": "ffmpeg -i <master> -vf scale=854:480 -c:v libx264 -crf 26 -preset slow -c:a aac -b:a 96k -movflags +faststart",
+      "format": {
+        "width": 854,
+        "height": 480,
+        "fps": 30,
+        "durationSeconds": 37.59,
+        "codec": "h264",
+        "bytes": 1394000
+      },
+      "retiming": {
+        "tool": "lib/retime-to-video.py",
+        "command": "python lib/retime-to-video.py \"Fisher 657 Working Model/657-working-model.html\" PO_V2_ROWS <captions.srt> --write",
+        "captions": "fetched from the API: videos/<id> -> captions.srt",
+        "audioSpanWas": "1.32-39.52s",
+        "videoSpanNow": "0.60-35.74s",
+        "preserved": "Each row keeps the recording's timings as a0/a1. TIMING reads t0/t1, so putting the lesson back on audio needs only those values -- no code change."
+      }
+    },
+    {
+      "role": "Presenter track for the lessons pane: plays beside the live actuator rather than over it.",
+      "builtIn": "Synthesia Studio editor, by Franz. The v2 API cannot address a Personal Avatar (Express-1 stock and Custom Studio avatars only), so the editor is the route.",
+      "paneEncode": "ffmpeg -i <master> -vf scale=854:480 -c:v libx264 -crf 26 -preset slow -c:a aac -b:a 96k -movflags +faststart",
+      "file": "657-lesson03-verify-bench-set.mp4",
+      "shows": "Lesson 03, Verify Bench Set to Rated Travel.",
+      "script": "synthesia/lesson-03-script.txt -- verbatim. Retime matched 802 chars against 802, 0.0% apart.",
+      "master": {
+        "synthesiaVideoId": "5466d608-9426-4b6d-a7ca-ca08d2f37791",
+        "duration": "0:00:55.287"
+      },
+      "format": {
+        "width": 854,
+        "height": 480,
+        "fps": 30,
+        "durationSeconds": 55.3,
+        "codec": "h264",
+        "bytes": 1929000
+      },
+      "retiming": {
+        "tool": "lib/retime-to-video.py",
+        "rows": "VERIFY_BENCH_SET_ROWS",
+        "audioSpanWas": "2.34-66.50s",
+        "videoSpanNow": "0.84-53.99s"
+      }
+    },
+    {
+      "role": "Presenter track for the lessons pane: plays beside the live actuator rather than over it.",
+      "builtIn": "Synthesia Studio editor, by Franz. The v2 API cannot address a Personal Avatar (Express-1 stock and Custom Studio avatars only), so the editor is the route.",
+      "paneEncode": "ffmpeg -i <master> -vf scale=854:480 -c:v libx264 -crf 26 -preset slow -c:a aac -b:a 96k -movflags +faststart",
+      "file": "657-lesson04-set-travel.mp4",
+      "shows": "Lesson 04, Set Travel.",
+      "script": "synthesia/lesson-04-script.txt -- Franz's narration, verbatim.",
+      "master": {
+        "synthesiaVideoId": "e28ef562-c43b-4a0c-8ab3-f339f7efc88b",
+        "duration": "0:01:14.176"
+      },
+      "format": {
+        "width": 854,
+        "height": 480,
+        "fps": 30,
+        "durationSeconds": 74.18,
+        "codec": "h264",
+        "bytes": 2590000
+      },
+      "retiming": {
+        "tool": "lib/retime-to-video.py",
+        "rows": "SET_TRAVEL_ROWS",
+        "audioSpanWas": "2.28-89.92s",
+        "videoSpanNow": "0.92-72.93s"
+      },
+      "ERRATUM": "The RENDERED VIDEO says 'the bench set range FOR THE VALVE can no longer be verified'. Those three words are wrong and were not in Franz's script -- they appear to have come from Claude's chat transcript of the script rather than the generated file, which is clean. Bench set is a property of the ACTUATOR: it is the spring's friction-free pressure range, established off the valve. A valve has no bench set, so 'for the valve' attaches the specification to the wrong object. What cannot be verified once coupled is the ACTUATOR's bench set, because valve forces now interfere. The model's row is back to Franz's wording; the video still carries the error until lesson 04 is re-rendered."
+    },
+    {
+      "file": "657-lesson02-spring-adjuster.mp4",
+      "shows": "Lesson 02, Set Spring Adjuster.",
+      "role": "Presenter track for the lessons pane.",
+      "builtIn": "Synthesia Studio editor, by Franz.",
+      "script": "synthesia/lesson-02-script.txt -- verbatim. Retime matched 1197 chars against 1197, 0.0% apart.",
+      "master": {
+        "synthesiaVideoId": "b6378e35-d953-4f67-91a6-97bd53216ac9",
+        "duration": "0:01:23.893"
+      },
+      "paneEncode": "ffmpeg -i <master> -vf scale=854:480 -c:v libx264 -crf 26 -preset slow -c:a aac -b:a 96k -movflags +faststart",
+      "format": {
+        "width": 854,
+        "height": 480,
+        "fps": 30,
+        "durationSeconds": 83.89,
+        "codec": "h264",
+        "bytes": 2926000
+      },
+      "retiming": {
+        "tool": "lib/retime-to-video.py",
+        "rows": "SPRING_ADJ_ROWS",
+        "audioSpanWas": "2.16-96.82s",
+        "videoSpanNow": "0.60-82.63s"
+      }
     }
   ],
   "apiNotes": {
@@ -70,5 +178,9 @@
     "avatarId": "cce1b2be-88c6-4d08-97c8-6fee27907703",
     "voiceId": "f1fb26c4-633a-4f6e-afc9-2731c0e9203b",
     "supersededAvatarId": "e9493060-80a0-4b50-8717-7ec9a1b5a328"
-  }
+  },
+  "alsoSeen": {
+    "german": "'DE - 657 - Principle of Operation' (3b5de86d-2525-473c-97d9-362616fbf76b), 0:44.06 -- the translation path being tested. A translated lesson needs its own retime against its own captions; the choreography does not transfer, because the pacing does not."
+  },
+  "paneBehaviour": "The presenter pane is permanent and the rail opens on load. Three fixes, 2026-10-20: playback used to stop at the end of the last narration row, which cut the render mid-breath -- a presented lesson now runs to the VIDEO's end and the avatar holds his last frame, because nothing clears it. The slot no longer hides, which was reflowing the lesson list under the cursor. And a model with presenters calls openIndexRail() on load, because the slot being visible is useless while the rail is the collapsed dot-strip."
 }
