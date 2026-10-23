@@ -198,6 +198,47 @@ notes: >
   part of bench-setting.
 ```
 
+### Negative finding — what the sources do NOT state
+
+```yaml
+id: bs657-cmp-no-stated-tolerance
+teaches: >
+  No numeric tolerance on bench set appears in either current source.
+  The IM's Spring Verification says the stem "should show movement at
+  the lower bench set pressure" (step 2) and the measured distance
+  "should match the rated travel" (step 6) -- no plus/minus on either.
+  Step 8 handles the miss case by CAUSE and ESCALATION rather than by
+  allowance: if the measured travel "is not exact", spring free-length
+  and spring-rate tolerances may have produced a slightly different
+  bench set than specified, and the reader is told to contact their
+  Emerson sales office. The Handbook agrees in the same direction --
+  spring tolerances cause variation, and bench set with the valve
+  seated "requires the greatest accuracy" -- and defers to the
+  manufacturer's instructions for a number it likewise does not give.
+concept-tags: [bench set, tolerance, accuracy, spring tolerance, escalation, negative finding]
+status: current
+source:
+  - doc: Fisher 657 Instruction Manual (D100306X012)
+    locator: "Spring Verification, steps 2, 6, 7 and 8, pp6-7"
+  - doc: Control Valve Handbook 6th ed. (D101881X012)
+    locator: "Sect 8.5.5 Bench Set, p186"
+delivery: none -- this entry exists to PREVENT a deliverable
+used-by: [657 Working Model -- BENCH_BAND and BENCH_TASK.bandNote]
+notes: >
+  Recorded 2026-10-20 because the absence had already been filled in by
+  invention once. The 657 Working Model's assessment carried a +/- 0.25
+  psig pass band that traced to nothing; asked for an accurate number,
+  a full read of both sources found that no such number exists to be
+  accurate about. The band was re-derived as a property of OUR
+  instrument instead -- the model prints pressure to one decimal, so
+  0.1 psig is the finest distinction a learner can read there -- and is
+  now labelled as instrument resolution, not as a specification.
+
+  The general lesson is worth more than the number: a source that is
+  silent on a quantity is a FINDING, and it belongs in the index. An
+  unrecorded silence is an invitation for the next build to fill it.
+```
+
 ### Boundary — sequenced around bench set in the 657 IM, not core to it
 
 ```yaml

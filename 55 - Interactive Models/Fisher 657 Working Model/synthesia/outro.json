@@ -1,0 +1,96 @@
+{
+  "_about": {
+    "what": "The build spec for the OUTRO video -- what plays on the landing page after the fourth lesson's assessment closes. Same build sheet shape as welcome.json; read that file's _about for the policies, which apply here unchanged.",
+    "whyItReturnsHere": "Franz's design: the course opens on the landing page and comes back to it to finish (2026-10-20). The outro therefore shares the welcome's shop and framing -- a learner should recognise the room they started in.",
+    "scriptPolicy": "The .txt is the script. This file does not repeat the spoken words. See welcome.json.",
+    "credits": "NOT YET APPROVED TO RENDER. About 37 seconds at 150 wpm."
+  },
+  "title": "Fisher 657 Calibration and Setup - Outro",
+  "scriptSource": "synthesia/outro-script.txt",
+  "scriptChars": 527,
+  "estimatedSeconds": 37,
+  "aspectRatio": "16:9",
+  "visibility": "private",
+  "workspace": {
+    "id": "73a473fe-608d-43b0-a50a-e31243a151ca",
+    "name": "Emerson Pilot 2026"
+  },
+  "brandKit": {
+    "id": "c064d4df-7835-4bcb-840f-223be7a4c1c0",
+    "name": "emerson.com Brand Kit"
+  },
+  "avatar": {
+    "id": "cce1b2be-88c6-4d08-97c8-6fee27907703",
+    "voice": "f1fb26c4-633a-4f6e-afc9-2731c0e9203b"
+  },
+  "background": {
+    "kind": "synthesia-stock",
+    "brief": "THE SAME valve shop as the welcome. Matching it is the point -- the course returns to where it started.",
+    "chooseInEditor": true
+  },
+  "scenes": [
+    {
+      "n": 1,
+      "role": "What you did",
+      "scriptParagraphs": [
+        1,
+        2
+      ],
+      "assets": [
+        "ed-valve-cutout.png",
+        "657-actuator-cutout.png"
+      ],
+      "composition": "The welcome’s establishing wide, reused exactly -- same room, same two pieces, same places.",
+      "onScreenText": [
+        "Set the spring adjuster",
+        "Verify bench set to rated travel",
+        "Set travel"
+      ],
+      "note": "Three, not four -- lesson 01 is principle of operation, which is understanding, not something the learner DID. Listing it here would overclaim. Both pieces of hardware remain in shot; see stage.note."
+    },
+    {
+      "n": 2,
+      "role": "The shop judgment",
+      "scriptParagraphs": [
+        3
+      ],
+      "assets": [
+        "ed-valve-cutout.png",
+        "657-actuator-cutout.png"
+      ],
+      "composition": "Reframe only. Both pieces stay where scene 1 put them.",
+      "source": "D100306X012, Spring Verification step 8: if the measured travel is not exact, spring free-length and spring-rate tolerances may produce a slightly different bench set than specified -- contact your Emerson sales office.",
+      "note": "This replaces a plus/minus tolerance the project had invented and could not source. Neither the IOM nor the Control Valve Handbook states a numeric bench-set tolerance; the IOM's answer to a miss is a CAUSE and an ESCALATION. Recorded in the SMI as bs657-cmp-no-stated-tolerance. Do not soften it back into a tolerance. Both pieces of hardware remain in shot; see stage.note."
+    },
+    {
+      "n": 3,
+      "role": "Close",
+      "scriptParagraphs": [
+        4
+      ],
+      "assets": [
+        "ed-valve-cutout.png",
+        "657-actuator-cutout.png"
+      ],
+      "composition": "Reframe only. Both pieces stay where scene 1 put them.",
+      "note": "The page shows the learner's result and completion code; the video does not try to. A number rendered into a video cannot be the learner's own. Both pieces of hardware remain in shot; see stage.note."
+    }
+  ],
+  "checklist": [
+    "Same shop background as the welcome -- check it is the same one",
+    "Place BOTH cutouts once in scene 1 and do not move or remove them afterwards",
+    "Scene 1  reuse the welcome's wide framing exactly",
+    "Scene 3  wide, close",
+    "Script pasted from synthesia/outro-script.txt",
+    "Render only once Franz has approved the spend in writing"
+  ],
+  "stage": {
+    "note": "THE ROOM IS A FIXED SET. Both pieces of hardware are placed once, in scene 1, and never move or leave for the rest of the video: the complete ED valve standing on the floor plane, the 657 actuator up on a bench. Framing may change; the furniture may not.\n\nThis replaced a scene-by-scene progression that swapped which asset was on screen (Franz, 2026-10-20: 'What is the point of your progression'). It had a real defect, not just a pointless one -- THESE ARE TWO DIFFERENT PRODUCTS. The ED valve's actuator has a side handwheel; the 657 render has a FIELDVUE positioner and sits at another angle. Cutting between them mid-video reads as the hardware changing on screen, which the one audience that matters will notice. Keeping both in shot the whole time also stops the cut from implying that one becomes the other -- which cannot be sourced, since the actuator on the ED render is not established to be a 657.\n\nA shop has both. Leaving them both there is what makes it a place.",
+    "fixedPlacement": {
+      "ed-valve-cutout.png": "On the floor, nearer the camera, the taller of the two. Base resting ON the floor plane -- a floating valve is the tell that this was composited.",
+      "657-actuator-cutout.png": "ALSO ON THE FLOOR, further back and smaller. Yoke legs on the same floor plane as the valve."
+    },
+    "whatMayChange": "Framing and the avatar's position. Not the ground plane, not the placement.",
+    "commonGroundPlane": "BOTH PIECES STAND ON THE FLOOR. Not one on a bench -- that was tried and it fails. The 657 render is shot from slightly below (you can see the underside of its top casing flange); raised to bench height beside an eye-level valve it reads as something you are looking up at that should be at chest height. On a shared floor plane the two agree: same key light, same green, and the ED assembly correctly stands taller than a bare actuator. Verified by compositing them, not by judging the cutouts -- see footage/_staging-reference.png."
+  }
+}

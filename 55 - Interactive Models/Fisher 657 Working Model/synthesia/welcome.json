@@ -1,0 +1,134 @@
+{
+  "_about": {
+    "what": "The build spec for the WELCOME video -- the opening of Fisher 657 Calibration and Setup. Committed so the scene composition is a diffable artifact rather than something that only exists inside the Synthesia editor.",
+    "whyNotPostable": "This cannot be POSTed to /v2/videos the way lesson-02.json can. The v2 API addresses Express-1 stock and Custom Studio avatars only -- a Personal Avatar is not reachable, which is why all four lesson videos were built in the Studio editor by hand. This file is therefore a BUILD SHEET that Franz follows in the editor. If a Custom Studio avatar ever exists, the only missing piece is scriptText, which is deliberately absent; see scriptPolicy.",
+    "scriptPolicy": "THE .txt IS THE SCRIPT. This file deliberately does NOT contain the spoken words. On lesson 04 a script was pasted into chat, drifted by three words there, and got built from the chat text -- the render said 'the bench set range FOR THE VALVE', which attaches a property of the actuator to the valve. One script, one file, copied from that file. A second copy is a second thing to go wrong.",
+    "assetPolicy": "Scenery may be stock. Equipment must be real. The valve shop is Synthesia's own licensed background and makes no technical claim; everything in it that is hardware is Emerson's own product render, cut out by lib/cutout-product.py. This is the rule that the invented 'MODEL CV-4500 / MFG APEX CONTROLS' nameplate earned.",
+    "uploadRoute": "Add the PNGs through the Synthesia UI, by dragging them into Media -- NOT through the upload API. API-uploaded assets arrive permanently untitled (confirmed 2026-10-20 across three naming attempts), so a build sheet that says 'use ed-valve-cutout.png' only works if the editor can show that name.",
+    "credits": "NOT YET APPROVED TO RENDER. About 56 seconds at 150 wpm, roughly 1,000-2,000 credits per video minute. The workspace holds 1,500 free plus 78,576 workspace credits. Franz approves each spend in writing; drafting and uploading cost nothing."
+  },
+  "title": "Fisher 657 Calibration and Setup - Welcome",
+  "scriptSource": "synthesia/welcome-script.txt",
+  "scriptChars": 897,
+  "estimatedSeconds": 62,
+  "aspectRatio": "16:9",
+  "visibility": "private",
+  "workspace": {
+    "id": "73a473fe-608d-43b0-a50a-e31243a151ca",
+    "name": "Emerson Pilot 2026"
+  },
+  "brandKit": {
+    "id": "c064d4df-7835-4bcb-840f-223be7a4c1c0",
+    "name": "emerson.com Brand Kit",
+    "colors": [
+      "#00573d",
+      "#ffffff",
+      "#175490"
+    ],
+    "note": "Emerson's own kit. #00573d is the brand green and is what the welcome page's chrome should pick up -- better sourced than the #2B5D3B the Style Guide sampled off photographs."
+  },
+  "avatar": {
+    "id": "cce1b2be-88c6-4d08-97c8-6fee27907703",
+    "voice": "f1fb26c4-633a-4f6e-afc9-2731c0e9203b",
+    "note": "Franz's Personal Avatar and voice. Not API-addressable; selected in the editor."
+  },
+  "background": {
+    "kind": "synthesia-stock",
+    "brief": "The valve shop Franz picked. Licensed by Synthesia, so no sourcing question, and it is the one part of the frame allowed to be generic -- it is scenery, not a claim.",
+    "chooseInEditor": true
+  },
+  "scenes": [
+    {
+      "n": 1,
+      "role": "Who and what",
+      "assets": [
+        "ed-valve-cutout.png",
+        "657-actuator-cutout.png"
+      ],
+      "composition": "Wide: avatar, the ED valve on the floor to one side, the 657 actuator on the bench behind. Establish the whole room once.",
+      "titleText": "Fisher 657 Calibration and Setup",
+      "note": "This is the shot that has to beat Alicia's scene 1. Hers is a title and a talking head on a plain ground. Ours is a person standing next to the actual product. Both pieces of hardware remain in shot; see stage.note.",
+      "scriptParagraphs": [
+        1
+      ]
+    },
+    {
+      "n": 2,
+      "role": "What it covers",
+      "assets": [
+        "ed-valve-cutout.png",
+        "657-actuator-cutout.png"
+      ],
+      "composition": "Reframe only -- four lesson names are being spoken and the frame should not compete with them.",
+      "onScreenText": [
+        "Principle of operation",
+        "Set the spring adjuster",
+        "Verify bench set to rated travel",
+        "Set travel"
+      ],
+      "note": "These four strings are the SECTIONS names in 657-working-model.html. If a lesson is ever renamed, this is a place that goes stale. Both pieces of hardware remain in shot; see stage.note.",
+      "scriptParagraphs": [
+        2
+      ]
+    },
+    {
+      "n": 3,
+      "role": "What you will do",
+      "assets": [
+        "ed-valve-cutout.png",
+        "657-actuator-cutout.png"
+      ],
+      "composition": "Reframe only. Both pieces stay where scene 1 put them.",
+      "note": "657-actuator-cutout.png is the actuator from the 657 product page. It carries a FIELDVUE positioner our model does not draw -- fine here, where it stands for the real thing, and wrong anywhere that teaches the model's own geometry. Both pieces of hardware remain in shot; see stage.note.",
+      "scriptParagraphs": [
+        3
+      ]
+    },
+    {
+      "n": 4,
+      "role": "Safety moment",
+      "assets": [
+        "ed-valve-cutout.png",
+        "657-actuator-cutout.png"
+      ],
+      "composition": "Reframe only -- this is the beat that should not look like the three before it. Tighter, calmer, the actuator held still. Emerson green #00573d for any rule or label.",
+      "source": "D100306X012. Two WARNINGs, both verbatim in substance: Installation -- always wear protective gloves, clothing and eyewear when performing any installation operations, to avoid personal injury. Maintenance -- when moving the actuator stem with diaphragm loading pressure, keep hands and tools out of the stem travel path; personal injury and/or property damage is possible if something is caught between the actuator stem and other control valve assembly parts.",
+      "note": "General protection first, then the specific hazard of THIS procedure. Both are the IOM's own, not generic safety boilerplate. Both pieces of hardware remain in shot; see stage.note.",
+      "scriptParagraphs": [
+        4
+      ]
+    },
+    {
+      "n": 5,
+      "role": "Hand-off",
+      "assets": [
+        "ed-valve-cutout.png",
+        "657-actuator-cutout.png"
+      ],
+      "composition": "Reframe only -- the video should end on the avatar, not on a call to action it cannot make clickable.",
+      "note": "The page's Proceed button takes over here. Do not render a button into the frame. Both pieces of hardware remain in shot; see stage.note.",
+      "scriptParagraphs": [
+        5
+      ]
+    }
+  ],
+  "checklist": [
+    "Upload ed-valve-cutout.png and 657-actuator-cutout.png through the UI (names must survive)",
+    "Place BOTH cutouts once in scene 1 and do not move or remove them afterwards",
+    "Pick the valve-shop background",
+    "Scene 1-2  wide, ED valve beside the avatar, base resting on a surface",
+    "Scene 4    safety moment, distinct treatment",
+    "Scene 5    wide, one line, no button",
+    "Script pasted from synthesia/welcome-script.txt -- not from chat, not from this file",
+    "Render only once Franz has approved the spend in writing"
+  ],
+  "stage": {
+    "note": "THE ROOM IS A FIXED SET. Both pieces of hardware are placed once, in scene 1, and never move or leave for the rest of the video: the complete ED valve standing on the floor plane, the 657 actuator up on a bench. Framing may change; the furniture may not.\n\nThis replaced a scene-by-scene progression that swapped which asset was on screen (Franz, 2026-10-20: 'What is the point of your progression'). It had a real defect, not just a pointless one -- THESE ARE TWO DIFFERENT PRODUCTS. The ED valve's actuator has a side handwheel; the 657 render has a FIELDVUE positioner and sits at another angle. Cutting between them mid-video reads as the hardware changing on screen, which the one audience that matters will notice. Keeping both in shot the whole time also stops the cut from implying that one becomes the other -- which cannot be sourced, since the actuator on the ED render is not established to be a 657.\n\nA shop has both. Leaving them both there is what makes it a place.",
+    "fixedPlacement": {
+      "ed-valve-cutout.png": "On the floor, nearer the camera, the taller of the two. Base resting ON the floor plane -- a floating valve is the tell that this was composited.",
+      "657-actuator-cutout.png": "ALSO ON THE FLOOR, further back and smaller. Yoke legs on the same floor plane as the valve."
+    },
+    "whatMayChange": "Framing and the avatar's position. Not the ground plane, not the placement.",
+    "commonGroundPlane": "BOTH PIECES STAND ON THE FLOOR. Not one on a bench -- that was tried and it fails. The 657 render is shot from slightly below (you can see the underside of its top casing flange); raised to bench height beside an eye-level valve it reads as something you are looking up at that should be at chest height. On a shared floor plane the two agree: same key light, same green, and the ED assembly correctly stands taller than a bare actuator. Verified by compositing them, not by judging the cutouts -- see footage/_staging-reference.png."
+  }
+}

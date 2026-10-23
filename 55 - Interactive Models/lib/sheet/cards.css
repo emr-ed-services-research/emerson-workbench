@@ -1,0 +1,385 @@
+/* ============================================================
+   THE CARD LAYER -- the full-window surface a lesson set opens
+   on, moves through, and ends on.
+
+   WHAT THIS REPLACED. The 657 had #lessonTransition: a fixed,
+   full-window panel showing "Lesson N of 4" over the model for
+   3 seconds between lessons. It existed for two mechanical
+   reasons -- to cover the next lesson's benchReset() snap, and
+   to give the viewer a beat to read -- and it did both well.
+   What it was never designed to be is an OPENING or an ENDING.
+   Play All began on "Lesson 1 of 4" and finished on "Lessons
+   Complete", which is a full stop rather than a hand-off
+   (Franz, 2026-10-20: "When I play all on workbench, it gives a
+   full screen title. Do we need to make sure we have a clear
+   space for the intro and outro and other things we want to
+   include").
+
+   So the mechanism was right and the scope was wrong. This is
+   the same full-window layer with four ROLES instead of one:
+
+     intro   what this is, why it matters, who is speaking
+     step    "Lesson N of M" -- the original interstitial
+     outro   what you can now do, and the hand-off to practice
+     result  score, band, attempts, completion code, retry
+
+   Both the Workbench (model-first, lessons in the rail) and the
+   Course (flow-first, lessons in sequence) draw their opening,
+   their ending and their result from here, so the two surfaces
+   cannot drift apart in the one place a learner is reading
+   rather than operating.
+
+   POINTER EVENTS ARE PER-ROLE, and this is load-bearing. A
+   'step' card must NOT take clicks: the viewer can jump to any
+   lesson row during those 3 seconds, and playAllAdvance()'s
+   pending timer is cancelled when they do. A card with buttons
+   obviously must. .interactive is added only for the roles that
+   carry actions -- see cards.js.
+   ============================================================ */
+#cardLayer{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:10px;background:var(--panel);
+  opacity:0;pointer-events:none;transition:opacity 0.4s ease;}
+#cardLayer.visible{opacity:1;}
+#cardLayer.interactive{pointer-events:auto;}
+
+/* The column. WIDTH IS EXPLICIT, not content-derived, and that is
+   the whole point of this rule. With max-width alone the column
+   shrink-wrapped its widest child, so .card-title's own max-width
+   (a percentage OF this box) resolved differently per card: a
+   result card with one short body line squeezed the column, and
+   "Bench set reached" wrapped to two lines while the same title on
+   the intro card did not. Children must not size their siblings. */
+/* position+z-index on EVERY role, not just welcome. .card-stage is
+   absolutely positioned, so a static .card-inner paints BENEATH it --
+   which is how the welcome's gradient wash ended up painted over the
+   "Lesson 2 of 4" title during Play All (Franz, 2026-10-21: "if I click
+   into play all, the title for the lessons are broken"). */
+#cardLayer .card-inner{display:flex;flex-direction:column;align-items:center;
+  gap:10px;width:min(776px,100%);box-sizing:border-box;padding:0 28px;
+  text-align:center;position:relative;z-index:2;}
+
+#cardLayer .card-kicker{font-size:17px;letter-spacing:0.08em;text-transform:uppercase;
+  color:var(--accent);font-weight:700;}
+#cardLayer .card-title{font-size:44px;font-weight:700;color:var(--ink);text-align:center;
+  max-width:100%;line-height:1.12;text-wrap:balance;}
+/* Body copy only ever appears on intro/outro/result. A 'step'
+   card leaves it empty and the gap collapses, so the original
+   two-line interstitial still renders exactly as it did. */
+/* 62ch keeps running text near the readable measure; without it
+   the intro's two sentences ran the full 720px, about 95
+   characters a line. */
+#cardLayer .card-body{font-size:17px;line-height:1.5;color:var(--sub);
+  margin-top:6px;max-width:62ch;}
+/* THE CARD MUST NOT INHERIT THE PAGE'S TYPOGRAPHY. #cardLayer is a
+   lid over the whole window, but it is still a node inside the page's
+   own DOM, so the page's rules for bare tags reach into it. That is
+   how "Interactive Microlearning" ended up at 13.5px in --sub while
+   its own container was correctly 22px in near-black: a page rule for
+   <p> was winning inside the card. Every text element here takes its
+   size and colour from the card, explicitly. */
+#cardLayer .card-body p{margin:0 0 8px;font-size:inherit;color:inherit;
+  line-height:inherit;font-weight:inherit;letter-spacing:inherit;}
+#cardLayer .card-body p:last-child{margin-bottom:0;}
+
+#cardLayer .card-actions{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;
+  justify-content:center;}
+#cardLayer .card-btn{font:inherit;font-size:15px;font-weight:600;cursor:pointer;
+  padding:10px 22px;border-radius:6px;background:transparent;
+  border:1px solid var(--accent);color:var(--accent);}
+#cardLayer .card-btn:hover{background:var(--ring);}
+#cardLayer .card-btn.primary{background:var(--accent);color:var(--panel);}
+#cardLayer .card-btn.primary:hover{opacity:0.88;}
+#cardLayer .card-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+
+/* THE RESULT READOUT. Deliberately plain: a number, what it was
+   measured against, and how many tries it took. The temptation
+   on a results screen is a dial or a ring (Synthesia's own
+   template draws a 75% donut), but the thing being reported here
+   is not a percentage of questions -- it is one pressure, in
+   psig, against a stated band. A big honest number says that;
+   a gauge would imply a score out of something. */
+#cardLayer .card-score{display:flex;align-items:baseline;gap:8px;margin-top:4px;}
+#cardLayer .card-score .val{font-size:56px;font-weight:700;color:var(--ink);
+  font-variant-numeric:tabular-nums;}
+#cardLayer .card-score .unit{font-size:20px;font-weight:600;color:var(--sub);}
+#cardLayer .card-meta{display:flex;gap:22px;margin-top:14px;flex-wrap:wrap;
+  justify-content:center;}
+#cardLayer .card-meta div{display:flex;flex-direction:column;gap:2px;}
+#cardLayer .card-meta .k{font-size:11px;letter-spacing:0.08em;text-transform:uppercase;
+  color:var(--sub);font-weight:700;}
+#cardLayer .card-meta .v{font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums;}
+#cardLayer .card-verdict{font-size:15px;font-weight:700;letter-spacing:0.06em;
+  text-transform:uppercase;margin-top:2px;}
+#cardLayer .card-verdict.pass{color:var(--good);}
+#cardLayer .card-verdict.fail{color:var(--accent-alt);}
+/* The completion code is meant to be read aloud or typed into
+   the ledger, so it gets monospace and generous tracking -- the
+   difference between 0 and O matters when someone is copying it. */
+#cardLayer .card-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:19px;letter-spacing:0.12em;color:var(--ink);
+  border:1px dashed var(--border-strong);border-radius:5px;padding:7px 14px;
+  margin-top:16px;}
+
+/* Narrow windows. The 657 already stepped the interstitial down
+   to 30/14 here; the body copy and the score need the same
+   treatment or an intro card overflows a phone. */
+@media (max-width:820px){
+  #cardLayer .card-title{font-size:30px;max-width:94%;}
+  #cardLayer .card-kicker{font-size:14px;}
+  #cardLayer .card-body{font-size:15px;}
+  #cardLayer .card-score .val{font-size:42px;}
+  #cardLayer .card-meta{gap:16px;}
+}
+
+/* ============================================================
+   THE WELCOME ROLE -- a full-bleed media card.
+
+   The other four roles are a centred column of words. This one
+   is a composition: a real product photograph holding one side
+   of the frame, the title and the way in holding the other
+   (Franz, 2026-10-20: "a strong modern aesthetic here, it has
+   to be good, image based, strong, modern... The page needs to
+   be composed, not slopped").
+
+   It has three states, and they are states of ONE card rather
+   than three cards, so nothing reflows under the cursor:
+     idle      hero + title + Start
+     playing   hero yields, the presenter video takes the frame
+     done      Proceed
+   ============================================================ */
+/* #cardLayer is flex-direction:column, so ALIGN-items is the
+   horizontal axis and justify-content is the vertical one. The
+   first attempt set justify-content:flex-start meaning "left"
+   and got "top": the column rode up against the viewport and
+   clipped its own rule off the screen. */
+#cardLayer.role-welcome{align-items:flex-start;justify-content:center;}
+#cardLayer.role-welcome .card-stage{position:absolute;inset:0;z-index:0;pointer-events:none;
+  overflow:hidden;}
+/* The hero bleeds off the bottom edge rather than sitting in a
+   box. A product floating in the middle of a panel reads as a
+   cut-out; one that runs off the frame reads as a thing in a
+   room. */
+#cardLayer.role-welcome .card-hero{position:absolute;right:clamp(36px,7vw,150px);bottom:0;
+  height:min(94vh,1020px);width:auto;
+  filter:drop-shadow(0 34px 70px rgba(0,0,0,0.45));
+  transition:opacity 0.5s ease, transform 0.5s ease;}
+/* A wash over the text side so a title never has to fight the
+   photograph for contrast, whichever theme is active. */
+#cardLayer.role-welcome .card-stage::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(100deg, var(--panel) 0%, var(--panel) 33%,
+             color-mix(in srgb, var(--panel) 55%, transparent) 52%,
+             transparent 70%);}
+#cardLayer.role-welcome .card-inner{position:relative;z-index:2;
+  align-items:flex-start;text-align:left;
+  margin-left:max(7vw,36px);margin-right:auto;max-width:min(620px,52vw);}
+#cardLayer.role-welcome .card-kicker{font-size:16px;letter-spacing:0.13em;}
+/* Condensed, because a long product name has to stay one line
+   and still be the loudest thing in the frame. */
+#cardLayer.role-welcome .card-title{font-family:"Barlow Condensed",
+  "Barlow",system-ui,sans-serif;font-size:clamp(44px,6.4vw,92px);
+  font-weight:600;line-height:0.96;letter-spacing:-0.005em;max-width:100%;}
+#cardLayer.role-welcome .card-body{text-align:left;max-width:46ch;}
+#cardLayer.role-welcome .card-actions{justify-content:flex-start;}
+/* The one piece of Emerson brand colour on the page, on the one
+   control that matters. #00573d is from the workspace's own
+   emerson.com Brand Kit, not sampled off a photograph. */
+#cardLayer .card-btn.brand{background:var(--emerson-green);color:#fff;
+  border-color:var(--emerson-green);font-size:16px;padding:13px 30px;}
+#cardLayer .card-btn.brand:hover{opacity:0.9;background:var(--emerson-green);}
+/* A short rule above the kicker: structure, not decoration --
+   it marks where the text column starts against a full-bleed
+   photograph that has no edge of its own. */
+#cardLayer .card-logo{display:block;width:132px;height:auto;margin-bottom:22px;}
+
+/* --- playing: the hero gives way to the presenter --- */
+#cardLayer.role-welcome .card-video{position:absolute;z-index:1;right:max(3vw,24px);
+  top:50%;transform:translateY(-50%);width:min(52vw,840px);
+  aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;
+  border:1px solid var(--border-strong);
+  box-shadow:0 30px 70px rgba(0,0,0,0.5);
+  opacity:0;pointer-events:none;transition:opacity 0.5s ease;}
+#cardLayer.role-welcome .card-video video{width:100%;height:100%;display:block;
+  /* contain, not cover: aspects match today, but a 4:3 recording
+     later would be silently cropped and nobody would know why. */
+  object-fit:contain;background:#000;}
+#cardLayer.playing.role-welcome .card-video{opacity:1;}
+#cardLayer.playing.role-welcome .card-hero{opacity:0;transform:translateY(16px);}
+#cardLayer.playing.role-welcome .card-title{font-size:clamp(30px,3.4vw,46px);}
+#cardLayer.playing.role-welcome .card-body{display:none;}
+
+@media (max-width:900px){
+  #cardLayer.role-welcome .card-hero{right:50%;transform:translateX(50%);height:46vh;opacity:0.3;}
+  /* Reset the desktop column's margins outright. Keeping them while
+     dropping max-width let the text measure run past the right edge --
+     the body's 46ch plus two margins is wider than a phone. The column
+     is the full width here and its own padding does the inset. */
+  #cardLayer.role-welcome .card-inner{max-width:none;width:100%;margin:0;}
+  #cardLayer.role-welcome .card-body{max-width:100%;}
+  #cardLayer.role-welcome .card-stage::after{background:linear-gradient(180deg,
+    var(--panel) 0%, var(--panel) 52%,
+    color-mix(in srgb, var(--panel) 70%, transparent) 100%);}
+  #cardLayer.role-welcome .card-video{position:relative;right:auto;top:auto;transform:none;
+    width:100%;margin-top:18px;}
+}
+
+/* ============================================================
+   PLAYING: THE PRESENTER TAKES THE MIDDLE.
+
+   The first design put the video in a panel on the right, where
+   the hero had been, and kept the title column on the left. That
+   assumed a video composed with the avatar off to one side --
+   which is exactly what Synthesia will not easily make (Franz,
+   2026-10-21: "I can't simply move the avatar from the center to
+   the right with the same background, at least not that I could
+   find while clicking around in its annoying app for quite a
+   while").
+
+   So the intro video is just another LESSON video: same avatar,
+   same background, avatar centred, recorded the same way as the
+   four that already exist. The page stops asking the editor for a
+   composition it cannot produce, and instead gives a
+   centre-framed video the middle of the screen.
+
+   The text column collapses to a single action row along the
+   bottom, so Skip -- and then Proceed -- stay reachable without
+   covering the presenter.
+   ============================================================ */
+#cardLayer.playing.role-welcome .card-video{
+  left:50%;right:auto;top:46%;transform:translate(-50%,-50%);
+  width:min(76vw,1150px);}
+#cardLayer.playing.role-welcome .card-inner{
+  position:absolute;left:0;right:0;bottom:30px;margin:0;width:100%;
+  max-width:none;align-items:center;text-align:center;z-index:3;}
+/* EVERY text element goes, not just the three I remembered first.
+   The contents list and the meta line stayed up over the presenter
+   and sat across the video (Franz, 2026-10-21: "the 4 lessons are on
+   top of the intro video and look bad"). Only the action row
+   survives into .playing. */
+#cardLayer.playing.role-welcome .card-kicker,
+#cardLayer.playing.role-welcome .card-title,
+#cardLayer.playing.role-welcome .card-body,
+#cardLayer.playing.role-welcome .card-list,
+#cardLayer.playing.role-welcome .card-metaline,
+#cardLayer.playing.role-welcome .card-inner::before{display:none;}
+#cardLayer.playing.role-welcome .card-actions{margin-top:0;}
+/* The ground goes flat while the presenter is on screen -- the
+   gradient wash exists to protect a title that is no longer
+   there, and over a centred video it only dims one side. */
+#cardLayer.playing.role-welcome .card-stage::after{background:none;}
+
+/* ============================================================
+   A PRESENTER RECORDED ON WHITE.
+
+   Building a composed scene in Synthesia costs more effort than
+   it is worth (Franz, 2026-10-21: "working in synthesia is
+   wiping me out. Can I record just with a white background?").
+   A plain white studio is the cheapest recording there is:
+   pick the avatar, paste the script, render.
+
+   So the PAGE matches the VIDEO rather than asking the editor
+   for a page-shaped composition. With ground:"white" the card
+   paints white while the presenter runs and the panel drops its
+   border, radius and shadow -- the video's own white background
+   meets the card's and the box stops existing. The avatar reads
+   as standing on the page.
+
+   This also keeps the door open: the same white recording is
+   what a later key would need if we ever want him composited
+   over the shop. Nothing about this choice forecloses that.
+   ============================================================ */
+#cardLayer.playing.role-welcome.ground-white{background:#ffffff;}
+#cardLayer.playing.role-welcome.ground-white .card-video{
+  border:none;border-radius:0;box-shadow:none;background:#fff;}
+#cardLayer.playing.role-welcome.ground-white .card-video video{
+  object-fit:contain;}
+/* The action row sits on white now, so it cannot use --sub/--ink,
+   which follow the theme and would vanish in dark mode. */
+#cardLayer.playing.role-welcome.ground-white .card-btn{
+  color:var(--emerson-green);border-color:var(--emerson-green);background:transparent;}
+#cardLayer.playing.role-welcome.ground-white .card-btn.brand,
+#cardLayer.playing.role-welcome.ground-white .card-btn.primary{
+  background:var(--emerson-green);color:#fff;border-color:var(--emerson-green);}
+
+/* ============================================================
+   THE COVER -- the welcome card at rest, on white.
+
+   The first version was a title, one sentence and a button on
+   the themed ground, and it read thin (Franz, 2026-10-21: "It
+   falls a bit flat for me. Let's have a white background for
+   it"). Two things fix that, and only one of them is the white.
+
+   WHITE IS A COMMITTED CHOICE HERE, not a theme. This single
+   surface opts out of the light/dark pair: it is a cover, the
+   product render was shot on white, and the intro video behind
+   it is a bright room. Everything on it therefore takes fixed
+   ink values rather than tokens -- a token would follow the
+   theme and vanish. The rest of the page stays theme-aware;
+   .playing is untouched, so the presenter still runs on the
+   themed ground.
+
+   THE SECOND THING IS SUBSTANCE. A cover with one sentence on
+   it has nothing to read. The four lesson names, numbered, say
+   what the thing actually contains -- and they are a real
+   sequence, so numbering them encodes something true rather
+   than decorating. The meta line is computed from the lessons'
+   own durations, never typed.
+   ============================================================ */
+#cardLayer.role-welcome:not(.playing){background:#ffffff;}
+#cardLayer.role-welcome:not(.playing) .card-stage::after{
+  background:linear-gradient(100deg,#fff 0%,#fff 36%,
+             rgba(255,255,255,0.55) 54%,rgba(255,255,255,0) 72%);}
+#cardLayer.role-welcome:not(.playing) .card-kicker{color:var(--emerson-green);}
+#cardLayer.role-welcome:not(.playing) .card-title{
+  color:#0f1823;font-weight:700;letter-spacing:-0.012em;}
+#cardLayer.role-welcome:not(.playing) .card-body{color:#55636f;max-width:40ch;}
+
+/* The contents of the thing. Hairline-separated rows, numerals
+   in a column of their own so the names align however long the
+   numbers get. */
+#cardLayer .card-list{list-style:none;margin:22px 0 0;padding:0;
+  width:100%;max-width:430px;}
+#cardLayer .card-list li{display:flex;align-items:baseline;gap:14px;
+  padding:9px 0;border-top:1px solid #e4e9ee;font-size:15px;color:#243240;}
+#cardLayer .card-list li:last-child{border-bottom:1px solid #e4e9ee;}
+#cardLayer .card-list .n{font-variant-numeric:tabular-nums;font-size:12px;
+  font-weight:700;letter-spacing:0.08em;color:var(--emerson-green);
+  min-width:2.2ch;}
+#cardLayer .card-metaline{margin-top:14px;font-size:12px;letter-spacing:0.1em;
+  text-transform:uppercase;font-weight:700;color:#8b97a2;}
+#cardLayer.role-welcome:not(.playing) .card-actions{margin-top:26px;}
+
+@media (max-width:900px){
+  #cardLayer .card-list{max-width:none;}
+  #cardLayer.role-welcome:not(.playing) .card-body{max-width:100%;}
+}
+
+#cardLayer.role-welcome:not(.playing) .card-btn:focus-visible{
+  outline:2px solid var(--emerson-green);outline-offset:3px;}
+
+/* ============================================================
+   THE COVER'S ACCENT IS EMERSON BLUE, NOT FISHER GREEN.
+
+   #175490 is the blue from the workspace's own emerson.com Brand
+   Kit, and it is the colour of the corporate mark now sitting at
+   the top of the column (Franz, 2026-10-21: "I think I like a
+   blue button scheme instead of the green").
+
+   It also fixes something the green version got wrong: with a
+   green rule, green numerals and a green button, the green
+   ACTUATOR was just one more green thing. Moving the interface
+   to blue leaves the product as the only green in the frame,
+   which is what the eye should land on.
+   ============================================================ */
+#cardLayer.role-welcome:not(.playing) .card-kicker{color:var(--emerson-blue);}
+#cardLayer.role-welcome:not(.playing) .card-list .n{color:var(--emerson-blue);}
+#cardLayer .card-btn.brand{background:var(--emerson-blue);color:#fff;
+  border-color:var(--emerson-blue);}
+#cardLayer .card-btn.brand:hover{opacity:0.9;background:var(--emerson-blue);}
+#cardLayer.role-welcome:not(.playing) .card-btn:focus-visible{
+  outline:2px solid var(--emerson-blue);outline-offset:3px;}
+/* "Interactive Microlearning" is a NAME, not a sentence. At body
+   size and body grey it read as a stray caption under the title;
+   it needs the weight of a subtitle to sit under a 92px heading
+   without looking abandoned. */
+#cardLayer.role-welcome:not(.playing) .card-body{font-size:22px;color:#2a3744;
+  font-weight:500;margin-top:12px;letter-spacing:-0.005em;}

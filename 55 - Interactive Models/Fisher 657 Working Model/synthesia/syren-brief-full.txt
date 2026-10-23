@@ -1,0 +1,95 @@
+A 60-second welcome video that opens a technical training module for
+Emerson control valve technicians. Title: "Calibration and Setup".
+Eyebrow line above it: "Emerson - Fisher 657". Tone is calm, factual and
+industrial -- a competent colleague in a workshop, not a corporate
+promo. 16:9. No background music, or something very low and neutral.
+Brand colour is Emerson green, hex 00573D; use it sparingly, for a rule
+or an accent, with white and dark neutrals around it.
+
+PRESENTER: yes, on screen throughout. Use my own avatar, Peter
+Eggebraaten. He should be standing, speaking to camera, in the right
+third of the frame.
+
+SETTING: a clean modern industrial valve service shop. Sealed concrete
+floor, steel workbenches, racking and tooling soft in the background,
+overhead task lighting. The light must come from the FRONT LEFT, soft
+and broad -- this matters, because the equipment images I am supplying
+are lit from the front left and will not sit in the scene if the shop is
+lit from the other side. Camera at standing eye level, locked off, no
+movement. Use the same shop for every scene; do not change rooms.
+
+EQUIPMENT -- THIS IS THE IMPORTANT CONSTRAINT. Two specific pieces of
+real Emerson hardware, and nothing else:
+
+  THE VALVE, nearer the camera, the taller of the two:
+  A Fisher easy-e ED sliding-stem globe control valve. Flanged cast body
+  painted Fisher green, with the word FISHER cast in raised letters on
+  the body. On top of it, a Fisher spring-and-diaphragm actuator: a wide
+  domed green top casing with a bolted rim of hex bolts around its
+  circumference, on a green cylindrical column, on an open green yoke
+  with two legs you can see through. A dark grey FIELDVUE digital valve
+  controller is mounted on the side of the yoke, with a small red
+  FIELDVUE badge on it. A green spoked handwheel on the side.
+  Reference photograph of exactly this unit:
+  https://www.emerson.com/is/image/emerson/aprod-fish-fisher-easy-e-ed-valve-x1179-1?wid=1200&fmt=png-alpha
+
+  THE ACTUATOR, further back, smaller, standing alone on the floor with
+  no valve under it:
+  A Fisher 657 diaphragm actuator. The same wide domed green top casing
+  with its bolted rim, green column, open green two-leg yoke, and a dark
+  grey FIELDVUE controller on the side. A thin vertical stainless travel
+  indicator rod runs up the right-hand side. No valve body beneath it --
+  the yoke legs stand directly on the floor.
+  Reference photograph of exactly this unit:
+  https://www.emerson.com/is/image/emerson/a-prod-fish-fisher-657-actuator-x1232-1?wid=1400&fmt=png-alpha
+
+If I have uploaded these two images as assets, USE THE IMAGES THEMSELVES
+and do not redraw them.
+Use ONLY these for any valve, actuator or instrument that appears.
+Stand both of them ON THE FLOOR of the shop -- the valve nearer the
+camera and taller, the actuator further back and smaller, both with
+their bases resting on the floor, never on a bench and never floating.
+Place them once and keep them in the same place for the whole video.
+
+Do NOT generate, draw, invent or substitute any valve, actuator, pump,
+gauge, instrument, pipework or control panel. Do not put any equipment
+in the background. If a shot seems to need hardware I have not supplied,
+leave the floor empty instead.
+
+NO INVENTED TEXT ANYWHERE. No nameplates, no equipment labels, no tags,
+no model numbers, no serial numbers, no warning stickers, no signage,
+no logos. The only words on screen are the ones I give you below. This
+is a hard requirement: invented equipment markings would be read as
+Emerson specifications and they would be wrong.
+
+LAYOUT: keep the LEFT THIRD of every frame visually quiet -- plain wall
+or soft depth, no clutter, no bright highlights. Titles and captions go
+there.
+
+STRUCTURE, following my script exactly, one beat per paragraph:
+  1. Title and eyebrow on screen, presenter introduces the module.
+  2. Hold the shot. Show these four lines as a list, in this order:
+     Principle of operation / Set the spring adjuster /
+     Verify bench set to rated travel / Set travel
+  3. Reframe closer. No new text.
+  4. A SAFETY MOMENT. Give this beat a visibly different, calmer
+     treatment from the three before it -- tighter framing, the hardware
+     held still, Emerson green for any rule or label. It must read as a
+     deliberate pause, not another slide.
+  5. Reframe wide for one closing line. Do NOT put a button, arrow or
+     call-to-action graphic on screen -- the page the video sits in
+     supplies its own button.
+
+SCRIPT: use my script exactly as written, word for word, with no
+rewriting, no shortening and no added sentences. Paragraph breaks are
+the scene breaks above.
+
+Welcome to Fisher 657 Calibration and Setup.
+
+In four short lessons you will see how a spring and diaphragm actuator works, how the spring adjuster sets bench set, how to verify bench set against rated travel, and how to set travel once the actuator is mounted on the valve.
+
+You will not only watch. After each lesson you work the actuator yourself on a live cutaway: turn the spring adjuster, raise the loading pressure, and find the point where the stem first moves.
+
+Before we begin, a safety moment. When you move the actuator stem with diaphragm loading pressure, keep your hands and tools clear of the stem travel path. If anything is caught between the actuator stem and other control valve assembly parts, the result is personal injury or property damage.
+
+When you are ready, continue to the actuator.

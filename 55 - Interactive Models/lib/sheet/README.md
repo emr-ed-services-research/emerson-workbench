@@ -22,6 +22,9 @@ comments call it ("drafting template"), and it is now a reserved term; see
 | `slider.js` | `bindHSlider`, which refuses input while a lesson plays |
 | `chrome.js` | the lesson rail and topic list |
 | `playback.js` | lesson playback, narration-clocked |
+| `cards.css` / `cards.js` | the **card layer** -- the full-window surface a lesson set opens on, steps through, and ends on |
+| `assess.js` | judging a learner's setting against a declared target and band |
+| `sync.py` | keeps a model's embedded copy of any file here identical to the file here |
 
 ## Lesson playback
 
@@ -108,3 +111,63 @@ written `#ctrlbar .digitalreadout`, so panels have to be `#ctrlbar`
 children or those rules never fire.
 
 Full write-up: `../../Modelling Conventions.md`, "The shell is copied".
+
+## The card layer
+
+Four roles on one full-window surface:
+
+| role | holds |
+|---|---|
+| `intro` | what this is and why it matters -- the opening |
+| `step` | "Lesson N of M" -- the original between-lessons interstitial |
+| `outro` | what the learner can now do, and the hand-off to practice |
+| `result` | score, band, attempts, completion code, retry |
+
+This generalises the 657's old `#lessonTransition`, which was the right
+mechanism scoped to one job. A lesson SET also needs an opening, an
+ending and somewhere to report a result, and those are the same surface
+wearing different clothes (Franz, 2026-10-20: "Do we need to make sure we
+have a clear space for the intro and outro").
+
+**Dwell and actions are mutually exclusive, and `show()` throws if given
+both.** A card that auto-advances *and* offers a button races itself: the
+viewer reaches for "Begin" while a timer is already starting the lesson,
+and whichever wins is arbitrary. A continuous watch (Play All) uses
+dwell; a stepped flow uses actions.
+
+**Pointer events are per-role.** A `step` card must not take clicks --
+the viewer can jump to another lesson during those three seconds, and
+that is how the pending advance gets cancelled. Only roles carrying
+actions become `.interactive`.
+
+The copy on an `intro`/`outro` card is CONTENT and lives in the model, not
+here, in a `LESSON_SET` object beside `SECTIONS`. `cards.js` only knows
+how to draw it.
+
+## Keeping a model's copy honest
+
+The 667 is built by `pipeline/build.py`, which reads this directory. The
+657 predates the library -- the library was extracted *from* it -- so it
+carries its copy inline. Two consumers, two mechanisms, one source, and a
+standing opportunity for the two to drift.
+
+So a model marks each embedded region:
+
+```
+/* >>> lib/sheet/cards.css */
+...the library file, verbatim...
+/* <<< lib/sheet/cards.css */
+```
+
+and `sync.py` enforces it:
+
+```
+python lib/sheet/sync.py "Fisher 657 Working Model/657-working-model.html"
+```
+
+Dry by default; exits 1 on drift so a check can fail on it. `--write`
+conforms the **model** to the **library**, never the reverse. If the
+model's copy is the one that is right, edit the library and re-run --
+that is the whole point, and it is what makes CLAUDE.md's "copied
+verbatim, never re-approximated" mechanically true instead of something
+a person has to remember at the end of a long session.

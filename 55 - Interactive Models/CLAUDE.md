@@ -72,6 +72,11 @@ this folder added, each because it went wrong here first.
    dozen rounds of work; a model that pins its instrument cards with static
    CSS offsets looks right at one window size and is wrong at every other.
 
+   Verbatim is now **checkable**: a model marks each embedded region with
+   `/* >>> lib/sheet/<file> */ ... /* <<< ... */`, and
+   `python lib/sheet/sync.py <model.html>` fails on drift. `--write`
+   conforms the model to the library, never the reverse.
+
 4. **A rule that can be a check should be a check.** Wherever a convention
    is mechanically testable, it belongs in a gate that fails the build, and
    the documentation cites the gate rather than restating it. Docs drift; a
@@ -109,6 +114,7 @@ when you want to know why a rule exists before arguing with it.
 | | |
 |---|---|
 | Build a model | `cd "<Model> Working Model" && python pipeline/build.py` — runs the geometry audits and writes the page |
+| Check a model against the library | `python lib/sheet/sync.py "<Model> Working Model/<model>.html"` — add `--write` to conform it |
 | Rebuild the casings | `python pipeline/shell.py` (constant-thickness casting walls — the `castfinish.shell` sense of the word) |
 | Masks from Franz's paint | `python pipeline/masks-from-paint.py` |
 | Source PDFs | Poppler at `C:\Users\E1552882\poppler\poppler-26.02.0\Library\bin\` |

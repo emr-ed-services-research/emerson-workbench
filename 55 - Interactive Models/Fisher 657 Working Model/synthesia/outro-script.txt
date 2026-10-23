@@ -1,0 +1,7 @@
+That is Calibration and Setup.
+
+You have set a spring adjuster so the stem first moves at the nameplate bench set, verified that setting against rated travel, and set travel with the actuator on the valve.
+
+One thing to carry back to the shop. On a real 657, if the measured travel does not match the nameplate, that is not something to adjust around. Spring free length and spring rate tolerances can produce a slightly different bench set than specified, and the next step is to contact your Emerson sales office.
+
+Well done.

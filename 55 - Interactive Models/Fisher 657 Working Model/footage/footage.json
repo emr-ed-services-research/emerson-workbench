@@ -122,23 +122,23 @@
       "script": "synthesia/lesson-04-script.txt -- Franz's narration, verbatim.",
       "master": {
         "synthesiaVideoId": "e28ef562-c43b-4a0c-8ab3-f339f7efc88b",
-        "duration": "0:01:14.176"
+        "duration": "0:01:14.118"
       },
       "format": {
         "width": 854,
         "height": 480,
         "fps": 30,
-        "durationSeconds": 74.18,
+        "durationSeconds": 74.13,
         "codec": "h264",
-        "bytes": 2590000
+        "bytes": 2533307
       },
       "retiming": {
         "tool": "lib/retime-to-video.py",
         "rows": "SET_TRAVEL_ROWS",
         "audioSpanWas": "2.28-89.92s",
-        "videoSpanNow": "0.92-72.93s"
+        "videoSpanNow": "0.92-72.86s"
       },
-      "ERRATUM": "The RENDERED VIDEO says 'the bench set range FOR THE VALVE can no longer be verified'. Those three words are wrong and were not in Franz's script -- they appear to have come from Claude's chat transcript of the script rather than the generated file, which is clean. Bench set is a property of the ACTUATOR: it is the spring's friction-free pressure range, established off the valve. A valve has no bench set, so 'for the valve' attaches the specification to the wrong object. What cannot be verified once coupled is the ACTUATOR's bench set, because valve forces now interfere. The model's row is back to Franz's wording; the video still carries the error until lesson 04 is re-rendered."
+      "correction": "RE-RENDERED 2026-10-20, same video id -- Franz edited rather than remade. The first render said 'the bench set range FOR THE VALVE can no longer be verified'. Those three words were never in his script; they came from Claude pasting the script into chat, where it drifted, and Franz building from the chat text rather than from synthesia/lesson-04-script.txt. Bench set is a property of the ACTUATOR -- the spring's friction-free pressure range, established off the valve -- so a valve has no bench set and 'for the valve' attached the specification to the wrong object. What cannot be verified once coupled is the ACTUATOR's bench set, because valve forces now interfere. Verified gone from the new captions. RULE ADOPTED: the generated file is the artifact. Never paste a full script into chat as if it were one."
     },
     {
       "file": "657-lesson02-spring-adjuster.mp4",
@@ -165,13 +165,71 @@
         "audioSpanWas": "2.16-96.82s",
         "videoSpanNow": "0.60-82.63s"
       }
+    },
+    {
+      "file": "657-actuator-cutout.png",
+      "shows": "Emerson's own product render of the Fisher 657 diaphragm actuator with a FIELDVUE positioner, in Fisher green, cut off its paper.",
+      "role": "The welcome cover's hero. Actuator-only is also the more honest framing for this course: bench set is a property of the ACTUATOR, established off the valve, and only lesson 04 happens with it mounted.",
+      "source": {
+        "page": "https://www.emerson.com/en/final-control/products/fisher-657",
+        "asset": "Scene7 a-prod-fish-fisher-657-actuator-x1232-1, requested at wid=1400&fmt=png-alpha",
+        "retrieved": "2026-10-20",
+        "note": "fmt=png-alpha returns an alpha channel in which EVERY PIXEL IS OPAQUE. The white is real white, not transparency. This caught us; see lib/cutout-product.py."
+      },
+      "cutout": {
+        "tool": "lib/cutout-product.py",
+        "command": "python lib/cutout-product.py footage/657-product-front.png footage/657-actuator-cutout.png --proof footage/_proof-657.png",
+        "result": "1400x1400 -> 585x1000, product base at y=1206",
+        "verified": "Composited over a dark ground and inspected. Three defects were found that way and none of them were visible against white: a retained white drop shadow, a second pass that ate 170px of the product, and a shadow sliver walled in between the yoke legs.",
+        "bandRemoved": "2026-10-21: the relaxed 'achromatic near the bottom is paper' strip was removed outright after it cut the FIELDVUE positioner flat and took the shadowed yoke behind it (Franz: 'messed up at the bottom of the gray dvc, which is cut off with white along with the green yoke'). Measured cause: the strip began at y=1036 and the positioner's grey runs to y=1070. Fencing it by column did not help -- the fence keys off GREEN and the positioner is grey. The soft shadow between the yoke legs therefore stays; it is invisible on the white cover, and removing it reliably needs a real matte rather than a cleverer threshold."
+      },
+      "claimLimits": "This is a 657 actuator -- it is from the 657 product page. It is NOT established to be a size 30, and it carries a positioner the model does not draw. Use it for identity, not specification; the size 30 claim belongs to the model and its nameplate."
+    },
+    {
+      "file": "ed-valve-cutout.png",
+      "shows": "Emerson's product render of a Fisher easy-e ED control valve: green diaphragm actuator on a green ED body, FIELDVUE positioner, side handwheel, FISHER cast into the body.",
+      "role": "The 'green 657 on a green Fisher valve' hero Franz asked for -- the closest REAL assembly render available, rather than compositing an actuator onto a body ourselves.",
+      "source": {
+        "page": "https://www.emerson.com/en/final-control/products/fisher-ed",
+        "asset": "Scene7 aprod-fish-fisher-easy-e-ed-valve-x1179-1, requested at wid=1200&fmt=png-alpha",
+        "retrieved": "2026-10-20"
+      },
+      "cutout": {
+        "tool": "lib/cutout-product.py",
+        "result": "1200x976 -> 349x706, product base at y=824"
+      },
+      "claimLimits": "The actuator on this valve is a spring-and-diaphragm actuator from the easy-e ED page. Do NOT caption it as a 657 size 30: the image does not establish the model, and it has a side handwheel the 657 in our model does not.",
+      "WITHDRAWN": "Pulled from the welcome cover 2026-10-21. Franz: 'the image is of a 667 I believe'. Comparing it against Emerson's own 657 and 667 product renders (footage/_identify.png) it matches neither -- its diaphragm casing is proportionally much smaller and its column much longer than both, which are near-identical to each other apart from the 657's external travel indicator. So the actuator on that valve is not identifiable from the image, which is what claimLimits already said before it was used anyway. The cover now uses 657-actuator-cutout.png, which comes from the 657 product page. This file stays for a context where 'a Fisher control valve' is all that is being claimed."
+    },
+    {
+      "file": "657-welcome.mp4",
+      "shows": "The course opening: Franz presenting the welcome, in the same training-lab background as the four lessons.",
+      "role": "Plays on the welcome card, centre-framed at about 1150px -- not in the presenter pane, which is why this one is encoded at 720p rather than the lessons' 480p.",
+      "builtIn": "Synthesia Studio editor, by Franz, titled 'Sample Intro'.",
+      "script": "synthesia/welcome-script.txt",
+      "master": {
+        "synthesiaVideoId": "215a8617-e054-492b-8ee2-96b49d9a5acc",
+        "duration": "0:00:59.659"
+      },
+      "paneEncode": "ffmpeg -i <master> -vf scale=1280:720 -c:v libx264 -crf 24 -preset slow -c:a aac -b:a 112k -movflags +faststart",
+      "format": {
+        "width": 1280,
+        "height": 720,
+        "fps": 30,
+        "durationSeconds": 59.67,
+        "codec": "h264",
+        "bytes": 5924000
+      },
+      "scriptCheck": "Diffed against welcome-script.txt: 96.1% word match. Two harmless differences and one that mattered. The closing line was recorded as 'Please click \"next\" to continue' rather than the script's 'When you are ready, continue to the actuator'. The page's button was relabelled to Next to match -- a video that names a control the page does not have is a dead end for the learner, and the spoken words are the thing that cannot be edited. Everything through the safety moment is verbatim.",
+      "ground": "NOT white. Corner pixels average 127, not 255 -- this was recorded on the lessons' training-lab background, so the card's ground-white mode is deliberately off and the framed panel applies."
     }
   ],
   "apiNotes": {
     "uploadHost": "https://upload.api.synthesia.io/v2/assets -- NOT api.synthesia.io, which 405s and looks like it should work",
     "auth": "Authorization: <raw key>. The docs say 'Bearer <token>'; Bearer is REJECTED with 401 on the upload host. The raw key works on both hosts.",
     "body": "raw binary, not multipart. Content-Type must be the real media type (video/mp4).",
-    "response": "201 with {id}. That id is what a scene's background references."
+    "response": "201 with {id}. That id is what a scene's background references.",
+    "scene7": "Emerson product art is served from Scene7: https://www.emerson.com/is/image/emerson/<asset>?wid=<px>&fmt=png-alpha . Two gotchas. (1) png-alpha does NOT mean transparent -- the background comes back opaque white. (2) Navigating Chrome to a raw alpha-PNG URL froze the renderer twice and lost the tab; fetch with curl and inspect locally instead. A ?req=set,json query tells you whether an asset is a spin set -- the 657 is type 'img', so there is no 360 to pull."
   },
   "synthesiaIds": {
     "note": "Not discoverable through the API -- /v2/avatars 404s and there is no voices endpoint. Franz read these out of the app. Recorded here so a later session does not have to ask again.",

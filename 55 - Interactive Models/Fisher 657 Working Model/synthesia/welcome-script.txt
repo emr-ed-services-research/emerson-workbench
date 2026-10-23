@@ -1,0 +1,9 @@
+Welcome to Fisher 657 Calibration and Setup.
+
+In four short lessons you will see how a spring and diaphragm actuator works, how the spring adjuster sets bench set, how to verify bench set against rated travel, and how to set travel once the actuator is mounted on the valve.
+
+You will not only watch. After each lesson you work the actuator yourself on a live cutaway: turn the spring adjuster, raise the loading pressure, and find the point where the stem first moves.
+
+Before we begin, a safety moment. Always wear protective gloves, clothing and eyewear when you work on an actuator. And when you move the actuator stem with diaphragm loading pressure, keep your hands and tools clear of the stem travel path. If anything is caught between the actuator stem and other control valve assembly parts, the result is personal injury or property damage.
+
+When you are ready, continue to the actuator.

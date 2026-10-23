@@ -1,0 +1,30 @@
+A welcome video opening a training module for Emerson control valve technicians. Use my avatar, on screen throughout, standing in the right third. 16:9, no music. It runs as long as my script runs - do not cut, shorten, pad or rewrite a word of it.
+
+SHOP: a clean modern valve service shop - concrete floor, steel benches, racking and tooling soft behind. Lit from the FRONT LEFT. Camera at standing eye level, locked off. Same room every scene.
+
+EQUIPMENT: only "control valves.png" from my media library. Stand it on the floor, centre or right, base on the ground - never on a bench, never floating, never cropped off. Same spot throughout. If it is on white, cut it out cleanly: no white box, no studio shadow. Generate no other valve, actuator, gauge, instrument or pipework, and none in the background. If a shot seems to need hardware that is not in that image, leave the floor empty.
+
+NO INVENTED TEXT: no nameplates, labels, tags, model or serial numbers, stickers, signage or logos. The only words on screen are mine - invented markings read as Emerson specifications and would be wrong.
+
+LAYOUT: keep the LEFT THIRD quiet - plain wall or soft depth. Titles go there.
+
+TITLES: "Calibration and Setup", with "Emerson - Fisher 657" smaller above it. Emerson green 00573D as a sparing accent.
+
+FIVE BEATS, cut on my paragraph breaks:
+1. Title on screen.
+2. Hold. List: Principle of operation / Set the spring adjuster / Verify bench set to rated travel / Set travel
+3. Closer. No new text.
+4. SAFETY MOMENT - calmer and tighter than the rest, hardware held still, green accent. A deliberate pause, not another slide.
+5. Wide for the last line. No button, arrow or call-to-action graphic - the page supplies its own.
+
+SCRIPT, word for word:
+
+Welcome to Fisher 657 Calibration and Setup.
+
+In four short lessons you will see how a spring and diaphragm actuator works, how the spring adjuster sets bench set, how to verify bench set against rated travel, and how to set travel once the actuator is mounted on the valve.
+
+You will not only watch. After each lesson you work the actuator yourself on a live cutaway: turn the spring adjuster, raise the loading pressure, and find the point where the stem first moves.
+
+Before we begin, a safety moment. Always wear protective gloves, clothing and eyewear when you work on an actuator. And when you move the actuator stem with diaphragm loading pressure, keep your hands and tools clear of the stem travel path. If anything is caught between the actuator stem and other control valve assembly parts, the result is personal injury or property damage.
+
+When you are ready, continue to the actuator.

@@ -1679,6 +1679,67 @@ function bindHSlider(hitId, vMin, vMax, step, setFn, getFn){
     else if(e.key==='ArrowLeft' || e.key==='ArrowDown'){ setFn(getFn()-big); update(); e.preventDefault(); }
   });
 }
+/* ============================================================
+   DRAGGING A PART OF THE DRAWING ITSELF.
+
+   The sliders above are page furniture that stands for a
+   control. This is different: it moves a piece of the model's
+   own geometry -- the travel indicator's disc and its scale
+   plate -- because on a real 657 those are things a technician
+   physically slides into position. Lesson 04 asks the learner
+   to do exactly that, and there was nothing bound to them
+   (2026-10-21).
+
+   SCREEN TO SVG VIA getScreenCTM. The drawing is scaled to fit
+   the window and the scale changes with the viewBox (the valve
+   coming into view changes it), so a pointer delta in CSS
+   pixels is not a delta in drawing units. The CTM is the
+   browser's own answer to that and it is correct at whatever
+   zoom, scale or viewBox is current -- computing a factor by
+   hand from the layout would be a second source of truth that
+   goes stale the moment the viewBox switches.
+
+   Frozen during playback, like every other control: a lesson
+   animates these exact values, and a learner fighting the
+   choreography mid-sentence produces a mess neither of them
+   intended.
+   ============================================================ */
+function bindSvgVDrag(id, getFn, setFn, vMin, vMax, afterFn){
+  const el = document.getElementById(id);
+  if (!el) return;
+  const svg = el.ownerSVGElement;
+  let dragging = false, startY = 0, startVal = 0;
+
+  function svgY(e){
+    const pt = svg.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    const m = svg.getScreenCTM();
+    return m ? pt.matrixTransform(m.inverse()).y : e.clientY;
+  }
+  function move(e){
+    if (!dragging || playing) return;
+    const v = startVal + (svgY(e) - startY);
+    setFn(Math.min(vMax, Math.max(vMin, v)));
+    if (afterFn) afterFn();
+    e.preventDefault();
+  }
+  function end(e){
+    dragging = false;
+    el.classList.remove('dragging');
+    try { el.releasePointerCapture(e.pointerId); } catch(err){}
+  }
+  el.addEventListener('pointerdown', e => {
+    if (playing || el.classList.contains('drag-off')) return;
+    dragging = true; startY = svgY(e); startVal = getFn();
+    el.classList.add('dragging');
+    try { el.setPointerCapture(e.pointerId); } catch(err){}
+    e.preventDefault();
+  });
+  el.addEventListener('pointermove', move);
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+}
+
 
 /* ===== INSTRUMENTS =====
    The 657's dial and gauge, copied and rebound. Its right-hand gauge

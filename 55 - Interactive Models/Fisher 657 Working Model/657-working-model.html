@@ -3,10 +3,10 @@
 <title>Fisher 657 Calibration and Setup</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&family=Caveat:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Caveat:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#eef2f6; --panel:#ffffff; --border:#cdd7e1; --border-strong:#b9c7d6;
+  --bg:#eef2f6; --panel:#ffffff; --border:#cdd7e1; --border-strong:#b9c7d6; --emerson-green:#00573d; --emerson-blue:#175490;
   --ink:#1c2530; --sub:#44525f; --muted:#6a7784;
   --accent:#2f6fb2; --accent-alt:#c25016; --good:#2f9e6e; --highlight:#ffdd66;
   --thumb:#ffffff; --ring:rgba(47,111,178,0.18);
@@ -84,7 +84,7 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#12181f; --panel:#1a222c; --border:#2c3846; --border-strong:#3a4a5c;
+    --bg:#12181f; --panel:#1a222c; --border:#2c3846; --border-strong:#3a4a5c; --emerson-green:#00573d; --emerson-blue:#175490;
     --ink:#e7edf3; --sub:#9fb0c0; --muted:#7e8ea0;
     --accent:#5b9bdb; --accent-alt:#ff8a4a; --good:#3ecb92; --highlight:#ffdd66;
     --thumb:#e7edf3; --ring:rgba(91,155,219,0.3);
@@ -114,7 +114,7 @@
 *::-webkit-scrollbar-thumb:hover{background-color:var(--sub);background-clip:padding-box;}
 *::-webkit-scrollbar-corner{background:var(--bg);}
 :root[data-theme="dark"]{
-  --bg:#12181f; --panel:#1a222c; --border:#2c3846; --border-strong:#3a4a5c;
+  --bg:#12181f; --panel:#1a222c; --border:#2c3846; --border-strong:#3a4a5c; --emerson-green:#00573d; --emerson-blue:#175490;
   --ink:#e7edf3; --sub:#9fb0c0; --muted:#7e8ea0;
   --accent:#5b9bdb; --accent-alt:#ff8a4a; --good:#3ecb92; --highlight:#ffdd66;
   --thumb:#e7edf3; --ring:rgba(91,155,219,0.3);
@@ -448,8 +448,6 @@ body.lesson-playing #valveRow{opacity:0.45;pointer-events:none;cursor:not-allowe
   body{padding:0;}
   .pagehead{padding:8px 10px 0;}
   h1{font-size:15px;}
-  #lessonTransition .lt-title{font-size:30px;}
-  #lessonTransition .lt-num{font-size:14px;}
   /* .row's desktop align-items:flex-start sizes children to their own
      content width instead of stretching -- without overriding it here,
      .fig collapses to a narrow column with the rest of the screen empty. */
@@ -1227,22 +1225,433 @@ body.lesson-playing #valveRow{opacity:0.45;pointer-events:none;cursor:not-allowe
 #asm > g, #asm > path{transition:opacity 0.4s ease;}
 .pulse{animation:pbpulse 1.1s ease-in-out 3;}
 @keyframes pbpulse{50%{opacity:0.3;}}
-/* Fixed to the viewport, not .fig (2026-10-05, Franz: the card "seemed low
-   and to the right" -- .fig is only one flex child of .row, sized to its
-   own content rather than the full window, so centering inside it doesn't
-   read as centered in the window itself). z-index 20 clears the pagehead
-   (9) and every other fixed overlay on the page. pointer-events stays none
-   so a click on a lesson row/dot underneath still reaches it -- that's how
-   playAllAdvance()'s pending timer gets cancelled if the viewer jumps
-   ahead during the card instead of waiting it out. */
-#lessonTransition{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;
+/* The two pieces of the travel indicator a learner sets by hand in
+   lesson 04. They are hidden with the rest of the valve group when the
+   actuator is off the valve, so the cursor never promises something
+   that is not there. */
+#g-dn, #g-scaleplate{cursor:ns-resize;}
+#g-dn.dragging, #g-scaleplate.dragging{opacity:0.9;}
+body.lesson-playing #g-dn, body.lesson-playing #g-scaleplate{cursor:default;}
+/* A passed assessment ticks its row in the lessons rail. Derived from
+   the Assessment objects on every attempt -- see paintProgress(). */
+.sop-topic.lesson-done .num{background:var(--good);border-color:var(--good);
+  color:var(--panel);}
+.sop-topic.lesson-done .label::after{content:" ¹3";color:var(--good);
+  font-weight:700;}
+#courseProgress{font-size:11px;letter-spacing:0.08em;text-transform:uppercase;
+  font-weight:700;color:var(--muted);padding:0 14px 6px;}
+/* The presenter's playhead. Slim, full width of the pane, and clickable
+   to seek -- the choreography reads currentTime every frame, so a seek
+   takes the model with it rather than desyncing from it. */
+#pbBar{position:relative;height:5px;margin:5px 0 0;border-radius:3px;
+  background:var(--track);cursor:pointer;}
+#pbBar:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+#pbFill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;
+  background:var(--accent);display:block;}
+#pbCtl{display:flex;align-items:center;gap:8px;margin-top:4px;
+  font-size:11px;color:var(--muted);}
+#pbCC{font:inherit;font-weight:700;letter-spacing:0.06em;cursor:pointer;
+  padding:1px 6px;border-radius:3px;background:transparent;
+  border:1px solid var(--border-strong);color:var(--muted);}
+#pbCC[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);
+  color:var(--panel);}
+#pbTime{margin-left:auto;font-variant-numeric:tabular-nums;}
+#pb-video{cursor:pointer;}
+/* Captions sit ABOVE the Emerson mark burned into the bottom of every
+   render. ::cue cannot move the box, so the lift is done per cue with
+   line/snapToLines in setCaptions(); this only styles them. */
+/* No font-size here. Forcing one made a long cue wider than its box in
+   a 293px pane, so it overflowed and clipped mid-word rather than
+   wrapping. The browser already scales captions to the video's size. */
+#pb-video::cue, #cardLayer .card-video video::cue{
+  background:rgba(0,0,0,0.75);color:#fff;}
+/* >>> lib/sheet/cards.css */
+/* ============================================================
+   THE CARD LAYER -- the full-window surface a lesson set opens
+   on, moves through, and ends on.
+
+   WHAT THIS REPLACED. The 657 had #lessonTransition: a fixed,
+   full-window panel showing "Lesson N of 4" over the model for
+   3 seconds between lessons. It existed for two mechanical
+   reasons -- to cover the next lesson's benchReset() snap, and
+   to give the viewer a beat to read -- and it did both well.
+   What it was never designed to be is an OPENING or an ENDING.
+   Play All began on "Lesson 1 of 4" and finished on "Lessons
+   Complete", which is a full stop rather than a hand-off
+   (Franz, 2026-10-20: "When I play all on workbench, it gives a
+   full screen title. Do we need to make sure we have a clear
+   space for the intro and outro and other things we want to
+   include").
+
+   So the mechanism was right and the scope was wrong. This is
+   the same full-window layer with four ROLES instead of one:
+
+     intro   what this is, why it matters, who is speaking
+     step    "Lesson N of M" -- the original interstitial
+     outro   what you can now do, and the hand-off to practice
+     result  score, band, attempts, completion code, retry
+
+   Both the Workbench (model-first, lessons in the rail) and the
+   Course (flow-first, lessons in sequence) draw their opening,
+   their ending and their result from here, so the two surfaces
+   cannot drift apart in the one place a learner is reading
+   rather than operating.
+
+   POINTER EVENTS ARE PER-ROLE, and this is load-bearing. A
+   'step' card must NOT take clicks: the viewer can jump to any
+   lesson row during those 3 seconds, and playAllAdvance()'s
+   pending timer is cancelled when they do. A card with buttons
+   obviously must. .interactive is added only for the roles that
+   carry actions -- see cards.js.
+   ============================================================ */
+#cardLayer{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:10px;background:var(--panel);
   opacity:0;pointer-events:none;transition:opacity 0.4s ease;}
-#lessonTransition.visible{opacity:1;}
-#lessonTransition .lt-num{font-size:17px;letter-spacing:0.08em;text-transform:uppercase;
+#cardLayer.visible{opacity:1;}
+#cardLayer.interactive{pointer-events:auto;}
+
+/* The column. WIDTH IS EXPLICIT, not content-derived, and that is
+   the whole point of this rule. With max-width alone the column
+   shrink-wrapped its widest child, so .card-title's own max-width
+   (a percentage OF this box) resolved differently per card: a
+   result card with one short body line squeezed the column, and
+   "Bench set reached" wrapped to two lines while the same title on
+   the intro card did not. Children must not size their siblings. */
+/* position+z-index on EVERY role, not just welcome. .card-stage is
+   absolutely positioned, so a static .card-inner paints BENEATH it --
+   which is how the welcome's gradient wash ended up painted over the
+   "Lesson 2 of 4" title during Play All (Franz, 2026-10-21: "if I click
+   into play all, the title for the lessons are broken"). */
+#cardLayer .card-inner{display:flex;flex-direction:column;align-items:center;
+  gap:10px;width:min(776px,100%);box-sizing:border-box;padding:0 28px;
+  text-align:center;position:relative;z-index:2;}
+
+#cardLayer .card-kicker{font-size:17px;letter-spacing:0.08em;text-transform:uppercase;
   color:var(--accent);font-weight:700;}
-#lessonTransition .lt-title{font-size:44px;font-weight:700;color:var(--ink);text-align:center;
-  max-width:80%;}
+#cardLayer .card-title{font-size:44px;font-weight:700;color:var(--ink);text-align:center;
+  max-width:100%;line-height:1.12;text-wrap:balance;}
+/* Body copy only ever appears on intro/outro/result. A 'step'
+   card leaves it empty and the gap collapses, so the original
+   two-line interstitial still renders exactly as it did. */
+/* 62ch keeps running text near the readable measure; without it
+   the intro's two sentences ran the full 720px, about 95
+   characters a line. */
+#cardLayer .card-body{font-size:17px;line-height:1.5;color:var(--sub);
+  margin-top:6px;max-width:62ch;}
+/* THE CARD MUST NOT INHERIT THE PAGE'S TYPOGRAPHY. #cardLayer is a
+   lid over the whole window, but it is still a node inside the page's
+   own DOM, so the page's rules for bare tags reach into it. That is
+   how "Interactive Microlearning" ended up at 13.5px in --sub while
+   its own container was correctly 22px in near-black: a page rule for
+   <p> was winning inside the card. Every text element here takes its
+   size and colour from the card, explicitly. */
+#cardLayer .card-body p{margin:0 0 8px;font-size:inherit;color:inherit;
+  line-height:inherit;font-weight:inherit;letter-spacing:inherit;}
+#cardLayer .card-body p:last-child{margin-bottom:0;}
+
+#cardLayer .card-actions{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;
+  justify-content:center;}
+#cardLayer .card-btn{font:inherit;font-size:15px;font-weight:600;cursor:pointer;
+  padding:10px 22px;border-radius:6px;background:transparent;
+  border:1px solid var(--accent);color:var(--accent);}
+#cardLayer .card-btn:hover{background:var(--ring);}
+#cardLayer .card-btn.primary{background:var(--accent);color:var(--panel);}
+#cardLayer .card-btn.primary:hover{opacity:0.88;}
+#cardLayer .card-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+
+/* THE RESULT READOUT. Deliberately plain: a number, what it was
+   measured against, and how many tries it took. The temptation
+   on a results screen is a dial or a ring (Synthesia's own
+   template draws a 75% donut), but the thing being reported here
+   is not a percentage of questions -- it is one pressure, in
+   psig, against a stated band. A big honest number says that;
+   a gauge would imply a score out of something. */
+#cardLayer .card-score{display:flex;align-items:baseline;gap:8px;margin-top:4px;}
+#cardLayer .card-score .val{font-size:56px;font-weight:700;color:var(--ink);
+  font-variant-numeric:tabular-nums;}
+#cardLayer .card-score .unit{font-size:20px;font-weight:600;color:var(--sub);}
+#cardLayer .card-meta{display:flex;gap:22px;margin-top:14px;flex-wrap:wrap;
+  justify-content:center;}
+#cardLayer .card-meta div{display:flex;flex-direction:column;gap:2px;}
+#cardLayer .card-meta .k{font-size:11px;letter-spacing:0.08em;text-transform:uppercase;
+  color:var(--sub);font-weight:700;}
+#cardLayer .card-meta .v{font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums;}
+#cardLayer .card-verdict{font-size:15px;font-weight:700;letter-spacing:0.06em;
+  text-transform:uppercase;margin-top:2px;}
+#cardLayer .card-verdict.pass{color:var(--good);}
+#cardLayer .card-verdict.fail{color:var(--accent-alt);}
+/* The completion code is meant to be read aloud or typed into
+   the ledger, so it gets monospace and generous tracking -- the
+   difference between 0 and O matters when someone is copying it. */
+#cardLayer .card-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:19px;letter-spacing:0.12em;color:var(--ink);
+  border:1px dashed var(--border-strong);border-radius:5px;padding:7px 14px;
+  margin-top:16px;}
+
+/* Narrow windows. The 657 already stepped the interstitial down
+   to 30/14 here; the body copy and the score need the same
+   treatment or an intro card overflows a phone. */
+@media (max-width:820px){
+  #cardLayer .card-title{font-size:30px;max-width:94%;}
+  #cardLayer .card-kicker{font-size:14px;}
+  #cardLayer .card-body{font-size:15px;}
+  #cardLayer .card-score .val{font-size:42px;}
+  #cardLayer .card-meta{gap:16px;}
+}
+
+/* ============================================================
+   THE WELCOME ROLE -- a full-bleed media card.
+
+   The other four roles are a centred column of words. This one
+   is a composition: a real product photograph holding one side
+   of the frame, the title and the way in holding the other
+   (Franz, 2026-10-20: "a strong modern aesthetic here, it has
+   to be good, image based, strong, modern... The page needs to
+   be composed, not slopped").
+
+   It has three states, and they are states of ONE card rather
+   than three cards, so nothing reflows under the cursor:
+     idle      hero + title + Start
+     playing   hero yields, the presenter video takes the frame
+     done      Proceed
+   ============================================================ */
+/* #cardLayer is flex-direction:column, so ALIGN-items is the
+   horizontal axis and justify-content is the vertical one. The
+   first attempt set justify-content:flex-start meaning "left"
+   and got "top": the column rode up against the viewport and
+   clipped its own rule off the screen. */
+#cardLayer.role-welcome{align-items:flex-start;justify-content:center;}
+#cardLayer.role-welcome .card-stage{position:absolute;inset:0;z-index:0;pointer-events:none;
+  overflow:hidden;}
+/* The hero bleeds off the bottom edge rather than sitting in a
+   box. A product floating in the middle of a panel reads as a
+   cut-out; one that runs off the frame reads as a thing in a
+   room. */
+#cardLayer.role-welcome .card-hero{position:absolute;right:clamp(36px,7vw,150px);bottom:0;
+  height:min(94vh,1020px);width:auto;
+  filter:drop-shadow(0 34px 70px rgba(0,0,0,0.45));
+  transition:opacity 0.5s ease, transform 0.5s ease;}
+/* A wash over the text side so a title never has to fight the
+   photograph for contrast, whichever theme is active. */
+#cardLayer.role-welcome .card-stage::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(100deg, var(--panel) 0%, var(--panel) 33%,
+             color-mix(in srgb, var(--panel) 55%, transparent) 52%,
+             transparent 70%);}
+#cardLayer.role-welcome .card-inner{position:relative;z-index:2;
+  align-items:flex-start;text-align:left;
+  margin-left:max(7vw,36px);margin-right:auto;max-width:min(620px,52vw);}
+#cardLayer.role-welcome .card-kicker{font-size:16px;letter-spacing:0.13em;}
+/* Condensed, because a long product name has to stay one line
+   and still be the loudest thing in the frame. */
+#cardLayer.role-welcome .card-title{font-family:"Barlow Condensed",
+  "Barlow",system-ui,sans-serif;font-size:clamp(44px,6.4vw,92px);
+  font-weight:600;line-height:0.96;letter-spacing:-0.005em;max-width:100%;}
+#cardLayer.role-welcome .card-body{text-align:left;max-width:46ch;}
+#cardLayer.role-welcome .card-actions{justify-content:flex-start;}
+/* The one piece of Emerson brand colour on the page, on the one
+   control that matters. #00573d is from the workspace's own
+   emerson.com Brand Kit, not sampled off a photograph. */
+#cardLayer .card-btn.brand{background:var(--emerson-green);color:#fff;
+  border-color:var(--emerson-green);font-size:16px;padding:13px 30px;}
+#cardLayer .card-btn.brand:hover{opacity:0.9;background:var(--emerson-green);}
+/* A short rule above the kicker: structure, not decoration --
+   it marks where the text column starts against a full-bleed
+   photograph that has no edge of its own. */
+#cardLayer .card-logo{display:block;width:132px;height:auto;margin-bottom:22px;}
+
+/* --- playing: the hero gives way to the presenter --- */
+#cardLayer.role-welcome .card-video{position:absolute;z-index:1;right:max(3vw,24px);
+  top:50%;transform:translateY(-50%);width:min(52vw,840px);
+  aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;
+  border:1px solid var(--border-strong);
+  box-shadow:0 30px 70px rgba(0,0,0,0.5);
+  opacity:0;pointer-events:none;transition:opacity 0.5s ease;}
+#cardLayer.role-welcome .card-video video{width:100%;height:100%;display:block;
+  /* contain, not cover: aspects match today, but a 4:3 recording
+     later would be silently cropped and nobody would know why. */
+  object-fit:contain;background:#000;}
+#cardLayer.playing.role-welcome .card-video{opacity:1;}
+#cardLayer.playing.role-welcome .card-hero{opacity:0;transform:translateY(16px);}
+#cardLayer.playing.role-welcome .card-title{font-size:clamp(30px,3.4vw,46px);}
+#cardLayer.playing.role-welcome .card-body{display:none;}
+
+@media (max-width:900px){
+  #cardLayer.role-welcome .card-hero{right:50%;transform:translateX(50%);height:46vh;opacity:0.3;}
+  /* Reset the desktop column's margins outright. Keeping them while
+     dropping max-width let the text measure run past the right edge --
+     the body's 46ch plus two margins is wider than a phone. The column
+     is the full width here and its own padding does the inset. */
+  #cardLayer.role-welcome .card-inner{max-width:none;width:100%;margin:0;}
+  #cardLayer.role-welcome .card-body{max-width:100%;}
+  #cardLayer.role-welcome .card-stage::after{background:linear-gradient(180deg,
+    var(--panel) 0%, var(--panel) 52%,
+    color-mix(in srgb, var(--panel) 70%, transparent) 100%);}
+  #cardLayer.role-welcome .card-video{position:relative;right:auto;top:auto;transform:none;
+    width:100%;margin-top:18px;}
+}
+
+/* ============================================================
+   PLAYING: THE PRESENTER TAKES THE MIDDLE.
+
+   The first design put the video in a panel on the right, where
+   the hero had been, and kept the title column on the left. That
+   assumed a video composed with the avatar off to one side --
+   which is exactly what Synthesia will not easily make (Franz,
+   2026-10-21: "I can't simply move the avatar from the center to
+   the right with the same background, at least not that I could
+   find while clicking around in its annoying app for quite a
+   while").
+
+   So the intro video is just another LESSON video: same avatar,
+   same background, avatar centred, recorded the same way as the
+   four that already exist. The page stops asking the editor for a
+   composition it cannot produce, and instead gives a
+   centre-framed video the middle of the screen.
+
+   The text column collapses to a single action row along the
+   bottom, so Skip -- and then Proceed -- stay reachable without
+   covering the presenter.
+   ============================================================ */
+#cardLayer.playing.role-welcome .card-video{
+  left:50%;right:auto;top:46%;transform:translate(-50%,-50%);
+  width:min(76vw,1150px);}
+#cardLayer.playing.role-welcome .card-inner{
+  position:absolute;left:0;right:0;bottom:30px;margin:0;width:100%;
+  max-width:none;align-items:center;text-align:center;z-index:3;}
+/* EVERY text element goes, not just the three I remembered first.
+   The contents list and the meta line stayed up over the presenter
+   and sat across the video (Franz, 2026-10-21: "the 4 lessons are on
+   top of the intro video and look bad"). Only the action row
+   survives into .playing. */
+#cardLayer.playing.role-welcome .card-kicker,
+#cardLayer.playing.role-welcome .card-title,
+#cardLayer.playing.role-welcome .card-body,
+#cardLayer.playing.role-welcome .card-list,
+#cardLayer.playing.role-welcome .card-metaline,
+#cardLayer.playing.role-welcome .card-inner::before{display:none;}
+#cardLayer.playing.role-welcome .card-actions{margin-top:0;}
+/* The ground goes flat while the presenter is on screen -- the
+   gradient wash exists to protect a title that is no longer
+   there, and over a centred video it only dims one side. */
+#cardLayer.playing.role-welcome .card-stage::after{background:none;}
+
+/* ============================================================
+   A PRESENTER RECORDED ON WHITE.
+
+   Building a composed scene in Synthesia costs more effort than
+   it is worth (Franz, 2026-10-21: "working in synthesia is
+   wiping me out. Can I record just with a white background?").
+   A plain white studio is the cheapest recording there is:
+   pick the avatar, paste the script, render.
+
+   So the PAGE matches the VIDEO rather than asking the editor
+   for a page-shaped composition. With ground:"white" the card
+   paints white while the presenter runs and the panel drops its
+   border, radius and shadow -- the video's own white background
+   meets the card's and the box stops existing. The avatar reads
+   as standing on the page.
+
+   This also keeps the door open: the same white recording is
+   what a later key would need if we ever want him composited
+   over the shop. Nothing about this choice forecloses that.
+   ============================================================ */
+#cardLayer.playing.role-welcome.ground-white{background:#ffffff;}
+#cardLayer.playing.role-welcome.ground-white .card-video{
+  border:none;border-radius:0;box-shadow:none;background:#fff;}
+#cardLayer.playing.role-welcome.ground-white .card-video video{
+  object-fit:contain;}
+/* The action row sits on white now, so it cannot use --sub/--ink,
+   which follow the theme and would vanish in dark mode. */
+#cardLayer.playing.role-welcome.ground-white .card-btn{
+  color:var(--emerson-green);border-color:var(--emerson-green);background:transparent;}
+#cardLayer.playing.role-welcome.ground-white .card-btn.brand,
+#cardLayer.playing.role-welcome.ground-white .card-btn.primary{
+  background:var(--emerson-green);color:#fff;border-color:var(--emerson-green);}
+
+/* ============================================================
+   THE COVER -- the welcome card at rest, on white.
+
+   The first version was a title, one sentence and a button on
+   the themed ground, and it read thin (Franz, 2026-10-21: "It
+   falls a bit flat for me. Let's have a white background for
+   it"). Two things fix that, and only one of them is the white.
+
+   WHITE IS A COMMITTED CHOICE HERE, not a theme. This single
+   surface opts out of the light/dark pair: it is a cover, the
+   product render was shot on white, and the intro video behind
+   it is a bright room. Everything on it therefore takes fixed
+   ink values rather than tokens -- a token would follow the
+   theme and vanish. The rest of the page stays theme-aware;
+   .playing is untouched, so the presenter still runs on the
+   themed ground.
+
+   THE SECOND THING IS SUBSTANCE. A cover with one sentence on
+   it has nothing to read. The four lesson names, numbered, say
+   what the thing actually contains -- and they are a real
+   sequence, so numbering them encodes something true rather
+   than decorating. The meta line is computed from the lessons'
+   own durations, never typed.
+   ============================================================ */
+#cardLayer.role-welcome:not(.playing){background:#ffffff;}
+#cardLayer.role-welcome:not(.playing) .card-stage::after{
+  background:linear-gradient(100deg,#fff 0%,#fff 36%,
+             rgba(255,255,255,0.55) 54%,rgba(255,255,255,0) 72%);}
+#cardLayer.role-welcome:not(.playing) .card-kicker{color:var(--emerson-green);}
+#cardLayer.role-welcome:not(.playing) .card-title{
+  color:#0f1823;font-weight:700;letter-spacing:-0.012em;}
+#cardLayer.role-welcome:not(.playing) .card-body{color:#55636f;max-width:40ch;}
+
+/* The contents of the thing. Hairline-separated rows, numerals
+   in a column of their own so the names align however long the
+   numbers get. */
+#cardLayer .card-list{list-style:none;margin:22px 0 0;padding:0;
+  width:100%;max-width:430px;}
+#cardLayer .card-list li{display:flex;align-items:baseline;gap:14px;
+  padding:9px 0;border-top:1px solid #e4e9ee;font-size:15px;color:#243240;}
+#cardLayer .card-list li:last-child{border-bottom:1px solid #e4e9ee;}
+#cardLayer .card-list .n{font-variant-numeric:tabular-nums;font-size:12px;
+  font-weight:700;letter-spacing:0.08em;color:var(--emerson-green);
+  min-width:2.2ch;}
+#cardLayer .card-metaline{margin-top:14px;font-size:12px;letter-spacing:0.1em;
+  text-transform:uppercase;font-weight:700;color:#8b97a2;}
+#cardLayer.role-welcome:not(.playing) .card-actions{margin-top:26px;}
+
+@media (max-width:900px){
+  #cardLayer .card-list{max-width:none;}
+  #cardLayer.role-welcome:not(.playing) .card-body{max-width:100%;}
+}
+
+#cardLayer.role-welcome:not(.playing) .card-btn:focus-visible{
+  outline:2px solid var(--emerson-green);outline-offset:3px;}
+
+/* ============================================================
+   THE COVER'S ACCENT IS EMERSON BLUE, NOT FISHER GREEN.
+
+   #175490 is the blue from the workspace's own emerson.com Brand
+   Kit, and it is the colour of the corporate mark now sitting at
+   the top of the column (Franz, 2026-10-21: "I think I like a
+   blue button scheme instead of the green").
+
+   It also fixes something the green version got wrong: with a
+   green rule, green numerals and a green button, the green
+   ACTUATOR was just one more green thing. Moving the interface
+   to blue leaves the product as the only green in the frame,
+   which is what the eye should land on.
+   ============================================================ */
+#cardLayer.role-welcome:not(.playing) .card-kicker{color:var(--emerson-blue);}
+#cardLayer.role-welcome:not(.playing) .card-list .n{color:var(--emerson-blue);}
+#cardLayer .card-btn.brand{background:var(--emerson-blue);color:#fff;
+  border-color:var(--emerson-blue);}
+#cardLayer .card-btn.brand:hover{opacity:0.9;background:var(--emerson-blue);}
+#cardLayer.role-welcome:not(.playing) .card-btn:focus-visible{
+  outline:2px solid var(--emerson-blue);outline-offset:3px;}
+/* "Interactive Microlearning" is a NAME, not a sentence. At body
+   size and body grey it read as a stray caption under the title;
+   it needs the weight of a subtitle to sit under a 92px heading
+   without looking abandoned. */
+#cardLayer.role-welcome:not(.playing) .card-body{font-size:22px;color:#2a3744;
+  font-weight:500;margin-top:12px;letter-spacing:-0.005em;}
+/* <<< lib/sheet/cards.css */
 </style>
 <script>window.REFINED2 = {"yoke": "M 457.0,490.0 L 1028.0,490.0 A 3.0 3.0 0 0 1 1031.0,493.0 L 1031.0,528.0 L 1031.0,528.0 L 1030.7,530.2 L 1030.0,532.3 L 1028.8,534.2 L 1027.2,535.8 L 1025.3,537.0 L 1023.2,537.7 L 1021.0,538.0 L 986.0,538.0 L 986.0,538.0 L 977.1,539.0 L 968.6,542.0 L 961.1,546.7 L 954.7,553.1 L 950.0,560.6 L 947.0,569.1 L 946.0,578.0 L 946.0,995.0 L 946.0,995.0 L 946.1,997.0 L 946.1,999.0 L 946.2,1001.0 L 946.3,1003.0 L 946.4,1005.0 L 946.5,1007.0 L 946.6,1009.0 L 946.8,1011.0 L 946.9,1013.0 L 947.1,1015.0 L 947.3,1017.0 L 947.6,1019.0 L 947.9,1021.0 L 948.2,1023.0 L 948.6,1025.0 L 949.0,1027.0 L 949.5,1029.0 L 950.0,1031.0 L 950.6,1033.0 L 951.3,1035.0 L 951.8,1037.0 L 952.2,1039.0 L 952.7,1041.0 L 953.2,1043.0 L 953.7,1045.0 L 954.3,1047.0 L 954.8,1049.0 L 955.4,1051.0 L 956.0,1053.0 L 956.7,1055.0 L 957.4,1057.0 L 958.2,1059.0 L 959.0,1061.0 L 959.9,1063.0 L 960.8,1065.0 L 961.8,1067.0 L 962.9,1069.0 L 963.9,1071.0 L 965.1,1073.0 L 966.2,1075.0 L 967.4,1077.0 L 968.7,1079.0 L 970.0,1081.0 L 971.3,1083.0 L 972.6,1085.0 L 974.0,1087.0 L 975.4,1089.0 L 976.7,1091.0 L 978.1,1093.0 L 979.5,1095.0 L 980.9,1097.0 L 982.2,1099.0 L 983.6,1101.0 L 984.9,1103.0 L 986.1,1105.0 L 987.4,1107.0 L 988.6,1109.0 L 989.7,1111.0 L 990.9,1113.0 L 991.9,1115.0 L 993.0,1117.0 L 994.0,1119.0 L 995.0,1121.0 L 996.0,1123.0 L 997.0,1125.0 L 997.9,1127.0 L 998.9,1129.0 L 999.8,1131.0 L 1000.8,1133.0 L 1001.7,1135.0 L 1002.6,1137.0 L 1003.6,1139.0 L 1004.5,1141.0 L 1005.5,1143.0 L 1006.2,1145.0 L 1007.0,1147.0 L 1007.7,1149.0 L 1008.4,1151.0 L 1009.1,1153.0 L 1009.9,1155.0 L 1010.6,1157.0 L 1011.4,1159.0 L 1012.1,1161.0 L 1012.9,1163.0 L 1013.7,1165.0 L 1014.5,1167.0 L 1015.2,1169.0 L 1016.0,1171.0 L 1016.7,1173.0 L 1017.4,1175.0 L 1018.1,1177.0 L 1018.8,1179.0 L 1019.5,1181.0 L 1020.2,1183.0 L 1020.8,1185.0 L 1021.5,1187.0 L 1022.1,1189.0 L 1022.8,1191.0 L 1023.4,1193.0 L 1024.1,1195.0 L 1025.0,1197.0 L 1026.0,1199.0 L 1026.8,1201.0 L 1027.6,1203.0 L 1028.2,1205.0 L 1028.8,1207.0 L 1029.3,1209.0 L 1029.8,1211.0 L 1030.1,1213.0 L 1030.5,1215.0 L 1030.7,1217.0 L 1030.9,1219.0 L 1031.1,1221.0 L 1031.3,1223.0 L 1031.4,1225.0 L 1031.5,1227.0 L 1031.7,1229.0 L 1031.8,1231.0 L 1031.9,1233.0 L 1032.0,1235.0 L 1032.0,1235.0 L 1032.0,2012.0 L 1032.0,2012.0 L 1032.0,2014.0 L 1031.9,2016.0 L 1031.9,2018.0 L 1031.8,2020.0 L 1031.6,2022.0 L 1031.5,2024.0 L 1031.2,2026.0 L 1031.0,2028.0 L 1030.6,2030.0 L 1030.3,2032.0 L 1029.8,2034.0 L 1029.3,2036.0 L 1028.8,2038.0 L 1028.1,2040.0 L 1027.4,2042.0 L 1026.6,2044.0 L 1025.6,2046.0 L 1024.6,2048.0 L 1023.5,2050.0 L 1022.2,2052.0 L 1021.3,2054.0 L 1020.4,2056.0 L 1019.4,2058.0 L 1018.4,2060.0 L 1017.4,2062.0 L 1016.3,2064.0 L 1015.2,2066.0 L 1014.0,2068.0 L 1012.8,2070.0 L 1011.6,2072.0 L 1010.3,2074.0 L 1009.0,2076.0 L 1007.6,2078.0 L 1006.2,2080.0 L 1004.8,2082.0 L 1003.4,2084.0 L 1001.9,2086.0 L 1000.4,2088.0 L 998.9,2090.0 L 997.3,2092.0 L 995.7,2094.0 L 994.0,2096.0 L 992.3,2098.0 L 990.5,2100.0 L 988.7,2102.0 L 986.8,2104.0 L 984.8,2106.0 L 982.8,2108.0 L 978.3,2110.0 L 974.0,2112.0 L 969.8,2114.0 L 965.2,2116.0 L 960.9,2118.0 L 956.5,2120.0 L 952.5,2122.0 L 948.8,2124.0 L 945.5,2126.0 L 942.5,2128.0 L 939.9,2130.0 L 937.6,2132.0 L 935.7,2134.0 L 934.6,2136.0 L 933.7,2138.0 L 933.0,2140.0 L 932.5,2142.0 L 932.1,2144.0 L 932.0,2146.0 L 932.0,2148.0 L 932.0,2148.0 L 932.0,2148.0 L 553.0,2148.0 L 553.0,2148.0 L 553.0,2146.0 L 552.9,2144.0 L 552.5,2142.0 L 552.0,2140.0 L 551.3,2138.0 L 550.4,2136.0 L 549.3,2134.0 L 547.4,2132.0 L 545.1,2130.0 L 542.5,2128.0 L 539.5,2126.0 L 536.2,2124.0 L 532.5,2122.0 L 528.5,2120.0 L 524.1,2118.0 L 519.8,2116.0 L 515.2,2114.0 L 511.0,2112.0 L 506.7,2110.0 L 502.2,2108.0 L 500.2,2106.0 L 498.2,2104.0 L 496.3,2102.0 L 494.5,2100.0 L 492.7,2098.0 L 491.0,2096.0 L 489.3,2094.0 L 487.7,2092.0 L 486.1,2090.0 L 484.6,2088.0 L 483.1,2086.0 L 481.6,2084.0 L 480.2,2082.0 L 478.8,2080.0 L 477.4,2078.0 L 476.0,2076.0 L 474.7,2074.0 L 473.4,2072.0 L 472.2,2070.0 L 471.0,2068.0 L 469.8,2066.0 L 468.7,2064.0 L 467.6,2062.0 L 466.6,2060.0 L 465.6,2058.0 L 464.6,2056.0 L 463.7,2054.0 L 462.8,2052.0 L 461.5,2050.0 L 460.4,2048.0 L 459.4,2046.0 L 458.4,2044.0 L 457.6,2042.0 L 456.9,2040.0 L 456.2,2038.0 L 455.7,2036.0 L 455.2,2034.0 L 454.7,2032.0 L 454.4,2030.0 L 454.0,2028.0 L 453.8,2026.0 L 453.5,2024.0 L 453.4,2022.0 L 453.2,2020.0 L 453.1,2018.0 L 453.1,2016.0 L 453.0,2014.0 L 453.0,2012.0 L 453.0,2012.0 L 453.0,1235.0 L 453.0,1235.0 L 453.1,1233.0 L 453.2,1231.0 L 453.3,1229.0 L 453.5,1227.0 L 453.6,1225.0 L 453.7,1223.0 L 453.9,1221.0 L 454.1,1219.0 L 454.3,1217.0 L 454.5,1215.0 L 454.9,1213.0 L 455.2,1211.0 L 455.7,1209.0 L 456.2,1207.0 L 456.8,1205.0 L 457.4,1203.0 L 458.2,1201.0 L 459.0,1199.0 L 460.0,1197.0 L 460.9,1195.0 L 461.6,1193.0 L 462.2,1191.0 L 462.9,1189.0 L 463.5,1187.0 L 464.2,1185.0 L 464.8,1183.0 L 465.5,1181.0 L 466.2,1179.0 L 466.9,1177.0 L 467.6,1175.0 L 468.3,1173.0 L 469.0,1171.0 L 469.8,1169.0 L 470.5,1167.0 L 471.3,1165.0 L 472.1,1163.0 L 472.9,1161.0 L 473.6,1159.0 L 474.4,1157.0 L 475.1,1155.0 L 475.9,1153.0 L 476.6,1151.0 L 477.3,1149.0 L 478.0,1147.0 L 478.8,1145.0 L 479.5,1143.0 L 480.5,1141.0 L 481.4,1139.0 L 482.4,1137.0 L 483.3,1135.0 L 484.2,1133.0 L 485.2,1131.0 L 486.1,1129.0 L 487.1,1127.0 L 488.0,1125.0 L 489.0,1123.0 L 490.0,1121.0 L 491.0,1119.0 L 492.0,1117.0 L 493.1,1115.0 L 494.1,1113.0 L 495.3,1111.0 L 496.4,1109.0 L 497.6,1107.0 L 498.9,1105.0 L 500.1,1103.0 L 501.4,1101.0 L 502.8,1099.0 L 504.1,1097.0 L 505.5,1095.0 L 506.9,1093.0 L 508.3,1091.0 L 509.6,1089.0 L 511.0,1087.0 L 512.4,1085.0 L 513.7,1083.0 L 515.0,1081.0 L 516.3,1079.0 L 517.6,1077.0 L 518.8,1075.0 L 519.9,1073.0 L 521.1,1071.0 L 522.1,1069.0 L 523.2,1067.0 L 524.2,1065.0 L 525.1,1063.0 L 526.0,1061.0 L 526.8,1059.0 L 527.6,1057.0 L 528.3,1055.0 L 529.0,1053.0 L 529.6,1051.0 L 530.2,1049.0 L 530.7,1047.0 L 531.3,1045.0 L 531.8,1043.0 L 532.3,1041.0 L 532.8,1039.0 L 533.2,1037.0 L 533.7,1035.0 L 534.4,1033.0 L 535.0,1031.0 L 535.5,1029.0 L 536.0,1027.0 L 536.4,1025.0 L 536.8,1023.0 L 537.1,1021.0 L 537.4,1019.0 L 537.7,1017.0 L 537.9,1015.0 L 538.1,1013.0 L 538.2,1011.0 L 538.4,1009.0 L 538.5,1007.0 L 538.6,1005.0 L 538.7,1003.0 L 538.8,1001.0 L 538.9,999.0 L 538.9,997.0 L 539.0,995.0 L 539.0,995.0 L 539.0,578.0 L 538.0,569.1 L 535.0,560.6 L 530.3,553.1 L 523.9,546.7 L 516.4,542.0 L 507.9,539.0 L 499.0,538.0 L 499.0,538.0 L 464.0,538.0 L 461.8,537.7 L 459.7,537.0 L 457.8,535.8 L 456.2,534.2 L 455.0,532.3 L 454.3,530.2 L 454.0,528.0 L 454.0,528.0 L 454.0,494.5 A 3.0 3.0 0 0 1 457.0,490.0 Z M 560.0,553.0 L 560.0,1088.0 L 560.0,1088.0 L 560.6,1093.6 L 562.5,1098.8 L 565.5,1103.6 L 569.4,1107.5 L 574.2,1110.5 L 579.4,1112.4 L 585.0,1113.0 L 683.0,1113.0 L 683.0,1113.0 L 683.0,1180.0 L 576.0,1180.0 L 576.0,1180.0 L 572.2,1181.0 L 568.4,1182.0 L 564.6,1183.0 L 561.0,1184.0 L 557.5,1185.0 L 554.3,1186.0 L 551.5,1187.0 L 549.1,1188.0 L 547.3,1189.0 L 545.8,1190.0 L 544.7,1191.0 L 543.7,1192.0 L 542.8,1193.0 L 541.9,1194.0 L 540.9,1195.0 L 540.0,1196.0 L 539.0,1197.0 L 538.0,1198.0 L 537.0,1199.0 L 536.0,1200.0 L 534.9,1201.0 L 533.8,1202.0 L 532.5,1203.0 L 531.2,1204.0 L 529.7,1205.0 L 528.3,1206.0 L 526.9,1207.0 L 525.6,1208.0 L 524.5,1209.0 L 523.5,1210.0 L 522.8,1211.0 L 522.1,1212.0 L 521.6,1213.0 L 521.1,1214.0 L 520.7,1215.0 L 520.3,1216.0 L 520.0,1217.0 L 519.7,1218.0 L 519.4,1219.0 L 519.2,1220.0 L 518.9,1221.0 L 518.7,1222.0 L 518.3,1223.0 L 518.0,1224.0 L 517.7,1225.0 L 517.3,1226.0 L 517.1,1227.0 L 516.8,1228.0 L 516.5,1229.0 L 516.2,1230.0 L 515.9,1231.0 L 515.5,1232.0 L 515.1,1233.0 L 514.6,1234.0 L 514.1,1235.0 L 513.6,1236.0 L 513.1,1237.0 L 512.7,1238.0 L 512.3,1239.0 L 511.9,1240.0 L 511.6,1241.0 L 511.4,1242.0 L 511.2,1243.0 L 511.1,1244.0 L 511.0,1245.0 L 511.0,1246.0 L 511.0,1247.0 L 511.0,1248.0 L 511.0,1252.0 L 511.0,2014.0 L 513.0,2014.0 L 516.0,2023.5 L 519.0,2028.5 L 522.0,2033.5 L 525.0,2038.5 L 528.0,2043.5 L 531.0,2046.5 L 534.0,2049.5 L 537.0,2052.0 L 540.0,2054.5 L 543.0,2055.5 L 546.0,2056.5 L 549.0,2057.3 L 552.0,2058.0 L 555.0,2058.5 L 558.0,2058.9 L 561.0,2059.1 L 564.0,2059.1 L 567.0,2059.0 L 570.0,2058.8 L 573.0,2058.5 L 576.0,2057.5 L 579.0,2055.8 L 582.0,2054.2 L 585.0,2052.5 L 588.0,2052.0 L 591.0,2051.6 L 594.0,2051.2 L 597.0,2050.9 L 600.0,2050.6 L 603.0,2050.4 L 606.0,2050.2 L 609.0,2050.1 L 612.0,2050.1 L 615.0,2050.0 L 618.0,2050.0 L 621.0,2050.0 L 624.0,2050.0 L 627.0,2050.0 L 630.0,2050.0 L 633.0,2050.0 L 636.0,2050.0 L 639.0,2050.0 L 642.0,2050.0 L 645.0,2050.0 L 648.0,2050.0 L 651.0,2050.0 L 654.0,2050.0 L 657.0,2050.0 L 660.0,2050.0 L 663.0,2050.0 L 666.0,2050.0 L 669.0,2050.0 L 672.0,2050.0 L 675.0,2050.0 L 678.0,2050.0 L 681.0,2050.0 L 684.0,2050.0 L 687.0,2050.0 L 690.0,2050.0 L 693.0,2050.0 L 696.0,2050.0 L 699.0,2050.0 L 702.0,2050.0 L 705.0,2050.0 L 708.0,2050.0 L 711.0,2050.0 L 714.0,2050.0 L 717.0,2050.0 L 720.0,2050.0 L 723.0,2050.0 L 726.0,2050.0 L 729.0,2050.0 L 732.0,2050.0 L 735.0,2050.0 L 738.0,2050.0 L 741.0,2050.0 L 744.0,2050.0 L 747.0,2050.0 L 750.0,2050.0 L 753.0,2050.0 L 756.0,2050.0 L 759.0,2050.0 L 762.0,2050.0 L 765.0,2050.0 L 768.0,2050.0 L 771.0,2050.0 L 774.0,2050.0 L 777.0,2050.0 L 780.0,2050.0 L 783.0,2050.0 L 786.0,2050.0 L 789.0,2050.0 L 792.0,2050.0 L 795.0,2050.0 L 798.0,2050.0 L 801.0,2050.0 L 804.0,2050.0 L 807.0,2050.0 L 810.0,2050.0 L 813.0,2050.0 L 816.0,2050.0 L 819.0,2050.0 L 822.0,2050.0 L 825.0,2050.0 L 828.0,2050.0 L 831.0,2050.0 L 834.0,2050.0 L 837.0,2050.0 L 840.0,2050.0 L 843.0,2050.0 L 846.0,2050.0 L 849.0,2050.0 L 852.0,2050.0 L 855.0,2050.0 L 858.0,2050.0 L 861.0,2050.0 L 864.0,2050.0 L 867.0,2050.0 L 870.0,2050.0 L 873.0,2050.1 L 876.0,2050.1 L 879.0,2050.2 L 882.0,2050.4 L 885.0,2050.6 L 888.0,2050.9 L 891.0,2051.2 L 894.0,2051.6 L 897.0,2052.0 L 900.0,2052.5 L 903.0,2054.2 L 906.0,2055.8 L 909.0,2057.5 L 912.0,2058.5 L 915.0,2058.8 L 918.0,2059.0 L 921.0,2059.1 L 924.0,2059.1 L 927.0,2058.9 L 930.0,2058.5 L 933.0,2058.0 L 936.0,2057.3 L 939.0,2056.5 L 942.0,2055.5 L 945.0,2054.5 L 948.0,2052.0 L 951.0,2049.5 L 954.0,2046.5 L 957.0,2043.5 L 960.0,2038.5 L 963.0,2033.5 L 966.0,2028.5 L 969.0,2023.5 L 972.0,2014.0 L 974.0,2014.0 L 974.0,1252.0 L 974.0,1248.0 L 974.0,1247.0 L 974.0,1246.0 L 974.0,1245.0 L 973.9,1244.0 L 973.8,1243.0 L 973.6,1242.0 L 973.4,1241.0 L 973.1,1240.0 L 972.7,1239.0 L 972.3,1238.0 L 971.9,1237.0 L 971.4,1236.0 L 970.9,1235.0 L 970.4,1234.0 L 969.9,1233.0 L 969.5,1232.0 L 969.1,1231.0 L 968.8,1230.0 L 968.5,1229.0 L 968.2,1228.0 L 967.9,1227.0 L 967.7,1226.0 L 967.3,1225.0 L 967.0,1224.0 L 966.7,1223.0 L 966.3,1222.0 L 966.1,1221.0 L 965.8,1220.0 L 965.6,1219.0 L 965.3,1218.0 L 965.0,1217.0 L 964.7,1216.0 L 964.3,1215.0 L 963.9,1214.0 L 963.4,1213.0 L 962.9,1212.0 L 962.2,1211.0 L 961.5,1210.0 L 960.5,1209.0 L 959.4,1208.0 L 958.1,1207.0 L 956.7,1206.0 L 955.3,1205.0 L 953.8,1204.0 L 952.5,1203.0 L 951.2,1202.0 L 950.1,1201.0 L 949.0,1200.0 L 948.0,1199.0 L 947.0,1198.0 L 946.0,1197.0 L 945.0,1196.0 L 944.1,1195.0 L 943.1,1194.0 L 942.2,1193.0 L 941.3,1192.0 L 940.3,1191.0 L 939.2,1190.0 L 937.7,1189.0 L 935.9,1188.0 L 933.5,1187.0 L 930.7,1186.0 L 927.5,1185.0 L 924.0,1184.0 L 920.4,1183.0 L 916.6,1182.0 L 912.8,1181.0 L 909.0,1180.0 L 909.0,1180.0 L 802.0,1180.0 L 802.0,1113.0 L 802.0,1113.0 L 900.0,1113.0 L 905.6,1112.4 L 910.8,1110.5 L 915.6,1107.5 L 919.5,1103.6 L 922.5,1098.8 L 924.4,1093.6 L 925.0,1088.0 L 925.0,1088.0 L 925.0,553.0 L 925.0,553.0 L 924.6,549.9 L 923.6,546.9 L 921.9,544.3 L 919.7,542.1 L 917.1,540.4 L 914.1,539.4 L 911.0,539.0 L 574.0,539.0 L 574.0,539.0 L 570.9,539.4 L 567.9,540.4 L 565.3,542.1 L 563.1,544.3 L 561.4,546.9 L 560.4,549.9 L 560.0,553.0 Z ", "upper-diaphragm-casing": "M 106.0,194.0 L 107.8,194.0 L 109.6,194.0 L 111.4,194.0 L 113.1,194.0 L 114.9,194.1 L 116.7,194.1 L 118.5,194.1 L 120.2,194.1 L 122.0,194.1 L 123.8,194.2 L 125.5,194.2 L 127.3,194.2 L 129.0,194.3 L 130.8,194.3 L 132.5,194.3 L 134.3,194.4 L 136.0,194.4 L 137.8,194.4 L 139.5,194.5 L 141.2,194.5 L 143.0,194.5 L 144.7,194.6 L 146.5,194.6 L 148.2,194.6 L 149.9,194.7 L 151.7,194.7 L 153.4,194.8 L 155.1,194.8 L 156.9,194.8 L 158.6,194.8 L 160.4,194.9 L 162.1,194.9 L 163.9,194.9 L 165.9,194.9 L 168.2,194.9 L 171.1,194.9 L 174.6,194.9 L 178.8,194.7 L 183.5,194.4 L 188.3,193.8 L 192.8,192.8 L 196.9,191.3 L 200.4,189.4 L 203.3,187.1 L 205.7,184.5 L 207.5,182.0 L 208.7,179.8 L 209.4,178.1 L 209.9,176.7 L 210.2,175.4 L 210.5,174.1 L 210.8,172.6 L 211.1,171.1 L 211.4,169.6 L 211.7,168.0 L 212.0,166.4 L 212.4,164.6 L 212.8,162.5 L 213.4,160.1 L 214.2,157.1 L 215.2,153.7 L 216.5,149.8 L 218.0,145.8 L 219.7,141.9 L 221.5,138.3 L 223.4,135.1 L 225.2,132.2 L 227.1,129.5 L 229.0,127.1 L 231.0,124.7 L 233.0,122.4 L 235.0,120.2 L 237.1,118.1 L 239.3,116.0 L 241.5,114.0 L 243.8,112.0 L 246.1,110.1 L 248.5,108.3 L 250.9,106.5 L 253.3,104.7 L 255.8,103.1 L 258.3,101.4 L 260.8,99.8 L 263.3,98.3 L 265.9,96.8 L 268.5,95.3 L 271.1,93.9 L 273.7,92.6 L 276.3,91.3 L 279.0,90.0 L 281.6,88.8 L 284.3,87.6 L 287.0,86.4 L 289.6,85.3 L 292.3,84.2 L 294.9,83.2 L 297.6,82.2 L 300.2,81.2 L 302.8,80.3 L 305.4,79.4 L 307.8,78.5 L 310.1,77.8 L 312.3,77.1 L 314.2,76.4 L 316.0,75.9 L 317.7,75.4 L 319.3,74.9 L 321.0,74.4 L 322.9,73.9 L 325.3,73.3 L 328.3,72.5 L 332.2,71.6 L 337.1,70.4 L 342.6,69.2 L 348.5,68.0 L 354.2,66.8 L 359.4,65.8 L 364.0,65.0 L 368.3,64.2 L 372.8,63.6 L 377.7,63.0 L 383.1,62.5 L 388.7,62.2 L 394.2,62.0 L 399.0,61.9 L 403.1,61.9 L 406.2,61.9 L 408.7,61.9 L 410.7,62.0 L 412.5,62.0 L 414.4,62.0 L 416.4,62.0 L 418.8,62.1 L 421.7,62.1 L 425.5,62.2 L 430.1,62.3 L 435.5,62.4 L 441.4,62.5 L 447.4,62.6 L 453.3,62.6 L 458.7,62.6 L 463.3,62.5 L 467.4,62.5 L 470.0,62.5 L 470,62.5 L 673.5,62.5 L 673.5,27.0 L 811.5,27.0 L 811.5,62.5 L 1015.0,62.5 L 1015.0,62.5 L 1017.6,62.5 L 1021.7,62.5 L 1026.3,62.5 L 1031.7,62.5 L 1037.6,62.5 L 1043.6,62.5 L 1049.5,62.4 L 1054.9,62.4 L 1059.5,62.3 L 1063.3,62.2 L 1066.2,62.2 L 1068.6,62.1 L 1070.6,62.1 L 1072.5,62.1 L 1074.3,62.0 L 1076.3,62.0 L 1078.8,62.0 L 1081.9,61.9 L 1086.0,61.9 L 1090.8,62.0 L 1096.3,62.2 L 1101.9,62.5 L 1107.3,63.0 L 1112.2,63.6 L 1116.7,64.2 L 1121.0,65.0 L 1125.6,65.8 L 1130.8,66.8 L 1136.5,68.0 L 1142.4,69.2 L 1147.9,70.4 L 1152.8,71.6 L 1156.7,72.5 L 1159.7,73.3 L 1162.1,73.9 L 1164.0,74.4 L 1165.7,74.9 L 1167.3,75.4 L 1169.0,75.9 L 1170.8,76.4 L 1172.7,77.1 L 1174.9,77.8 L 1177.2,78.5 L 1179.6,79.4 L 1182.2,80.3 L 1184.8,81.2 L 1187.4,82.2 L 1190.1,83.2 L 1192.7,84.2 L 1195.4,85.3 L 1198.0,86.4 L 1200.7,87.6 L 1203.4,88.8 L 1206.0,90.0 L 1208.7,91.3 L 1211.3,92.6 L 1213.9,93.9 L 1216.5,95.3 L 1219.1,96.8 L 1221.7,98.3 L 1224.2,99.8 L 1226.7,101.4 L 1229.2,103.1 L 1231.7,104.7 L 1234.1,106.5 L 1236.5,108.3 L 1238.9,110.1 L 1241.2,112.0 L 1243.5,114.0 L 1245.7,116.0 L 1247.9,118.1 L 1250.0,120.2 L 1252.0,122.4 L 1254.0,124.7 L 1256.0,127.1 L 1257.9,129.5 L 1259.8,132.2 L 1261.6,135.1 L 1263.5,138.3 L 1265.3,141.9 L 1267.0,145.8 L 1268.5,149.8 L 1269.8,153.7 L 1270.8,157.1 L 1271.6,160.1 L 1272.2,162.5 L 1272.6,164.6 L 1273.0,166.4 L 1273.3,168.0 L 1273.6,169.6 L 1273.9,171.1 L 1274.2,172.6 L 1274.5,174.1 L 1274.8,175.4 L 1275.1,176.7 L 1275.6,178.1 L 1276.3,179.8 L 1277.5,182.0 L 1279.3,184.5 L 1281.7,187.1 L 1284.6,189.4 L 1288.1,191.3 L 1292.2,192.8 L 1296.7,193.8 L 1301.5,194.4 L 1306.2,194.7 L 1310.4,194.9 L 1313.9,194.9 L 1316.8,194.9 L 1319.1,194.9 L 1321.1,194.9 L 1322.9,194.9 L 1324.6,194.9 L 1326.4,194.8 L 1328.1,194.8 L 1329.9,194.8 L 1331.6,194.8 L 1333.3,194.7 L 1335.1,194.7 L 1336.8,194.6 L 1338.5,194.6 L 1340.3,194.6 L 1342.0,194.5 L 1343.8,194.5 L 1345.5,194.5 L 1347.2,194.4 L 1349.0,194.4 L 1350.7,194.4 L 1352.5,194.3 L 1354.2,194.3 L 1356.0,194.3 L 1357.7,194.2 L 1359.5,194.2 L 1361.2,194.2 L 1363.0,194.1 L 1364.8,194.1 L 1366.5,194.1 L 1368.3,194.1 L 1370.1,194.1 L 1371.9,194.0 L 1373.6,194.0 L 1375.4,194.0 L 1377.2,194.0 L 1379.0,194.0 A 11.0 11.0 0 0 1 1379.0,216.0 L 1377.3,216.0 L 1375.5,216.0 L 1373.8,216.0 L 1372.0,216.0 L 1370.3,216.0 L 1368.5,216.1 L 1366.8,216.1 L 1365.1,216.1 L 1363.3,216.1 L 1361.6,216.2 L 1359.9,216.2 L 1358.1,216.2 L 1356.4,216.2 L 1354.6,216.3 L 1352.9,216.3 L 1351.2,216.4 L 1349.4,216.4 L 1347.7,216.4 L 1346.0,216.5 L 1344.2,216.5 L 1342.5,216.5 L 1340.7,216.6 L 1339.0,216.6 L 1337.3,216.6 L 1335.5,216.7 L 1333.8,216.7 L 1332.0,216.7 L 1330.3,216.8 L 1328.5,216.8 L 1326.7,216.8 L 1325.0,216.9 L 1323.2,216.9 L 1321.3,216.9 L 1319.2,216.9 L 1316.8,216.9 L 1313.7,216.9 L 1309.8,216.9 L 1305.0,216.7 L 1299.3,216.3 L 1292.9,215.4 L 1286.0,213.9 L 1279.1,211.4 L 1272.6,207.8 L 1266.9,203.4 L 1262.3,198.5 L 1259.0,193.8 L 1256.7,189.7 L 1255.1,186.1 L 1254.1,183.2 L 1253.5,180.8 L 1253.0,178.8 L 1252.6,177.0 L 1252.3,175.3 L 1252.0,173.7 L 1251.7,172.1 L 1251.4,170.5 L 1251.1,169.0 L 1250.7,167.3 L 1250.3,165.5 L 1249.7,163.2 L 1248.8,160.4 L 1247.8,157.3 L 1246.6,154.1 L 1245.3,151.2 L 1244.1,148.6 L 1242.8,146.5 L 1241.6,144.5 L 1240.2,142.6 L 1238.8,140.8 L 1237.3,139.0 L 1235.7,137.2 L 1234.1,135.5 L 1232.4,133.8 L 1230.7,132.1 L 1228.9,130.5 L 1227.0,128.8 L 1225.1,127.3 L 1223.1,125.7 L 1221.1,124.2 L 1219.1,122.8 L 1217.0,121.3 L 1214.8,119.9 L 1212.7,118.5 L 1210.5,117.2 L 1208.2,115.9 L 1205.9,114.6 L 1203.6,113.4 L 1201.3,112.2 L 1199.0,111.0 L 1196.6,109.9 L 1194.2,108.8 L 1191.8,107.7 L 1189.4,106.6 L 1187.0,105.6 L 1184.6,104.6 L 1182.1,103.7 L 1179.7,102.8 L 1177.3,101.9 L 1174.8,101.0 L 1172.5,100.2 L 1170.2,99.4 L 1168.0,98.7 L 1166.0,98.0 L 1164.2,97.4 L 1162.5,96.9 L 1161.0,96.4 L 1159.5,96.0 L 1158.0,95.5 L 1156.4,95.0 L 1154.3,94.3 L 1151.5,93.5 L 1147.8,92.5 L 1143.1,91.3 L 1137.7,90.0 L 1132.0,88.8 L 1126.5,87.8 L 1121.6,87.1 L 1117.2,86.6 L 1113.3,86.2 L 1109.4,86.0 L 1105.0,85.8 L 1100.2,85.7 L 1095.1,85.7 L 1090.1,85.8 L 1085.6,85.9 L 1081.9,86.0 L 1078.9,86.0 L 1076.4,86.1 L 1074.4,86.1 L 1072.5,86.2 L 1070.7,86.2 L 1068.7,86.2 L 1066.4,86.2 L 1063.5,86.3 L 1059.8,86.3 L 1055.4,86.4 L 1050.3,86.4 L 1044.8,86.4 L 1039.1,86.4 L 1033.5,86.4 L 1028.3,86.4 L 1023.5,86.4 L 1019.3,86.4 L 1015.0,86.4 L 1015.0,86.4 L 1000.0,86.5 L 995.0,95.0 L 995.0,120.0 L 990.0,123.8 L 915.0,123.8 L 877.0,123.5 L 870.0,90.0 L 684.0,89.0 L 679.0,89.0 L 615.0,88.0 L 608.0,123.2 L 570.0,123.2 L 495.0,124.5 L 490.0,120.0 L 490.0,90.2 L 485.0,87.6 L 470,86.4 L 470.0,86.4 L 465.7,86.4 L 461.5,86.4 L 456.7,86.4 L 451.5,86.4 L 445.9,86.3 L 440.2,86.2 L 434.7,86.1 L 429.6,86.0 L 425.2,85.9 L 421.5,85.8 L 418.6,85.7 L 416.3,85.7 L 414.3,85.6 L 412.5,85.6 L 410.6,85.5 L 408.6,85.5 L 406.1,85.4 L 403.1,85.3 L 399.4,85.3 L 394.9,85.2 L 389.9,85.2 L 384.8,85.3 L 380.0,85.4 L 375.6,85.7 L 371.7,86.1 L 367.8,86.6 L 363.4,87.2 L 358.5,88.1 L 353.0,89.1 L 347.3,90.3 L 341.9,91.6 L 337.2,92.7 L 333.5,93.7 L 330.7,94.5 L 328.6,95.0 L 327.0,95.5 L 325.5,96.0 L 324.0,96.4 L 322.5,96.9 L 320.8,97.4 L 319.0,98.0 L 317.0,98.7 L 314.8,99.4 L 312.5,100.2 L 310.2,101.0 L 307.7,101.9 L 305.3,102.8 L 302.9,103.7 L 300.4,104.6 L 298.0,105.6 L 295.6,106.6 L 293.2,107.7 L 290.8,108.8 L 288.4,109.9 L 286.0,111.0 L 283.7,112.2 L 281.4,113.4 L 279.1,114.6 L 276.8,115.9 L 274.5,117.2 L 272.3,118.5 L 270.2,119.9 L 268.0,121.3 L 265.9,122.8 L 263.9,124.2 L 261.9,125.7 L 259.9,127.3 L 258.0,128.8 L 256.1,130.5 L 254.3,132.1 L 252.6,133.8 L 250.9,135.5 L 249.3,137.2 L 247.7,139.0 L 246.2,140.8 L 244.8,142.6 L 243.4,144.5 L 242.2,146.5 L 240.9,148.6 L 239.7,151.2 L 238.4,154.1 L 237.2,157.3 L 236.2,160.4 L 235.3,163.2 L 234.7,165.5 L 234.3,167.3 L 233.9,169.0 L 233.6,170.5 L 233.3,172.1 L 233.0,173.7 L 232.7,175.3 L 232.4,177.0 L 232.0,178.8 L 231.5,180.8 L 230.9,183.2 L 229.9,186.1 L 228.3,189.7 L 226.0,193.8 L 222.7,198.5 L 218.1,203.4 L 212.4,207.8 L 205.9,211.4 L 199.0,213.9 L 192.1,215.4 L 185.7,216.3 L 180.0,216.7 L 175.2,216.9 L 171.3,216.9 L 168.2,216.9 L 165.8,216.9 L 163.7,216.9 L 161.8,216.9 L 160.0,216.9 L 158.3,216.8 L 156.5,216.8 L 154.7,216.8 L 153.0,216.7 L 151.2,216.7 L 149.5,216.7 L 147.7,216.6 L 146.0,216.6 L 144.3,216.6 L 142.5,216.5 L 140.8,216.5 L 139.0,216.5 L 137.3,216.4 L 135.6,216.4 L 133.8,216.4 L 132.1,216.3 L 130.4,216.3 L 128.6,216.2 L 126.9,216.2 L 125.1,216.2 L 123.4,216.2 L 121.7,216.1 L 119.9,216.1 L 118.2,216.1 L 116.5,216.1 L 114.7,216.0 L 113.0,216.0 L 111.2,216.0 L 109.5,216.0 L 107.7,216.0 L 106.0,216.0 A 11.0 11.0 0 0 1 106.0,194.0 Z M 884.0,84.0 L 982.5,84.0 L 982.5,112.0 L 978.0,118.0 L 890.0,118.0 L 884.0,114.0 Z M 502.0,84.0 L 600.5,84.0 L 600.5,114.0 L 595.0,118.0 L 507.0,118.0 L 502.0,112.0 Z ", "lower-diaphragm-casing": "M 108.2,246.8 L 109.3,246.8 L 110.5,246.7 L 111.7,246.7 L 112.9,246.7 L 114.2,246.7 L 115.4,246.6 L 116.7,246.6 L 118.1,246.6 L 119.4,246.6 L 120.8,246.5 L 122.2,246.5 L 123.6,246.5 L 125.0,246.4 L 126.4,246.4 L 127.8,246.4 L 129.3,246.3 L 130.7,246.3 L 132.2,246.3 L 133.6,246.3 L 135.1,246.2 L 136.6,246.2 L 138.0,246.2 L 139.5,246.1 L 140.9,246.1 L 142.4,246.1 L 143.8,246.1 L 145.3,246.0 L 146.7,246.0 L 148.1,246.0 L 149.5,246.0 L 150.8,246.0 L 152.2,245.9 L 153.5,245.9 L 154.8,245.9 L 156.1,245.9 L 157.4,245.9 L 158.6,245.9 L 159.8,245.8 L 161.0,245.8 L 162.1,245.8 L 163.1,245.8 L 164.2,245.8 L 165.2,245.8 L 166.2,245.8 L 167.2,245.7 L 168.3,245.7 L 169.3,245.7 L 170.4,245.6 L 171.4,245.6 L 172.4,245.6 L 173.5,245.5 L 174.5,245.5 L 175.6,245.5 L 176.6,245.5 L 177.6,245.5 L 178.6,245.5 L 179.7,245.5 L 180.7,245.5 L 181.7,245.5 L 182.7,245.5 L 183.7,245.6 L 184.6,245.6 L 185.6,245.7 L 186.5,245.7 L 187.5,245.8 L 188.4,245.9 L 189.2,246.0 L 190.1,246.2 L 191.0,246.3 L 191.8,246.5 L 192.6,246.6 L 193.3,246.8 L 194.1,247.0 L 194.8,247.2 L 195.5,247.4 L 196.1,247.6 L 196.8,247.9 L 197.4,248.1 L 197.9,248.4 L 198.3,248.6 L 199.3,249.1 L 200.1,249.7 L 200.8,250.2 L 201.5,250.9 L 202.2,251.5 L 202.8,252.3 L 203.4,253.1 L 204.0,253.9 L 204.5,254.9 L 205.0,255.9 L 205.5,257.0 L 206.0,258.1 L 206.4,259.3 L 206.8,260.6 L 207.1,262.0 L 207.5,263.4 L 207.8,264.9 L 208.0,266.4 L 208.2,268.0 L 208.4,269.6 L 208.6,271.2 L 208.7,272.9 L 208.8,274.6 L 208.8,276.3 L 208.9,278.0 L 208.9,279.7 L 208.9,281.5 L 208.9,283.2 L 208.8,285.0 L 208.8,286.7 L 208.7,288.4 L 208.6,290.1 L 208.5,291.8 L 208.4,293.5 L 208.3,295.2 L 208.3,296.8 L 208.2,298.4 L 208.1,300.0 L 208.0,301.5 L 208.0,303.0 L 207.9,306.6 L 207.7,310.3 L 207.6,314.0 L 207.5,317.8 L 207.3,321.5 L 207.2,325.4 L 207.0,329.2 L 206.9,333.1 L 206.8,337.0 L 206.8,340.9 L 206.7,344.9 L 206.7,348.8 L 206.8,352.8 L 206.9,356.7 L 207.1,360.7 L 207.3,364.7 L 207.6,368.6 L 208.0,372.6 L 208.5,376.6 L 209.0,380.5 L 209.7,384.4 L 210.5,388.3 L 211.4,392.2 L 212.4,396.1 L 213.5,399.9 L 214.8,403.7 L 216.2,407.5 L 217.8,411.2 L 219.5,414.9 L 221.4,418.5 L 223.5,422.0 L 225.7,425.5 L 228.1,428.9 L 230.7,432.2 L 233.5,435.4 L 236.5,438.6 L 239.7,441.6 L 243.1,444.5 L 246.8,447.3 L 250.5,449.9 L 255.5,453.1 L 260.5,456.1 L 265.6,459.0 L 270.7,461.7 L 275.8,464.3 L 281.1,466.7 L 286.3,468.9 L 291.6,471.1 L 296.9,473.1 L 302.2,474.9 L 307.6,476.7 L 313.0,478.3 L 318.5,479.8 L 323.9,481.2 L 329.4,482.4 L 334.9,483.6 L 340.4,484.7 L 345.9,485.7 L 351.5,486.5 L 357.0,487.3 L 362.6,488.0 L 368.2,488.7 L 373.7,489.2 L 379.3,489.7 L 384.9,490.1 L 390.5,490.5 L 396.1,490.8 L 401.6,491.0 L 407.2,491.2 L 412.8,491.4 L 418.3,491.5 L 423.9,491.5 L 429.4,491.6 L 434.9,491.6 L 440.4,491.6 L 445.9,491.5 L 451.4,491.5 L 456.8,491.4 L 462.2,491.3 L 467.6,491.2 L 469.2,491.2 L 470.8,491.2 L 472.4,491.2 L 474.0,491.2 L 475.6,491.2 L 477.1,491.2 L 478.7,491.2 L 480.3,491.2 L 482.0,491.2 L 483.6,491.3 L 485.2,491.3 L 486.8,491.3 L 488.4,491.4 L 490.0,491.4 L 491.6,491.5 L 493.2,491.5 L 494.9,491.6 L 496.5,491.6 L 498.1,491.7 L 499.7,491.7 L 501.4,491.8 L 503.0,491.9 L 504.6,491.9 L 506.2,492.0 L 507.9,492.0 L 509.5,492.1 L 511.2,492.2 L 512.8,492.2 L 514.5,492.3 L 516.1,492.3 L 517.7,492.4 L 519.4,492.4 L 521.1,492.5 L 522.7,492.5 L 524.4,492.6 L 526.0,492.6 L 527.7,492.7 L 529.3,492.7 L 531.0,492.7 L 532.7,492.7 L 536.5,492.8 L 540.4,492.8 L 544.3,492.8 L 548.2,492.9 L 552.0,492.9 L 555.9,492.9 L 559.8,492.9 L 563.6,492.8 L 567.5,492.8 L 571.3,492.8 L 575.2,492.8 L 579.1,492.7 L 582.9,492.7 L 586.8,492.6 L 590.6,492.6 L 594.5,492.5 L 598.3,492.5 L 602.2,492.4 L 606.0,492.3 L 609.9,492.3 L 613.7,492.2 L 617.6,492.2 L 621.4,492.1 L 625.3,492.0 L 629.1,492.0 L 633.0,491.9 L 636.8,491.8 L 640.7,491.8 L 644.6,491.7 L 648.5,491.7 L 652.7,491.6 L 657.0,491.6 L 661.9,491.5 L 667.4,491.5 L 673.9,491.5 L 681.7,491.4 L 691.0,491.4 L 702.0,491.4 L 714.5,491.4 L 728.2,491.4 L 742.5,491.4 L 756.8,491.4 L 770.5,491.4 L 783.0,491.4 L 794.0,491.4 L 803.3,491.4 L 811.1,491.5 L 817.6,491.5 L 823.1,491.5 L 828.0,491.6 L 832.3,491.6 L 836.5,491.7 L 840.4,491.7 L 844.3,491.8 L 848.2,491.8 L 852.0,491.9 L 855.9,492.0 L 859.7,492.0 L 863.6,492.1 L 867.4,492.2 L 871.3,492.2 L 875.1,492.3 L 879.0,492.3 L 882.8,492.4 L 886.7,492.5 L 890.5,492.5 L 894.4,492.6 L 898.2,492.6 L 902.1,492.7 L 905.9,492.7 L 909.8,492.8 L 913.7,492.8 L 917.5,492.8 L 921.4,492.8 L 925.2,492.9 L 929.1,492.9 L 933.0,492.9 L 936.8,492.9 L 940.7,492.8 L 944.6,492.8 L 948.5,492.8 L 952.3,492.7 L 954.0,492.7 L 955.7,492.7 L 957.3,492.7 L 959.0,492.6 L 960.6,492.6 L 962.3,492.5 L 963.9,492.5 L 965.6,492.4 L 967.3,492.4 L 968.9,492.3 L 970.5,492.3 L 972.2,492.2 L 973.8,492.2 L 975.5,492.1 L 977.1,492.0 L 978.8,492.0 L 980.4,491.9 L 982.0,491.9 L 983.6,491.8 L 985.3,491.7 L 986.9,491.7 L 988.5,491.6 L 990.1,491.6 L 991.8,491.5 L 993.4,491.5 L 995.0,491.4 L 996.6,491.4 L 998.2,491.3 L 999.8,491.3 L 1001.4,491.3 L 1003.0,491.2 L 1004.7,491.2 L 1006.3,491.2 L 1007.9,491.2 L 1009.4,491.2 L 1011.0,491.2 L 1012.6,491.2 L 1014.2,491.2 L 1015.8,491.2 L 1017.4,491.2 L 1022.8,491.3 L 1028.2,491.4 L 1033.6,491.5 L 1039.1,491.5 L 1044.6,491.6 L 1050.1,491.6 L 1055.6,491.6 L 1061.1,491.5 L 1066.7,491.5 L 1072.2,491.4 L 1077.8,491.2 L 1083.4,491.0 L 1088.9,490.8 L 1094.5,490.5 L 1100.1,490.1 L 1105.7,489.7 L 1111.3,489.2 L 1116.8,488.7 L 1122.4,488.0 L 1128.0,487.3 L 1133.5,486.5 L 1139.1,485.7 L 1144.6,484.7 L 1150.1,483.6 L 1155.6,482.4 L 1161.1,481.2 L 1166.5,479.8 L 1172.0,478.3 L 1177.4,476.7 L 1182.8,474.9 L 1188.1,473.1 L 1193.4,471.1 L 1198.7,468.9 L 1203.9,466.7 L 1209.2,464.3 L 1214.3,461.7 L 1219.4,459.0 L 1224.5,456.1 L 1229.5,453.1 L 1234.5,449.9 L 1238.2,447.3 L 1241.9,444.5 L 1245.3,441.6 L 1248.5,438.6 L 1251.5,435.4 L 1254.3,432.2 L 1256.9,428.9 L 1259.3,425.5 L 1261.5,422.0 L 1263.6,418.5 L 1265.5,414.9 L 1267.2,411.2 L 1268.8,407.5 L 1270.2,403.7 L 1271.5,399.9 L 1272.6,396.1 L 1273.6,392.2 L 1274.5,388.3 L 1275.3,384.4 L 1276.0,380.5 L 1276.5,376.6 L 1277.0,372.6 L 1277.4,368.6 L 1277.7,364.7 L 1277.9,360.7 L 1278.1,356.7 L 1278.2,352.8 L 1278.3,348.8 L 1278.3,344.9 L 1278.2,340.9 L 1278.2,337.0 L 1278.1,333.1 L 1278.0,329.2 L 1277.8,325.4 L 1277.7,321.5 L 1277.5,317.8 L 1277.4,314.0 L 1277.3,310.3 L 1277.1,306.6 L 1277.0,303.0 L 1277.0,301.5 L 1276.9,300.0 L 1276.8,298.4 L 1276.7,296.8 L 1276.7,295.2 L 1276.6,293.5 L 1276.5,291.8 L 1276.4,290.1 L 1276.3,288.4 L 1276.2,286.7 L 1276.2,285.0 L 1276.1,283.2 L 1276.1,281.5 L 1276.1,279.7 L 1276.1,278.0 L 1276.2,276.3 L 1276.2,274.6 L 1276.3,272.9 L 1276.4,271.2 L 1276.6,269.6 L 1276.8,268.0 L 1277.0,266.4 L 1277.2,264.9 L 1277.5,263.4 L 1277.9,262.0 L 1278.2,260.6 L 1278.6,259.3 L 1279.0,258.1 L 1279.5,257.0 L 1280.0,255.9 L 1280.5,254.9 L 1281.0,253.9 L 1281.6,253.1 L 1282.2,252.3 L 1282.8,251.5 L 1283.5,250.9 L 1284.2,250.2 L 1284.9,249.7 L 1285.7,249.1 L 1286.7,248.6 L 1287.1,248.4 L 1287.6,248.1 L 1288.2,247.9 L 1288.9,247.6 L 1289.5,247.4 L 1290.2,247.2 L 1290.9,247.0 L 1291.7,246.8 L 1292.4,246.6 L 1293.2,246.5 L 1294.0,246.3 L 1294.9,246.2 L 1295.8,246.0 L 1296.6,245.9 L 1297.5,245.8 L 1298.5,245.7 L 1299.4,245.7 L 1300.4,245.6 L 1301.3,245.6 L 1302.3,245.5 L 1303.3,245.5 L 1304.3,245.5 L 1305.3,245.5 L 1306.4,245.5 L 1307.4,245.5 L 1308.4,245.5 L 1309.4,245.5 L 1310.5,245.5 L 1311.5,245.5 L 1312.6,245.6 L 1313.6,245.6 L 1314.6,245.6 L 1315.7,245.7 L 1316.7,245.7 L 1317.8,245.7 L 1318.8,245.8 L 1319.8,245.8 L 1320.8,245.8 L 1321.9,245.8 L 1322.9,245.8 L 1324.0,245.8 L 1325.2,245.8 L 1326.4,245.9 L 1327.6,245.9 L 1328.9,245.9 L 1330.2,245.9 L 1331.5,245.9 L 1332.8,245.9 L 1334.2,246.0 L 1335.5,246.0 L 1336.9,246.0 L 1338.3,246.0 L 1339.7,246.0 L 1341.2,246.1 L 1342.6,246.1 L 1344.1,246.1 L 1345.5,246.1 L 1347.0,246.2 L 1348.4,246.2 L 1349.9,246.2 L 1351.4,246.3 L 1352.8,246.3 L 1354.3,246.3 L 1355.7,246.3 L 1357.2,246.4 L 1358.6,246.4 L 1360.0,246.4 L 1361.4,246.5 L 1362.8,246.5 L 1364.2,246.5 L 1365.6,246.6 L 1366.9,246.6 L 1368.3,246.6 L 1369.6,246.6 L 1370.8,246.7 L 1372.1,246.7 L 1373.3,246.7 L 1374.5,246.7 L 1375.7,246.8 L 1376.8,246.8 A 10.8 10.8 0 0 0 1377.2,225.2 L 1376.1,225.2 L 1374.9,225.2 L 1373.8,225.1 L 1372.5,225.1 L 1371.3,225.1 L 1370.0,225.1 L 1368.7,225.0 L 1367.4,225.0 L 1366.0,225.0 L 1364.7,224.9 L 1363.3,224.9 L 1361.9,224.9 L 1360.5,224.9 L 1359.1,224.8 L 1357.6,224.8 L 1356.2,224.8 L 1354.7,224.7 L 1353.3,224.7 L 1351.8,224.7 L 1350.3,224.7 L 1348.9,224.6 L 1347.4,224.6 L 1345.9,224.6 L 1344.5,224.5 L 1343.0,224.5 L 1341.6,224.5 L 1340.1,224.5 L 1338.7,224.4 L 1337.3,224.4 L 1335.9,224.4 L 1334.5,224.4 L 1333.1,224.4 L 1331.8,224.3 L 1330.4,224.3 L 1329.1,224.3 L 1327.8,224.3 L 1326.6,224.3 L 1325.4,224.3 L 1324.2,224.3 L 1323.0,224.3 L 1322.1,224.2 L 1321.2,224.2 L 1320.3,224.2 L 1319.4,224.2 L 1318.4,224.2 L 1317.4,224.1 L 1316.4,224.1 L 1315.3,224.1 L 1314.3,224.0 L 1313.2,224.0 L 1312.1,224.0 L 1311.0,223.9 L 1309.8,223.9 L 1308.7,223.9 L 1307.5,223.9 L 1306.4,223.9 L 1305.2,223.9 L 1304.0,223.9 L 1302.8,223.9 L 1301.6,224.0 L 1300.3,224.0 L 1299.1,224.1 L 1297.9,224.2 L 1296.6,224.2 L 1295.4,224.4 L 1294.1,224.5 L 1292.9,224.7 L 1291.6,224.8 L 1290.4,225.0 L 1289.1,225.3 L 1287.8,225.5 L 1286.6,225.8 L 1285.3,226.2 L 1284.0,226.5 L 1282.7,226.9 L 1281.5,227.4 L 1280.2,227.8 L 1279.0,228.4 L 1277.7,228.9 L 1276.3,229.6 L 1274.3,230.8 L 1272.3,232.2 L 1270.3,233.7 L 1268.5,235.3 L 1266.9,237.0 L 1265.3,238.8 L 1264.0,240.6 L 1262.7,242.6 L 1261.6,244.5 L 1260.5,246.5 L 1259.6,248.5 L 1258.8,250.6 L 1258.1,252.7 L 1257.5,254.7 L 1256.9,256.8 L 1256.4,258.9 L 1256.0,261.0 L 1255.7,263.1 L 1255.4,265.2 L 1255.1,267.3 L 1254.9,269.4 L 1254.8,271.5 L 1254.7,273.6 L 1254.6,275.6 L 1254.5,277.7 L 1254.5,279.7 L 1254.5,281.7 L 1254.6,283.6 L 1254.6,285.6 L 1254.7,287.5 L 1254.8,289.3 L 1254.8,291.2 L 1254.9,292.9 L 1255.0,294.6 L 1255.1,296.3 L 1255.2,297.9 L 1255.3,299.5 L 1255.3,300.9 L 1255.4,302.3 L 1255.4,303.7 L 1255.6,307.3 L 1255.7,311.1 L 1255.8,314.8 L 1256.0,318.6 L 1256.1,322.4 L 1256.3,326.1 L 1256.4,329.9 L 1256.5,333.7 L 1256.6,337.4 L 1256.7,341.2 L 1256.7,344.9 L 1256.7,348.6 L 1256.6,352.3 L 1256.5,356.0 L 1256.4,359.6 L 1256.2,363.2 L 1255.9,366.8 L 1255.5,370.3 L 1255.1,373.8 L 1254.6,377.2 L 1254.1,380.5 L 1253.4,383.9 L 1252.7,387.1 L 1251.8,390.3 L 1250.9,393.4 L 1249.9,396.5 L 1248.8,399.5 L 1247.5,402.4 L 1246.2,405.3 L 1244.7,408.0 L 1243.2,410.7 L 1241.5,413.4 L 1239.6,415.9 L 1237.7,418.4 L 1235.5,420.9 L 1233.3,423.2 L 1230.9,425.5 L 1228.3,427.7 L 1225.5,429.9 L 1222.5,431.9 L 1218.1,434.8 L 1213.6,437.5 L 1209.0,440.1 L 1204.5,442.5 L 1199.8,444.8 L 1195.1,447.0 L 1190.4,449.0 L 1185.6,451.0 L 1180.8,452.8 L 1175.9,454.5 L 1171.0,456.1 L 1166.0,457.5 L 1161.0,458.9 L 1156.0,460.2 L 1150.9,461.4 L 1145.8,462.5 L 1140.7,463.5 L 1135.5,464.4 L 1130.3,465.2 L 1125.1,465.9 L 1119.8,466.6 L 1114.6,467.2 L 1109.3,467.7 L 1103.9,468.2 L 1098.6,468.6 L 1093.2,468.9 L 1087.9,469.2 L 1082.5,469.5 L 1077.1,469.7 L 1071.7,469.8 L 1066.3,469.9 L 1060.9,470.0 L 1055.5,470.0 L 1050.1,470.0 L 1044.7,470.0 L 1039.3,469.9 L 1033.9,469.9 L 1028.5,469.8 L 1023.1,469.7 L 1017.8,469.6 L 1016.1,469.6 L 1014.4,469.6 L 1012.7,469.6 L 1011.0,469.6 L 1009.4,469.6 L 1007.7,469.6 L 1006.0,469.6 L 1004.4,469.6 L 1002.7,469.7 L 1001.0,469.7 L 999.4,469.7 L 997.7,469.8 L 996.0,469.8 L 994.4,469.8 L 992.7,469.9 L 991.1,469.9 L 989.4,470.0 L 987.8,470.1 L 986.1,470.1 L 984.5,470.2 L 982.8,470.2 L 981.2,470.3 L 979.6,470.4 L 977.9,470.4 L 976.3,470.5 L 974.7,470.5 L 973.0,470.6 L 971.4,470.7 L 969.8,470.7 L 968.2,470.8 L 966.5,470.8 L 964.9,470.9 L 963.3,470.9 L 961.7,471.0 L 960.1,471.0 L 958.5,471.1 L 956.9,471.1 L 955.3,471.1 L 953.7,471.2 L 952.1,471.2 L 948.2,471.2 L 944.4,471.2 L 940.6,471.3 L 936.8,471.3 L 933.0,471.3 L 929.1,471.3 L 925.3,471.3 L 921.5,471.3 L 917.7,471.2 L 913.8,471.2 L 910.0,471.2 L 906.2,471.1 L 902.3,471.1 L 898.5,471.1 L 894.7,471.0 L 890.8,471.0 L 887.0,470.9 L 883.2,470.8 L 879.3,470.8 L 875.5,470.7 L 871.6,470.6 L 867.8,470.6 L 863.9,470.5 L 860.1,470.5 L 856.2,470.4 L 852.4,470.3 L 848.5,470.3 L 844.6,470.2 L 840.7,470.2 L 836.7,470.1 L 832.6,470.1 L 828.2,470.0 L 823.3,470.0 L 817.7,469.9 L 811.2,469.9 L 803.4,469.9 L 794.0,469.8 L 783.0,469.8 L 770.5,469.8 L 756.9,469.8 L 742.5,469.8 L 728.1,469.8 L 714.5,469.8 L 702.0,469.8 L 691.0,469.8 L 681.6,469.9 L 673.8,469.9 L 667.3,469.9 L 661.7,470.0 L 656.8,470.0 L 652.4,470.1 L 648.3,470.1 L 644.3,470.2 L 640.4,470.2 L 636.5,470.3 L 632.6,470.3 L 628.8,470.4 L 624.9,470.5 L 621.1,470.5 L 617.2,470.6 L 613.4,470.6 L 609.5,470.7 L 605.7,470.8 L 601.8,470.8 L 598.0,470.9 L 594.2,471.0 L 590.3,471.0 L 586.5,471.1 L 582.7,471.1 L 578.8,471.1 L 575.0,471.2 L 571.2,471.2 L 567.3,471.2 L 563.5,471.3 L 559.7,471.3 L 555.9,471.3 L 552.0,471.3 L 548.2,471.3 L 544.4,471.3 L 540.6,471.2 L 536.8,471.2 L 532.9,471.2 L 531.3,471.2 L 529.7,471.1 L 528.1,471.1 L 526.5,471.1 L 524.9,471.0 L 523.3,471.0 L 521.7,470.9 L 520.1,470.9 L 518.5,470.8 L 516.8,470.8 L 515.2,470.7 L 513.6,470.7 L 512.0,470.6 L 510.3,470.5 L 508.7,470.5 L 507.1,470.4 L 505.4,470.4 L 503.8,470.3 L 502.2,470.2 L 500.5,470.2 L 498.9,470.1 L 497.2,470.1 L 495.6,470.0 L 493.9,469.9 L 492.3,469.9 L 490.6,469.8 L 489.0,469.8 L 487.3,469.8 L 485.6,469.7 L 484.0,469.7 L 482.3,469.7 L 480.6,469.6 L 479.0,469.6 L 477.3,469.6 L 475.6,469.6 L 474.0,469.6 L 472.3,469.6 L 470.6,469.6 L 468.9,469.6 L 467.2,469.6 L 461.9,469.7 L 456.5,469.8 L 451.1,469.9 L 445.7,469.9 L 440.3,470.0 L 434.9,470.0 L 429.5,470.0 L 424.1,470.0 L 418.7,469.9 L 413.3,469.8 L 407.9,469.7 L 402.5,469.5 L 397.1,469.2 L 391.8,468.9 L 386.4,468.6 L 381.1,468.2 L 375.7,467.7 L 370.4,467.2 L 365.2,466.6 L 359.9,465.9 L 354.7,465.2 L 349.5,464.4 L 344.3,463.5 L 339.2,462.5 L 334.1,461.4 L 329.0,460.2 L 324.0,458.9 L 319.0,457.5 L 314.0,456.1 L 309.1,454.5 L 304.2,452.8 L 299.4,451.0 L 294.6,449.0 L 289.9,447.0 L 285.2,444.8 L 280.5,442.5 L 276.0,440.1 L 271.4,437.5 L 266.9,434.8 L 262.5,431.9 L 259.5,429.9 L 256.7,427.7 L 254.1,425.5 L 251.7,423.2 L 249.5,420.9 L 247.3,418.4 L 245.4,415.9 L 243.5,413.4 L 241.8,410.7 L 240.3,408.0 L 238.8,405.3 L 237.5,402.4 L 236.2,399.5 L 235.1,396.5 L 234.1,393.4 L 233.2,390.3 L 232.3,387.1 L 231.6,383.9 L 230.9,380.5 L 230.4,377.2 L 229.9,373.8 L 229.5,370.3 L 229.1,366.8 L 228.8,363.2 L 228.6,359.6 L 228.5,356.0 L 228.4,352.3 L 228.3,348.6 L 228.3,344.9 L 228.3,341.2 L 228.4,337.4 L 228.5,333.7 L 228.6,329.9 L 228.7,326.1 L 228.9,322.4 L 229.0,318.6 L 229.2,314.8 L 229.3,311.1 L 229.4,307.3 L 229.6,303.7 L 229.6,302.3 L 229.7,300.9 L 229.7,299.5 L 229.8,297.9 L 229.9,296.3 L 230.0,294.6 L 230.1,292.9 L 230.2,291.2 L 230.2,289.3 L 230.3,287.5 L 230.4,285.6 L 230.4,283.6 L 230.5,281.7 L 230.5,279.7 L 230.5,277.7 L 230.4,275.6 L 230.3,273.6 L 230.2,271.5 L 230.1,269.4 L 229.9,267.3 L 229.6,265.2 L 229.3,263.1 L 229.0,261.0 L 228.6,258.9 L 228.1,256.8 L 227.5,254.7 L 226.9,252.7 L 226.2,250.6 L 225.4,248.5 L 224.5,246.5 L 223.4,244.5 L 222.3,242.6 L 221.0,240.6 L 219.7,238.8 L 218.1,237.0 L 216.5,235.3 L 214.7,233.7 L 212.7,232.2 L 210.7,230.8 L 208.7,229.6 L 207.3,228.9 L 206.0,228.4 L 204.8,227.8 L 203.5,227.4 L 202.3,226.9 L 201.0,226.5 L 199.7,226.2 L 198.4,225.8 L 197.2,225.5 L 195.9,225.3 L 194.6,225.0 L 193.4,224.8 L 192.1,224.7 L 190.9,224.5 L 189.6,224.4 L 188.4,224.2 L 187.1,224.2 L 185.9,224.1 L 184.7,224.0 L 183.4,224.0 L 182.2,223.9 L 181.0,223.9 L 179.8,223.9 L 178.6,223.9 L 177.5,223.9 L 176.3,223.9 L 175.2,223.9 L 174.0,223.9 L 172.9,224.0 L 171.8,224.0 L 170.7,224.0 L 169.7,224.1 L 168.6,224.1 L 167.6,224.1 L 166.6,224.2 L 165.6,224.2 L 164.7,224.2 L 163.8,224.2 L 162.9,224.2 L 162.0,224.3 L 160.8,224.3 L 159.6,224.3 L 158.4,224.3 L 157.2,224.3 L 155.9,224.3 L 154.6,224.3 L 153.2,224.3 L 151.9,224.4 L 150.5,224.4 L 149.1,224.4 L 147.7,224.4 L 146.3,224.4 L 144.9,224.5 L 143.4,224.5 L 142.0,224.5 L 140.5,224.5 L 139.1,224.6 L 137.6,224.6 L 136.1,224.6 L 134.7,224.7 L 133.2,224.7 L 131.7,224.7 L 130.3,224.7 L 128.8,224.8 L 127.4,224.8 L 125.9,224.8 L 124.5,224.9 L 123.1,224.9 L 121.7,224.9 L 120.3,224.9 L 119.0,225.0 L 117.6,225.0 L 116.3,225.0 L 115.0,225.1 L 113.7,225.1 L 112.5,225.1 L 111.2,225.1 L 110.1,225.2 L 108.9,225.2 L 107.8,225.2 A 10.8 10.8 0 0 0 108.2,246.8 Z", "spring-seat": "M 587.0,1007.0 L 583.0,1014.0 L 583.0,1028.0 L 589.0,1035.0 L 647.0,1035.0 L 659.0,1045.0 L 662.0,1053.0 L 662.0,1080.0 L 659.0,1085.0 L 683.0,1085.0 L 687.0,1070.0 L 699.0,1068.0 L 704.0,1062.0 L 704.0,982.0 L 701.0,973.0 L 667.0,973.0 L 662.0,977.0 L 662.0,1009.5 L 621.0,1009.5 L 609.0,1007.0 Z M 778.5,972.0 L 778.5,1007.0 L 781.0,1009.0 L 781.0,1017.0 L 777.0,1018.0 L 776.5,1026.0 L 776.5,1059.0 L 783.0,1066.0 L 797.0,1068.0 L 801.0,1085.0 L 825.0,1085.0 L 821.0,1080.0 L 821.0,1055.0 L 836.0,1036.0 L 890.0,1036.0 L 895.0,1028.0 L 899.0,1028.0 L 901.0,1009.0 L 820.5,1009.0 L 820.5,972.0 Z", "spring-adjustor": "M 703.5,1068.0 L 688.0,1070.0 L 684.5,1084.0 L 684.5,1166.0 L 682.0,1180.0 L 685.0,1181.0 L 685.0,1228.0 L 681.0,1232.0 L 685.0,1233.0 L 685.0,1244.0 L 683.0,1245.0 L 683.0,1327.0 L 669.0,1347.0 L 669.0,1376.0 L 679.0,1384.0 L 703.5,1384.0 Z M 778.0,1066.0 L 782.0,1071.0 L 782.0,1380.0 L 778.0,1386.0 L 803.0,1386.0 L 812.5,1380.0 L 812.5,1343.0 L 797.0,1334.0 L 797.0,1319.0 L 800.0,1314.0 L 801.5,1260.0 L 802.2,1220.0 L 802.2,1111.0 L 796.0,1068.0 Z", "diaphragm-plate": "M 299.0,186.0 L 302.0,196.0 L 309.0,201.0 L 368.0,201.0 L 377.0,199.0 L 612.0,197.0 L 661.0,197.0 L 661.0,243.0 L 673.0,248.0 L 675.0,254.0 L 705.0,249.0 L 715.0,217.0 L 715.0,190.0 L 721.0,187.5 L 769.0,187.5 L 769.0,217.0 L 780.0,249.0 L 810.0,254.0 L 812.0,248.0 L 824.0,243.0 L 824.0,197.5 L 873.0,197.8 L 1108.0,197.8 L 1117.0,201.0 L 1176.0,201.0 L 1186.0,188.0 L 1182.0,154.0 L 1163.0,134.5 L 943.0,134.8 L 322.0,134.8 L 303.0,154.0 Z", "_dia": {"clampL": [101, 219], "clampR": [1387, 220], "dipL": [257, 272], "dipR": [1228, 272], "joinL": [305], "joinR": [1180], "plateTop": 134, "cx": 742.5, "band": 12.0, "centerline": [[101, 218.5], [104, 218.6666198855761], [107, 218.82389694222394], [110, 218.9637828297956], [113, 219.08054352955193], [116, 219.1713149532487], [119, 219.23614022265104], [122, 219.2775679735933], [125, 219.29997695705484], [128, 219.3088106361422], [131, 219.3098663053639], [134, 219.30871610400175], [137, 219.31027462664764], [140, 219.31849085420168], [143, 219.33613526692915], [146, 219.3646670737213], [149, 219.40418651771319], [152, 219.45349017385362], [155, 219.51024671298705], [158, 219.57129815392275], [161, 219.63307418018485], [164, 219.69209324229587], [167, 219.74551923636201], [170, 219.79174475521546], [173, 219.83097140985294], [176, 219.8657405026772], [179, 219.90132425935866], [182, 219.945826191543], [185, 220.0097902907304], [188, 220.10513294258584], [191, 220.2433349474279], [194, 220.4330704069317], [197, 220.67774260346317], [200, 220.9736179848741], [203, 221.30925757313162], [206, 221.66666666666669], [209, 223.66666666666669], [212, 226.55273651712844], [215, 229.44162540248772], [218, 232.33333333333331], [221, 235.33333333333331], [224, 239.6081149470415], [227, 243.88408216593746], [230, 248.16172115810053], [233, 252.44068632589298], [236, 256.72027466278223], [239, 261.0], [242, 265.25], [245, 267.75], [248, 269.16666666666663], [251, 270.41666666666663], [254, 271.5], [257, 271.50187737055546], [260, 271.5018773705566], [263, 271.5], [266, 271.0], [269, 270.08333333333337], [272, 268.08333333333337], [275, 265.0], [278, 258.25], [281, 247.70833333334332], [284, 237.16666666666669], [287, 223.41666666667805], [290, 209.66666666666669], [293, 195.08329977172207], [296, 180.49996643838875], [299, 165.91666666666669], [302, 153.25], [305, 144.75], [308, 141.08333333333331], [311, 138.5], [314, 136.33333333333331], [317, 134.75], [320, 133.41666666666669], [323, 132.5], [326, 131.6925816548736], [329, 130.96428689137898], [332, 130.35762428734085], [335, 129.8800422388279], [338, 129.5209072062483], [341, 129.26186548911244], [344, 129.08287577160644], [347, 128.96586594724508], [350, 128.89616251450497], [353, 128.86245380496766], [356, 128.85605062898793], [359, 128.86998907923177], [362, 128.89829994309963], [365, 128.93559665053618], [368, 128.97699824063602], [371, 129.01830042108537], [374, 129.0562458682523], [377, 129.08873520337315], [380, 129.1148618190678], [383, 129.13473015651988], [386, 129.1490999955432], [389, 129.15895979670728], [392, 129.16515117727903], [395, 129.16814165535868], [398, 129.16798708917636], [401, 129.16446127274446], [404, 129.15728059695851], [407, 129.14633148612137], [410, 129.13182063001256], [413, 129.11430478713498], [416, 129.09460304470764], [419, 129.0736336095004], [422, 129.05223740339147], [425, 129.03104747688624], [428, 129.01044031300574], [431, 128.9905725330255], [434, 128.97147684439068], [437, 128.95317478420498], [440, 128.93576569988574], [443, 128.91946890965323], [446, 128.90462028299265], [449, 128.89164415428516], [452, 128.88102747323347], [455, 128.873312991344], [458, 128.86910786804023], [461, 128.8690850179725], [464, 128.87394876241342], [467, 128.88434963670676], [470, 128.9007610193861], [473, 128.92335878160003], [476, 128.9519576524773], [479, 128.98604376744095], [482, 129.02490433277177], [485, 129.0678087946053], [488, 129.11416460402984], [491, 129.16357308821932], [494, 129.21575012969282], [497, 129.27033661362876], [500, 129.3266769997503], [503, 129.38366450164364], [506, 129.43972721240223], [509, 129.49297191321872], [512, 129.5414388665008], [515, 129.5833819181087], [518, 129.61749080690515], [521, 129.6430116692082], [524, 129.6597732523059], [527, 129.66816083659512], [530, 129.66907922007385], [533, 129.66391410472727], [536, 129.65446136445382], [539, 129.64277537396964], [542, 129.63090821017454], [545, 129.62056501204427], [548, 129.61275971419917], [551, 129.60758600568528], [554, 129.60419976438445], [557, 129.60104539941733], [560, 129.59627661652587], [563, 129.5882578061617], [566, 129.57601136745325], [569, 129.55950282474797], [572, 129.5397122542247], [575, 129.51850008531335], [578, 129.49831549417652], [581, 129.48180896128264], [584, 129.4714049574211], [587, 129.46888122119782], [590, 129.47499926018153], [593, 129.48923756715908], [596, 129.50968532798612], [599, 129.5331472077984], [602, 129.5554812141533], [605, 129.57214423211246], [608, 129.5788663976734], [611, 129.57233365084812], [614, 129.55074284063352], [617, 129.5141128650068], [620, 129.46428542168624], [623, 129.404617624038], [626, 129.33943774980202], [629, 129.27338564574887], [632, 129.21077663959804], [635, 129.15510803137155], [638, 129.10877834666212], [641, 129.07302920682775], [644, 129.04806827677513], [647, 129.0333038231011], [650, 129.02761991902008], [653, 129.02963791896974], [656, 129.0379308965824], [659, 129.0511727003282], [662, 129.06821008157144], [665, 129.08805112703027], [668, 129.10977449755768], [671, 129.13238514440462], [674, 129.1546672114513], [677, 129.17510016108665], [680, 129.1918961999147], [683, 129.20318133920435], [686, 129.20728869813098], [689, 129.20308254476532], [692, 129.1902087135755], [695, 129.16918485043752], [698, 129.141297576303], [701, 129.10834116535008], [704, 129.07228483446534], [707, 129.03497150866787], [710, 128.99792570742594], [713, 128.96229641915136], [716, 128.9289074529508], [719, 128.89835558582007], [722, 128.87109616657358], [725, 128.84748138399806], [728, 128.82775192146246], [731, 128.81201012448872], [734, 128.8002106455354], [737, 128.7921920402765], [740, 128.78774857596454], [743, 128.78774857596454], [746, 128.7892297307352], [749, 128.79486490869613], [752, 128.8041438051865], [755, 128.81725739014664], [758, 128.83432840897433], [761, 128.8553529781899], [764, 128.88018263965574], [767, 128.9085395415303], [770, 128.940037108351], [773, 128.97417284857622], [776, 129.01027430783992], [779, 129.0474092839337], [782, 129.08430361142692], [785, 129.11932663566773], [788, 129.15059333434783], [791, 129.17619280481685], [794, 129.19449999063877], [797, 129.2044845958872], [800, 129.20591957848876], [803, 129.1994196261078], [806, 129.18629752030535], [809, 129.16828917787487], [812, 129.14723985576907], [815, 129.1248482621223], [818, 129.10253337404853], [821, 129.08143744521067], [824, 129.06253095449037], [827, 129.04675876574626], [830, 129.0351665707115], [833, 129.02896525231986], [836, 129.02951455371377], [839, 129.0382253076591], [842, 129.05638858679268], [845, 129.08494558677253], [848, 129.1242215748986], [851, 129.17366423411372], [854, 129.231646308315], [857, 129.2954030137666], [860, 129.36116437454734], [863, 129.42450688992074], [866, 129.48089456945976], [869, 129.5263228568824], [872, 129.55793977737173], [875, 129.57451123312322], [878, 129.57662567581977], [881, 129.56658989279273], [884, 129.54803654536835], [887, 129.52532658119432], [890, 129.50286940771045], [893, 129.48449146483324], [896, 129.47295991385363], [899, 129.4697224666056], [902, 129.4748729587083], [905, 129.48731113891392], [908, 129.50504369122214], [911, 129.5255708082838], [914, 129.5463091110658], [917, 129.5650056723164], [920, 129.5800935136894], [923, 129.59093074294975], [926, 129.597866210823], [929, 129.60209685440637], [932, 129.60532851148471], [935, 129.6093105751899], [938, 129.61536148014753], [941, 129.62401274475437], [944, 129.63486393143958], [947, 129.64667070413103], [950, 129.65761227787831], [953, 129.6656358098428], [956, 129.66877309224762], [959, 129.66536497516537], [962, 129.65418605794], [965, 129.63450471510717], [968, 129.60612117730633], [971, 129.56940090090606], [974, 129.52528321540677], [977, 129.47522367961324], [980, 129.42103964214937], [983, 129.36466866767918], [986, 129.3078968710431], [989, 129.25214111898345], [992, 129.198357782535], [995, 129.1471035934895], [998, 129.098712667555], [1001, 129.05350730732746], [1004, 129.01195081099482], [1007, 128.97468172911974], [1010, 128.9424246955182], [1013, 128.91582619419538], [1016, 128.89529055849297], [1019, 128.88088267860897], [1022, 128.87232751426646], [1025, 128.86909263466174], [1028, 128.87050957580814], [1031, 128.87588448530715], [1034, 128.88456636691737], [1037, 128.895969530521], [1040, 128.90956982521286], [1043, 128.92490117306406], [1046, 128.94156872799215], [1049, 128.95927547093353], [1052, 128.97784207393562], [1055, 128.99719512635224], [1058, 129.01730936763258], [1061, 129.03811078572133], [1064, 129.05936947209446], [1067, 129.08062342123614], [1070, 129.1011702921834], [1073, 129.1201434014275], [1076, 129.13665758204883], [1079, 129.14998118973375], [1082, 129.15967415555383], [1085, 129.16563654488843], [1088, 129.16803861123714], [1091, 129.16714482933213], [1094, 129.1630873837551], [1097, 129.15567319631924], [1100, 129.1443100492021], [1103, 129.1281073773692], [1106, 129.1061529471696], [1109, 129.07790542499953], [1112, 129.0435973858633], [1115, 129.00453302760226], [1118, 128.96319771060274], [1121, 128.923164414724], [1124, 128.888862988477], [1127, 128.8653429291505], [1130, 128.85818502098118], [1133, 128.8736900414801], [1136, 128.919396992085], [1139, 129.0048692220322], [1142, 129.1425390107751], [1145, 129.34821272815773], [1148, 129.64061888377483], [1151, 130.03923625499888], [1154, 130.55984515535357], [1157, 131.20705181254385], [1160, 131.96172110324906], [1163, 132.80555555555557], [1166, 133.86111111111111], [1169, 135.27777777777777], [1172, 137.05555555555554], [1175, 139.36111111111111], [1178, 142.30555555555554], [1181, 147.58333333333334], [1184, 157.47222222222223], [1187, 170.77776659057403], [1190, 185.36107754949987], [1193, 199.94442207003695], [1196, 214.2500000000038], [1199, 228.0000000000076], [1202, 240.6805555555589], [1205, 251.22222222222888], [1208, 260.5], [1211, 266.02777777777777], [1214, 268.75000000000006], [1217, 270.3888888888889], [1220, 271.1666666666667], [1223, 271.50062579018555], [1226, 271.5018773705562], [1229, 271.5012515803703], [1232, 271.13888888888886], [1235, 269.99999999999994], [1238, 268.6944444444444], [1241, 266.9166666666667], [1244, 263.8333333333333], [1247, 259.57342488759406], [1250, 255.2937452171525], [1253, 251.0143646032955], [1256, 246.73584149404618], [1259, 242.4587597596388], [1262, 238.18318774247211], [1265, 234.33333333333331], [1268, 231.36943068971811], [1271, 228.4786624407013], [1274, 225.5907132336412], [1277, 223.00000000000003], [1280, 221.547530302155], [1283, 221.1973777103791], [1286, 220.8749928577371], [1289, 220.59618520461936], [1292, 220.36982525376376], [1295, 220.19726761248054], [1298, 220.07335205863401], [1301, 219.9884689243346], [1304, 219.93099221414823], [1307, 219.8894630071315], [1310, 219.8541508050691], [1313, 219.8178958583071], [1316, 219.776336248931], [1319, 219.7277105716733], [1322, 219.6724202215922], [1325, 219.61248217143083], [1328, 219.55094767361086], [1331, 219.49132786660925], [1334, 219.43705562180682], [1337, 219.3910133697159], [1340, 219.35515647145726], [1343, 219.33025379602], [1346, 219.31575211168368], [1349, 219.309755119099], [1352, 219.3090995044558], [1355, 219.30951441562334], [1358, 219.30586607644642], [1361, 219.292507295901], [1364, 219.2637587232792], [1367, 219.21453179951692], [1370, 219.14105781201644], [1373, 219.04162329629983], [1376, 218.91715420060504], [1379, 218.77147125667466], [1382, 218.6110799237174], [1385, 218.5]], "floor": [null, 226.5, 227.0, 227.0, 226.83333333333331, 226.5, 226.5, 226.5, 226.5, 226.5, 226.66666666666669, 226.83333333333331, 226.5, 226.5, 226.5, 226.5, 226.5, 226.5, 226.5, 226.5, 226.5, 227.0, 226.5, 226.5, 226.5, 226.5, 226.5, 226.5, 226.5, 225.5, 226.5, 226.5, 226.66666666666669, 227.16666666666669, 226.0, 227.83333333333331, 230.0, 232.0, 235.16666666666669, 238.5, 244.83333333333331, 252.0, 261.33333333333337, 290.5, 397.66666666666663, 405.0, 410.66666666666663, 413.0, 419.0, 422.0, 425.16666666666663, 429.0, 432.16666666666663, 433.0, 436.33333333333337, 436.33333333333337, 437.66666666666663, 439.0, 440.0, 442.0, 445.16666666666663, 445.66666666666663, 447.0, 448.0, 449.33333333333337, 450.5, 452.83333333333337, 453.5, 454.83333333333337, 456.33333333333337, 456.0, 456.33333333333337, 457.0, 459.16666666666663, 459.5, 460.66666666666663, 461.16666666666663, 461.5, 462.66666666666663, 464.16666666666663, 464.66666666666663, 465.16666666666663, 466.16666666666663, 467.16666666666663, 467.5, 467.66666666666663, 468.5, 469.0, 469.33333333333337, 470.0, 470.0, 470.0, 471.0, 471.0, 471.33333333333337, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 471.83333333333337, 471.66666666666663, 472.0, 471.83333333333337, 471.5, 471.5, 471.66666666666663, 472.0, 472.0, 472.0, 472.0, 473.0, 473.0, 473.0, 471.66666666666663, 471.0, 470.66666666666663, 470.66666666666663, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 471.83333333333337, 471.5, 471.66666666666663, 472.0, 472.0, 472.0, 472.0, 472.5, 473.0, 473.0, 473.16666666666663, 473.5, 473.5, 473.5, 474.0, 474.0, 474.33333333333337, 475.0, 475.0, 475.0, 475.0, 474.5, 474.0, 474.0, 473.5, 473.5, 473.5, 473.5, 473.5, 473.0, 472.0, 472.0, 472.0, 472.5, 473.0, 473.5, 473.5, 474.0, 473.66666666666663, 472.5, 472.5, 472.5, 472.5, 472.5, 472.5, 472.0, 472.5, 473.0, 473.0, 473.0, 473.0, 472.5, 472.5, 472.5, 472.5, 472.5, 472.5, 472.5, 472.5, 473.0, 473.0, 473.0, 473.0, 473.0, 473.0, 473.0, 473.0, 472.5, 472.33333333333337, 473.16666666666663, 473.5, 474.0, 474.0, 474.0, 474.0, 474.0, 474.0, 473.5, 473.33333333333337, 471.83333333333337, 471.5, 471.83333333333337, 471.5, 472.33333333333337, 473.5, 473.66666666666663, 474.0, 474.0, 474.0, 474.0, 474.0, 473.83333333333337, 473.5, 473.0, 472.16666666666663, 472.66666666666663, 473.0, 473.0, 473.0, 473.0, 473.0, 473.0, 473.0, 472.83333333333337, 472.5, 472.5, 472.5, 472.5, 472.5, 472.5, 472.5, 472.66666666666663, 473.0, 473.0, 473.0, 472.83333333333337, 472.33333333333337, 472.16666666666663, 472.5, 472.5, 472.5, 472.5, 472.5, 472.66666666666663, 474.0, 473.83333333333337, 473.5, 473.33333333333337, 472.83333333333337, 472.33333333333337, 472.0, 472.0, 472.0, 473.5, 473.5, 473.5, 473.5, 473.5, 473.66666666666663, 474.0, 474.16666666666663, 474.66666666666663, 475.0, 475.0, 475.0, 475.0, 474.0, 474.0, 473.83333333333337, 473.5, 473.5, 473.5, 473.0, 473.0, 472.83333333333337, 472.33333333333337, 472.0, 472.0, 472.0, 472.0, 471.5, 471.5, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 470.0, 471.0, 471.0, 472.33333333333337, 473.0, 473.0, 472.66666666666663, 472.0, 472.0, 472.0, 472.0, 471.5, 471.5, 471.5, 472.0, 472.0, 471.5, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 471.0, 471.0, 470.66666666666663, 470.0, 470.0, 470.0, 469.0, 468.83333333333337, 468.33333333333337, 467.5, 467.5, 466.83333333333337, 465.83333333333337, 465.0, 464.5, 463.66666666666663, 462.16666666666663, 461.5, 461.0, 460.16666666666663, 459.5, 458.33333333333337, 457.0, 456.0, 456.0, 456.16666666666663, 454.16666666666663, 453.5, 452.16666666666663, 450.0, 448.66666666666663, 447.66666666666663, 446.66666666666663, 445.5, 444.66666666666663, 440.66666666666663, 439.66666666666663, 439.0, 436.33333333333337, 437.0, 435.33333333333337, 432.5, 431.33333333333337, 428.16666666666663, 423.33333333333337, 421.66666666666663, 417.0, 412.0, 409.0, 402.33333333333337, 373.5, 272.0, 256.0, 249.83333333333331, 241.83333333333331, 237.5, 234.0, 231.33333333333331, 229.16666666666669, 227.0, 226.5, 227.0, 226.5, 226.5, 226.16666666666669, 225.83333333333331, 226.5, 226.5, 226.5, 226.5, 226.5, 226.5, 226.66666666666669, 226.83333333333331, 226.5, 226.5, 226.5, 226.5, 226.5, 226.5, 226.5, 226.5, 226.5, 227.0, 226.5, 226.5, 226.5, 226.5, 226.5, 226.5, 227.0, 227.0, 226.83333333333331, 226.0, 229.0]}};
 </script>
@@ -1842,9 +2251,9 @@ body.lesson-playing #valveRow{opacity:0.45;pointer-events:none;cursor:not-allowe
      playAllFinish() -- a manual row click already tells the viewer what
      they picked, so it never appears there. Covers the window so the next
      lesson's benchReset() snap happens out of sight behind it. -->
-<div id="lessonTransition" aria-hidden="true">
-  <div class="lt-num"></div>
-  <div class="lt-title"></div>
+<div id="cardLayer" aria-hidden="true">
+  <div class="card-stage"></div>
+  <div class="card-inner"></div>
 </div>
 </div>
 <div class="panel">
@@ -1990,6 +2399,16 @@ body.lesson-playing #valveRow{opacity:0.45;pointer-events:none;cursor:not-allowe
          still runs. -->
     <div id="presenterSlot" hidden>
       <video id="pb-video" playsinline preload="auto"></video>
+      <!-- Playhead and caption toggle. Native <video controls> is too
+           heavy for a 300px pane and covers the presenter's face; this is
+           the same information at the pane's own weight. -->
+      <div id="pbBar" role="slider" tabindex="0" aria-label="Playback position"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="pbFill"></i></div>
+      <div id="pbCtl">
+        <button type="button" id="pbCC" aria-pressed="false"
+                title="Captions">CC</button>
+        <span id="pbTime"></span>
+      </div>
     </div>
     <div class="row-wrap">
       <button type="button" id="playAllBtn" class="play-all-btn sop-topic" data-label="Play All Lessons">
@@ -1997,6 +2416,7 @@ body.lesson-playing #valveRow{opacity:0.45;pointer-events:none;cursor:not-allowe
       </button>
       <button type="button" id="playAllStop" class="row-stop" aria-label="Stop" hidden>&#10005;</button>
     </div>
+    <p id="courseProgress"></p>
     <ol id="railList" class="rp-list"></ol>
     <hr class="rail-divider">
     <div class="rail-refs-head">References</div>
@@ -4513,15 +4933,15 @@ const SPRING_ADJ_ROWS = [
 // the vent-before-marking step explicit (row 6).
 const VERIFY_BENCH_SET_ROWS = [
   {text:"The bench set pressure range can only be verified when the actuator is not connected to the valve body. ", t0:0.84, t1:7.17, a0:2.34, a1:8.46, parts:[]},
-  {text:"The bench set for this unit spans 3 to 11 psig, ", t0:7.17, t1:10.68, a0:9.56, a1:13.66, parts:['g-stem','sp-adj-g']},
-  {text:"an 8 psig range, ", t0:10.68, t1:11.92, a0:14.44, a1:16.38, parts:['g-stem','sp-adj-g']},
-  {text:"across which the stem travels its full rated 3 quarters of an inch. ", t0:11.92, t1:17.13, a0:16.66, a1:21.22, parts:['g-stem','sp-adj-g']},
-  {text:"At 3 psig, the stem begins travel and at 11 psig, it ends travel. ", t0:17.13, t1:22.89, a0:22.10, a1:28.96, parts:['g-stem','sp-adj-g']},
-  {text:"Set the spring adjuster so the stem just begins to move downward at 3 psig. ", t0:22.89, t1:28.31, a0:30.50, a1:35.78, parts:['g-stem','sp-adj-g']},
-  {text:"Fully vent the diaphragm chamber and mark the stem where it meets the spring adjuster. ", t0:28.31, t1:33.36, a0:36.92, a1:42.26, parts:['g-stem','sp-adj-g']},
-  {text:"Then raise supply pressure to 11 psig, the top of the bench set pressure range. ", t0:33.36, t1:39.44, a0:42.86, a1:48.86, parts:['g-stem','sp-adj-g']},
-  {text:"Measure the distance between the mark and the bottom of the spring adjuster to verify the actuator's rated travel of 3 quarters of an inch. ", t0:39.44, t1:47.36, a0:49.60, a1:58.16, parts:['g-stem','sp-adj-g']},
-  {text:"If the bench set range matches the actuator's rated travel, then the spring type and spring adjustment are correct. ", t0:47.36, t1:54.03, a0:59.12, a1:66.50, parts:['g-stem','sp-adj-g']},
+  {text:"The bench set for this unit spans 3 to 11 psig, ", t0:7.17, t1:10.57, a0:9.56, a1:13.66, parts:['g-stem','sp-adj-g']},
+  {text:"an 8 psig range, ", t0:10.57, t1:11.77, a0:14.44, a1:16.38, parts:['g-stem','sp-adj-g']},
+  {text:"across which the stem travels its full rated 3 quarters of an inch. ", t0:11.77, t1:16.84, a0:16.66, a1:21.22, parts:['g-stem','sp-adj-g']},
+  {text:"At 3 psig, the stem begins travel and at 11 psig, it ends travel. ", t0:16.84, t1:22.60, a0:22.10, a1:28.96, parts:['g-stem','sp-adj-g']},
+  {text:"Set the spring adjuster so the stem just begins to move downward at 3 psig. ", t0:22.60, t1:28.02, a0:30.50, a1:35.78, parts:['g-stem','sp-adj-g']},
+  {text:"Fully vent the diaphragm chamber and mark the stem where it meets the spring adjuster. ", t0:28.02, t1:33.07, a0:36.92, a1:42.26, parts:['g-stem','sp-adj-g']},
+  {text:"Then raise supply pressure to 11 psig, the top of the bench set pressure range. ", t0:33.07, t1:39.15, a0:42.86, a1:48.86, parts:['g-stem','sp-adj-g']},
+  {text:"Measure the distance between the mark and the bottom of the spring adjuster to verify the actuator's rated travel of 3 quarters of an inch. ", t0:39.15, t1:47.07, a0:49.60, a1:58.16, parts:['g-stem','sp-adj-g']},
+  {text:"If the bench set range matches the actuator's rated travel, then the spring type and spring adjustment are correct. ", t0:47.07, t1:53.74, a0:59.12, a1:66.50, parts:['g-stem','sp-adj-g']},
 ];
 // Set Travel narration rows: Franz's own exact spoken text (not generated),
 // timed against the real Whisper word-level transcript of his recording --
@@ -4549,8 +4969,8 @@ const SET_TRAVEL_ROWS = [
   {text:"then align the indicator scale to the disc. ", t0:43.38, t1:46.67, a0:54.34, a1:57.88, parts:['g-scale','g-vgrp']},
   {text:"With everything coupled and aligned, run the actuator through its full operating range to confirm travel. ", t0:46.67, t1:53.86, a0:59.48, a1:66.10, parts:[]},
   {text:"Total travel should be precise, with a tolerance of less than one sixteenth of an inch. ", t0:53.86, t1:59.20, a0:67.40, a1:72.46, parts:['g-stem','g-vgrp']},
-  {text:"Since the actuator stem is now connected to the valve stem, the bench set range can no longer be verified, ", t0:59.20, t1:65.15, a0:73.58, a1:79.86, parts:['g-stem','g-vgrp']},
-  {text:"since more pressure will be required to stroke the valve stem and plug through packing friction, process pressure, and other potential valve forces. ", t0:65.15, t1:72.92, a0:80.34, a1:89.92, parts:['g-vgrp']},
+  {text:"Since the actuator stem is now connected to the valve stem, the bench set range can no longer be verified, ", t0:59.20, t1:65.05, a0:73.58, a1:79.86, parts:['g-stem','g-vgrp']},
+  {text:"since more pressure will be required to stroke the valve stem and plug through packing friction, process pressure, and other potential valve forces. ", t0:65.05, t1:72.86, a0:80.34, a1:89.92, parts:['g-vgrp']},
 ];
 const TIMING = [
   ...PO_V2_ROWS.map(r=>({start:r.t0, duration:r.t1-r.t0, text:r.text, section:'Principle of Operation'})),
@@ -4576,6 +4996,10 @@ let playing=false, curSeg=-1, firedCues=[];
 // system). True only while an actual Play All run is in progress -- a
 // single lesson played directly (its own row/dot clicked) never sets it.
 let playAllMode=false;
+/* Which lesson the Play All chain is parked on while its task is being
+   worked, or -1. var-free is fine here: nothing reads it before this
+   line runs. */
+let playAllPending=-1;
 // true while the currently-loaded lesson (if any) is paused rather than
 // actively advancing -- see pbPauseToggle(). Only meaningful when
 // playing is true; pbStop() always clears both together.
@@ -4591,23 +5015,71 @@ let pendingAdvanceTimer=null;
 // 3000ms (2026-10-05, Franz: "at least 1 second longer" than the original
 // 1800ms).
 const LESSON_TRANSITION_MS = 3000;
-// idx===-1 is the closing card after the last lesson (see playAllFinish) --
-// every other value is a real SECTIONS index.
+// idx===-1 is the closing card after the last lesson (see playAllFinish)
+// -- every other value is a real SECTIONS index. Both delegate to the
+// card layer (lib/sheet/cards.js); this page keeps owning the TIMER,
+// because three existing paths (a row click, the stop button,
+// playSection) already cancel pendingAdvanceTimer and run the reset it
+// would have run, and moving that ownership would have been a second
+// change riding along with this one.
 function showLessonTransition(idx){
-  const card = document.getElementById('lessonTransition');
-  if(idx === -1){
-    card.querySelector('.lt-num').textContent = 'Play All';
-    card.querySelector('.lt-title').textContent = 'Lessons Complete';
-  } else {
-    const sec = SECTIONS[idx];
-    card.querySelector('.lt-num').textContent = 'Lesson ' + (idx+1) + ' of ' + SECTIONS.length;
-    card.querySelector('.lt-title').textContent = sec.name;
-  }
-  card.classList.add('visible');
+  if(idx === -1) Cards.show({role:'outro', kicker:LESSON_SET.outro.kicker,
+                             title:LESSON_SET.outro.title, body:LESSON_SET.outro.body});
+  else Cards.step(idx, SECTIONS.length, SECTIONS[idx].name);
 }
-function hideLessonTransition(){
-  document.getElementById('lessonTransition').classList.remove('visible');
+/* THE COURSE OPENS HERE. The welcome is the first thing the page
+   shows, and the fourth lesson's end brings the learner back to it for
+   the outro (Franz, 2026-10-20).
+
+   Three states on ONE card, so nothing reflows under the cursor:
+     Begin        -> plays the presenter, or skips straight on if there
+                     is no render yet
+     Open the actuator -> dismisses, and the Drafting Sheet takes over
+
+   ?welcome=0 skips it. That exists for the Workbench reading of this
+   same file -- a link handed to someone who wants the model, not the
+   course -- and for capture-lesson.mjs, which must never film a card. */
+function showWelcome(onProceed){
+  const W = LESSON_SET.welcome;
+  const proceed = [{label: W.proceedLabel, primary: true, brand: true,
+                    onClick: onProceed}];
+  /* The contents and the running time are READ FROM THE LESSONS, never
+     typed. A cover that states a duration the page can contradict is
+     worse than one that states nothing -- and sectionDuration/fmtDur
+     already compute exactly this for the Play All row. */
+  const names = SECTIONS.map(function(x){ return x.name; });
+  const total = SECTIONS.reduce(function(sum, x){
+    return sum + sectionDuration(x); }, 0);
+  Cards.show({
+    role: 'welcome',
+    kicker: W.kicker,
+    title: W.title,
+    body: W.body,
+    list: names,
+    metaline: names.length + ' lessons  ·  ' + fmtDur(total) + '  ·  live cutaway',
+    logo: W.logo,
+    logoAlt: W.logoAlt,
+    media: {hero: W.hero, heroAlt: W.heroAlt, video: W.video || null,
+            cues: CAPTION_CUES['657-welcome'] || null,
+            ground: W.ground || null},
+    actions: [{label: W.startLabel, brand: true, play: true,
+               then: proceed,
+               /* While the presenter runs there is a way past it. A
+                  learner who already knows this part should not have to
+                  sit through 56 seconds to reach the actuator. */
+               whilePlaying: [{label: 'Skip', onClick: onProceed}]}]
+  });
 }
+function welcomeWanted(){
+  return new URLSearchParams(location.search).get('welcome') !== '0';
+}
+
+function showCourseIntro(){
+  Cards.show({role:'intro', kicker:LESSON_SET.intro.kicker,
+              title:LESSON_SET.intro.title, body:LESSON_SET.intro.body});
+}
+function hideLessonTransition(){ Cards.hide(); }
+
 // Called from playAllToggle() (before lesson 1) and pbStop()'s Play All
 // chain-forward branch (between every later pair): shows the upcoming
 // lesson's title over the whole window (covering the next playSection()'s
@@ -4635,15 +5107,23 @@ function playAllAdvance(nextIdx){
 // just sooner -- see playSection()/stopPlayback()'s own pendingAdvanceTimer
 // handling.
 function playAllFinish(){
+  /* A learner who worked all three assessments on the way through has
+     earned the completion screen, not the generic "Lessons Complete"
+     card that a straight watch-through gets. */
+  if (typeof courseProgress === 'function' && courseProgress().complete){
+    playAllMode = false;
+    setControlsFrozen(false);
+    updateTopicButtons();
+    setPress(0); focus(); hl(); update();
+    showCourseOutro();
+    return;
+  }
   showLessonTransition(-1);
   updateTopicButtons();
   pendingAdvanceTimer = setTimeout(()=>{
     pendingAdvanceTimer = null;
     hideLessonTransition();
-    // Lesson 02 hands over to its task when it ends naturally and alone --
-  // not mid-Play-All, which has its own interstitial flow above.
-  if(finishedIdx === TASK_SECTION_IDX) taskEnter();
-  playAllMode = false;
+    playAllMode = false;
     setControlsFrozen(false);
     updateTopicButtons();
     setPress(0); focus(); hl(); update();
@@ -4680,6 +5160,499 @@ const SECTIONS = [
    audioSrc:SET_TRAVEL_AUDIO_DATA_URI,
    videoSrc:'footage/657-lesson04-set-travel.mp4'},
 ];
+/* >>> lib/sheet/cards.js */
+/* ============================================================
+   THE CARD LAYER -- four roles on one full-window surface.
+
+   See cards.css for why this exists. In short: the 657's
+   #lessonTransition was the right mechanism (a fixed layer that
+   covers the model, fades, and holds for a beat) scoped to one
+   job (a between-lessons title). A lesson SET also needs an
+   opening, an ending, and somewhere to report a result, and
+   those are the same surface wearing different clothes.
+
+   HOW A CARD IS DESCRIBED. One object, every field optional
+   except role:
+
+     Cards.show({
+       role:    'intro' | 'step' | 'outro' | 'result',
+       kicker:  small uppercase line above the title,
+       title:   the one big line,
+       body:    a string, or an array of strings -> paragraphs,
+       score:   {value, units, verdict, band, target, attempts, code},
+       actions: [{label, primary, onClick}],
+       dwellMs: auto-advance after this long,
+       onDwell: what to call when it elapses
+     })
+
+   DWELL AND ACTIONS ARE EXCLUSIVE BY DESIGN. A card that both
+   auto-advances and offers a button races itself: the viewer
+   reaches for "Begin" while a timer is already starting the
+   lesson, and whichever wins is arbitrary. So Play All (a
+   continuous watch) uses dwell with no actions, and the Course
+   (a stepped flow) uses actions with no dwell. show() throws if
+   given both, because the failure is otherwise invisible until
+   someone is mid-click.
+
+   THE TIMER IS OWNED HERE. The 657 kept pendingAdvanceTimer in
+   page scope and cancelled it from three places (a row click,
+   the stop button, playSection). Every one of those is really
+   "a card is no longer the thing in front of the viewer", which
+   is hide(). So hide() cancels, and callers stop having to
+   remember -- a stale timer firing LESSON_TRANSITION_MS later
+   with the ORIGINAL chain's intent is the exact bug the old
+   comment describes.
+   ============================================================ */
+var Cards = (function(){
+  var el = null;          // #cardLayer, resolved lazily
+  var timer = null;       // the dwell timer, if a card set one
+  var lastFocus = null;   // what had focus before an interactive card
+  var cardVideo = null;   // the presenter <video> on the current card, if any
+
+  function media0(spec){ return spec.media || {}; }
+
+  function node(){
+    if (!el) el = document.getElementById('cardLayer');
+    if (!el) throw new Error('cards.js: no #cardLayer in the page');
+    return el;
+  }
+
+  function clearTimer(){
+    if (timer !== null){ clearTimeout(timer); timer = null; }
+  }
+
+  /* Paragraphs, not innerHTML. Card copy is authored in the
+     model file and is therefore ours, but it is still CONTENT,
+     and content that reaches the DOM as markup is a habit that
+     only has to be wrong once. */
+  function paragraphs(into, body){
+    into.textContent = '';
+    if (!body) return;
+    var lines = (typeof body === 'string') ? [body] : body;
+    for (var i = 0; i < lines.length; i++){
+      var p = document.createElement('p');
+      p.textContent = lines[i];
+      into.appendChild(p);
+    }
+  }
+
+  function meta(into, score){
+    into.textContent = '';
+    var rows = [];
+    if (score.target !== undefined && score.band !== undefined){
+      /* Print the target to the band's own precision. A target of 3
+         beside a band of 0.1 read as "3 +/- 0.1 psig", which quietly
+         claims less precision than the task actually demands. */
+      var dp = (String(score.band).split('.')[1] || '').length;
+      rows.push(['Target', Number(score.target).toFixed(dp) + ' +/- ' + score.band +
+                           (score.units ? ' ' + score.units : '')]);
+    }
+    if (score.attempts !== undefined)
+      rows.push(['Attempts', String(score.attempts)]);
+    for (var i = 0; i < rows.length; i++){
+      var d = document.createElement('div');
+      var k = document.createElement('span'); k.className = 'k'; k.textContent = rows[i][0];
+      var v = document.createElement('span'); v.className = 'v'; v.textContent = rows[i][1];
+      d.appendChild(k); d.appendChild(v); into.appendChild(d);
+    }
+  }
+
+  /* One action row, built the same way wherever it is needed --
+     show() puts it on a fresh card, setActions() swaps it in place
+     when a card changes state. */
+  function buildActions(acts){
+    var row = document.createElement('div');
+    row.className = 'card-actions';
+    for (var i = 0; i < acts.length; i++){
+      (function(a){
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'card-btn' + (a.primary ? ' primary' : '')
+                      + (a.brand ? ' brand' : '');
+        btn.textContent = a.label;
+        btn.addEventListener('click', function(){
+          /* play:true keeps the card up and runs its presenter instead
+             of dismissing. Everything else hides FIRST, because every
+             other action either starts a lesson or resets the model,
+             and both want the card gone before they run -- covering
+             benchReset()'s snap is the whole reason this layer exists. */
+          if (a.play){ playCard(a); return; }
+          hide();
+          if (a.onClick) a.onClick();
+        });
+        row.appendChild(btn);
+      })(acts[i]);
+    }
+    return row;
+  }
+
+  function show(spec){
+    if (!spec || !spec.role) throw new Error('cards.js: show() needs a role');
+    if (spec.actions && spec.actions.length && spec.dwellMs)
+      throw new Error('cards.js: a card cannot have both actions and dwellMs -- ' +
+                      'the timer and the click race each other (role: ' + spec.role + ')');
+
+    var n = node();
+    clearTimer();
+    n.className = '';                       // drop any previous role/state
+    n.classList.add('role-' + spec.role);
+    /* ground:"white" tells the card to meet a white-background
+       recording halfway -- see cards.css. */
+    if (media0(spec).ground) n.classList.add('ground-' + media0(spec).ground);
+
+    /* The media stage sits BEHIND the text column and is rebuilt per
+       card. It holds a hero still and, optionally, a presenter video
+       that replaces it when the card starts playing. */
+    var stage = n.querySelector('.card-stage');
+    if (!stage){
+      stage = document.createElement('div');
+      stage.className = 'card-stage';
+      n.insertBefore(stage, n.firstChild);
+    }
+    stage.textContent = '';
+    cardVideo = null;
+    var media = spec.media || {};
+    if (media.hero){
+      var img = document.createElement('img');
+      img.className = 'card-hero';
+      img.src = media.hero;
+      img.alt = media.heroAlt || '';
+      stage.appendChild(img);
+    }
+    if (media.video){
+      var box = document.createElement('div');
+      box.className = 'card-video';
+      var v = document.createElement('video');
+      v.src = media.video;
+      v.preload = 'auto';
+      v.playsInline = true;
+      v.setAttribute('playsinline', '');
+      /* Cues, not a file. A <track src> is a fetch, and over file:// the
+         browser blocks it -- so captions handed to this card arrive as an
+         array of [start, end, text], already parsed by the page. */
+      if (media.cues && media.cues.length){
+        var Cue = window.VTTCue || window.TextTrackCue;
+        var tt = v.addTextTrack('captions', 'English', 'en');
+        for (var ci = 0; ci < media.cues.length; ci++){
+          /* Same hand-wrapping as the model's setCaptions -- see the
+             note there. A renderer that clips instead of wrapping is not
+             worth arguing with. */
+          var txt = media.cues[ci][2];
+          if (typeof wrapCueText === 'function') txt = wrapCueText(txt, 38);
+          var cu = new Cue(media.cues[ci][0], media.cues[ci][1], txt);
+          /* Clear of the Emerson mark burned into the bottom of the
+             frame -- see the same lift in the model's setCaptions(). */
+          try {
+            cu.snapToLines = false; cu.line = 86; cu.align = 'center';
+            cu.size = 96; cu.position = 50;
+          }
+          catch(e){}
+          tt.addCue(cu);
+        }
+        /* Off until asked for. The native controls carry a captions
+           button, so there is a way to turn them on without the card
+           growing one of its own. */
+        tt.mode = 'hidden';
+      }
+      v.controls = true;          /* so the viewer can turn captions on */
+      box.appendChild(v);
+      stage.appendChild(box);
+      cardVideo = v;
+    }
+
+    var inner = n.querySelector('.card-inner');
+    inner.textContent = '';
+
+    if (spec.logo){
+      var lg = document.createElement('img');
+      lg.className = 'card-logo';
+      lg.src = spec.logo;
+      lg.alt = spec.logoAlt || '';
+      inner.appendChild(lg);
+    }
+    if (spec.kicker){
+      var k = document.createElement('div');
+      k.className = 'card-kicker'; k.textContent = spec.kicker;
+      inner.appendChild(k);
+    }
+    if (spec.title){
+      var t = document.createElement('div');
+      t.className = 'card-title'; t.textContent = spec.title;
+      inner.appendChild(t);
+    }
+    if (spec.score){
+      var s = spec.score;
+      if (s.value !== undefined){
+        var sc = document.createElement('div');
+        sc.className = 'card-score';
+        var val = document.createElement('span'); val.className = 'val';
+        val.textContent = s.value;
+        sc.appendChild(val);
+        if (s.units){
+          var u = document.createElement('span'); u.className = 'unit';
+          u.textContent = s.units; sc.appendChild(u);
+        }
+        inner.appendChild(sc);
+      }
+      if (s.verdict){
+        var vd = document.createElement('div');
+        vd.className = 'card-verdict ' + (s.passed ? 'pass' : 'fail');
+        vd.textContent = s.verdict;
+        inner.appendChild(vd);
+      }
+      var m = document.createElement('div');
+      m.className = 'card-meta'; meta(m, s);
+      if (m.childNodes.length) inner.appendChild(m);
+    }
+    if (spec.body){
+      var b = document.createElement('div');
+      b.className = 'card-body'; paragraphs(b, spec.body);
+      inner.appendChild(b);
+    }
+    /* A numbered contents list -- what this thing actually holds.
+       Authored by the model, because the names are its SECTIONS. */
+    if (spec.list && spec.list.length){
+      var ul = document.createElement('ul');
+      ul.className = 'card-list';
+      for (var li = 0; li < spec.list.length; li++){
+        var row = document.createElement('li');
+        var item = spec.list[li];
+        /* An item may be a plain string, which numbers itself in order, or
+           {n, text} when the caller's numbering is not 1..N -- the course
+           outro lists lessons 2, 3 and 4, and counting them 01-03 renamed
+           the learner's own lessons under them. */
+        var num = document.createElement('span');
+        num.className = 'n';
+        num.textContent = (item && item.n !== undefined)
+          ? ('0' + item.n).slice(-2) : ('0' + (li + 1)).slice(-2);
+        var lab = document.createElement('span');
+        lab.textContent = (item && item.text !== undefined) ? item.text : item;
+        row.appendChild(num); row.appendChild(lab); ul.appendChild(row);
+      }
+      inner.appendChild(ul);
+    }
+    if (spec.metaline){
+      var ml = document.createElement('div');
+      ml.className = 'card-metaline'; ml.textContent = spec.metaline;
+      inner.appendChild(ml);
+    }
+    if (spec.score && spec.score.code){
+      var c = document.createElement('div');
+      c.className = 'card-code'; c.textContent = spec.score.code;
+      inner.appendChild(c);
+    }
+
+    var acts = spec.actions || [];
+    if (acts.length){
+      inner.appendChild(buildActions(acts));
+      n.classList.add('interactive');
+    }
+
+    n.classList.add('visible');
+    /* aria-hidden tracks whether the card is the thing in front
+       of the viewer. An interactive card must NOT be hidden from
+       assistive tech -- it owns the only way forward. */
+    n.setAttribute('aria-hidden', acts.length ? 'false' : 'true');
+    if (acts.length){
+      lastFocus = document.activeElement;
+      var first = n.querySelector('.card-btn');
+      if (first) first.focus();
+    }
+
+    if (spec.dwellMs){
+      timer = setTimeout(function(){
+        timer = null;
+        if (spec.onDwell) spec.onDwell();
+      }, spec.dwellMs);
+    }
+    return n;
+  }
+
+  /* Start the card's presenter and swap the actions for whatever
+     follows it. If there is no video -- which is the state the page
+     is in before a render has been paid for -- this goes straight to
+     the finished actions, so the whole flow is testable with nothing
+     rendered yet. That is deliberate: a page that cannot be finished
+     without spending credits cannot be reviewed before spending them. */
+  function playCard(action){
+    var n = node();
+    var after = action.then || [];
+    if (!cardVideo){ setActions(after); return; }
+    n.classList.add('playing');
+    setActions(action.whilePlaying || []);
+    var finish = function(){ n.classList.remove('playing'); setActions(after); };
+    cardVideo.addEventListener('ended', finish, {once:true});
+    cardVideo.addEventListener('error', function(){
+      /* A missing or unplayable file must not strand the learner on a
+         card with no way forward. */
+      n.classList.remove('playing');
+      setActions(after);
+    }, {once:true});
+    var p = cardVideo.play();
+    if (p && p.catch) p.catch(function(){ finish(); });
+  }
+
+  /* Replace the action row in place. Used by playCard so the card
+     changes state without being torn down and rebuilt under the
+     viewer's cursor. */
+  function setActions(acts){
+    var n = node();
+    var inner = n.querySelector('.card-inner');
+    var row = inner.querySelector('.card-actions');
+    if (row) row.parentNode.removeChild(row);
+    if (!acts || !acts.length){ n.classList.remove('interactive'); return; }
+    inner.appendChild(buildActions(acts));
+    n.classList.add('interactive');
+    n.setAttribute('aria-hidden', 'false');
+    var first = n.querySelector('.card-btn');
+    if (first) first.focus();
+  }
+
+  function hide(){
+    clearTimer();
+    var n = node();
+    /* Stop the presenter. A card dismissed mid-sentence must not keep
+       talking from behind the model. */
+    if (cardVideo){ try { cardVideo.pause(); } catch(e){} }
+    n.classList.remove('playing');
+    n.classList.remove('visible');
+    n.classList.remove('interactive');
+    n.setAttribute('aria-hidden', 'true');
+    if (lastFocus && lastFocus.focus){
+      try { lastFocus.focus(); } catch(e){ /* element may be gone */ }
+    }
+    lastFocus = null;
+  }
+
+  function visible(){
+    return !!el && el.classList.contains('visible');
+  }
+
+  /* The original interstitial, preserved exactly: "Lesson N of
+     M" over the name, no actions, auto-advance. Kept as a named
+     helper because it is the one role with a fixed shape -- the
+     other three are authored per model. */
+  function step(idx, total, name, dwellMs, onDwell){
+    return show({
+      role: 'step',
+      kicker: 'Lesson ' + (idx + 1) + ' of ' + total,
+      title: name,
+      dwellMs: dwellMs,
+      onDwell: onDwell
+    });
+  }
+
+  return { show: show, hide: hide, visible: visible, step: step };
+})();
+/* <<< lib/sheet/cards.js */
+
+/* THE SET'S OWN COPY -- what this course is, and how it ends.
+   Authored here because it is CONTENT, the same way SECTIONS and
+   the scripts are; cards.js only knows how to draw it.
+
+   Every claim below traces:
+   - the bench-set definition is the Control Valve Handbook 6th ed.
+     (D101881X012) glossary p25 and Sect 8.5.5 p186, the same source
+     lesson 02's script already cites;
+   - the closing paragraph is Fisher 657 Instruction Manual
+     (D100306X012) Spring Verification step 8, verbatim in substance:
+     if the measured travel is not exact, spring free-length and
+     spring-rate tolerances are the cause and the next move is to
+     contact Emerson. That sentence is here deliberately -- it is
+     what the sources actually say about "how close is close
+     enough", and it replaces a plus/minus figure this project had
+     invented and could not source (2026-10-20). */
+const LESSON_SET = {
+  /* THE WELCOME. The course opens here and comes back here to finish
+     (Franz, 2026-10-20). Its hero is Emerson's own product render, cut
+     off its paper by lib/cutout-product.py -- scenery may be stock,
+     equipment must be real.
+
+     NOTE ON THE HERO'S CAPTION: there isn't one, deliberately. The
+     render is from the easy-e ED valve page and does not establish that
+     its actuator is a 657 size 30 -- it carries a side handwheel ours
+     does not. It stands here for "a real Fisher control valve", which
+     is true. The size 30 claim belongs to the model and its nameplate,
+     where it is sourced. */
+  welcome: {
+    /* Just the product. The corporate mark above it already says
+       Emerson, and saying it twice in two lines reads as a template
+       nobody edited. */
+    kicker: 'Fisher 657',
+    title: 'Calibration and Setup',
+    /* Two words, because that is what the thing is called. The long
+       version described the mechanics, which the lessons and the
+       model itself already do better than a cover line can. */
+    body: ['Interactive Microlearning'],
+    logo: 'footage/emerson-logo.png',
+    logoAlt: 'Emerson',
+    /* THE HERO IS THE 657 ITSELF, from Emerson's own 657 product page.
+       It replaced the easy-e ED valve render on 2026-10-21. That image
+       was never established to be a 657 -- footage.json said so -- and
+       put side by side with Emerson's 657 and 667 renders its actuator
+       matches NEITHER: the casing is proportionally far smaller and the
+       column far longer than both. Unidentifiable hardware on the cover
+       of a 657 course is the thing this project exists not to do.
+       See footage/_identify.png for the comparison. */
+    hero: 'footage/657-actuator-cutout.png',
+    heroAlt: 'Fisher 657 diaphragm actuator with a FIELDVUE digital valve controller',
+    /* Absent until the render is paid for. The flow works without it:
+       Begin goes straight to the hand-off, so the whole page is
+       reviewable before a single credit is spent. */
+    /* One line away from live. Verified 2026-10-21 by pointing this
+       at lesson 01 and watching it play centred; set back to null so
+       nobody clicking Begin is shown a lesson by mistake. Put the
+       intro's filename here and the flow needs no other change. */
+    video: 'footage/657-welcome.mp4',
+
+    /* NOT white, as it turned out: Franz recorded it on the same
+       training-lab background as the four lessons (corner pixels
+       mean 127, not 255), which is what he wanted in the first
+       place. So no ground flag -- the framed panel is right here,
+       and the room matches what the learner meets in the rail. */
+    startLabel: 'Begin',
+    /* The recording ends "Please click next to continue", so the
+       button is Next. A video that names a control the page does
+       not have is a dead end for the learner -- the words win. */
+    proceedLabel: 'Next'
+  },
+  intro: {
+    kicker: 'Fisher 657 - Size 30',
+    title: 'Calibration and Setup',
+    body: [
+      'Bench set is the initial spring compression that decides the '
+      + 'diaphragm pressure range needed to stroke the actuator through '
+      + 'its rated travel.',
+      'Four lessons: how the actuator works, how the spring adjuster '
+      + 'sets it, how to verify it against rated travel, and how to set '
+      + 'travel once the actuator is on the valve.'
+    ]
+  },
+  /* THE COURSE ENDING, which is not the Play All ending. Play All is a
+     watch-through and hands off to practice -- "now set one yourself".
+     This is shown when all three assessments are passed, where that line
+     would be telling someone to go and do what they just did. */
+  complete: {
+    kicker: 'Calibration and Setup',
+    title: 'Assessment complete',
+    body: ['You set a spring adjuster to its nameplate bench set, verified '
+         + 'it against rated travel, and set the travel indicator on the '
+         + 'valve.']
+  },
+  outro: {
+    kicker: 'Lessons complete',
+    title: 'Now set one yourself',
+    body: [
+      'The nameplate states the bench set for this unit. Turn the spring '
+      + 'adjuster until the stem first moves at the lower bench-set '
+      + 'pressure.',
+      'On a real 657, if the measured travel does not match the '
+      + 'nameplate, the cause is spring free-length and spring-rate '
+      + 'tolerance - contact your Emerson sales office.'
+    ]
+  }
+};
+
 let activeSection = -1;   // which SECTIONS entry is currently playing, or -1 if none
 // 0.1-step rounding: the original native <input type=range step="0.1">
 // snapped to a clean decimal grid for free; the custom drag slider lost
@@ -4905,7 +5878,35 @@ Assessment.prototype.code = function(){
 
    Competency: mnt.actuator.set-spring-adjuster (apply), added to the
    curriculum 2026-10-19 and tied to lesson 02.                          */
-const BENCH_BAND = 0.25;   // psig
+/* 0.1 psig: ONE INCREMENT OF THE GAUGE THE LEARNER IS READING.
+   Settled 2026-10-20 after reading both sources end to end, because
+   the previous 0.25 was invented and this project does not ship
+   invented specifications.
+
+   WHAT THE SOURCES ACTUALLY SAY -- no numeric tolerance, anywhere:
+     D100306X012 Spring Verification step 2: the stem "should show
+       movement at the lower bench set pressure". No plus/minus.
+     step 6: the measured distance "should match the rated travel".
+     step 8: if it "is not exact", the cause is spring free-length
+       and spring-rate tolerance, and the next move is to contact
+       Emerson -- an escalation, not an allowance.
+     D101881X012 Sect 8.5.5 p186: "Because of spring tolerances, there
+       might be some variation... The bench set, when the valve is
+       seated, requires the greatest accuracy."
+
+   So a band cannot be sourced as an engineering tolerance; none
+   exists. It can only honestly be a property of OUR INSTRUMENT, and
+   that is sourceable from this file: the pressure readout is
+   toFixed(1), so 0.1 psig is the finest pressure a learner can read
+   here. That is what this number claims, and all it claims.
+
+   What it costs: 21.6 adjuster units span 3.0 psig, so 0.1 psig is
+   about 0.72 units out of a 48-unit range, with adjSnap suppressed.
+   Deliberately tight -- the IOM's standard is exactness. If it proves
+   too tight in practice the honest widening is one adjuster TURN
+   (0.0833 in/turn x 490 lb/in / 46 sq in = 0.89 psig), not a number
+   chosen for feel.                                                  */
+const BENCH_BAND = 0.1;   // psig -- one gauge increment; see above
 const BENCH_TASK = new Assessment({
   id: "657-set-spring-adjuster",
   codePrefix: "SA",
@@ -4921,16 +5922,76 @@ const BENCH_TASK = new Assessment({
      added, and both print the answer. */
   suppress: ["adjSnap", "pressSnap", "crackReadout", "benchBand",
              "turnsReadout"],
-  bandNote: "A TEACHING CHOICE, not a specification. D100306X012 step 8 "
-          + "gives the sourced reason a band is right at all -- spring "
-          + "free-length and spring-rate tolerances may produce a slightly "
-          + "different bench set than specified -- but states no width. "
-          + "0.25 psig is about 1.8 adjuster units, roughly 3.6x the "
-          + "suppressed snap, so it asks for real care without becoming a "
-          + "pixel hunt. Franz to confirm or change; it is one number."
+  bandNote: "INSTRUMENT RESOLUTION, not a specification. Neither "
+          + "D100306X012 nor D101881X012 states a numeric bench-set "
+          + "tolerance: the IOM says the stem should move AT the lower "
+          + "bench set, that travel should MATCH the nameplate, and that a "
+          + "miss means spring free-length and spring-rate tolerance -- "
+          + "contact Emerson. So the only defensible band is a fact about "
+          + "our own gauge: this page prints pressure to one decimal, so "
+          + "0.1 psig is the finest distinction a learner can read. "
+          + "Approved by Franz 2026-10-20."
 });
 /* The measured quantity: where the stem actually starts to move, right now. */
 function crackPressure(){ return preloadForce(ADJ) / DIA_AREA; }
+
+/* Stroke at an arbitrary loading pressure, off the valve, in INCHES. The
+   same Hooke's-law balance update() uses for the unconnected case, but
+   evaluated for a pressure the learner is not currently at -- which is
+   what a verification needs: it asks what the stem WOULD do at the two
+   nameplate pressures, without making them ramp there twice per check. */
+function strokeAtIn(P){
+  const limIn = STOP / PX_PER_IN;
+  return Math.min(limIn, Math.max(0, (P*DIA_AREA - preloadForce(ADJ)) / SPRING_RATE));
+}
+/* The distance between the mark and the stem end, which is what D100306X012
+   step 6 has the technician measure: mark at the upper bench set, return to
+   the lower, measure. */
+function markedTravelIn(){
+  return strokeAtIn(PLATE.benchSet[1]) - strokeAtIn(PLATE.benchSet[0]);
+}
+
+/* ===== LESSON 03's ASSESSMENT ========================================
+   Competency mnt.actuator.verify-bench-set, bloom APPLY -- so the learner
+   performs it. See Lesson Plan.md.
+
+   WHAT IT MEASURES, AND THE LIMIT IT TEACHES. The measured quantity is
+   the mark-to-stem distance of step 6. That catches an adjuster set too
+   TIGHT: at a crack pressure of 4 psig the stem is still at rest at the
+   lower bench set, so the travel comes up short, 0.657 in against 0.75.
+
+   It does NOT catch an adjuster set too LOOSE, and that is not a defect
+   in the task -- it is the procedure. At a crack pressure of 2 psig the
+   stem is already moving at the lower bench set, and the distance between
+   the marks still measures a full 0.751 in. The travel check passes an
+   actuator that is wrong. This is exactly why the manual puts step 2 --
+   watch for first movement at the lower bench set -- BEFORE the travel
+   measurement, and why this task refuses to judge a measurement taken
+   from a stem that was never at rest. A learner who meets that refusal
+   has been taught the thing the step order exists to teach.
+   ==================================================================== */
+const VERIFY_BAND = 0.01;   // inches -- one increment of the dimension readout
+const VERIFY_TASK = new Assessment({
+  id: "657-verify-bench-set",
+  codePrefix: "VB",
+  competency: "mnt.actuator.verify-bench-set",
+  statement: "Apply the upper bench-set pressure, mark the stem, return to "
+           + "the lower bench-set pressure, and confirm the travel between "
+           + "the marks equals the nameplate rated travel.",
+  target: PLATE.travelIn,
+  band: VERIFY_BAND,
+  units: "in",
+  suppress: ["adjSnap", "pressSnap", "crackReadout", "benchBand",
+             "turnsReadout"],
+  bandNote: "INSTRUMENT RESOLUTION, the same reasoning as lesson 02's "
+          + "pressure band and for the same reason -- no numeric tolerance "
+          + "for bench set exists in D100306X012 or D101881X012 (see SMI "
+          + "bs657-cmp-no-stated-tolerance). 02's band could not simply be "
+          + "reused: this is a LENGTH, not a pressure. The dimension this "
+          + "model prints beside the travel bracket is given to two "
+          + "decimals of an inch, so 0.01 in is the finest distinction a "
+          + "learner can read here."
+});
 
 const CAL_ADJ = -24 + ADJ_CAL_PCT*48;   // 16.8 -- the adj value at the 85% calibration point
 const PRESS_SNAP_TOL = 0.15;   // psig
@@ -4942,7 +6003,11 @@ const ADJ_SNAP_TOL = 0.5;      // adj units, out of the -24..24 range
 // stem would move, and a wrong setting would read as correct. Any band
 // wider than PRESS_SNAP_TOL is unmeasurable with it on.
 function taskHides(name){
-  return typeof BENCH_TASK !== "undefined" && BENCH_TASK.hides(name);
+  /* Follows the ACTIVE task. It used to name BENCH_TASK directly, which
+     was fine while lesson 02 was the only assessed lesson and silently
+     wrong the moment a second one existed. */
+  return typeof activeTask !== "undefined" && activeTask !== null
+      && activeTask.assess.hides(name);
 }
 function setPress(v){
   v = Math.min(18, Math.max(0, Math.round(+v*10)/10));
@@ -4974,6 +6039,66 @@ function setAdj(v){
 // silently nudged the WRONG variable (PRESS instead of ADJ) from the new
 // adjustor slider's own arrow keys. getFn lets each caller supply its own
 // current-value reader instead.
+/* ============================================================
+   DRAGGING A PART OF THE DRAWING ITSELF.
+
+   The sliders above are page furniture that stands for a
+   control. This is different: it moves a piece of the model's
+   own geometry -- the travel indicator's disc and its scale
+   plate -- because on a real 657 those are things a technician
+   physically slides into position. Lesson 04 asks the learner
+   to do exactly that, and there was nothing bound to them
+   (2026-10-21).
+
+   SCREEN TO SVG VIA getScreenCTM. The drawing is scaled to fit
+   the window and the scale changes with the viewBox (the valve
+   coming into view changes it), so a pointer delta in CSS
+   pixels is not a delta in drawing units. The CTM is the
+   browser's own answer to that and it is correct at whatever
+   zoom, scale or viewBox is current -- computing a factor by
+   hand from the layout would be a second source of truth that
+   goes stale the moment the viewBox switches.
+
+   Frozen during playback, like every other control: a lesson
+   animates these exact values, and a learner fighting the
+   choreography mid-sentence produces a mess neither of them
+   intended.
+   ============================================================ */
+function bindSvgVDrag(id, getFn, setFn, vMin, vMax, afterFn){
+  const el = document.getElementById(id);
+  if (!el) return;
+  const svg = el.ownerSVGElement;
+  let dragging = false, startY = 0, startVal = 0;
+
+  function svgY(e){
+    const pt = svg.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    const m = svg.getScreenCTM();
+    return m ? pt.matrixTransform(m.inverse()).y : e.clientY;
+  }
+  function move(e){
+    if (!dragging || playing) return;
+    const v = startVal + (svgY(e) - startY);
+    setFn(Math.min(vMax, Math.max(vMin, v)));
+    if (afterFn) afterFn();
+    e.preventDefault();
+  }
+  function end(e){
+    dragging = false;
+    el.classList.remove('dragging');
+    try { el.releasePointerCapture(e.pointerId); } catch(err){}
+  }
+  el.addEventListener('pointerdown', e => {
+    if (playing || el.classList.contains('drag-off')) return;
+    dragging = true; startY = svgY(e); startVal = getFn();
+    el.classList.add('dragging');
+    try { el.setPointerCapture(e.pointerId); } catch(err){}
+    e.preventDefault();
+  });
+  el.addEventListener('pointermove', move);
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+}
 function bindHSlider(hitId, vMin, vMax, step, setFn, getFn){
   const hit = document.getElementById(hitId);
   let dragging=false;
@@ -5049,6 +6174,11 @@ function bindVRod(hitId, vMin, vMax, step, setFn){
     else if(e.key==='ArrowDown'){ setFn(ADJ-big); update(); e.preventDefault(); }
   });
 }
+/* Lesson 04's two hand-set parts. Bound once at startup; the binder
+   refuses input while a lesson is playing, so the choreography that
+   animates these same values is never fought. */
+bindSvgVDrag('g-dn', ()=>PB.nutsDy, v=>{ PB.nutsDy=v; }, -40, 140, update);
+bindSvgVDrag('g-scaleplate', ()=>PB.scaleDy, v=>{ PB.scaleDy=v; }, -40, 140, update);
 bindHSlider('pressHit', 0, 18, 0.1, setPress, ()=>PRESS);
 // Correction (2026-09-29): the adjustor's own drag-angle-tracking dial
 // interaction (previously here) is removed entirely, replaced by this
@@ -5387,7 +6517,90 @@ const CHOREO = [...CHOREO_PO_V2, ...CHOREO_SPRING_ADJ, ...CHOREO_VERIFY_BENCH_SE
    exposes the same currentTime/play/pause/ended surface as an <audio>, so a
    lesson that declares videoSrc simply hands the clock to the presenter.
    Everything downstream -- segments, cues, ticks -- is unchanged. */
+const CAPTION_CUES = {"657-lesson01-principle":[[0.6,4.396,"The 657 is a direct acting pneumatic actuator."],[5.366,11.366,"Loading pressure applied to the upper diaphragm casing acts on the diaphragm, converting that pressure into"],[11.366,16.644,"a downward force that displaces the diaphragm plate and the attached actuator stem."],[17.614,23.214,"As the plate assembly moves downward, it compresses the internal spring against the spring seat, which"],[23.214,25.41,"is supported by the actuator yoke."],[26.3,32.78,"When air is vented from the diaphragm chamber, the spring decompresses, pushing the diaphragm plate assembly"],[32.78,36.381,"to its upper travel stop against the upper diaphragm casing."]],"657-lesson02-spring-adjuster":[[0.6,6.335,"Calibrating the actuator is performed by setting initial spring compression with the spring adjuster."],[6.985,12.185,"With no supply pressure applied, the stem rests at its upper travel stop."],[12.185,16.985,"As the adjuster threads upward, it travels freely through the yoke housing until it reaches the spring"],[16.985,17.353,"seat."],[18.243,21.265,"Contact at the seat marks the start of preload."],[22.075,27.835,"Continued travel from that point compresses the spring directly, and that compression is what sets the pressure"],[27.835,29.578,"at which the stem will begin to move."],[30.388,36.228,"Turning the adjuster in roughly two turns, we raise pressure to see where the stem responds."],[36.228,38.831,"It begins to move at 2 psig."],[39.721,45.367,"Turn it further to roughly four and a half turns, and that starting point rises to 4 psig."],[46.017,51.125,"Each position sets a different preload and a different pressure at which the stem responds."],[52.015,56.617,"The actuator nameplate identifies the bench set range for this specific unit."],[57.267,59.449,"For this 657 size 30,"],[60.339,64.337,"the nameplate specifies a bench set of 3 to 11 psig,"],[65.467,71.639,"an operating range of 3 to 15 psig, and a rated travel of three quarters of an inch."],[72.289,78.209,"With the actuator at zero supply pressure, the spring adjuster is turned in until the stem just begins to"],[78.209,82.692,"move at 3 psig, setting the lower bench set value for this unit."]],"657-lesson03-verify-bench-set":[[0.84,6.521,"The bench set pressure range can only be verified when the actuator is not connected to the valve body."],[7.171,14.531,"The bench set for this unit spans 3 to 11 psig, an 8 psig range, across which the stem travels its full"],[14.611,16.192,"rated 3 quarters of an inch."],[16.842,22.602,"At 3 psig, the stem begins travel and at 11 psig, it ends travel."],[22.602,27.209,"Set the spring adjuster so the stem just begins to move downward at 3 psig."],[28.019,32.422,"Fully vent the diaphragm chamber and mark the stem where it meets the spring adjuster."],[33.072,38.343,"Then raise supply pressure to 11 psig, the top of the bench set pressure range."],[39.153,44.193,"Measure the distance between the mark and the bottom of the spring adjuster to verify the actuator's rated"],[44.193,46.423,"travel of 3 quarters of an inch."],[47.073,53.073,"If the bench set range matches the actuator's rated travel, then the spring type and spring adjustment"],[53.073,53.795,"are correct."]],"657-lesson04-set-travel":[[0.919,6.3,"With the actuator properly calibrated on the bench, it can now be secured to its valve body."],[6.95,12.79,"For a push down to close valve body, fully seat the valve plug at its lower travel stop and fully vent"],[12.79,16.435,"the diaphragm chamber so the actuator stem is at its upper travel stop."],[17.085,22.445,"From the bottom of the actuator stem, measure down three quarters of an inch, the full rated travel,"],[22.445,26.536,"and mark the valve stem, then lower the actuator stem to the mark."],[27.426,31.516,"Use the stem connector to couple the actuator stem to the valve stem."],[32.486,36.648,"Minimum thread engagement for each stem should match its diameter."],[37.298,43.378,"Below the stem connector, thread the lock nuts up the valve stem to secure the indicator disc in place,"],[43.378,45.703,"then align the indicator scale to the disc."],[46.673,53.134,"With everything coupled and aligned, run the actuator through its full operating range to confirm travel."],[53.864,58.555,"Total travel should be precise, with a tolerance of less than one sixteenth of an inch."],[59.205,65.045,"Since the actuator stem is now connected to the valve stem, the bench set range can no longer be verified,"],[65.045,70.485,"since more pressure will be required to stroke the valve stem and plug through packing friction, process"],[70.485,72.917,"pressure, and other potential valve forces."]],"657-welcome":[[0.84,4.605,"Welcome to the Fisher 657 Calibration and Setup."],[6.405,10.805,"In four short lessons you will see how a spring and diaphragm actuator works,"],[11.775,14.171,"how the spring adjuster sets bench set,"],[14.981,17.77,"how to verify bench set against rated travel,"],[18.42,22.42,"and how to set travel once the actuator is mounted on the valve."],[22.42,26.338,"After each lesson, you work the actuator yourself on a live cutaway."],[27.779,30.499,"Before we begin, a safety moment."],[30.499,35.224,"Always wear protective gloves, clothing and eyewear when you work on an actuator."],[35.614,41.214,"And when you move the actuator stem with diaphragm loading pressure, keep your hands and tools clear"],[41.214,42.805,"of the stem travel path."],[42.955,48.795,"If anything is caught between the actuator stem and other control valve assembly parts, the result is"],[48.795,51.093,"personal injury or property damage."],[51.343,53.619,"Please click \"next\" to continue."]]};
 const pbVideo = document.getElementById('pb-video');
+/* CAPTIONS, EMBEDDED AS CUES RATHER THAN FETCHED AS A FILE.
+
+   The first version pointed a <track> at footage/captions/<name>.vtt. It
+   tested clean and was broken for everybody: a <track> src is a FETCH, and
+   over file:// Chrome blocks it. The test only passed because the harness
+   launched Chrome with --allow-file-access-from-files, a flag no learner
+   has. The artifact host refuses to serve text/vtt at all, which is what
+   finally surfaced it.
+
+   So the cues ship inside the page and are added with addTextTrack. No
+   fetch, no extra files, works over file:// and on the artifact alike --
+   and this page is meant to be a self-contained single file anyway.
+
+   CAPTION_CUES is generated from the .vtt files, which are generated by
+   lib/srt-to-vtt.py from the SRTs Synthesia returns with each render. The
+   spoken script remains the one source; nothing here is retyped. */
+/* BREAK THE LINE OURSELVES. Synthesia's SRT gives one long line per cue
+   -- 60+ characters -- and in a 293px pane the browser rendered it on a
+   single line and clipped it mid-word rather than wrapping, whatever
+   cue.size was set to. Splitting on word boundaries at a caption-standard
+   measure takes the question away from the renderer. 38 characters is the
+   usual broadcast line length; three lines is the usual ceiling. */
+function wrapCueText(text, maxChars){
+  var words = String(text).split(/\s+/), lines = [], cur = '';
+  for (var i = 0; i < words.length; i++){
+    var next = cur ? cur + ' ' + words[i] : words[i];
+    if (next.length > maxChars && cur){ lines.push(cur); cur = words[i]; }
+    else cur = next;
+  }
+  if (cur) lines.push(cur);
+  return lines.join(String.fromCharCode(10));
+}
+function setCaptions(media, videoSrc){
+  var name = videoSrc.split('/').pop().replace(/\.mp4$/, '');
+  var cues = CAPTION_CUES[name];
+  if (!cues) return;
+  /* An existing track cannot be refilled -- disable any we added before
+     and add a fresh one for this lesson. */
+  for (var i = 0; i < media.textTracks.length; i++)
+    media.textTracks[i].mode = 'disabled';
+  var tt = media.addTextTrack('captions', 'English', 'en');
+  var Cue = window.VTTCue || window.TextTrackCue;
+  for (var c = 0; c < cues.length; c++){
+    var cue = new Cue(cues[c][0], cues[c][1], wrapCueText(cues[c][2], 38));
+    /* LIFTED CLEAR OF THE BURNED-IN LOGO. Every Synthesia render carries
+       an Emerson mark along the bottom of the frame, and a caption in its
+       default position lands straight on it (Franz, 2026-10-23: "the
+       captions were bad and overlapped an emerson logo at the bottom").
+       ::cue cannot move the box -- position is a property of the cue, not
+       of its styling -- so each cue is placed at 78% of frame height with
+       snapToLines off. Guarded because TextTrackCue, the fallback, has
+       neither property. */
+    try {
+      cue.snapToLines = false;
+      cue.line = 86;          // low in the frame, clear of the face
+      cue.align = 'center';
+      cue.size = 96;          // cue box width, % of the video
+      cue.position = 50;
+    }
+    catch(e){ /* older cue implementation; default position stands */ }
+    tt.addCue(cue);
+  }
+  /* OFF BY DEFAULT (Franz, 2026-10-23: "I want them off by default"), and
+     the pane's CC button is what turns them on. 'hidden' rather than
+     'disabled' keeps the cues loaded so the toggle is instant. */
+  tt.mode = captionsOn ? 'showing' : 'hidden';
+  liveTrack = tt;
+  syncCCButton();
+}
+/* Caption state belongs to the LEARNER, not to a lesson -- switching
+   lessons must not silently turn them back off again. */
+var captionsOn = false;
+var liveTrack = null;
+function syncCCButton(){
+  var b = document.getElementById('pbCC');
+  if (b) b.setAttribute('aria-pressed', captionsOn ? 'true' : 'false');
+}
+function toggleCaptions(){
+  captionsOn = !captionsOn;
+  if (liveTrack) liveTrack.mode = captionsOn ? 'showing' : 'hidden';
+  syncCCButton();
+}
 /* Turning the presenter on without forking the file. A lesson gets a video
    by declaring videoSrc; for trying one out, ?presenter=<url> declares it
    on lesson 02 at load. No query string, no presenter, and the page is
@@ -5401,6 +6614,43 @@ function pbMediaFor(idx){
   const sec = SECTIONS[idx];
   return (sec && sec.videoSrc) ? pbVideo : audio;
 }
+/* ?diag=1 -- a live readout of the presenter's media state, on the page,
+   so a playback problem can be reported without opening DevTools. Off
+   unless asked for. Built as an array joined on a newline, because the
+   first version concatenated string literals with escaped newlines and
+   those escapes did not survive the tooling that wrote the file: the
+   literals broke across lines, which is a syntax error, which killed this
+   whole script block and took the drawing with it. */
+(function presenterDiag(){
+  if (!/[?&]diag=1/.test(location.search)) return;
+  var box = document.createElement('div');
+  box.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:9999;'
+    + 'font:11px/1.45 ui-monospace,monospace;background:rgba(10,16,24,.94);'
+    + 'color:#cfe3f7;border:1px solid #3a4a5c;border-radius:6px;'
+    + 'padding:8px 10px;max-width:440px;white-space:pre-wrap;pointer-events:none';
+  document.body.appendChild(box);
+  var ERR = {1:'ABORTED', 2:'NETWORK', 3:'DECODE', 4:'SRC_NOT_SUPPORTED'};
+  var RS = ['HAVE_NOTHING','HAVE_METADATA','HAVE_CURRENT','HAVE_FUTURE','HAVE_ENOUGH'];
+  var NS = ['EMPTY','IDLE','LOADING','NO_SOURCE'];
+  var log = [];
+  ['loadstart','loadedmetadata','canplay','playing','error','stalled','abort','emptied','waiting']
+    .forEach(function(n){ pbVideo.addEventListener(n, function(){
+      log.push(n); if (log.length > 9) log.shift(); }); });
+  setInterval(function(){
+    var v = pbVideo, e = v.error;
+    box.textContent = [
+      'lesson    ' + (activeSection >= 0 ? (activeSection+1)+' '+SECTIONS[activeSection].name : 'idle'),
+      'src       ' + ((v.currentSrc || v.getAttribute('src') || 'EMPTY').split('/').pop()),
+      'ready     ' + (RS[v.readyState] || v.readyState) + '   network ' + (NS[v.networkState] || v.networkState),
+      'time      ' + v.currentTime.toFixed(2) + ' / ' + (isFinite(v.duration) ? v.duration.toFixed(2) : '?')
+                   + '   ' + (v.paused ? 'PAUSED' : 'playing') + '   vol ' + v.volume.toFixed(2) + (v.muted ? ' MUTED' : ''),
+      'error     ' + (e ? ((ERR[e.code]||e.code) + ' ' + (e.message||'')) : 'none'),
+      'narration ' + (audio.paused ? 'paused' : 'PLAYING'),
+      'events    ' + log.join(' > ')
+    ].join(String.fromCharCode(10));
+  }, 250);
+})();
+
 /* THE PRESENTER IS ALWAYS THERE. On load the pane shows the first lesson's
    video, paused on frame one, so the rail never jumps and the pane is never
    an empty box. Playing a lesson swaps the source; finishing one leaves its
@@ -5416,6 +6666,7 @@ function pbMediaFor(idx){
   pbVideo.preload = 'metadata';
   pbVideo.setAttribute('data-cur-src', first.videoSrc);
   pbVideo.src = first.videoSrc;
+  setCaptions(pbVideo, first.videoSrc);
   slot.hidden = false;
   /* The slot being visible is not enough: #indexRail itself defaults to the
      collapsed dot-strip, so the presenter had nowhere to appear (Franz: "the
@@ -5424,6 +6675,11 @@ function pbMediaFor(idx){
      it is open by default and the learner closes it if they want the width
      back. One that has none keeps the 657's original collapsed default. */
   if (typeof openIndexRail === 'function') openIndexRail();
+
+  /* The welcome goes up last, over everything the page just arranged.
+     It is the opening of the course; the arrangement behind it is what
+     the learner finds when they press through. */
+  if (welcomeWanted()) showWelcome(function(){ /* Drafting Sheet takes over */ });
 })();
 
 function pbMedia(){
@@ -5470,55 +6726,389 @@ function pbFrame(){
    occurs before or after the lower bench-set pressure, adjust in or out.
    Withholding it would be stricter than the manual.
    ===================================================================== */
-const TASK_SECTION_IDX = 1;          // SECTIONS[1] = 'Set Spring Adjuster'
+/* ===== LESSON 04's ASSESSMENT ========================================
+   Competency mnt.actuator.set-travel, bloom APPLY. See Lesson Plan.md.
+
+   WHY IT IS NOT A STROKE-LENGTH TASK. Coupled to the valve, rated travel
+   IS the physical down-stop in this model -- update() sets LIM = TRAVEL
+   when connected, because the plug seats there. The stroke cannot be set
+   wrong, so there is nothing for a stroke assessment to measure.
+
+   What the lesson actually does, and what a technician actually does, is
+   set up the TRAVEL INDICATOR: thread the lock nuts up to secure the
+   indicator disc, then slide the scale plate until it reads true. Both
+   are real parts the drawing already contains; until now nothing bound
+   them to a control, so the learner could not touch them.
+
+   THE MEASURED QUANTITY is the indicator's zero error -- how far off it
+   reads with the stem at rest. The disc's bottom edge sits at local
+   y = 1575 + nutsDy; the scale's own zero, the two-tone boundary where
+   its header ends, sits at y = 1525 + scaleDy. So
+
+       zero error = (1575 + nutsDy) - (1525 + scaleDy)
+                  = 50 + nutsDy - scaleDy
+
+   and SCALE_ALIGNED_SCALEDY = 50 is simply the value that zeroes it with
+   the nuts seated. One number, true in the geometry, and it goes to zero
+   exactly when the indicator is right.
+   ==================================================================== */
+const INDICATOR_ZERO_PX = 50;        // = SCALE_ALIGNED_SCALEDY, by construction
+const TRAVEL_BAND = (TRAVEL / 10) / PX_PER_IN;   // 0.075 in
+function indicatorZeroErrorIn(){
+  return (INDICATOR_ZERO_PX + PB.nutsDy - PB.scaleDy) / PX_PER_IN;
+}
+const TRAVEL_TASK = new Assessment({
+  id: "657-set-travel-indicator",
+  codePrefix: "ST",
+  competency: "mnt.actuator.set-travel",
+  statement: "With the actuator mounted, thread the lock nuts up to secure "
+           + "the indicator disc, then align the travel scale so the "
+           + "indicator reads zero with the stem at rest.",
+  target: 0,
+  band: TRAVEL_BAND,
+  units: "in",
+  suppress: ["adjSnap", "pressSnap", "crackReadout", "benchBand",
+             "turnsReadout"],
+  bandNote: "INSTRUMENT RESOLUTION, re-derived for this instrument rather "
+          + "than borrowed from the other two. The indicator scale carries "
+          + "TEN graduations across rated travel -- drawn from the real "
+          + "plate -- so one graduation is 0.075 in, and that is the finest "
+          + "division the plate itself offers. Neither D100306X012 nor "
+          + "D101881X012 states a tolerance for indicator alignment any "
+          + "more than they do for bench set; see SMI "
+          + "bs657-cmp-no-stated-tolerance."
+});
+
+/* ===== THE TASK SURFACE, one for every assessed lesson ===============
+   Was hard-wired to lesson 02. Now a registry keyed by section index, so
+   adding an assessment is declaring one entry rather than editing five
+   functions (2026-10-21).
+
+   Each entry supplies what only it can know: how to measure the thing,
+   how to set the bench up for it, and what to say about a miss. The
+   Assessment object supplies everything that is the same everywhere --
+   attempts, band, pass, the completion code. */
+/* var, deliberately. update() runs during page startup and calls
+   taskHides(), which reaches for this binding -- and `typeof` on a
+   let/const still in its temporal dead zone THROWS rather than returning
+   "undefined", so the guard that looked defensive was the crash. var
+   hoists to undefined and the guard works. */
+var activeTask = null;
+
+const TASKS = {
+  1: {
+    assess: BENCH_TASK,
+    /* Starts from a clean bench the way the procedure does: no loading
+       pressure, adjuster backed out of any previous answer. */
+    setUp: function(){
+      setPress(0); setAdj(-24 + ADJ_DEADZONE_PCT*48); update();
+    },
+    intro: 'Read the nameplate, then set the adjuster. '
+         + 'Raise pressure and watch the stem.',
+    measure: function(){ return crackPressure(); },
+    resultTitle: 'Bench set reached',
+    passLine: function(r){
+      return 'First movement at ' + r.value.toFixed(1) + ' psig.';
+    },
+    /* The manual's own framing: early means too much preload. */
+    missLine: function(r){
+      return r.direction === 'high'
+        ? '<strong>Moves too late</strong> &mdash; the stem does not break '
+          + 'free until ' + r.value.toFixed(1) + ' psig. There is too much '
+          + 'preload; back the adjuster out.'
+        : '<strong>Moves too early</strong> &mdash; the stem is already '
+          + 'moving by ' + r.value.toFixed(1) + ' psig. There is not enough '
+          + 'preload; turn the adjuster in.';
+    }
+  },
+  3: {
+    assess: TRAVEL_TASK,
+    /* Mounted, calibrated, at rest -- and the indicator deliberately
+       misaligned, at the same values the lesson's own choreography opens
+       on (CHOREO row 0). The learner finishes the job they just watched. */
+    setUp: function(){
+      setAdj(CAL_ADJ); setPress(0);
+      PB.connected = true; PB.connShown = true;
+      document.getElementById('valve').checked = true;
+      setValve(true);
+      PB.nutsDy = 50; PB.scaleDy = 20;
+      update();
+    },
+    intro: 'Drag the lock nuts up against the disc, then drag the scale '
+         + 'until its zero lines up with the bottom of the disc.',
+    measure: function(){ return indicatorZeroErrorIn(); },
+    /* Sequencing, the same shape as lesson 03's: a scale aligned to a disc
+       that is not yet secured is aligned to nothing. */
+    blocked: function(){
+      return Math.abs(PB.nutsDy) > 2
+        ? '<strong>The disc is not secured.</strong> The lock nuts are still '
+          + 'below it, so the disc can move. Thread the nuts up against the '
+          + 'disc before aligning the scale.'
+        : null;
+    },
+    resultTitle: 'Indicator reads true',
+    passLine: function(r){
+      return 'Zero error ' + Math.abs(r.value).toFixed(3) + ' in.';
+    },
+    missLine: function(r){
+      return r.direction === 'high'
+        ? '<strong>The scale reads low</strong> &mdash; its zero sits above '
+          + 'the disc by ' + Math.abs(r.value).toFixed(2) + ' in. Slide the '
+          + 'scale down.'
+        : '<strong>The scale reads high</strong> &mdash; its zero sits below '
+          + 'the disc by ' + Math.abs(r.value).toFixed(2) + ' in. Slide the '
+          + 'scale up.';
+    }
+  },
+  2: {
+    assess: VERIFY_TASK,
+    /* Seeded TOO TIGHT on purpose. A verification that starts correct is
+       a button press; starting short gives the learner something the
+       travel measurement can actually detect, which is the half of the
+       procedure this lesson owns. */
+    setUp: function(){
+      setPress(0); setAdj(CAL_ADJ + 5.5); update();
+    },
+    intro: 'Apply the upper bench-set pressure, then return to the lower. '
+         + 'The travel between the marks must equal rated travel.',
+    measure: function(){ return markedTravelIn(); },
+    /* THE STEP-2 PRECONDITION. A travel measurement taken from a stem that
+       is already moving at the lower bench set is meaningless -- it reads a
+       full 0.751 in on an actuator that is plainly wrong. Rather than
+       record a false pass, the task declines to judge and says why. */
+    blocked: function(){
+      return strokeAtIn(PLATE.benchSet[0]) > 0.005
+        ? '<strong>The stem is already moving at ' + PLATE.benchSet[0]
+          + ' psig.</strong> There is nothing to measure from: the travel '
+          + 'between the marks will read correct even though the actuator '
+          + 'is not. Set first movement at the lower bench set before '
+          + 'measuring travel &mdash; that is why the manual checks it first.'
+        : null;
+    },
+    resultTitle: 'Bench set verified',
+    passLine: function(r){
+      return 'Travel between the marks measured '
+           + r.value.toFixed(2) + ' in.';
+    },
+    missLine: function(r){
+      return r.direction === 'high'
+        ? '<strong>Travel is long</strong> &mdash; ' + r.value.toFixed(2)
+          + ' in against ' + PLATE.travelIn + ' in rated. Too little '
+          + 'preload; turn the adjuster in.'
+        : '<strong>Travel is short</strong> &mdash; ' + r.value.toFixed(2)
+          + ' in against ' + PLATE.travelIn + ' in rated. Too much '
+          + 'preload; back the adjuster out.';
+    }
+  }
+};
+
 const tcEl = document.getElementById('taskCard');
 function taskRender(fb, ok){
-  document.getElementById('tcStatement').textContent = BENCH_TASK.spec.statement;
-  const n = BENCH_TASK.history.length;
+  document.getElementById('tcStatement').textContent =
+    activeTask ? activeTask.assess.spec.statement : '';
+  const n = activeTask ? activeTask.assess.history.length : 0;
   document.getElementById('tcCount').textContent =
     n ? (n === 1 ? '1 attempt' : n + ' attempts') : '';
   const f = document.getElementById('tcFeedback');
   f.innerHTML = fb || '';
   f.classList.toggle('ok', !!ok);
 }
-function taskEnter(){
-  BENCH_TASK.begin();
+function taskEnterFor(idx){
+  const t = TASKS[idx];
+  if (!t) return;
+  activeTask = t;
+  t.assess.begin();
   tcEl.hidden = false;
-  // start from a clean bench, the way the procedure does: no loading
-  // pressure, and the adjuster backed out of any previous answer
-  setPress(0); setAdj(-24 + ADJ_DEADZONE_PCT*48); update();
-  taskRender('Read the nameplate, then set the adjuster. '
-           + 'Raise pressure and watch the stem.');
+  t.setUp();
+  taskRender(t.intro);
+}
+/* Kept so the existing lesson-02 hand-off and the result card's Try again
+   keep reading as what they are. */
+function taskEnter(){ taskEnterFor(activeTask ? taskIndexOf(activeTask) : 1); }
+function taskIndexOf(t){
+  for (var k in TASKS) if (TASKS[k] === t) return +k;
+  return 1;
 }
 function taskLeave(){
-  BENCH_TASK.end();
+  if (activeTask) activeTask.assess.end();
+  activeTask = null;
   tcEl.hidden = true;
   update();          // restores the readout and the band
 }
 function taskCheck(){
-  const r = BENCH_TASK.attempt(crackPressure());
-  const u = BENCH_TASK.spec.units;
+  if (!activeTask) return;
+  const blocked = activeTask.blocked ? activeTask.blocked() : null;
+  if (blocked){ taskRender(blocked); return; }
+  const r = activeTask.assess.attempt(activeTask.measure());
   if (r.ok){
-    // the code is what carries the result off the page -- see code()
-    taskRender('<strong>Correct.</strong> First movement at '
-      + r.value.toFixed(1) + ' ' + u + '. ' + BENCH_TASK.line()
+    taskRender('<strong>Correct.</strong> ' + activeTask.passLine(r) + ' '
+      + activeTask.assess.line()
       + '<br><span class="tc-code">Completion code '
-      + '<code>' + BENCH_TASK.code() + '</code></span>', true);
+      + '<code>' + activeTask.assess.code() + '</code></span>', true);
+    paintProgress();
+    taskResult(r);
   } else {
-    // the manual's own framing: early means too much preload
-    taskRender(r.direction === 'high'
-      ? '<strong>Moves too late</strong> &mdash; the stem does not break '
-        + 'free until ' + r.value.toFixed(1) + ' ' + u
-        + '. There is too much preload; back the adjuster out.'
-      : '<strong>Moves too early</strong> &mdash; the stem is already '
-        + 'moving by ' + r.value.toFixed(1) + ' ' + u
-        + '. There is not enough preload; turn the adjuster in.');
+    taskRender(activeTask.missLine(r));
+  }
+}
+/* The pass screen. Reads everything off the Assessment rather than being
+   told it, so the card and the inline line can never disagree. */
+function taskResult(r){
+  const t = activeTask, sum = t.assess.summary();
+  Cards.show({
+    role: 'result',
+    kicker: SECTIONS[taskIndexOf(t)].name,
+    title: t.resultTitle,
+    score: {
+      value: sum.units === 'in' ? r.value.toFixed(2) : r.value.toFixed(1),
+      units: sum.units,
+      verdict: 'Pass',
+      passed: true,
+      target: sum.target,
+      band: sum.band,
+      attempts: sum.attempts,
+      code: t.assess.code()
+    },
+    body: [t.assess.line()],
+    actions: [
+      {label: 'Try again', onClick: function(){ taskEnterFor(taskIndexOf(t)); }},
+      {label: 'Continue', primary: true, brand: true,
+       onClick: function(){
+         taskLeave();
+         /* Mid-chain, Continue means the next lesson. Only once the chain
+            is done does a finished course return to where it began. */
+         if (playAllResume()) return;
+         if (courseProgress().complete) showCourseOutro();
+       }}
+    ]
+  });
+}
+/* ===== THE COURSE SPINE =============================================
+   Four lessons, three of them assessed, and an ending that comes back to
+   the page the learner started on (Franz, 2026-10-20: "After the final
+   lesson, it should return to the intro's landing page for an outro").
+
+   Progress is DERIVED, never stored. Each Assessment already knows
+   whether it has been passed; asking them is one source of truth, and a
+   separate "completed" flag would be a second one to get out of step.
+   ==================================================================== */
+function courseProgress(){
+  var done = [], total = 0;
+  for (var k in TASKS){
+    total++;
+    if (TASKS[k].assess.summary().passed) done.push(+k);
+  }
+  return {done: done, total: total, complete: done.length === total};
+}
+/* A passed lesson gets a tick in the rail. Called after every attempt and
+   on load, so the rail is always telling the truth about where they are. */
+function paintProgress(){
+  var pr = courseProgress();
+  for (var i = 0; i < SECTIONS.length; i++){
+    var rows = document.querySelectorAll('.sop-topic[data-section="' + i + '"]');
+    for (var r = 0; r < rows.length; r++)
+      rows[r].classList.toggle('lesson-done', pr.done.indexOf(i) !== -1);
+  }
+  var el = document.getElementById('courseProgress');
+  if (el) el.textContent = pr.done.length + ' of ' + pr.total + ' assessed';
+}
+
+/* THE TRANSCRIPT. The page cannot write to the Model Ledger -- it is a
+   single file opened from disk with nowhere to post. So the result leaves
+   the way a result leaves a bench: the learner carries it. Each completion
+   code already encodes its task, attempts, target and band (see code() in
+   assess.js, and lib/read-code.py which reads them back), so a block of
+   them IS the record, not a summary of one. */
+function courseTranscript(){
+  var lines = ['Fisher 657 Calibration and Setup'];
+  var ids = Object.keys(TASKS).sort();
+  for (var i = 0; i < ids.length; i++){
+    var t = TASKS[ids[i]], sum = t.assess.summary();
+    lines.push('');
+    lines.push(SECTIONS[+ids[i]].name);
+    lines.push('  competency  ' + sum.competency);
+    lines.push('  result      ' + (sum.passed ? 'passed' : 'not passed')
+             + (sum.passed ? ' on attempt ' + sum.firstPassAt + ' of ' + sum.attempts : ''));
+    if (sum.passed) lines.push('  code        ' + t.assess.code());
+  }
+  return lines.join(String.fromCharCode(10));
+}
+function copyTranscript(btn){
+  var text = courseTranscript();
+  var done = function(){ if (btn) btn.textContent = 'Copied'; };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+  } else fallback();
+  /* file:// often has no clipboard API at all, and this page is meant to
+     open from disk. The textarea route works everywhere that matters. */
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch(e){}
+    document.body.removeChild(ta);
+  }
+}
+
+/* The ending. Same cover the course opened on, so the learner lands back
+   where they started -- with what they did on it. */
+function showCourseOutro(){
+  const W = LESSON_SET.welcome, O = LESSON_SET.complete;
+  const ids = Object.keys(TASKS).sort();
+  /* Numbered by their real lesson number, not 1..N -- these are lessons
+     2, 3 and 4, and renumbering them would rename the learner's own
+     lessons underneath them. */
+  const lines = ids.map(function(k){
+    const sum = TASKS[k].assess.summary();
+    return {n: (+k) + 1, text: SECTIONS[+k].name + (sum.passed
+      ? '  —  ' + TASKS[k].assess.code()
+      : '  —  not assessed')};
+  });
+  Cards.show({
+    role: 'welcome',
+    logo: W.logo, logoAlt: W.logoAlt,
+    kicker: O.kicker,
+    title: O.title,
+    body: O.body,
+    list: lines,
+    metaline: courseProgress().done.length + ' of ' + courseProgress().total
+            + ' assessed  ·  codes carry the record',
+    media: {hero: W.hero, heroAlt: W.heroAlt,
+            video: LESSON_SET.outro.video || null,
+            cues: CAPTION_CUES['657-outro'] || null},
+    actions: [
+      {label: 'Copy results', onClick: function(){ /* replaced below */ }},
+      {label: 'Back to the actuator', primary: true, brand: true,
+       onClick: function(){ /* the card hides itself */ }}
+    ]
+  });
+  /* Copy must NOT dismiss the card -- the learner is mid-task. The action
+     list dismisses by default, so this button is rebound after the fact. */
+  const btns = document.querySelectorAll('#cardLayer .card-btn');
+  if (btns.length){
+    const copy = btns[0], fresh = copy.cloneNode(true);
+    copy.parentNode.replaceChild(fresh, copy);
+    fresh.addEventListener('click', function(){ copyTranscript(fresh); });
   }
 }
 document.getElementById('tcCheck').addEventListener('click', taskCheck);
-document.getElementById('tcDone').addEventListener('click', taskLeave);
+document.getElementById('tcDone').addEventListener('click', function(){
+  /* Done means "move on", whether that is back to the bench or on to the
+     next lesson of a Play All that is waiting for this task. */
+  taskLeave();
+  playAllResume();
+});
+/* Paint the rail once the tasks exist -- doing it in the startup block
+   above reached TASKS before its const was initialised. */
+paintProgress();
 
 function pbStop(){
+  /* Did the media run out, or did somebody stop it? pbStop is both the
+     'ended' handler and what a manual stop calls, and the two must not
+     mean the same thing: ending a lesson hands over to its assessment,
+     abandoning one halfway must not. `ended` is the media's own answer
+     and survives the pause below, so it is read first. */
+  const naturalEnd = (function(){ try { return !!pbMedia().ended; } catch(e){ return false; } })();
   playing=false; paused=false; pbMedia().pause();
   // The slot does NOT hide. Showing and hiding it reflowed the lesson list
   // under the cursor every time a lesson started or stopped (Franz: "jarring
@@ -5535,6 +7125,21 @@ function pbStop(){
   // closing card (playAllFinish) if this was the last one. Either way the
   // card's own timeout does the actual advance/reset once its pause is up.
   if(playAllMode && finishedIdx>=0){
+    /* PLAY ALL STOPS FOR THE WORK. This branch used to return straight
+       into the next lesson, so the one button anyone actually presses --
+       "Play All Lessons" -- ran four videos end to end and never showed a
+       single assessment (Franz, 2026-10-23: "I played through it, no
+       assessment or practice time"). The chain now parks here, hands over
+       to the task, and picks up again when the learner is done with it.
+       playAllMode stays true so the chain knows where it was. */
+    if(naturalEnd && TASKS[finishedIdx]){
+      playAllPending = finishedIdx;
+      setControlsFrozen(false);      // they have to be able to work it
+      updateTopicButtons();
+      setPress(0); focus(); hl(); update();
+      taskEnterFor(finishedIdx);
+      return;
+    }
     if(finishedIdx < SECTIONS.length-1) playAllAdvance(finishedIdx+1);
     else playAllFinish();
     return;
@@ -5543,11 +7148,84 @@ function pbStop(){
   setControlsFrozen(false);
   updateTopicButtons();
   setPress(0); focus(); hl(); update();
+  /* A lesson that has a task hands over to it when it ends on its own.
+     THIS LINE WAS IN playAllFinish, where `finishedIdx` is not even in
+     scope -- so finishing a single lesson never started a task and
+     finishing Play All read an undefined variable. Every assessment was
+     unreachable from the page (Franz, 2026-10-23: "There were no practice
+     or assessments"). The unit tests passed because they called
+     taskEnterFor() directly, which is a path no learner has. */
+  if(naturalEnd && finishedIdx >= 0 && TASKS[finishedIdx]) taskEnterFor(finishedIdx);
 }
 // Label shown on an active row/button in place of its normal name -- the
 // row itself is now the pause/resume control (2026-10-05, see rowAction),
 // not a stop toggle, so it reads "Pause" while running and "Resume" while
 // paused instead of the old unconditional "Stop".
+/* ===== THE PRESENTER'S OWN CONTROLS ==================================
+   A lesson used to be a video you could only watch: no playhead, no way
+   to pause it except the lesson row, and no caption switch (Franz,
+   2026-10-23). All three now live under the pane.
+
+   Seeking is safe, and that is not luck: pbFrame() reads the media's
+   currentTime every frame and replays the choreography from it, so
+   dragging the playhead takes the actuator with it. The model follows the
+   video; the video is the clock.
+   ==================================================================== */
+function fmtClock(t){
+  if (!isFinite(t)) return '0:00';
+  var m = Math.floor(t/60), sec = Math.floor(t%60);
+  return m + ':' + (sec < 10 ? '0' : '') + sec;
+}
+function paintPlayhead(){
+  var v = pbVideo, bar = document.getElementById('pbBar');
+  if (!bar) return;
+  var d = v.duration, t = v.currentTime;
+  var pct = (isFinite(d) && d > 0) ? Math.min(100, (t/d)*100) : 0;
+  document.getElementById('pbFill').style.width = pct + '%';
+  bar.setAttribute('aria-valuenow', Math.round(pct));
+  document.getElementById('pbTime').textContent =
+    fmtClock(t) + ' / ' + fmtClock(d);
+}
+(function wirePresenterControls(){
+  var bar = document.getElementById('pbBar');
+  if (!bar) return;
+  function seekTo(e){
+    var d = pbVideo.duration;
+    if (!isFinite(d) || d <= 0) return;
+    var r = bar.getBoundingClientRect();
+    var t = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * d;
+    pbVideo.currentTime = t;
+    paintPlayhead();
+  }
+  bar.addEventListener('pointerdown', function(e){
+    seekTo(e);
+    try { bar.setPointerCapture(e.pointerId); } catch(err){}
+    bar.__drag = true;
+  });
+  bar.addEventListener('pointermove', function(e){ if (bar.__drag) seekTo(e); });
+  bar.addEventListener('pointerup', function(e){
+    bar.__drag = false;
+    try { bar.releasePointerCapture(e.pointerId); } catch(err){}
+  });
+  bar.addEventListener('keydown', function(e){
+    var d = pbVideo.duration; if (!isFinite(d)) return;
+    if (e.key === 'ArrowRight'){ pbVideo.currentTime = Math.min(d, pbVideo.currentTime+5); e.preventDefault(); }
+    if (e.key === 'ArrowLeft'){ pbVideo.currentTime = Math.max(0, pbVideo.currentTime-5); e.preventDefault(); }
+    paintPlayhead();
+  });
+  pbVideo.addEventListener('timeupdate', paintPlayhead);
+  pbVideo.addEventListener('loadedmetadata', paintPlayhead);
+  /* Clicking the presenter pauses it, which is what everyone tries first
+     (Franz: "The video should probably be able to be paused by clicking
+     on it"). Only while a lesson is actually running -- a click on a
+     held last frame should do nothing. */
+  pbVideo.addEventListener('click', function(){
+    if (playing) pbPauseToggle();
+  });
+  document.getElementById('pbCC').addEventListener('click', toggleCaptions);
+  syncCCButton();
+  paintPlayhead();
+})();
 function pauseLabel(){ return paused ? 'Resume' : 'Pause'; }
 function updateTopicButtons(){
   document.querySelectorAll('.sop-topic').forEach(btn=>{
@@ -5633,6 +7311,7 @@ function playSection(idx, continuingAll){
   if (med.getAttribute('data-cur-src') !== src){
     med.setAttribute('data-cur-src', src);
     med.src = src;
+    if (sec.videoSrc) setCaptions(med, sec.videoSrc);
   }
   // the presenter is visible only while a lesson that has one is running
   const slot = document.getElementById('presenterSlot');
@@ -5641,8 +7320,39 @@ function playSection(idx, continuingAll){
   // it again and the lesson keeps running, because a hidden video still
   // plays and it is the clock
   if (sec.videoSrc && !document.body.classList.contains('rail-open')) openIndexRail();
-  med.currentTime = TIMING[sec.startIdx].start;
-  med.play().then(()=>requestAnimationFrame(pbFrame)).catch(e=>{
+  /* SEEK ONLY WHEN THE MEDIA CAN BE SEEKED (2026-10-20). Franz: lesson 2
+     played "no video and the audio is very quiet". Measured: readyState 0,
+     networkState 2 -- nothing loaded, three and a half seconds in, while
+     currentTime had already been assigned and play() already called.
+
+     The original code was written for the narration audio, which is inlined
+     as a data: URI and therefore readable the instant it is assigned. A
+     presenter track is a real file: assigning currentTime at readyState 0
+     leaves a pending seek, and playback stalls with the picture never
+     arriving. Lesson 1 hid the bug because presenterAtRest() preloads it,
+     so it alone had metadata by the time anyone clicked.
+
+     preload goes back to 'auto' here -- 'metadata' is right for the resting
+     frame, wrong for something about to play. */
+  const startAt = TIMING[sec.startIdx].start;
+  const beginPlayback = () => {
+    med.currentTime = startAt;
+    return med.play().then(()=>requestAnimationFrame(pbFrame));
+  };
+  med.preload = 'auto';
+  (med.readyState >= 1
+      ? beginPlayback()
+      : new Promise((res, rej) => {
+          /* No med.load() here: assigning .src above already started the
+             load, and calling load() aborts and restarts it -- which fires
+             'emptied' and races the very listener we are attaching. */
+          med.addEventListener('loadedmetadata', () => res(beginPlayback()),
+                               {once:true});
+          med.addEventListener('error', () => rej(med.error ||
+                               new Error('presenter failed to load')),
+                               {once:true});
+        })
+  ).catch(e=>{
     // Bug fix (2026-10-05, found while testing Play All's own pause): calling
     // audio.pause() while THIS play() promise is still pending (e.g. pausing
     // a lesson within the first instant of starting it) rejects it with a
@@ -5668,10 +7378,36 @@ function playSection(idx, continuingAll){
 // playSection(0) call), so it restarts cleanly even if section 0 happened
 // to already be the one playing manually. Stopping (the X button) is
 // stopPlayback(), bound separately below.
+/* Picks the chain back up after a task. Returns whether it did, so the
+   callers can tell "the course goes on" from "the course is over". */
+function playAllResume(){
+  const i = playAllPending;
+  playAllPending = -1;
+  if (i < 0 || !playAllMode) return false;
+  if (i < SECTIONS.length - 1) playAllAdvance(i + 1);
+  else playAllFinish();
+  return true;
+}
 function playAllToggle(){
   if(playAllMode){ pbPauseToggle(); return; }
   playAllMode = true;
-  playAllAdvance(0);
+  playAllIntro();
+}
+// Play All opens on the SET's own card before lesson 1's interstitial
+// (Franz, 2026-10-20: "Do we need to make sure we have a clear space for
+// the intro and outro"). It dwells longer than a lesson title because it
+// carries two sentences of prose -- COURSE_INTRO_MS is a reading-time
+// estimate, not a measurement, and is the first thing to tune if it feels
+// wrong. Non-interactive like every other Play All card, so a row or dot
+// click still reaches through and cancels, exactly as it does mid-chain.
+const COURSE_INTRO_MS = 6500;
+function playAllIntro(){
+  showCourseIntro();
+  updateTopicButtons();
+  pendingAdvanceTimer = setTimeout(()=>{
+    pendingAdvanceTimer = null;
+    playAllAdvance(0);
+  }, COURSE_INTRO_MS);
 }
 // Shared dispatcher for every lesson row/dot's own click (2026-10-05):
 // clicking an inactive lesson starts it; clicking the ALREADY-active one
