@@ -121,3 +121,7 @@ __pycache__/
 
 # Watermarked test renders: free, disposable, regenerate from the spec.
 55 - Interactive Models/*/synthesia/*-TEST-*.mp4
+
+# Shipping copies written by 55 - Interactive Models/lib/ship.py. Generated
+# from the source model on the way out; never a thing to commit.
+_ship-*.html
