@@ -14,6 +14,19 @@ would have cost Franz's confidence that anything here is durable.
 > here, and if a level changes in the curriculum this file is wrong until it
 > is updated to match.
 
+> **Status of the published build, 2026-10-28.** The three assessments below
+> are **built and working, and switched off.** The lessons play straight
+> through; nothing stops for practice or scoring. One constant does it,
+> `LESSON_TASKS_ENABLED` in `657-working-model.html`, and setting it back to
+> `true` restores all three — the task card, the scoring, the attempt codes
+> and the transcript are all still there and still tested.
+>
+> This was Peter's call for the review pass going to Alicia, not a change of
+> design. **Everything below describes the designed course**, which is what a
+> lesson plan is for; it is not a description of what the current build does
+> on screen. If the two are ever meant to agree again, flip the constant
+> rather than editing this file.
+
 ---
 
 ## The four lessons
@@ -53,6 +66,12 @@ So: three performances, one explanation. Not a quota, a consequence.
 
 ## Practice and assessment are different modes
 
+**A task opens in practice.** The learner has watched the lesson once;
+handing them straight to a scored attempt with every aid suppressed is a
+cold start. They press **Start assessment** themselves when they are ready,
+and that is what clears the slate — the attempt count is of the assessment,
+never of the practice.
+
 Both are the learner working the real model. The difference is what the model
 tells them while they do it.
 
@@ -62,7 +81,12 @@ tells them while they do it.
 | Crack-pressure line, bench-set arc, turns readout | shown | **suppressed** |
 | Attempts | not counted | **counted** |
 | Completion code | none | **issued** |
-| Ends when | the learner leaves | the target is hit within band |
+| Ends when | the learner leaves, or starts the assessment | the target is hit within band |
+| Judged with | `judge()` — deliberately does not record | `attempt()` |
+
+**Watch again** replays the lesson without losing the task: the mode and any
+attempts already made are carried back across the video, so re-watching is
+never a way to wipe a score, and never a reason not to.
 
 The suppression list is per task and lives with the task, not in a global
 mode — see `Assessment` in `lib/sheet/assess.js`. The governing rule is

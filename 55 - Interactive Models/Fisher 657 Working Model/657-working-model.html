@@ -143,14 +143,58 @@ h1{font-size:19px;margin:0;}
 /* ===== Task card (2026-10-19). The learner-facing half of the
    assessment. Panel, border and type come from the sheet's own tokens --
    no new palette, no new geometry. ===== */
-#taskCard{position:fixed;left:50%;bottom:calc(var(--tb-h) + 26px);
-  transform:translateX(-50%);z-index:9;width:min(520px,calc(100vw - 48px));
-  background:var(--panel);border:1px solid var(--border-strong);
-  border-radius:10px;padding:14px 18px 12px;
-  box-shadow:0 6px 24px rgba(10,20,35,0.18);}
+/* THE TASK CARD IS PAGE-LEVEL, AND PLACED PER BREAKPOINT.
+
+   It began as a fixed panel across the bottom centre, over the actuator
+   the task asks you to operate (Franz, 2026-10-23: "covering the page in
+   a bad way... make it part of the right pane"). Moving it INTO the rail
+   fixed that and broke something worse: this model is mobile-FIRST --
+   #indexRail is display:none until a min-width:701px query turns it on --
+   so the card inherited that and practice and assessment simply did not
+   exist on a phone. The build already sent to Tom and Steve had it at
+   page level, so the move was a regression against a shipped version.
+
+   It lives at page level again. placeTaskCard() positions it over the
+   rail column on desktop -- same result as before, model never covered --
+   and leaves it to the mobile rule below on a phone, where there is no
+   rail to sit in. One element, one source of content, two placements. */
+/* FIXED FROM THE START, never in flow. As a page-level element it sat
+   in normal flow for the one frame between hidden=false and the script
+   positioning it -- long enough for the page to reflow and layout.js to
+   recompute the instrument cards smaller (220x439 down to 142x283), and
+   nothing recomputed them back when the task closed. Taking it out of
+   flow in the stylesheet, not in script, removes the frame entirely. */
+#taskCard{position:fixed;z-index:9;box-sizing:border-box;background:var(--panel);
+  border:1px solid var(--accent);border-radius:8px;padding:12px 14px 10px;
+  box-shadow:0 6px 24px rgba(10,20,35,0.16);}
 #taskCard[hidden]{display:none;}
+/* While a task is up, the rail column is the task's. */
+body.task-active #courseProgress,
+body.task-active #railList,
+body.task-active #indexRail .row-wrap{display:none;}
+/* Desktop only: the rail's own content drops by the card's measured
+   height so the two never stack on each other. */
+@media (min-width:701px){
+  body.task-active #presenterSlot{margin-top:var(--taskH,0px);}
+}
+/* MOBILE: the model's own breakpoint is 700px, not the 820 I had been
+   using -- #indexRail's min-width:701px query is the real boundary, and
+   none of my earlier media queries lined up with it. No rail here, so the
+   card floats above the title block, which is where it started. */
+@media (max-width:700px){
+  #taskCard{position:fixed;left:50%;bottom:calc(var(--tb-h) + 14px);
+    transform:translateX(-50%);width:min(520px,calc(100vw - 24px));
+    max-height:46vh;overflow-y:auto;}
+}
 .tc-head{display:flex;justify-content:space-between;align-items:baseline;
   margin-bottom:6px;}
+/* A quieter second row: leaving and re-watching are not the thing the
+   learner came here to press. */
+.tc-actions-minor{margin-top:6px;}
+.tc-btn.tc-quiet{background:transparent;border-color:transparent;
+  color:var(--muted);padding-left:0;padding-right:10px;}
+.tc-btn.tc-quiet:hover{color:var(--ink);}
+#tcEyebrow.is-assessing{color:var(--accent-alt);}
 .tc-eyebrow{font-size:11px;font-weight:700;letter-spacing:1.2px;
   text-transform:uppercase;color:var(--accent);}
 .tc-count{font-size:12px;color:var(--muted);
@@ -1229,7 +1273,10 @@ body.lesson-playing #valveRow{opacity:0.45;pointer-events:none;cursor:not-allowe
    lesson 04. They are hidden with the rest of the valve group when the
    actuator is off the valve, so the cursor never promises something
    that is not there. */
-#g-dn, #g-scaleplate{cursor:ns-resize;}
+/* touch-action:none, or a drag on a phone scrolls the page instead of
+   moving the part. The pointer handlers call preventDefault, which is
+   not enough on its own -- the browser decides before the handler runs. */
+#g-dn, #g-scaleplate{cursor:ns-resize;touch-action:none;}
 #g-dn.dragging, #g-scaleplate.dragging{opacity:0.9;}
 body.lesson-playing #g-dn, body.lesson-playing #g-scaleplate{cursor:default;}
 /* A passed assessment ticks its row in the lessons rail. Derived from
@@ -1240,14 +1287,57 @@ body.lesson-playing #g-dn, body.lesson-playing #g-scaleplate{cursor:default;}
   font-weight:700;}
 #courseProgress{font-size:11px;letter-spacing:0.08em;text-transform:uppercase;
   font-weight:700;color:var(--muted);padding:0 14px 6px;}
+.turnrow{display:flex;align-items:center;justify-content:center;gap:10px;
+  margin-top:7px;}
+.turnbtn{font:inherit;font-size:15px;font-weight:700;line-height:1;
+  width:30px;height:26px;cursor:pointer;border-radius:5px;
+  background:transparent;border:1px solid var(--border-strong);
+  color:var(--ink);}
+.turnbtn:hover{background:var(--ring);border-color:var(--accent);}
+.turnbtn:active{background:var(--accent);color:var(--panel);}
+/* A finger needs about 44px. The desktop button is 30x26, and at tablet
+   width it had shrunk to 18x16 -- unusable, and the 1/10-turn control is
+   the only way the adjuster task can be completed at all. */
+@media (pointer:coarse){
+  .turnbtn{width:46px;height:42px;font-size:19px;}
+  .turnrow{gap:14px;margin-top:10px;}
+}
+/* The mobile column is narrow, so the row stacks under the track and the
+   buttons take the width they need. Sized by VIEWPORT here as well as by
+   pointer type -- a phone-width window on a laptop still gets fingers'
+   worth of button, and the coarse-pointer query alone would miss it. */
+.mturnrow{display:flex;align-items:center;justify-content:center;gap:10px;
+  margin-top:8px;}
+@media (max-width:700px){
+  .turnbtn{width:44px;height:40px;font-size:18px;}
+  .turnlbl{font-size:10px;}
+}
+.turnlbl{font-size:11px;letter-spacing:0.06em;text-transform:uppercase;
+  color:var(--muted);font-variant-numeric:tabular-nums;}
+body.lesson-playing .turnbtn{opacity:0.4;pointer-events:none;}
+
 /* The presenter's playhead. Slim, full width of the pane, and clickable
    to seek -- the choreography reads currentTime every frame, so a seek
    takes the model with it rather than desyncing from it. */
-#pbBar{position:relative;height:5px;margin:5px 0 0;border-radius:3px;
-  background:var(--track);cursor:pointer;}
-#pbBar:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-#pbFill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;
-  background:var(--accent);display:block;}
+/* A 16px HIT AREA AROUND A 5px TRACK. The bar was five pixels tall with
+   no knob -- a target you miss more often than you hit, which is what
+   "the seek bar is not working correctly" turned out to mean. The track
+   still reads as a hairline; the thing you grab is three times taller,
+   and there is now a visible handle to aim at. */
+#pbBar{position:relative;height:16px;margin:2px 0 0;cursor:pointer;
+  touch-action:none;}
+#pbBar::before{content:"";position:absolute;left:0;right:0;top:50%;
+  transform:translateY(-50%);height:5px;border-radius:3px;
+  background:var(--track);}
+#pbBar:focus-visible{outline:2px solid var(--accent);outline-offset:2px;
+  border-radius:4px;}
+#pbFill{position:absolute;left:0;top:50%;transform:translateY(-50%);
+  height:5px;width:0;border-radius:3px;background:var(--accent);
+  display:block;}
+/* The handle rides the end of the fill. */
+#pbFill::after{content:"";position:absolute;right:-5px;top:50%;
+  transform:translateY(-50%);width:11px;height:11px;border-radius:50%;
+  background:var(--accent);box-shadow:0 0 0 2px var(--panel);}
 #pbCtl{display:flex;align-items:center;gap:8px;margin-top:4px;
   font-size:11px;color:var(--muted);}
 #pbCC{font:inherit;font-weight:700;letter-spacing:0.06em;cursor:pointer;
@@ -1420,15 +1510,39 @@ body.lesson-playing #g-dn, body.lesson-playing #g-scaleplate{cursor:default;}
    first attempt set justify-content:flex-start meaning "left"
    and got "top": the column rode up against the viewport and
    clipped its own rule off the screen. */
-#cardLayer.role-welcome{align-items:flex-start;justify-content:center;}
+/* ONE COMPOSITION, NOT TWO EDGES. The text column was pinned to the left
+   of the VIEWPORT and the render to the right of it, so every pixel of
+   extra window width went straight into the gap between them -- at 1900px
+   that was 600px of nothing (Franz, 2026-10-23: "Look! They are too far
+   apart"). Both now measure from a shared centred box, so the gap between
+   them is the same at every width and the window's extra space becomes
+   margins instead. --coverPad is that box's own inset. */
+#cardLayer.role-welcome{align-items:flex-start;justify-content:center;
+  --coverPad:max(32px, calc((100% - 1220px) / 2));}
 #cardLayer.role-welcome .card-stage{position:absolute;inset:0;z-index:0;pointer-events:none;
   overflow:hidden;}
 /* The hero bleeds off the bottom edge rather than sitting in a
    box. A product floating in the middle of a panel reads as a
    cut-out; one that runs off the frame reads as a thing in a
    room. */
-#cardLayer.role-welcome .card-hero{position:absolute;right:clamp(36px,7vw,150px);bottom:0;
-  height:min(94vh,1020px);width:auto;
+/* Bleeds off the bottom AND sits near the right edge. It used to stop
+   105px short of the edge with the text 200px away on the other side,
+   so it floated in the middle of nothing (Franz: "the 657 also still
+   feels too far away from the text on the left"). Taller brings its left
+   edge in toward the column; a smaller right inset closes the dead space
+   behind it. */
+/* MOVED LEFT, NOT ENLARGED. Closing the gap to the text by growing the
+   render was the wrong lever: it filled the space instead of composing
+   it, and had to bleed off an edge to do it (Franz, 2026-10-23: "you
+   made the image enlarged instead of just moving it to the left"). The
+   render keeps the size it had and sits further in from the right edge,
+   which closes the gap on the left and opens a clean margin on the right
+   for the corporate mark.
+   The 66vw term caps the width at about 38vw so the image can never run
+   under a text column that is at most 46vw. */
+#cardLayer.role-welcome .card-hero{position:absolute;
+  right:var(--coverPad);bottom:0;top:auto;
+  height:min(94vh,1020px,66vw);width:auto;
   filter:drop-shadow(0 34px 70px rgba(0,0,0,0.45));
   transition:opacity 0.5s ease, transform 0.5s ease;}
 /* A wash over the text side so a title never has to fight the
@@ -1438,14 +1552,41 @@ body.lesson-playing #g-dn, body.lesson-playing #g-scaleplate{cursor:default;}
              color-mix(in srgb, var(--panel) 55%, transparent) 52%,
              transparent 70%);}
 #cardLayer.role-welcome .card-inner{position:relative;z-index:2;
-  align-items:flex-start;text-align:left;
-  margin-left:max(7vw,36px);margin-right:auto;max-width:min(620px,52vw);}
-#cardLayer.role-welcome .card-kicker{font-size:16px;letter-spacing:0.13em;}
+  align-items:flex-start;text-align:left;gap:0;
+  margin-left:var(--coverPad);margin-right:auto;max-width:min(620px,46vw);
+  /* A short window used to push the top of the column off the screen,
+     taking the mark with it. It scrolls instead of clipping now. */
+  max-height:100%;overflow-y:auto;padding-block:26px;}
+/* The column ENDS above the mark's corner, rather than merely padding
+   its content away from it. Padding leaves the element's box reaching
+   down into the logo, which is a real overlap even when the glyphs
+   miss each other -- the first attempt did exactly that and the check
+   went from 23px of overlap to 55px. Scoped to :not(.playing) because
+   this same element is the action row during playback. */
+#cardLayer.role-welcome:not(.playing) .card-inner{
+  max-height:calc(100% - 128px);}
+/* On a short window the column is TOP-aligned instead of centred. Centred,
+   shortening it moves both ends toward the middle, so it kept reaching the
+   mark no matter how much was trimmed -- the reserve has to come off one
+   end, not both. (justify-content is the VERTICAL axis here: #cardLayer is
+   flex-direction:column.) */
+@media (max-height:720px){
+  #cardLayer.role-welcome:not(.playing){justify-content:flex-start;}
+}
+#cardLayer.role-welcome .card-kicker{font-size:15px;letter-spacing:0.14em;
+  margin-bottom:10px;}
 /* Condensed, because a long product name has to stay one line
    and still be the loudest thing in the frame. */
+/* LEFT, like everything else in this column. The base .card-title
+   centres itself -- correct for the other four roles, which are centred
+   columns -- and inside the welcome's left-aligned column that produced a
+   ragged indent that read as a mistake (Franz, 2026-10-23: "the
+   Calibration and Setup text is indented in and not aligned to the left
+   with the rest of the text"). */
 #cardLayer.role-welcome .card-title{font-family:"Barlow Condensed",
-  "Barlow",system-ui,sans-serif;font-size:clamp(44px,6.4vw,92px);
-  font-weight:600;line-height:0.96;letter-spacing:-0.005em;max-width:100%;}
+  "Barlow",system-ui,sans-serif;font-size:clamp(40px,5.4vw,78px);
+  font-weight:600;line-height:0.94;letter-spacing:-0.005em;max-width:100%;
+  text-align:left;}
 #cardLayer.role-welcome .card-body{text-align:left;max-width:46ch;}
 #cardLayer.role-welcome .card-actions{justify-content:flex-start;}
 /* The one piece of Emerson brand colour on the page, on the one
@@ -1457,7 +1598,71 @@ body.lesson-playing #g-dn, body.lesson-playing #g-scaleplate{cursor:default;}
 /* A short rule above the kicker: structure, not decoration --
    it marks where the text column starts against a full-bleed
    photograph that has no edge of its own. */
-#cardLayer .card-logo{display:block;width:132px;height:auto;margin-bottom:22px;}
+/* The mark sits in the bottom-right corner, out of the reading column
+   entirely (Franz, 2026-10-23: "place the logo in the bottom right
+   corner"). In the column it was a third left-aligned element competing
+   with the eyebrow and the title, and it is a wordmark, so it read as a
+   line of text that did not line up with the others. */
+/* BOTTOM-LEFT, aligned to the text column, not bottom-right.
+   Bottom-right cannot work: the render is anchored to the right of the
+   composition box and bleeds off the bottom, so the viewport's
+   bottom-right corner is INSIDE it at every width -- measured, the mark
+   clipped the render by 21px at 1500 and 116px at 1280. Clearing it
+   would mean shrinking the render until a 160px margin opened up, which
+   undoes the "move it closer, do not shrink it" fix.
+   So the mark goes to the other corner, on --coverPad like the column it
+   now lines up with. That also answers the original complaint -- it was
+   a wordmark that did not align with the left text -- without putting it
+   back in the reading flow. */
+#cardLayer .card-logo{position:fixed;left:var(--coverPad,32px);right:auto;
+  bottom:max(4vh,26px);
+  width:116px;height:auto;margin:0;z-index:3;
+  /* No plate. It needed one only while the render was enlarged into this
+     corner; moving the render left instead left a clean margin here, and
+     a mark on a white page needs no panel behind it. */
+  }
+/* The short rule is back, marking where the column starts against a
+   full-bleed photograph that has no edge of its own. */
+#cardLayer.role-welcome .card-inner::before{content:"";display:block;
+  width:52px;height:3px;background:var(--emerson-blue);margin-bottom:16px;}
+
+/* PHONES KEEP THE COVER THEY HAD. Everything above is desktop composition,
+   and the 1250px rule below is a LAPTOP rule -- a 78vh watermark bled off
+   the right edge, tuned at 1100px. Widening its breakpoint from the 900px
+   it used to have silently handed that treatment to phones, where 78vh is
+   most of the screen. Measured at 390x844, against the build sent to Tom:
+
+     the render   226x388 centred  ->  383x658 nearly full-bleed
+     the mark     x28 y154, top of the column, on white
+                               ->  x32 y755, fixed, on top of the valve
+
+   Franz, 2026-10-26: "the original frozen version is far better on my
+   phone." It was. Below the model's own 700px breakpoint the cover is
+   that one again. Scoped :not(.playing) throughout so the presenter
+   state, which legitimately hides the render and swaps in the light
+   mark, is left alone. */
+@media (max-width:700px){
+  #cardLayer.role-welcome:not(.playing) .card-hero{
+    right:50%;left:auto;transform:translateX(50%);
+    top:auto;bottom:0;height:46vh;opacity:0.3;}
+  /* Back in the column, at the top, on white -- not fixed in a corner
+     that the render now occupies. */
+  #cardLayer.role-welcome:not(.playing) .card-logo{position:static;
+    width:132px;margin:0 0 22px;}
+  /* The scroll box and the 128px reserve both existed only to keep this
+     column clear of that corner mark. With the mark back in the flow
+     there is nothing to clear, and clearing it was costing 128px of a
+     screen that has 844. */
+  #cardLayer.role-welcome:not(.playing) .card-inner{
+    max-height:none;overflow-y:visible;padding-block:0;}
+  /* The short rule marked where the column began against a full-bleed
+     render. The mark does that job here, and both read as clutter. */
+  #cardLayer.role-welcome:not(.playing) .card-inner::before{display:none;}
+  /* The title's desktop floor was lowered 44px -> 40px to keep a long
+     title on fewer lines in the laptop band. At 390px it only made the
+     headline quieter than the one Franz preferred; the phone keeps 44. */
+  #cardLayer.role-welcome .card-title{font-size:44px;}
+}
 
 /* --- playing: the hero gives way to the presenter --- */
 #cardLayer.role-welcome .card-video{position:absolute;z-index:1;right:max(3vw,24px);
@@ -1475,8 +1680,19 @@ body.lesson-playing #g-dn, body.lesson-playing #g-scaleplate{cursor:default;}
 #cardLayer.playing.role-welcome .card-title{font-size:clamp(30px,3.4vw,46px);}
 #cardLayer.playing.role-welcome .card-body{display:none;}
 
-@media (max-width:900px){
-  #cardLayer.role-welcome .card-hero{right:50%;transform:translateX(50%);height:46vh;opacity:0.3;}
+/* STACK EARLIER. At 1100px the hero's left edge was at x=530 and the
+   lesson list ran to x=535 -- the two overlapped through the whole
+   900-1250px range, which is an ordinary laptop window. Below 1250
+   the hero becomes a backdrop and the column takes the full width.
+   Measured, not guessed. */
+@media (max-width:1250px){
+  /* Stacked, the hero is a backdrop, not an element above the text. It
+     has to override the desktop TOP anchor explicitly or it hangs in the
+     upper half with dead space under the column. Bottom-anchored and
+     further right, it sits behind the reading column the way a watermark
+     does. */
+  #cardLayer.role-welcome .card-hero{right:-6%;left:auto;transform:none;
+    top:auto;bottom:0;height:78vh;opacity:0.16;}
   /* Reset the desktop column's margins outright. Keeping them while
      dropping max-width let the text measure run past the right edge --
      the body's 46ch plus two margins is wider than a phone. The column
@@ -1512,9 +1728,20 @@ body.lesson-playing #g-dn, body.lesson-playing #g-scaleplate{cursor:default;}
    bottom, so Skip -- and then Proceed -- stay reachable without
    covering the presenter.
    ============================================================ */
+/* THE VIDEO MUST LEAVE ROOM FOR THE ROW BELOW IT. Width alone decided
+   its height, so on a short window the 16:9 box grew past the action row
+   and Skip ended up sitting on the presenter (Franz, 2026-10-23: "the
+   skip button is colliding with the video"). Height is now the smaller
+   of what the width implies and what the window can spare, and the width
+   follows from it -- so the frame shrinks rather than overlapping. */
 #cardLayer.playing.role-welcome .card-video{
-  left:50%;right:auto;top:46%;transform:translate(-50%,-50%);
-  width:min(76vw,1150px);}
+  left:50%;right:auto;top:44%;transform:translate(-50%,-50%);
+  /* 215px is measured, not guessed: the action row sits 56px off the
+     bottom (30px offset + the column's 26px padding) and stands 42px
+     tall, and the frame needs clear air under it. 170px left a 7px
+     overlap at 620px tall. */
+  --vh:min(calc(100vh - 215px), calc(min(76vw,1150px) * 0.5625));
+  height:var(--vh);width:calc(var(--vh) * 1.77778);}
 #cardLayer.playing.role-welcome .card-inner{
   position:absolute;left:0;right:0;bottom:30px;margin:0;width:100%;
   max-width:none;align-items:center;text-align:center;z-index:3;}
@@ -1529,6 +1756,19 @@ body.lesson-playing #g-dn, body.lesson-playing #g-scaleplate{cursor:default;}
 #cardLayer.playing.role-welcome .card-list,
 #cardLayer.playing.role-welcome .card-metaline,
 #cardLayer.playing.role-welcome .card-inner::before{display:none;}
+/* THE MARK GOES TO A CORNER. It was left in the collapsed column, which
+   during playback is a centred row at the bottom of the card -- so the
+   Emerson logo sat dead centre under the video next to the Skip button
+   (Franz, 2026-10-23: "the Emerson icon should be in a lower corner, not
+   the lower center"). A brand mark belongs in a corner; the middle of
+   the frame belongs to the presenter. */
+#cardLayer.playing.role-welcome .card-logo{position:fixed;
+  left:max(3vw,22px);bottom:max(3vh,20px);width:104px;margin:0;
+  opacity:0.9;z-index:4;right:auto;top:auto;}
+/* The light mark exists only while the presenter runs. */
+#cardLayer .card-logo-light{display:none;}
+#cardLayer.playing.role-welcome .card-logo-light{display:block;}
+#cardLayer.playing.role-welcome .card-logo:not(.card-logo-light){display:none;}
 #cardLayer.playing.role-welcome .card-actions{margin-top:0;}
 /* The ground goes flat while the presenter is on screen -- the
    gradient wash exists to protect a title that is no longer
@@ -1604,17 +1844,17 @@ body.lesson-playing #g-dn, body.lesson-playing #g-scaleplate{cursor:default;}
 /* The contents of the thing. Hairline-separated rows, numerals
    in a column of their own so the names align however long the
    numbers get. */
-#cardLayer .card-list{list-style:none;margin:22px 0 0;padding:0;
+#cardLayer .card-list{list-style:none;margin:18px 0 0;padding:0;
   width:100%;max-width:430px;}
 #cardLayer .card-list li{display:flex;align-items:baseline;gap:14px;
-  padding:9px 0;border-top:1px solid #e4e9ee;font-size:15px;color:#243240;}
+  padding:7px 0;border-top:1px solid #e4e9ee;font-size:15px;color:#243240;}
 #cardLayer .card-list li:last-child{border-bottom:1px solid #e4e9ee;}
 #cardLayer .card-list .n{font-variant-numeric:tabular-nums;font-size:12px;
   font-weight:700;letter-spacing:0.08em;color:var(--emerson-green);
   min-width:2.2ch;}
-#cardLayer .card-metaline{margin-top:14px;font-size:12px;letter-spacing:0.1em;
+#cardLayer .card-metaline{margin-top:12px;font-size:12px;letter-spacing:0.1em;
   text-transform:uppercase;font-weight:700;color:#8b97a2;}
-#cardLayer.role-welcome:not(.playing) .card-actions{margin-top:26px;}
+#cardLayer.role-welcome:not(.playing) .card-actions{margin-top:20px;}
 
 @media (max-width:900px){
   #cardLayer .card-list{max-width:none;}
@@ -1649,8 +1889,159 @@ body.lesson-playing #g-dn, body.lesson-playing #g-scaleplate{cursor:default;}
    size and body grey it read as a stray caption under the title;
    it needs the weight of a subtitle to sit under a 92px heading
    without looking abandoned. */
-#cardLayer.role-welcome:not(.playing) .card-body{font-size:22px;color:#2a3744;
-  font-weight:500;margin-top:12px;letter-spacing:-0.005em;}
+#cardLayer.role-welcome:not(.playing) .card-body{font-size:21px;color:#2a3744;
+  font-weight:500;margin-top:10px;letter-spacing:-0.005em;}
+
+
+/* ============================================================
+   THE PRESENTER ON A PHONE
+   ------------------------------------------------------------
+   Measured on the build before this one, at 390x844 and 844x390:
+
+     portrait   video 298x169 -- a fifth of the screen -- with the
+                Skip button 272px below the bottom of the frame and
+                the mark below that. Three small things spread over
+                an empty page.
+     landscape  video 313x177 on an 844-wide screen. Turning the
+                phone made the picture SMALLER.
+     both       tapping the video did nothing at all.
+
+   Franz, 2026-10-26: "both portrait and landscape are not well
+   composed ... if I turn the phone to landscape, the video gets even
+   smaller rather than full screen."
+
+   The landscape shrink has a specific cause. The desktop rule caps the
+   frame at `100vh - 215px` so the action row below it always has air --
+   215px being a real measurement taken on a desktop window. A phone on
+   its side is 390px tall, so that one reserve ate more than half the
+   screen. A reserve that is a fixed pixel count cannot be shared by a
+   950px window and a 390px one.
+   ============================================================ */
+
+/* THE VIDEO TAKES TAPS AGAIN. The media stage sits behind the reading
+   column, so the box is click-through by default -- and nothing turned
+   that off when the presenter came up. With pointer-events:none the
+   NATIVE control bar was dead too, so the intro could not be paused,
+   scrubbed or captioned by anyone, on any device. */
+#cardLayer.playing.role-welcome .card-video{pointer-events:auto;}
+
+/* A paused video has to LOOK paused. Stopping on a frame with no mark
+   on it reads as a stall, not as something the viewer just did. */
+#cardLayer .card-video::after{content:"";position:absolute;z-index:2;
+  left:50%;top:50%;transform:translate(-50%,-50%);
+  width:72px;height:72px;border-radius:50%;pointer-events:none;
+  background:rgba(12,16,20,0.60) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff'%3E%3Cpath d='M8 5l11 7-11 7z'/%3E%3C/svg%3E") no-repeat center;
+  background-size:28px 28px;
+  opacity:0;transition:opacity 0.18s ease;}
+#cardLayer.vpaused .card-video::after{opacity:1;}
+
+/* --- phone, upright --------------------------------------------- */
+@media (max-width:700px) and (orientation:portrait){
+  /* Edge to edge. A 16:9 frame can only be so tall on a portrait
+     screen, so it earns its presence on the long axis instead -- at
+     390px wide that is 219px tall against the 169px it had. */
+  /* THE FRAME AND ITS CAPTION ARE ONE BLOCK, AND THE BLOCK IS WHAT GETS
+     CENTRED. Centring the video alone put its middle on the middle of
+     the screen and left everything that belongs to it hanging below --
+     which is most of what read as vacant. --grp is the height of that
+     trailing caption-and-button block, so the pair balances instead. */
+  #cardLayer.playing.role-welcome{--grp:118px;}
+  /* FIXED, so the percentages mean the SCREEN. Absolutely positioned,
+     the frame measured 50% of the media stage instead -- which is not
+     the viewport, and is why it sat 18px low and hung off the bottom
+     edge. vh units and a viewport-relative centre agree with each other
+     only when the box is fixed to the viewport. */
+  #cardLayer.playing.role-welcome .card-video{
+    --fh:calc(100vw * 0.5625);
+    position:fixed;inset:0;margin:auto;transform:translateY(calc(var(--grp) / -2));
+    width:100vw;height:var(--fh);
+    border-radius:0;border-left:0;border-right:0;}
+  /* Skip belongs to the video, so it sits under it -- derived from the
+     frame's own height, not from a number typed in once. It used to be
+     pinned 30px off the bottom of the SCREEN, which on a tall phone put
+     it 272px from the thing it acts on. */
+  #cardLayer.playing.role-welcome .card-inner{
+    position:fixed;left:0;right:0;
+    top:calc(50% - var(--grp) / 2 + (100vw * 0.5625) / 2 + 24px);bottom:auto;}
+  /* One line of identity, captioning the frame. It stays in the column
+     and simply comes back into flow above the button -- positioned
+     absolutely against the frame it landed ON the frame, because the
+     column and the video hang off different containing blocks. The list
+     and the body are what used to sit across the presenter; they stay
+     gone. */
+  #cardLayer.playing.role-welcome .card-kicker{display:block;
+    margin:0 0 12px;color:var(--muted);}
+}
+
+/* --- phone, on its side ------------------------------------------ */
+/* max-height, not max-width: this is about a screen with no vertical
+   room, which is exactly the case the 215px reserve got wrong. A 1280x700
+   desktop window is untouched. */
+@media (max-height:540px) and (orientation:landscape){
+  /* Fills the screen. Height leads and width follows, capped so a
+     narrow handset letterboxes instead of cropping the presenter. */
+  /* CENTRED BY MARGINS, NOT BY PERCENTAGES. top:50% with a -50%
+     translate put the frame 18px low and hung it off the bottom edge --
+     every viewport unit on the page reported 390, and top:50% resolved
+     to 195, and the box still landed at 18. inset:0 with auto margins
+     centres a fixed-size box in its containing block without asking a
+     percentage to agree with anything. */
+  #cardLayer.playing.role-welcome .card-video{
+    --fh:min(100vh, calc(100vw * 0.5625));
+    position:fixed;inset:0;margin:auto;transform:none;
+    height:var(--fh);width:calc(var(--fh) * 1.77778);
+    border:0;border-radius:0;box-shadow:none;}
+  /* Over the picture now -- there is no room below it, and that is the
+     point. A corner and a scrim keep it off the presenter's face and
+     legible against whatever frame is behind it. */
+  #cardLayer.playing.role-welcome .card-inner{
+    position:fixed;top:auto;bottom:14px;left:auto;right:16px;width:auto;
+    align-items:flex-end;padding:0;}
+  #cardLayer.playing.role-welcome .card-btn{
+    background:rgba(10,14,18,0.72);border-color:rgba(255,255,255,0.42);
+    color:#fff;backdrop-filter:blur(3px);}
+  #cardLayer.playing.role-welcome .card-btn.primary{
+    background:var(--accent);border-color:var(--accent);color:#fff;}
+  /* No room for a corner mark on a full-bleed frame, and the video
+     carries the Emerson mark in its own lower corner already. */
+  #cardLayer.playing.role-welcome .card-logo,
+  #cardLayer.playing.role-welcome .card-logo-light{display:none;}
+}
+
+
+/* --- the fullscreen control ---------------------------------------
+   Filling the viewport is not filling the screen. On a phone held
+   sideways the browser keeps its own chrome, so the page is handed
+   roughly 330px of an 844x390 device and a 16:9 frame fitted to it
+   covers 69% of what the viewer sees -- which is what reads as "not
+   full screen" (Franz, 2026-10-27). Only the Fullscreen API reclaims
+   the rest, and it needs something to press. */
+#cardLayer .card-fs{position:absolute;z-index:3;top:10px;right:10px;
+  width:40px;height:40px;padding:0;cursor:pointer;
+  border:1px solid rgba(255,255,255,0.34);border-radius:8px;
+  background:rgba(10,14,18,0.58) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9V4h5M21 9V4h-5M3 15v5h5M21 15v5h-5'/%3E%3C/svg%3E") no-repeat center;
+  background-size:19px 19px;
+  opacity:0;transition:opacity 0.2s ease;pointer-events:none;}
+/* Only while the presenter is up, and only where the browser is taking
+   a share of the screen worth asking back. A desktop window has its own
+   fullscreen key and does not need a button painted on the video. */
+/* .fs-ready is set by the script only where the Fullscreen API is
+   actually permitted -- it is refused inside an iframe that was not
+   granted the permission, which is how an artifact reaches a viewer.
+   A control that cannot do its job does not appear. */
+@media (max-width:900px), (max-height:540px){
+  #cardLayer.playing .card-video.fs-ready .card-fs{opacity:1;pointer-events:auto;}
+}
+#cardLayer .card-fs:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+/* In fullscreen the layer IS the screen, so the frame measures against
+   it. The media queries above still hold -- a fullscreen phone in
+   landscape is still max-height:540px -- so the only thing to restate
+   is that the layer fills what it was given. */
+#cardLayer:fullscreen{width:100vw;height:100vh;background:#000;}
+#cardLayer:-webkit-full-screen{width:100vw;height:100vh;background:#000;}
+/* The exit is the control itself, which swaps glyph. */
+#cardLayer:fullscreen .card-fs{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3v5H3M16 3v5h5M8 21v-5H3M16 21v-5h5'/%3E%3C/svg%3E");}
 /* <<< lib/sheet/cards.css */
 </style>
 <script>window.REFINED2 = {"yoke": "M 457.0,490.0 L 1028.0,490.0 A 3.0 3.0 0 0 1 1031.0,493.0 L 1031.0,528.0 L 1031.0,528.0 L 1030.7,530.2 L 1030.0,532.3 L 1028.8,534.2 L 1027.2,535.8 L 1025.3,537.0 L 1023.2,537.7 L 1021.0,538.0 L 986.0,538.0 L 986.0,538.0 L 977.1,539.0 L 968.6,542.0 L 961.1,546.7 L 954.7,553.1 L 950.0,560.6 L 947.0,569.1 L 946.0,578.0 L 946.0,995.0 L 946.0,995.0 L 946.1,997.0 L 946.1,999.0 L 946.2,1001.0 L 946.3,1003.0 L 946.4,1005.0 L 946.5,1007.0 L 946.6,1009.0 L 946.8,1011.0 L 946.9,1013.0 L 947.1,1015.0 L 947.3,1017.0 L 947.6,1019.0 L 947.9,1021.0 L 948.2,1023.0 L 948.6,1025.0 L 949.0,1027.0 L 949.5,1029.0 L 950.0,1031.0 L 950.6,1033.0 L 951.3,1035.0 L 951.8,1037.0 L 952.2,1039.0 L 952.7,1041.0 L 953.2,1043.0 L 953.7,1045.0 L 954.3,1047.0 L 954.8,1049.0 L 955.4,1051.0 L 956.0,1053.0 L 956.7,1055.0 L 957.4,1057.0 L 958.2,1059.0 L 959.0,1061.0 L 959.9,1063.0 L 960.8,1065.0 L 961.8,1067.0 L 962.9,1069.0 L 963.9,1071.0 L 965.1,1073.0 L 966.2,1075.0 L 967.4,1077.0 L 968.7,1079.0 L 970.0,1081.0 L 971.3,1083.0 L 972.6,1085.0 L 974.0,1087.0 L 975.4,1089.0 L 976.7,1091.0 L 978.1,1093.0 L 979.5,1095.0 L 980.9,1097.0 L 982.2,1099.0 L 983.6,1101.0 L 984.9,1103.0 L 986.1,1105.0 L 987.4,1107.0 L 988.6,1109.0 L 989.7,1111.0 L 990.9,1113.0 L 991.9,1115.0 L 993.0,1117.0 L 994.0,1119.0 L 995.0,1121.0 L 996.0,1123.0 L 997.0,1125.0 L 997.9,1127.0 L 998.9,1129.0 L 999.8,1131.0 L 1000.8,1133.0 L 1001.7,1135.0 L 1002.6,1137.0 L 1003.6,1139.0 L 1004.5,1141.0 L 1005.5,1143.0 L 1006.2,1145.0 L 1007.0,1147.0 L 1007.7,1149.0 L 1008.4,1151.0 L 1009.1,1153.0 L 1009.9,1155.0 L 1010.6,1157.0 L 1011.4,1159.0 L 1012.1,1161.0 L 1012.9,1163.0 L 1013.7,1165.0 L 1014.5,1167.0 L 1015.2,1169.0 L 1016.0,1171.0 L 1016.7,1173.0 L 1017.4,1175.0 L 1018.1,1177.0 L 1018.8,1179.0 L 1019.5,1181.0 L 1020.2,1183.0 L 1020.8,1185.0 L 1021.5,1187.0 L 1022.1,1189.0 L 1022.8,1191.0 L 1023.4,1193.0 L 1024.1,1195.0 L 1025.0,1197.0 L 1026.0,1199.0 L 1026.8,1201.0 L 1027.6,1203.0 L 1028.2,1205.0 L 1028.8,1207.0 L 1029.3,1209.0 L 1029.8,1211.0 L 1030.1,1213.0 L 1030.5,1215.0 L 1030.7,1217.0 L 1030.9,1219.0 L 1031.1,1221.0 L 1031.3,1223.0 L 1031.4,1225.0 L 1031.5,1227.0 L 1031.7,1229.0 L 1031.8,1231.0 L 1031.9,1233.0 L 1032.0,1235.0 L 1032.0,1235.0 L 1032.0,2012.0 L 1032.0,2012.0 L 1032.0,2014.0 L 1031.9,2016.0 L 1031.9,2018.0 L 1031.8,2020.0 L 1031.6,2022.0 L 1031.5,2024.0 L 1031.2,2026.0 L 1031.0,2028.0 L 1030.6,2030.0 L 1030.3,2032.0 L 1029.8,2034.0 L 1029.3,2036.0 L 1028.8,2038.0 L 1028.1,2040.0 L 1027.4,2042.0 L 1026.6,2044.0 L 1025.6,2046.0 L 1024.6,2048.0 L 1023.5,2050.0 L 1022.2,2052.0 L 1021.3,2054.0 L 1020.4,2056.0 L 1019.4,2058.0 L 1018.4,2060.0 L 1017.4,2062.0 L 1016.3,2064.0 L 1015.2,2066.0 L 1014.0,2068.0 L 1012.8,2070.0 L 1011.6,2072.0 L 1010.3,2074.0 L 1009.0,2076.0 L 1007.6,2078.0 L 1006.2,2080.0 L 1004.8,2082.0 L 1003.4,2084.0 L 1001.9,2086.0 L 1000.4,2088.0 L 998.9,2090.0 L 997.3,2092.0 L 995.7,2094.0 L 994.0,2096.0 L 992.3,2098.0 L 990.5,2100.0 L 988.7,2102.0 L 986.8,2104.0 L 984.8,2106.0 L 982.8,2108.0 L 978.3,2110.0 L 974.0,2112.0 L 969.8,2114.0 L 965.2,2116.0 L 960.9,2118.0 L 956.5,2120.0 L 952.5,2122.0 L 948.8,2124.0 L 945.5,2126.0 L 942.5,2128.0 L 939.9,2130.0 L 937.6,2132.0 L 935.7,2134.0 L 934.6,2136.0 L 933.7,2138.0 L 933.0,2140.0 L 932.5,2142.0 L 932.1,2144.0 L 932.0,2146.0 L 932.0,2148.0 L 932.0,2148.0 L 932.0,2148.0 L 553.0,2148.0 L 553.0,2148.0 L 553.0,2146.0 L 552.9,2144.0 L 552.5,2142.0 L 552.0,2140.0 L 551.3,2138.0 L 550.4,2136.0 L 549.3,2134.0 L 547.4,2132.0 L 545.1,2130.0 L 542.5,2128.0 L 539.5,2126.0 L 536.2,2124.0 L 532.5,2122.0 L 528.5,2120.0 L 524.1,2118.0 L 519.8,2116.0 L 515.2,2114.0 L 511.0,2112.0 L 506.7,2110.0 L 502.2,2108.0 L 500.2,2106.0 L 498.2,2104.0 L 496.3,2102.0 L 494.5,2100.0 L 492.7,2098.0 L 491.0,2096.0 L 489.3,2094.0 L 487.7,2092.0 L 486.1,2090.0 L 484.6,2088.0 L 483.1,2086.0 L 481.6,2084.0 L 480.2,2082.0 L 478.8,2080.0 L 477.4,2078.0 L 476.0,2076.0 L 474.7,2074.0 L 473.4,2072.0 L 472.2,2070.0 L 471.0,2068.0 L 469.8,2066.0 L 468.7,2064.0 L 467.6,2062.0 L 466.6,2060.0 L 465.6,2058.0 L 464.6,2056.0 L 463.7,2054.0 L 462.8,2052.0 L 461.5,2050.0 L 460.4,2048.0 L 459.4,2046.0 L 458.4,2044.0 L 457.6,2042.0 L 456.9,2040.0 L 456.2,2038.0 L 455.7,2036.0 L 455.2,2034.0 L 454.7,2032.0 L 454.4,2030.0 L 454.0,2028.0 L 453.8,2026.0 L 453.5,2024.0 L 453.4,2022.0 L 453.2,2020.0 L 453.1,2018.0 L 453.1,2016.0 L 453.0,2014.0 L 453.0,2012.0 L 453.0,2012.0 L 453.0,1235.0 L 453.0,1235.0 L 453.1,1233.0 L 453.2,1231.0 L 453.3,1229.0 L 453.5,1227.0 L 453.6,1225.0 L 453.7,1223.0 L 453.9,1221.0 L 454.1,1219.0 L 454.3,1217.0 L 454.5,1215.0 L 454.9,1213.0 L 455.2,1211.0 L 455.7,1209.0 L 456.2,1207.0 L 456.8,1205.0 L 457.4,1203.0 L 458.2,1201.0 L 459.0,1199.0 L 460.0,1197.0 L 460.9,1195.0 L 461.6,1193.0 L 462.2,1191.0 L 462.9,1189.0 L 463.5,1187.0 L 464.2,1185.0 L 464.8,1183.0 L 465.5,1181.0 L 466.2,1179.0 L 466.9,1177.0 L 467.6,1175.0 L 468.3,1173.0 L 469.0,1171.0 L 469.8,1169.0 L 470.5,1167.0 L 471.3,1165.0 L 472.1,1163.0 L 472.9,1161.0 L 473.6,1159.0 L 474.4,1157.0 L 475.1,1155.0 L 475.9,1153.0 L 476.6,1151.0 L 477.3,1149.0 L 478.0,1147.0 L 478.8,1145.0 L 479.5,1143.0 L 480.5,1141.0 L 481.4,1139.0 L 482.4,1137.0 L 483.3,1135.0 L 484.2,1133.0 L 485.2,1131.0 L 486.1,1129.0 L 487.1,1127.0 L 488.0,1125.0 L 489.0,1123.0 L 490.0,1121.0 L 491.0,1119.0 L 492.0,1117.0 L 493.1,1115.0 L 494.1,1113.0 L 495.3,1111.0 L 496.4,1109.0 L 497.6,1107.0 L 498.9,1105.0 L 500.1,1103.0 L 501.4,1101.0 L 502.8,1099.0 L 504.1,1097.0 L 505.5,1095.0 L 506.9,1093.0 L 508.3,1091.0 L 509.6,1089.0 L 511.0,1087.0 L 512.4,1085.0 L 513.7,1083.0 L 515.0,1081.0 L 516.3,1079.0 L 517.6,1077.0 L 518.8,1075.0 L 519.9,1073.0 L 521.1,1071.0 L 522.1,1069.0 L 523.2,1067.0 L 524.2,1065.0 L 525.1,1063.0 L 526.0,1061.0 L 526.8,1059.0 L 527.6,1057.0 L 528.3,1055.0 L 529.0,1053.0 L 529.6,1051.0 L 530.2,1049.0 L 530.7,1047.0 L 531.3,1045.0 L 531.8,1043.0 L 532.3,1041.0 L 532.8,1039.0 L 533.2,1037.0 L 533.7,1035.0 L 534.4,1033.0 L 535.0,1031.0 L 535.5,1029.0 L 536.0,1027.0 L 536.4,1025.0 L 536.8,1023.0 L 537.1,1021.0 L 537.4,1019.0 L 537.7,1017.0 L 537.9,1015.0 L 538.1,1013.0 L 538.2,1011.0 L 538.4,1009.0 L 538.5,1007.0 L 538.6,1005.0 L 538.7,1003.0 L 538.8,1001.0 L 538.9,999.0 L 538.9,997.0 L 539.0,995.0 L 539.0,995.0 L 539.0,578.0 L 538.0,569.1 L 535.0,560.6 L 530.3,553.1 L 523.9,546.7 L 516.4,542.0 L 507.9,539.0 L 499.0,538.0 L 499.0,538.0 L 464.0,538.0 L 461.8,537.7 L 459.7,537.0 L 457.8,535.8 L 456.2,534.2 L 455.0,532.3 L 454.3,530.2 L 454.0,528.0 L 454.0,528.0 L 454.0,494.5 A 3.0 3.0 0 0 1 457.0,490.0 Z M 560.0,553.0 L 560.0,1088.0 L 560.0,1088.0 L 560.6,1093.6 L 562.5,1098.8 L 565.5,1103.6 L 569.4,1107.5 L 574.2,1110.5 L 579.4,1112.4 L 585.0,1113.0 L 683.0,1113.0 L 683.0,1113.0 L 683.0,1180.0 L 576.0,1180.0 L 576.0,1180.0 L 572.2,1181.0 L 568.4,1182.0 L 564.6,1183.0 L 561.0,1184.0 L 557.5,1185.0 L 554.3,1186.0 L 551.5,1187.0 L 549.1,1188.0 L 547.3,1189.0 L 545.8,1190.0 L 544.7,1191.0 L 543.7,1192.0 L 542.8,1193.0 L 541.9,1194.0 L 540.9,1195.0 L 540.0,1196.0 L 539.0,1197.0 L 538.0,1198.0 L 537.0,1199.0 L 536.0,1200.0 L 534.9,1201.0 L 533.8,1202.0 L 532.5,1203.0 L 531.2,1204.0 L 529.7,1205.0 L 528.3,1206.0 L 526.9,1207.0 L 525.6,1208.0 L 524.5,1209.0 L 523.5,1210.0 L 522.8,1211.0 L 522.1,1212.0 L 521.6,1213.0 L 521.1,1214.0 L 520.7,1215.0 L 520.3,1216.0 L 520.0,1217.0 L 519.7,1218.0 L 519.4,1219.0 L 519.2,1220.0 L 518.9,1221.0 L 518.7,1222.0 L 518.3,1223.0 L 518.0,1224.0 L 517.7,1225.0 L 517.3,1226.0 L 517.1,1227.0 L 516.8,1228.0 L 516.5,1229.0 L 516.2,1230.0 L 515.9,1231.0 L 515.5,1232.0 L 515.1,1233.0 L 514.6,1234.0 L 514.1,1235.0 L 513.6,1236.0 L 513.1,1237.0 L 512.7,1238.0 L 512.3,1239.0 L 511.9,1240.0 L 511.6,1241.0 L 511.4,1242.0 L 511.2,1243.0 L 511.1,1244.0 L 511.0,1245.0 L 511.0,1246.0 L 511.0,1247.0 L 511.0,1248.0 L 511.0,1252.0 L 511.0,2014.0 L 513.0,2014.0 L 516.0,2023.5 L 519.0,2028.5 L 522.0,2033.5 L 525.0,2038.5 L 528.0,2043.5 L 531.0,2046.5 L 534.0,2049.5 L 537.0,2052.0 L 540.0,2054.5 L 543.0,2055.5 L 546.0,2056.5 L 549.0,2057.3 L 552.0,2058.0 L 555.0,2058.5 L 558.0,2058.9 L 561.0,2059.1 L 564.0,2059.1 L 567.0,2059.0 L 570.0,2058.8 L 573.0,2058.5 L 576.0,2057.5 L 579.0,2055.8 L 582.0,2054.2 L 585.0,2052.5 L 588.0,2052.0 L 591.0,2051.6 L 594.0,2051.2 L 597.0,2050.9 L 600.0,2050.6 L 603.0,2050.4 L 606.0,2050.2 L 609.0,2050.1 L 612.0,2050.1 L 615.0,2050.0 L 618.0,2050.0 L 621.0,2050.0 L 624.0,2050.0 L 627.0,2050.0 L 630.0,2050.0 L 633.0,2050.0 L 636.0,2050.0 L 639.0,2050.0 L 642.0,2050.0 L 645.0,2050.0 L 648.0,2050.0 L 651.0,2050.0 L 654.0,2050.0 L 657.0,2050.0 L 660.0,2050.0 L 663.0,2050.0 L 666.0,2050.0 L 669.0,2050.0 L 672.0,2050.0 L 675.0,2050.0 L 678.0,2050.0 L 681.0,2050.0 L 684.0,2050.0 L 687.0,2050.0 L 690.0,2050.0 L 693.0,2050.0 L 696.0,2050.0 L 699.0,2050.0 L 702.0,2050.0 L 705.0,2050.0 L 708.0,2050.0 L 711.0,2050.0 L 714.0,2050.0 L 717.0,2050.0 L 720.0,2050.0 L 723.0,2050.0 L 726.0,2050.0 L 729.0,2050.0 L 732.0,2050.0 L 735.0,2050.0 L 738.0,2050.0 L 741.0,2050.0 L 744.0,2050.0 L 747.0,2050.0 L 750.0,2050.0 L 753.0,2050.0 L 756.0,2050.0 L 759.0,2050.0 L 762.0,2050.0 L 765.0,2050.0 L 768.0,2050.0 L 771.0,2050.0 L 774.0,2050.0 L 777.0,2050.0 L 780.0,2050.0 L 783.0,2050.0 L 786.0,2050.0 L 789.0,2050.0 L 792.0,2050.0 L 795.0,2050.0 L 798.0,2050.0 L 801.0,2050.0 L 804.0,2050.0 L 807.0,2050.0 L 810.0,2050.0 L 813.0,2050.0 L 816.0,2050.0 L 819.0,2050.0 L 822.0,2050.0 L 825.0,2050.0 L 828.0,2050.0 L 831.0,2050.0 L 834.0,2050.0 L 837.0,2050.0 L 840.0,2050.0 L 843.0,2050.0 L 846.0,2050.0 L 849.0,2050.0 L 852.0,2050.0 L 855.0,2050.0 L 858.0,2050.0 L 861.0,2050.0 L 864.0,2050.0 L 867.0,2050.0 L 870.0,2050.0 L 873.0,2050.1 L 876.0,2050.1 L 879.0,2050.2 L 882.0,2050.4 L 885.0,2050.6 L 888.0,2050.9 L 891.0,2051.2 L 894.0,2051.6 L 897.0,2052.0 L 900.0,2052.5 L 903.0,2054.2 L 906.0,2055.8 L 909.0,2057.5 L 912.0,2058.5 L 915.0,2058.8 L 918.0,2059.0 L 921.0,2059.1 L 924.0,2059.1 L 927.0,2058.9 L 930.0,2058.5 L 933.0,2058.0 L 936.0,2057.3 L 939.0,2056.5 L 942.0,2055.5 L 945.0,2054.5 L 948.0,2052.0 L 951.0,2049.5 L 954.0,2046.5 L 957.0,2043.5 L 960.0,2038.5 L 963.0,2033.5 L 966.0,2028.5 L 969.0,2023.5 L 972.0,2014.0 L 974.0,2014.0 L 974.0,1252.0 L 974.0,1248.0 L 974.0,1247.0 L 974.0,1246.0 L 974.0,1245.0 L 973.9,1244.0 L 973.8,1243.0 L 973.6,1242.0 L 973.4,1241.0 L 973.1,1240.0 L 972.7,1239.0 L 972.3,1238.0 L 971.9,1237.0 L 971.4,1236.0 L 970.9,1235.0 L 970.4,1234.0 L 969.9,1233.0 L 969.5,1232.0 L 969.1,1231.0 L 968.8,1230.0 L 968.5,1229.0 L 968.2,1228.0 L 967.9,1227.0 L 967.7,1226.0 L 967.3,1225.0 L 967.0,1224.0 L 966.7,1223.0 L 966.3,1222.0 L 966.1,1221.0 L 965.8,1220.0 L 965.6,1219.0 L 965.3,1218.0 L 965.0,1217.0 L 964.7,1216.0 L 964.3,1215.0 L 963.9,1214.0 L 963.4,1213.0 L 962.9,1212.0 L 962.2,1211.0 L 961.5,1210.0 L 960.5,1209.0 L 959.4,1208.0 L 958.1,1207.0 L 956.7,1206.0 L 955.3,1205.0 L 953.8,1204.0 L 952.5,1203.0 L 951.2,1202.0 L 950.1,1201.0 L 949.0,1200.0 L 948.0,1199.0 L 947.0,1198.0 L 946.0,1197.0 L 945.0,1196.0 L 944.1,1195.0 L 943.1,1194.0 L 942.2,1193.0 L 941.3,1192.0 L 940.3,1191.0 L 939.2,1190.0 L 937.7,1189.0 L 935.9,1188.0 L 933.5,1187.0 L 930.7,1186.0 L 927.5,1185.0 L 924.0,1184.0 L 920.4,1183.0 L 916.6,1182.0 L 912.8,1181.0 L 909.0,1180.0 L 909.0,1180.0 L 802.0,1180.0 L 802.0,1113.0 L 802.0,1113.0 L 900.0,1113.0 L 905.6,1112.4 L 910.8,1110.5 L 915.6,1107.5 L 919.5,1103.6 L 922.5,1098.8 L 924.4,1093.6 L 925.0,1088.0 L 925.0,1088.0 L 925.0,553.0 L 925.0,553.0 L 924.6,549.9 L 923.6,546.9 L 921.9,544.3 L 919.7,542.1 L 917.1,540.4 L 914.1,539.4 L 911.0,539.0 L 574.0,539.0 L 574.0,539.0 L 570.9,539.4 L 567.9,540.4 L 565.3,542.1 L 563.1,544.3 L 561.4,546.9 L 560.4,549.9 L 560.0,553.0 Z ", "upper-diaphragm-casing": "M 106.0,194.0 L 107.8,194.0 L 109.6,194.0 L 111.4,194.0 L 113.1,194.0 L 114.9,194.1 L 116.7,194.1 L 118.5,194.1 L 120.2,194.1 L 122.0,194.1 L 123.8,194.2 L 125.5,194.2 L 127.3,194.2 L 129.0,194.3 L 130.8,194.3 L 132.5,194.3 L 134.3,194.4 L 136.0,194.4 L 137.8,194.4 L 139.5,194.5 L 141.2,194.5 L 143.0,194.5 L 144.7,194.6 L 146.5,194.6 L 148.2,194.6 L 149.9,194.7 L 151.7,194.7 L 153.4,194.8 L 155.1,194.8 L 156.9,194.8 L 158.6,194.8 L 160.4,194.9 L 162.1,194.9 L 163.9,194.9 L 165.9,194.9 L 168.2,194.9 L 171.1,194.9 L 174.6,194.9 L 178.8,194.7 L 183.5,194.4 L 188.3,193.8 L 192.8,192.8 L 196.9,191.3 L 200.4,189.4 L 203.3,187.1 L 205.7,184.5 L 207.5,182.0 L 208.7,179.8 L 209.4,178.1 L 209.9,176.7 L 210.2,175.4 L 210.5,174.1 L 210.8,172.6 L 211.1,171.1 L 211.4,169.6 L 211.7,168.0 L 212.0,166.4 L 212.4,164.6 L 212.8,162.5 L 213.4,160.1 L 214.2,157.1 L 215.2,153.7 L 216.5,149.8 L 218.0,145.8 L 219.7,141.9 L 221.5,138.3 L 223.4,135.1 L 225.2,132.2 L 227.1,129.5 L 229.0,127.1 L 231.0,124.7 L 233.0,122.4 L 235.0,120.2 L 237.1,118.1 L 239.3,116.0 L 241.5,114.0 L 243.8,112.0 L 246.1,110.1 L 248.5,108.3 L 250.9,106.5 L 253.3,104.7 L 255.8,103.1 L 258.3,101.4 L 260.8,99.8 L 263.3,98.3 L 265.9,96.8 L 268.5,95.3 L 271.1,93.9 L 273.7,92.6 L 276.3,91.3 L 279.0,90.0 L 281.6,88.8 L 284.3,87.6 L 287.0,86.4 L 289.6,85.3 L 292.3,84.2 L 294.9,83.2 L 297.6,82.2 L 300.2,81.2 L 302.8,80.3 L 305.4,79.4 L 307.8,78.5 L 310.1,77.8 L 312.3,77.1 L 314.2,76.4 L 316.0,75.9 L 317.7,75.4 L 319.3,74.9 L 321.0,74.4 L 322.9,73.9 L 325.3,73.3 L 328.3,72.5 L 332.2,71.6 L 337.1,70.4 L 342.6,69.2 L 348.5,68.0 L 354.2,66.8 L 359.4,65.8 L 364.0,65.0 L 368.3,64.2 L 372.8,63.6 L 377.7,63.0 L 383.1,62.5 L 388.7,62.2 L 394.2,62.0 L 399.0,61.9 L 403.1,61.9 L 406.2,61.9 L 408.7,61.9 L 410.7,62.0 L 412.5,62.0 L 414.4,62.0 L 416.4,62.0 L 418.8,62.1 L 421.7,62.1 L 425.5,62.2 L 430.1,62.3 L 435.5,62.4 L 441.4,62.5 L 447.4,62.6 L 453.3,62.6 L 458.7,62.6 L 463.3,62.5 L 467.4,62.5 L 470.0,62.5 L 470,62.5 L 673.5,62.5 L 673.5,27.0 L 811.5,27.0 L 811.5,62.5 L 1015.0,62.5 L 1015.0,62.5 L 1017.6,62.5 L 1021.7,62.5 L 1026.3,62.5 L 1031.7,62.5 L 1037.6,62.5 L 1043.6,62.5 L 1049.5,62.4 L 1054.9,62.4 L 1059.5,62.3 L 1063.3,62.2 L 1066.2,62.2 L 1068.6,62.1 L 1070.6,62.1 L 1072.5,62.1 L 1074.3,62.0 L 1076.3,62.0 L 1078.8,62.0 L 1081.9,61.9 L 1086.0,61.9 L 1090.8,62.0 L 1096.3,62.2 L 1101.9,62.5 L 1107.3,63.0 L 1112.2,63.6 L 1116.7,64.2 L 1121.0,65.0 L 1125.6,65.8 L 1130.8,66.8 L 1136.5,68.0 L 1142.4,69.2 L 1147.9,70.4 L 1152.8,71.6 L 1156.7,72.5 L 1159.7,73.3 L 1162.1,73.9 L 1164.0,74.4 L 1165.7,74.9 L 1167.3,75.4 L 1169.0,75.9 L 1170.8,76.4 L 1172.7,77.1 L 1174.9,77.8 L 1177.2,78.5 L 1179.6,79.4 L 1182.2,80.3 L 1184.8,81.2 L 1187.4,82.2 L 1190.1,83.2 L 1192.7,84.2 L 1195.4,85.3 L 1198.0,86.4 L 1200.7,87.6 L 1203.4,88.8 L 1206.0,90.0 L 1208.7,91.3 L 1211.3,92.6 L 1213.9,93.9 L 1216.5,95.3 L 1219.1,96.8 L 1221.7,98.3 L 1224.2,99.8 L 1226.7,101.4 L 1229.2,103.1 L 1231.7,104.7 L 1234.1,106.5 L 1236.5,108.3 L 1238.9,110.1 L 1241.2,112.0 L 1243.5,114.0 L 1245.7,116.0 L 1247.9,118.1 L 1250.0,120.2 L 1252.0,122.4 L 1254.0,124.7 L 1256.0,127.1 L 1257.9,129.5 L 1259.8,132.2 L 1261.6,135.1 L 1263.5,138.3 L 1265.3,141.9 L 1267.0,145.8 L 1268.5,149.8 L 1269.8,153.7 L 1270.8,157.1 L 1271.6,160.1 L 1272.2,162.5 L 1272.6,164.6 L 1273.0,166.4 L 1273.3,168.0 L 1273.6,169.6 L 1273.9,171.1 L 1274.2,172.6 L 1274.5,174.1 L 1274.8,175.4 L 1275.1,176.7 L 1275.6,178.1 L 1276.3,179.8 L 1277.5,182.0 L 1279.3,184.5 L 1281.7,187.1 L 1284.6,189.4 L 1288.1,191.3 L 1292.2,192.8 L 1296.7,193.8 L 1301.5,194.4 L 1306.2,194.7 L 1310.4,194.9 L 1313.9,194.9 L 1316.8,194.9 L 1319.1,194.9 L 1321.1,194.9 L 1322.9,194.9 L 1324.6,194.9 L 1326.4,194.8 L 1328.1,194.8 L 1329.9,194.8 L 1331.6,194.8 L 1333.3,194.7 L 1335.1,194.7 L 1336.8,194.6 L 1338.5,194.6 L 1340.3,194.6 L 1342.0,194.5 L 1343.8,194.5 L 1345.5,194.5 L 1347.2,194.4 L 1349.0,194.4 L 1350.7,194.4 L 1352.5,194.3 L 1354.2,194.3 L 1356.0,194.3 L 1357.7,194.2 L 1359.5,194.2 L 1361.2,194.2 L 1363.0,194.1 L 1364.8,194.1 L 1366.5,194.1 L 1368.3,194.1 L 1370.1,194.1 L 1371.9,194.0 L 1373.6,194.0 L 1375.4,194.0 L 1377.2,194.0 L 1379.0,194.0 A 11.0 11.0 0 0 1 1379.0,216.0 L 1377.3,216.0 L 1375.5,216.0 L 1373.8,216.0 L 1372.0,216.0 L 1370.3,216.0 L 1368.5,216.1 L 1366.8,216.1 L 1365.1,216.1 L 1363.3,216.1 L 1361.6,216.2 L 1359.9,216.2 L 1358.1,216.2 L 1356.4,216.2 L 1354.6,216.3 L 1352.9,216.3 L 1351.2,216.4 L 1349.4,216.4 L 1347.7,216.4 L 1346.0,216.5 L 1344.2,216.5 L 1342.5,216.5 L 1340.7,216.6 L 1339.0,216.6 L 1337.3,216.6 L 1335.5,216.7 L 1333.8,216.7 L 1332.0,216.7 L 1330.3,216.8 L 1328.5,216.8 L 1326.7,216.8 L 1325.0,216.9 L 1323.2,216.9 L 1321.3,216.9 L 1319.2,216.9 L 1316.8,216.9 L 1313.7,216.9 L 1309.8,216.9 L 1305.0,216.7 L 1299.3,216.3 L 1292.9,215.4 L 1286.0,213.9 L 1279.1,211.4 L 1272.6,207.8 L 1266.9,203.4 L 1262.3,198.5 L 1259.0,193.8 L 1256.7,189.7 L 1255.1,186.1 L 1254.1,183.2 L 1253.5,180.8 L 1253.0,178.8 L 1252.6,177.0 L 1252.3,175.3 L 1252.0,173.7 L 1251.7,172.1 L 1251.4,170.5 L 1251.1,169.0 L 1250.7,167.3 L 1250.3,165.5 L 1249.7,163.2 L 1248.8,160.4 L 1247.8,157.3 L 1246.6,154.1 L 1245.3,151.2 L 1244.1,148.6 L 1242.8,146.5 L 1241.6,144.5 L 1240.2,142.6 L 1238.8,140.8 L 1237.3,139.0 L 1235.7,137.2 L 1234.1,135.5 L 1232.4,133.8 L 1230.7,132.1 L 1228.9,130.5 L 1227.0,128.8 L 1225.1,127.3 L 1223.1,125.7 L 1221.1,124.2 L 1219.1,122.8 L 1217.0,121.3 L 1214.8,119.9 L 1212.7,118.5 L 1210.5,117.2 L 1208.2,115.9 L 1205.9,114.6 L 1203.6,113.4 L 1201.3,112.2 L 1199.0,111.0 L 1196.6,109.9 L 1194.2,108.8 L 1191.8,107.7 L 1189.4,106.6 L 1187.0,105.6 L 1184.6,104.6 L 1182.1,103.7 L 1179.7,102.8 L 1177.3,101.9 L 1174.8,101.0 L 1172.5,100.2 L 1170.2,99.4 L 1168.0,98.7 L 1166.0,98.0 L 1164.2,97.4 L 1162.5,96.9 L 1161.0,96.4 L 1159.5,96.0 L 1158.0,95.5 L 1156.4,95.0 L 1154.3,94.3 L 1151.5,93.5 L 1147.8,92.5 L 1143.1,91.3 L 1137.7,90.0 L 1132.0,88.8 L 1126.5,87.8 L 1121.6,87.1 L 1117.2,86.6 L 1113.3,86.2 L 1109.4,86.0 L 1105.0,85.8 L 1100.2,85.7 L 1095.1,85.7 L 1090.1,85.8 L 1085.6,85.9 L 1081.9,86.0 L 1078.9,86.0 L 1076.4,86.1 L 1074.4,86.1 L 1072.5,86.2 L 1070.7,86.2 L 1068.7,86.2 L 1066.4,86.2 L 1063.5,86.3 L 1059.8,86.3 L 1055.4,86.4 L 1050.3,86.4 L 1044.8,86.4 L 1039.1,86.4 L 1033.5,86.4 L 1028.3,86.4 L 1023.5,86.4 L 1019.3,86.4 L 1015.0,86.4 L 1015.0,86.4 L 1000.0,86.5 L 995.0,95.0 L 995.0,120.0 L 990.0,123.8 L 915.0,123.8 L 877.0,123.5 L 870.0,90.0 L 684.0,89.0 L 679.0,89.0 L 615.0,88.0 L 608.0,123.2 L 570.0,123.2 L 495.0,124.5 L 490.0,120.0 L 490.0,90.2 L 485.0,87.6 L 470,86.4 L 470.0,86.4 L 465.7,86.4 L 461.5,86.4 L 456.7,86.4 L 451.5,86.4 L 445.9,86.3 L 440.2,86.2 L 434.7,86.1 L 429.6,86.0 L 425.2,85.9 L 421.5,85.8 L 418.6,85.7 L 416.3,85.7 L 414.3,85.6 L 412.5,85.6 L 410.6,85.5 L 408.6,85.5 L 406.1,85.4 L 403.1,85.3 L 399.4,85.3 L 394.9,85.2 L 389.9,85.2 L 384.8,85.3 L 380.0,85.4 L 375.6,85.7 L 371.7,86.1 L 367.8,86.6 L 363.4,87.2 L 358.5,88.1 L 353.0,89.1 L 347.3,90.3 L 341.9,91.6 L 337.2,92.7 L 333.5,93.7 L 330.7,94.5 L 328.6,95.0 L 327.0,95.5 L 325.5,96.0 L 324.0,96.4 L 322.5,96.9 L 320.8,97.4 L 319.0,98.0 L 317.0,98.7 L 314.8,99.4 L 312.5,100.2 L 310.2,101.0 L 307.7,101.9 L 305.3,102.8 L 302.9,103.7 L 300.4,104.6 L 298.0,105.6 L 295.6,106.6 L 293.2,107.7 L 290.8,108.8 L 288.4,109.9 L 286.0,111.0 L 283.7,112.2 L 281.4,113.4 L 279.1,114.6 L 276.8,115.9 L 274.5,117.2 L 272.3,118.5 L 270.2,119.9 L 268.0,121.3 L 265.9,122.8 L 263.9,124.2 L 261.9,125.7 L 259.9,127.3 L 258.0,128.8 L 256.1,130.5 L 254.3,132.1 L 252.6,133.8 L 250.9,135.5 L 249.3,137.2 L 247.7,139.0 L 246.2,140.8 L 244.8,142.6 L 243.4,144.5 L 242.2,146.5 L 240.9,148.6 L 239.7,151.2 L 238.4,154.1 L 237.2,157.3 L 236.2,160.4 L 235.3,163.2 L 234.7,165.5 L 234.3,167.3 L 233.9,169.0 L 233.6,170.5 L 233.3,172.1 L 233.0,173.7 L 232.7,175.3 L 232.4,177.0 L 232.0,178.8 L 231.5,180.8 L 230.9,183.2 L 229.9,186.1 L 228.3,189.7 L 226.0,193.8 L 222.7,198.5 L 218.1,203.4 L 212.4,207.8 L 205.9,211.4 L 199.0,213.9 L 192.1,215.4 L 185.7,216.3 L 180.0,216.7 L 175.2,216.9 L 171.3,216.9 L 168.2,216.9 L 165.8,216.9 L 163.7,216.9 L 161.8,216.9 L 160.0,216.9 L 158.3,216.8 L 156.5,216.8 L 154.7,216.8 L 153.0,216.7 L 151.2,216.7 L 149.5,216.7 L 147.7,216.6 L 146.0,216.6 L 144.3,216.6 L 142.5,216.5 L 140.8,216.5 L 139.0,216.5 L 137.3,216.4 L 135.6,216.4 L 133.8,216.4 L 132.1,216.3 L 130.4,216.3 L 128.6,216.2 L 126.9,216.2 L 125.1,216.2 L 123.4,216.2 L 121.7,216.1 L 119.9,216.1 L 118.2,216.1 L 116.5,216.1 L 114.7,216.0 L 113.0,216.0 L 111.2,216.0 L 109.5,216.0 L 107.7,216.0 L 106.0,216.0 A 11.0 11.0 0 0 1 106.0,194.0 Z M 884.0,84.0 L 982.5,84.0 L 982.5,112.0 L 978.0,118.0 L 890.0,118.0 L 884.0,114.0 Z M 502.0,84.0 L 600.5,84.0 L 600.5,114.0 L 595.0,118.0 L 507.0,118.0 L 502.0,112.0 Z ", "lower-diaphragm-casing": "M 108.2,246.8 L 109.3,246.8 L 110.5,246.7 L 111.7,246.7 L 112.9,246.7 L 114.2,246.7 L 115.4,246.6 L 116.7,246.6 L 118.1,246.6 L 119.4,246.6 L 120.8,246.5 L 122.2,246.5 L 123.6,246.5 L 125.0,246.4 L 126.4,246.4 L 127.8,246.4 L 129.3,246.3 L 130.7,246.3 L 132.2,246.3 L 133.6,246.3 L 135.1,246.2 L 136.6,246.2 L 138.0,246.2 L 139.5,246.1 L 140.9,246.1 L 142.4,246.1 L 143.8,246.1 L 145.3,246.0 L 146.7,246.0 L 148.1,246.0 L 149.5,246.0 L 150.8,246.0 L 152.2,245.9 L 153.5,245.9 L 154.8,245.9 L 156.1,245.9 L 157.4,245.9 L 158.6,245.9 L 159.8,245.8 L 161.0,245.8 L 162.1,245.8 L 163.1,245.8 L 164.2,245.8 L 165.2,245.8 L 166.2,245.8 L 167.2,245.7 L 168.3,245.7 L 169.3,245.7 L 170.4,245.6 L 171.4,245.6 L 172.4,245.6 L 173.5,245.5 L 174.5,245.5 L 175.6,245.5 L 176.6,245.5 L 177.6,245.5 L 178.6,245.5 L 179.7,245.5 L 180.7,245.5 L 181.7,245.5 L 182.7,245.5 L 183.7,245.6 L 184.6,245.6 L 185.6,245.7 L 186.5,245.7 L 187.5,245.8 L 188.4,245.9 L 189.2,246.0 L 190.1,246.2 L 191.0,246.3 L 191.8,246.5 L 192.6,246.6 L 193.3,246.8 L 194.1,247.0 L 194.8,247.2 L 195.5,247.4 L 196.1,247.6 L 196.8,247.9 L 197.4,248.1 L 197.9,248.4 L 198.3,248.6 L 199.3,249.1 L 200.1,249.7 L 200.8,250.2 L 201.5,250.9 L 202.2,251.5 L 202.8,252.3 L 203.4,253.1 L 204.0,253.9 L 204.5,254.9 L 205.0,255.9 L 205.5,257.0 L 206.0,258.1 L 206.4,259.3 L 206.8,260.6 L 207.1,262.0 L 207.5,263.4 L 207.8,264.9 L 208.0,266.4 L 208.2,268.0 L 208.4,269.6 L 208.6,271.2 L 208.7,272.9 L 208.8,274.6 L 208.8,276.3 L 208.9,278.0 L 208.9,279.7 L 208.9,281.5 L 208.9,283.2 L 208.8,285.0 L 208.8,286.7 L 208.7,288.4 L 208.6,290.1 L 208.5,291.8 L 208.4,293.5 L 208.3,295.2 L 208.3,296.8 L 208.2,298.4 L 208.1,300.0 L 208.0,301.5 L 208.0,303.0 L 207.9,306.6 L 207.7,310.3 L 207.6,314.0 L 207.5,317.8 L 207.3,321.5 L 207.2,325.4 L 207.0,329.2 L 206.9,333.1 L 206.8,337.0 L 206.8,340.9 L 206.7,344.9 L 206.7,348.8 L 206.8,352.8 L 206.9,356.7 L 207.1,360.7 L 207.3,364.7 L 207.6,368.6 L 208.0,372.6 L 208.5,376.6 L 209.0,380.5 L 209.7,384.4 L 210.5,388.3 L 211.4,392.2 L 212.4,396.1 L 213.5,399.9 L 214.8,403.7 L 216.2,407.5 L 217.8,411.2 L 219.5,414.9 L 221.4,418.5 L 223.5,422.0 L 225.7,425.5 L 228.1,428.9 L 230.7,432.2 L 233.5,435.4 L 236.5,438.6 L 239.7,441.6 L 243.1,444.5 L 246.8,447.3 L 250.5,449.9 L 255.5,453.1 L 260.5,456.1 L 265.6,459.0 L 270.7,461.7 L 275.8,464.3 L 281.1,466.7 L 286.3,468.9 L 291.6,471.1 L 296.9,473.1 L 302.2,474.9 L 307.6,476.7 L 313.0,478.3 L 318.5,479.8 L 323.9,481.2 L 329.4,482.4 L 334.9,483.6 L 340.4,484.7 L 345.9,485.7 L 351.5,486.5 L 357.0,487.3 L 362.6,488.0 L 368.2,488.7 L 373.7,489.2 L 379.3,489.7 L 384.9,490.1 L 390.5,490.5 L 396.1,490.8 L 401.6,491.0 L 407.2,491.2 L 412.8,491.4 L 418.3,491.5 L 423.9,491.5 L 429.4,491.6 L 434.9,491.6 L 440.4,491.6 L 445.9,491.5 L 451.4,491.5 L 456.8,491.4 L 462.2,491.3 L 467.6,491.2 L 469.2,491.2 L 470.8,491.2 L 472.4,491.2 L 474.0,491.2 L 475.6,491.2 L 477.1,491.2 L 478.7,491.2 L 480.3,491.2 L 482.0,491.2 L 483.6,491.3 L 485.2,491.3 L 486.8,491.3 L 488.4,491.4 L 490.0,491.4 L 491.6,491.5 L 493.2,491.5 L 494.9,491.6 L 496.5,491.6 L 498.1,491.7 L 499.7,491.7 L 501.4,491.8 L 503.0,491.9 L 504.6,491.9 L 506.2,492.0 L 507.9,492.0 L 509.5,492.1 L 511.2,492.2 L 512.8,492.2 L 514.5,492.3 L 516.1,492.3 L 517.7,492.4 L 519.4,492.4 L 521.1,492.5 L 522.7,492.5 L 524.4,492.6 L 526.0,492.6 L 527.7,492.7 L 529.3,492.7 L 531.0,492.7 L 532.7,492.7 L 536.5,492.8 L 540.4,492.8 L 544.3,492.8 L 548.2,492.9 L 552.0,492.9 L 555.9,492.9 L 559.8,492.9 L 563.6,492.8 L 567.5,492.8 L 571.3,492.8 L 575.2,492.8 L 579.1,492.7 L 582.9,492.7 L 586.8,492.6 L 590.6,492.6 L 594.5,492.5 L 598.3,492.5 L 602.2,492.4 L 606.0,492.3 L 609.9,492.3 L 613.7,492.2 L 617.6,492.2 L 621.4,492.1 L 625.3,492.0 L 629.1,492.0 L 633.0,491.9 L 636.8,491.8 L 640.7,491.8 L 644.6,491.7 L 648.5,491.7 L 652.7,491.6 L 657.0,491.6 L 661.9,491.5 L 667.4,491.5 L 673.9,491.5 L 681.7,491.4 L 691.0,491.4 L 702.0,491.4 L 714.5,491.4 L 728.2,491.4 L 742.5,491.4 L 756.8,491.4 L 770.5,491.4 L 783.0,491.4 L 794.0,491.4 L 803.3,491.4 L 811.1,491.5 L 817.6,491.5 L 823.1,491.5 L 828.0,491.6 L 832.3,491.6 L 836.5,491.7 L 840.4,491.7 L 844.3,491.8 L 848.2,491.8 L 852.0,491.9 L 855.9,492.0 L 859.7,492.0 L 863.6,492.1 L 867.4,492.2 L 871.3,492.2 L 875.1,492.3 L 879.0,492.3 L 882.8,492.4 L 886.7,492.5 L 890.5,492.5 L 894.4,492.6 L 898.2,492.6 L 902.1,492.7 L 905.9,492.7 L 909.8,492.8 L 913.7,492.8 L 917.5,492.8 L 921.4,492.8 L 925.2,492.9 L 929.1,492.9 L 933.0,492.9 L 936.8,492.9 L 940.7,492.8 L 944.6,492.8 L 948.5,492.8 L 952.3,492.7 L 954.0,492.7 L 955.7,492.7 L 957.3,492.7 L 959.0,492.6 L 960.6,492.6 L 962.3,492.5 L 963.9,492.5 L 965.6,492.4 L 967.3,492.4 L 968.9,492.3 L 970.5,492.3 L 972.2,492.2 L 973.8,492.2 L 975.5,492.1 L 977.1,492.0 L 978.8,492.0 L 980.4,491.9 L 982.0,491.9 L 983.6,491.8 L 985.3,491.7 L 986.9,491.7 L 988.5,491.6 L 990.1,491.6 L 991.8,491.5 L 993.4,491.5 L 995.0,491.4 L 996.6,491.4 L 998.2,491.3 L 999.8,491.3 L 1001.4,491.3 L 1003.0,491.2 L 1004.7,491.2 L 1006.3,491.2 L 1007.9,491.2 L 1009.4,491.2 L 1011.0,491.2 L 1012.6,491.2 L 1014.2,491.2 L 1015.8,491.2 L 1017.4,491.2 L 1022.8,491.3 L 1028.2,491.4 L 1033.6,491.5 L 1039.1,491.5 L 1044.6,491.6 L 1050.1,491.6 L 1055.6,491.6 L 1061.1,491.5 L 1066.7,491.5 L 1072.2,491.4 L 1077.8,491.2 L 1083.4,491.0 L 1088.9,490.8 L 1094.5,490.5 L 1100.1,490.1 L 1105.7,489.7 L 1111.3,489.2 L 1116.8,488.7 L 1122.4,488.0 L 1128.0,487.3 L 1133.5,486.5 L 1139.1,485.7 L 1144.6,484.7 L 1150.1,483.6 L 1155.6,482.4 L 1161.1,481.2 L 1166.5,479.8 L 1172.0,478.3 L 1177.4,476.7 L 1182.8,474.9 L 1188.1,473.1 L 1193.4,471.1 L 1198.7,468.9 L 1203.9,466.7 L 1209.2,464.3 L 1214.3,461.7 L 1219.4,459.0 L 1224.5,456.1 L 1229.5,453.1 L 1234.5,449.9 L 1238.2,447.3 L 1241.9,444.5 L 1245.3,441.6 L 1248.5,438.6 L 1251.5,435.4 L 1254.3,432.2 L 1256.9,428.9 L 1259.3,425.5 L 1261.5,422.0 L 1263.6,418.5 L 1265.5,414.9 L 1267.2,411.2 L 1268.8,407.5 L 1270.2,403.7 L 1271.5,399.9 L 1272.6,396.1 L 1273.6,392.2 L 1274.5,388.3 L 1275.3,384.4 L 1276.0,380.5 L 1276.5,376.6 L 1277.0,372.6 L 1277.4,368.6 L 1277.7,364.7 L 1277.9,360.7 L 1278.1,356.7 L 1278.2,352.8 L 1278.3,348.8 L 1278.3,344.9 L 1278.2,340.9 L 1278.2,337.0 L 1278.1,333.1 L 1278.0,329.2 L 1277.8,325.4 L 1277.7,321.5 L 1277.5,317.8 L 1277.4,314.0 L 1277.3,310.3 L 1277.1,306.6 L 1277.0,303.0 L 1277.0,301.5 L 1276.9,300.0 L 1276.8,298.4 L 1276.7,296.8 L 1276.7,295.2 L 1276.6,293.5 L 1276.5,291.8 L 1276.4,290.1 L 1276.3,288.4 L 1276.2,286.7 L 1276.2,285.0 L 1276.1,283.2 L 1276.1,281.5 L 1276.1,279.7 L 1276.1,278.0 L 1276.2,276.3 L 1276.2,274.6 L 1276.3,272.9 L 1276.4,271.2 L 1276.6,269.6 L 1276.8,268.0 L 1277.0,266.4 L 1277.2,264.9 L 1277.5,263.4 L 1277.9,262.0 L 1278.2,260.6 L 1278.6,259.3 L 1279.0,258.1 L 1279.5,257.0 L 1280.0,255.9 L 1280.5,254.9 L 1281.0,253.9 L 1281.6,253.1 L 1282.2,252.3 L 1282.8,251.5 L 1283.5,250.9 L 1284.2,250.2 L 1284.9,249.7 L 1285.7,249.1 L 1286.7,248.6 L 1287.1,248.4 L 1287.6,248.1 L 1288.2,247.9 L 1288.9,247.6 L 1289.5,247.4 L 1290.2,247.2 L 1290.9,247.0 L 1291.7,246.8 L 1292.4,246.6 L 1293.2,246.5 L 1294.0,246.3 L 1294.9,246.2 L 1295.8,246.0 L 1296.6,245.9 L 1297.5,245.8 L 1298.5,245.7 L 1299.4,245.7 L 1300.4,245.6 L 1301.3,245.6 L 1302.3,245.5 L 1303.3,245.5 L 1304.3,245.5 L 1305.3,245.5 L 1306.4,245.5 L 1307.4,245.5 L 1308.4,245.5 L 1309.4,245.5 L 1310.5,245.5 L 1311.5,245.5 L 1312.6,245.6 L 1313.6,245.6 L 1314.6,245.6 L 1315.7,245.7 L 1316.7,245.7 L 1317.8,245.7 L 1318.8,245.8 L 1319.8,245.8 L 1320.8,245.8 L 1321.9,245.8 L 1322.9,245.8 L 1324.0,245.8 L 1325.2,245.8 L 1326.4,245.9 L 1327.6,245.9 L 1328.9,245.9 L 1330.2,245.9 L 1331.5,245.9 L 1332.8,245.9 L 1334.2,246.0 L 1335.5,246.0 L 1336.9,246.0 L 1338.3,246.0 L 1339.7,246.0 L 1341.2,246.1 L 1342.6,246.1 L 1344.1,246.1 L 1345.5,246.1 L 1347.0,246.2 L 1348.4,246.2 L 1349.9,246.2 L 1351.4,246.3 L 1352.8,246.3 L 1354.3,246.3 L 1355.7,246.3 L 1357.2,246.4 L 1358.6,246.4 L 1360.0,246.4 L 1361.4,246.5 L 1362.8,246.5 L 1364.2,246.5 L 1365.6,246.6 L 1366.9,246.6 L 1368.3,246.6 L 1369.6,246.6 L 1370.8,246.7 L 1372.1,246.7 L 1373.3,246.7 L 1374.5,246.7 L 1375.7,246.8 L 1376.8,246.8 A 10.8 10.8 0 0 0 1377.2,225.2 L 1376.1,225.2 L 1374.9,225.2 L 1373.8,225.1 L 1372.5,225.1 L 1371.3,225.1 L 1370.0,225.1 L 1368.7,225.0 L 1367.4,225.0 L 1366.0,225.0 L 1364.7,224.9 L 1363.3,224.9 L 1361.9,224.9 L 1360.5,224.9 L 1359.1,224.8 L 1357.6,224.8 L 1356.2,224.8 L 1354.7,224.7 L 1353.3,224.7 L 1351.8,224.7 L 1350.3,224.7 L 1348.9,224.6 L 1347.4,224.6 L 1345.9,224.6 L 1344.5,224.5 L 1343.0,224.5 L 1341.6,224.5 L 1340.1,224.5 L 1338.7,224.4 L 1337.3,224.4 L 1335.9,224.4 L 1334.5,224.4 L 1333.1,224.4 L 1331.8,224.3 L 1330.4,224.3 L 1329.1,224.3 L 1327.8,224.3 L 1326.6,224.3 L 1325.4,224.3 L 1324.2,224.3 L 1323.0,224.3 L 1322.1,224.2 L 1321.2,224.2 L 1320.3,224.2 L 1319.4,224.2 L 1318.4,224.2 L 1317.4,224.1 L 1316.4,224.1 L 1315.3,224.1 L 1314.3,224.0 L 1313.2,224.0 L 1312.1,224.0 L 1311.0,223.9 L 1309.8,223.9 L 1308.7,223.9 L 1307.5,223.9 L 1306.4,223.9 L 1305.2,223.9 L 1304.0,223.9 L 1302.8,223.9 L 1301.6,224.0 L 1300.3,224.0 L 1299.1,224.1 L 1297.9,224.2 L 1296.6,224.2 L 1295.4,224.4 L 1294.1,224.5 L 1292.9,224.7 L 1291.6,224.8 L 1290.4,225.0 L 1289.1,225.3 L 1287.8,225.5 L 1286.6,225.8 L 1285.3,226.2 L 1284.0,226.5 L 1282.7,226.9 L 1281.5,227.4 L 1280.2,227.8 L 1279.0,228.4 L 1277.7,228.9 L 1276.3,229.6 L 1274.3,230.8 L 1272.3,232.2 L 1270.3,233.7 L 1268.5,235.3 L 1266.9,237.0 L 1265.3,238.8 L 1264.0,240.6 L 1262.7,242.6 L 1261.6,244.5 L 1260.5,246.5 L 1259.6,248.5 L 1258.8,250.6 L 1258.1,252.7 L 1257.5,254.7 L 1256.9,256.8 L 1256.4,258.9 L 1256.0,261.0 L 1255.7,263.1 L 1255.4,265.2 L 1255.1,267.3 L 1254.9,269.4 L 1254.8,271.5 L 1254.7,273.6 L 1254.6,275.6 L 1254.5,277.7 L 1254.5,279.7 L 1254.5,281.7 L 1254.6,283.6 L 1254.6,285.6 L 1254.7,287.5 L 1254.8,289.3 L 1254.8,291.2 L 1254.9,292.9 L 1255.0,294.6 L 1255.1,296.3 L 1255.2,297.9 L 1255.3,299.5 L 1255.3,300.9 L 1255.4,302.3 L 1255.4,303.7 L 1255.6,307.3 L 1255.7,311.1 L 1255.8,314.8 L 1256.0,318.6 L 1256.1,322.4 L 1256.3,326.1 L 1256.4,329.9 L 1256.5,333.7 L 1256.6,337.4 L 1256.7,341.2 L 1256.7,344.9 L 1256.7,348.6 L 1256.6,352.3 L 1256.5,356.0 L 1256.4,359.6 L 1256.2,363.2 L 1255.9,366.8 L 1255.5,370.3 L 1255.1,373.8 L 1254.6,377.2 L 1254.1,380.5 L 1253.4,383.9 L 1252.7,387.1 L 1251.8,390.3 L 1250.9,393.4 L 1249.9,396.5 L 1248.8,399.5 L 1247.5,402.4 L 1246.2,405.3 L 1244.7,408.0 L 1243.2,410.7 L 1241.5,413.4 L 1239.6,415.9 L 1237.7,418.4 L 1235.5,420.9 L 1233.3,423.2 L 1230.9,425.5 L 1228.3,427.7 L 1225.5,429.9 L 1222.5,431.9 L 1218.1,434.8 L 1213.6,437.5 L 1209.0,440.1 L 1204.5,442.5 L 1199.8,444.8 L 1195.1,447.0 L 1190.4,449.0 L 1185.6,451.0 L 1180.8,452.8 L 1175.9,454.5 L 1171.0,456.1 L 1166.0,457.5 L 1161.0,458.9 L 1156.0,460.2 L 1150.9,461.4 L 1145.8,462.5 L 1140.7,463.5 L 1135.5,464.4 L 1130.3,465.2 L 1125.1,465.9 L 1119.8,466.6 L 1114.6,467.2 L 1109.3,467.7 L 1103.9,468.2 L 1098.6,468.6 L 1093.2,468.9 L 1087.9,469.2 L 1082.5,469.5 L 1077.1,469.7 L 1071.7,469.8 L 1066.3,469.9 L 1060.9,470.0 L 1055.5,470.0 L 1050.1,470.0 L 1044.7,470.0 L 1039.3,469.9 L 1033.9,469.9 L 1028.5,469.8 L 1023.1,469.7 L 1017.8,469.6 L 1016.1,469.6 L 1014.4,469.6 L 1012.7,469.6 L 1011.0,469.6 L 1009.4,469.6 L 1007.7,469.6 L 1006.0,469.6 L 1004.4,469.6 L 1002.7,469.7 L 1001.0,469.7 L 999.4,469.7 L 997.7,469.8 L 996.0,469.8 L 994.4,469.8 L 992.7,469.9 L 991.1,469.9 L 989.4,470.0 L 987.8,470.1 L 986.1,470.1 L 984.5,470.2 L 982.8,470.2 L 981.2,470.3 L 979.6,470.4 L 977.9,470.4 L 976.3,470.5 L 974.7,470.5 L 973.0,470.6 L 971.4,470.7 L 969.8,470.7 L 968.2,470.8 L 966.5,470.8 L 964.9,470.9 L 963.3,470.9 L 961.7,471.0 L 960.1,471.0 L 958.5,471.1 L 956.9,471.1 L 955.3,471.1 L 953.7,471.2 L 952.1,471.2 L 948.2,471.2 L 944.4,471.2 L 940.6,471.3 L 936.8,471.3 L 933.0,471.3 L 929.1,471.3 L 925.3,471.3 L 921.5,471.3 L 917.7,471.2 L 913.8,471.2 L 910.0,471.2 L 906.2,471.1 L 902.3,471.1 L 898.5,471.1 L 894.7,471.0 L 890.8,471.0 L 887.0,470.9 L 883.2,470.8 L 879.3,470.8 L 875.5,470.7 L 871.6,470.6 L 867.8,470.6 L 863.9,470.5 L 860.1,470.5 L 856.2,470.4 L 852.4,470.3 L 848.5,470.3 L 844.6,470.2 L 840.7,470.2 L 836.7,470.1 L 832.6,470.1 L 828.2,470.0 L 823.3,470.0 L 817.7,469.9 L 811.2,469.9 L 803.4,469.9 L 794.0,469.8 L 783.0,469.8 L 770.5,469.8 L 756.9,469.8 L 742.5,469.8 L 728.1,469.8 L 714.5,469.8 L 702.0,469.8 L 691.0,469.8 L 681.6,469.9 L 673.8,469.9 L 667.3,469.9 L 661.7,470.0 L 656.8,470.0 L 652.4,470.1 L 648.3,470.1 L 644.3,470.2 L 640.4,470.2 L 636.5,470.3 L 632.6,470.3 L 628.8,470.4 L 624.9,470.5 L 621.1,470.5 L 617.2,470.6 L 613.4,470.6 L 609.5,470.7 L 605.7,470.8 L 601.8,470.8 L 598.0,470.9 L 594.2,471.0 L 590.3,471.0 L 586.5,471.1 L 582.7,471.1 L 578.8,471.1 L 575.0,471.2 L 571.2,471.2 L 567.3,471.2 L 563.5,471.3 L 559.7,471.3 L 555.9,471.3 L 552.0,471.3 L 548.2,471.3 L 544.4,471.3 L 540.6,471.2 L 536.8,471.2 L 532.9,471.2 L 531.3,471.2 L 529.7,471.1 L 528.1,471.1 L 526.5,471.1 L 524.9,471.0 L 523.3,471.0 L 521.7,470.9 L 520.1,470.9 L 518.5,470.8 L 516.8,470.8 L 515.2,470.7 L 513.6,470.7 L 512.0,470.6 L 510.3,470.5 L 508.7,470.5 L 507.1,470.4 L 505.4,470.4 L 503.8,470.3 L 502.2,470.2 L 500.5,470.2 L 498.9,470.1 L 497.2,470.1 L 495.6,470.0 L 493.9,469.9 L 492.3,469.9 L 490.6,469.8 L 489.0,469.8 L 487.3,469.8 L 485.6,469.7 L 484.0,469.7 L 482.3,469.7 L 480.6,469.6 L 479.0,469.6 L 477.3,469.6 L 475.6,469.6 L 474.0,469.6 L 472.3,469.6 L 470.6,469.6 L 468.9,469.6 L 467.2,469.6 L 461.9,469.7 L 456.5,469.8 L 451.1,469.9 L 445.7,469.9 L 440.3,470.0 L 434.9,470.0 L 429.5,470.0 L 424.1,470.0 L 418.7,469.9 L 413.3,469.8 L 407.9,469.7 L 402.5,469.5 L 397.1,469.2 L 391.8,468.9 L 386.4,468.6 L 381.1,468.2 L 375.7,467.7 L 370.4,467.2 L 365.2,466.6 L 359.9,465.9 L 354.7,465.2 L 349.5,464.4 L 344.3,463.5 L 339.2,462.5 L 334.1,461.4 L 329.0,460.2 L 324.0,458.9 L 319.0,457.5 L 314.0,456.1 L 309.1,454.5 L 304.2,452.8 L 299.4,451.0 L 294.6,449.0 L 289.9,447.0 L 285.2,444.8 L 280.5,442.5 L 276.0,440.1 L 271.4,437.5 L 266.9,434.8 L 262.5,431.9 L 259.5,429.9 L 256.7,427.7 L 254.1,425.5 L 251.7,423.2 L 249.5,420.9 L 247.3,418.4 L 245.4,415.9 L 243.5,413.4 L 241.8,410.7 L 240.3,408.0 L 238.8,405.3 L 237.5,402.4 L 236.2,399.5 L 235.1,396.5 L 234.1,393.4 L 233.2,390.3 L 232.3,387.1 L 231.6,383.9 L 230.9,380.5 L 230.4,377.2 L 229.9,373.8 L 229.5,370.3 L 229.1,366.8 L 228.8,363.2 L 228.6,359.6 L 228.5,356.0 L 228.4,352.3 L 228.3,348.6 L 228.3,344.9 L 228.3,341.2 L 228.4,337.4 L 228.5,333.7 L 228.6,329.9 L 228.7,326.1 L 228.9,322.4 L 229.0,318.6 L 229.2,314.8 L 229.3,311.1 L 229.4,307.3 L 229.6,303.7 L 229.6,302.3 L 229.7,300.9 L 229.7,299.5 L 229.8,297.9 L 229.9,296.3 L 230.0,294.6 L 230.1,292.9 L 230.2,291.2 L 230.2,289.3 L 230.3,287.5 L 230.4,285.6 L 230.4,283.6 L 230.5,281.7 L 230.5,279.7 L 230.5,277.7 L 230.4,275.6 L 230.3,273.6 L 230.2,271.5 L 230.1,269.4 L 229.9,267.3 L 229.6,265.2 L 229.3,263.1 L 229.0,261.0 L 228.6,258.9 L 228.1,256.8 L 227.5,254.7 L 226.9,252.7 L 226.2,250.6 L 225.4,248.5 L 224.5,246.5 L 223.4,244.5 L 222.3,242.6 L 221.0,240.6 L 219.7,238.8 L 218.1,237.0 L 216.5,235.3 L 214.7,233.7 L 212.7,232.2 L 210.7,230.8 L 208.7,229.6 L 207.3,228.9 L 206.0,228.4 L 204.8,227.8 L 203.5,227.4 L 202.3,226.9 L 201.0,226.5 L 199.7,226.2 L 198.4,225.8 L 197.2,225.5 L 195.9,225.3 L 194.6,225.0 L 193.4,224.8 L 192.1,224.7 L 190.9,224.5 L 189.6,224.4 L 188.4,224.2 L 187.1,224.2 L 185.9,224.1 L 184.7,224.0 L 183.4,224.0 L 182.2,223.9 L 181.0,223.9 L 179.8,223.9 L 178.6,223.9 L 177.5,223.9 L 176.3,223.9 L 175.2,223.9 L 174.0,223.9 L 172.9,224.0 L 171.8,224.0 L 170.7,224.0 L 169.7,224.1 L 168.6,224.1 L 167.6,224.1 L 166.6,224.2 L 165.6,224.2 L 164.7,224.2 L 163.8,224.2 L 162.9,224.2 L 162.0,224.3 L 160.8,224.3 L 159.6,224.3 L 158.4,224.3 L 157.2,224.3 L 155.9,224.3 L 154.6,224.3 L 153.2,224.3 L 151.9,224.4 L 150.5,224.4 L 149.1,224.4 L 147.7,224.4 L 146.3,224.4 L 144.9,224.5 L 143.4,224.5 L 142.0,224.5 L 140.5,224.5 L 139.1,224.6 L 137.6,224.6 L 136.1,224.6 L 134.7,224.7 L 133.2,224.7 L 131.7,224.7 L 130.3,224.7 L 128.8,224.8 L 127.4,224.8 L 125.9,224.8 L 124.5,224.9 L 123.1,224.9 L 121.7,224.9 L 120.3,224.9 L 119.0,225.0 L 117.6,225.0 L 116.3,225.0 L 115.0,225.1 L 113.7,225.1 L 112.5,225.1 L 111.2,225.1 L 110.1,225.2 L 108.9,225.2 L 107.8,225.2 A 10.8 10.8 0 0 0 108.2,246.8 Z", "spring-seat": "M 587.0,1007.0 L 583.0,1014.0 L 583.0,1028.0 L 589.0,1035.0 L 647.0,1035.0 L 659.0,1045.0 L 662.0,1053.0 L 662.0,1080.0 L 659.0,1085.0 L 683.0,1085.0 L 687.0,1070.0 L 699.0,1068.0 L 704.0,1062.0 L 704.0,982.0 L 701.0,973.0 L 667.0,973.0 L 662.0,977.0 L 662.0,1009.5 L 621.0,1009.5 L 609.0,1007.0 Z M 778.5,972.0 L 778.5,1007.0 L 781.0,1009.0 L 781.0,1017.0 L 777.0,1018.0 L 776.5,1026.0 L 776.5,1059.0 L 783.0,1066.0 L 797.0,1068.0 L 801.0,1085.0 L 825.0,1085.0 L 821.0,1080.0 L 821.0,1055.0 L 836.0,1036.0 L 890.0,1036.0 L 895.0,1028.0 L 899.0,1028.0 L 901.0,1009.0 L 820.5,1009.0 L 820.5,972.0 Z", "spring-adjustor": "M 703.5,1068.0 L 688.0,1070.0 L 684.5,1084.0 L 684.5,1166.0 L 682.0,1180.0 L 685.0,1181.0 L 685.0,1228.0 L 681.0,1232.0 L 685.0,1233.0 L 685.0,1244.0 L 683.0,1245.0 L 683.0,1327.0 L 669.0,1347.0 L 669.0,1376.0 L 679.0,1384.0 L 703.5,1384.0 Z M 778.0,1066.0 L 782.0,1071.0 L 782.0,1380.0 L 778.0,1386.0 L 803.0,1386.0 L 812.5,1380.0 L 812.5,1343.0 L 797.0,1334.0 L 797.0,1319.0 L 800.0,1314.0 L 801.5,1260.0 L 802.2,1220.0 L 802.2,1111.0 L 796.0,1068.0 Z", "diaphragm-plate": "M 299.0,186.0 L 302.0,196.0 L 309.0,201.0 L 368.0,201.0 L 377.0,199.0 L 612.0,197.0 L 661.0,197.0 L 661.0,243.0 L 673.0,248.0 L 675.0,254.0 L 705.0,249.0 L 715.0,217.0 L 715.0,190.0 L 721.0,187.5 L 769.0,187.5 L 769.0,217.0 L 780.0,249.0 L 810.0,254.0 L 812.0,248.0 L 824.0,243.0 L 824.0,197.5 L 873.0,197.8 L 1108.0,197.8 L 1117.0,201.0 L 1176.0,201.0 L 1186.0,188.0 L 1182.0,154.0 L 1163.0,134.5 L 943.0,134.8 L 322.0,134.8 L 303.0,154.0 Z", "_dia": {"clampL": [101, 219], "clampR": [1387, 220], "dipL": [257, 272], "dipR": [1228, 272], "joinL": [305], "joinR": [1180], "plateTop": 134, "cx": 742.5, "band": 12.0, "centerline": [[101, 218.5], [104, 218.6666198855761], [107, 218.82389694222394], [110, 218.9637828297956], [113, 219.08054352955193], [116, 219.1713149532487], [119, 219.23614022265104], [122, 219.2775679735933], [125, 219.29997695705484], [128, 219.3088106361422], [131, 219.3098663053639], [134, 219.30871610400175], [137, 219.31027462664764], [140, 219.31849085420168], [143, 219.33613526692915], [146, 219.3646670737213], [149, 219.40418651771319], [152, 219.45349017385362], [155, 219.51024671298705], [158, 219.57129815392275], [161, 219.63307418018485], [164, 219.69209324229587], [167, 219.74551923636201], [170, 219.79174475521546], [173, 219.83097140985294], [176, 219.8657405026772], [179, 219.90132425935866], [182, 219.945826191543], [185, 220.0097902907304], [188, 220.10513294258584], [191, 220.2433349474279], [194, 220.4330704069317], [197, 220.67774260346317], [200, 220.9736179848741], [203, 221.30925757313162], [206, 221.66666666666669], [209, 223.66666666666669], [212, 226.55273651712844], [215, 229.44162540248772], [218, 232.33333333333331], [221, 235.33333333333331], [224, 239.6081149470415], [227, 243.88408216593746], [230, 248.16172115810053], [233, 252.44068632589298], [236, 256.72027466278223], [239, 261.0], [242, 265.25], [245, 267.75], [248, 269.16666666666663], [251, 270.41666666666663], [254, 271.5], [257, 271.50187737055546], [260, 271.5018773705566], [263, 271.5], [266, 271.0], [269, 270.08333333333337], [272, 268.08333333333337], [275, 265.0], [278, 258.25], [281, 247.70833333334332], [284, 237.16666666666669], [287, 223.41666666667805], [290, 209.66666666666669], [293, 195.08329977172207], [296, 180.49996643838875], [299, 165.91666666666669], [302, 153.25], [305, 144.75], [308, 141.08333333333331], [311, 138.5], [314, 136.33333333333331], [317, 134.75], [320, 133.41666666666669], [323, 132.5], [326, 131.6925816548736], [329, 130.96428689137898], [332, 130.35762428734085], [335, 129.8800422388279], [338, 129.5209072062483], [341, 129.26186548911244], [344, 129.08287577160644], [347, 128.96586594724508], [350, 128.89616251450497], [353, 128.86245380496766], [356, 128.85605062898793], [359, 128.86998907923177], [362, 128.89829994309963], [365, 128.93559665053618], [368, 128.97699824063602], [371, 129.01830042108537], [374, 129.0562458682523], [377, 129.08873520337315], [380, 129.1148618190678], [383, 129.13473015651988], [386, 129.1490999955432], [389, 129.15895979670728], [392, 129.16515117727903], [395, 129.16814165535868], [398, 129.16798708917636], [401, 129.16446127274446], [404, 129.15728059695851], [407, 129.14633148612137], [410, 129.13182063001256], [413, 129.11430478713498], [416, 129.09460304470764], [419, 129.0736336095004], [422, 129.05223740339147], [425, 129.03104747688624], [428, 129.01044031300574], [431, 128.9905725330255], [434, 128.97147684439068], [437, 128.95317478420498], [440, 128.93576569988574], [443, 128.91946890965323], [446, 128.90462028299265], [449, 128.89164415428516], [452, 128.88102747323347], [455, 128.873312991344], [458, 128.86910786804023], [461, 128.8690850179725], [464, 128.87394876241342], [467, 128.88434963670676], [470, 128.9007610193861], [473, 128.92335878160003], [476, 128.9519576524773], [479, 128.98604376744095], [482, 129.02490433277177], [485, 129.0678087946053], [488, 129.11416460402984], [491, 129.16357308821932], [494, 129.21575012969282], [497, 129.27033661362876], [500, 129.3266769997503], [503, 129.38366450164364], [506, 129.43972721240223], [509, 129.49297191321872], [512, 129.5414388665008], [515, 129.5833819181087], [518, 129.61749080690515], [521, 129.6430116692082], [524, 129.6597732523059], [527, 129.66816083659512], [530, 129.66907922007385], [533, 129.66391410472727], [536, 129.65446136445382], [539, 129.64277537396964], [542, 129.63090821017454], [545, 129.62056501204427], [548, 129.61275971419917], [551, 129.60758600568528], [554, 129.60419976438445], [557, 129.60104539941733], [560, 129.59627661652587], [563, 129.5882578061617], [566, 129.57601136745325], [569, 129.55950282474797], [572, 129.5397122542247], [575, 129.51850008531335], [578, 129.49831549417652], [581, 129.48180896128264], [584, 129.4714049574211], [587, 129.46888122119782], [590, 129.47499926018153], [593, 129.48923756715908], [596, 129.50968532798612], [599, 129.5331472077984], [602, 129.5554812141533], [605, 129.57214423211246], [608, 129.5788663976734], [611, 129.57233365084812], [614, 129.55074284063352], [617, 129.5141128650068], [620, 129.46428542168624], [623, 129.404617624038], [626, 129.33943774980202], [629, 129.27338564574887], [632, 129.21077663959804], [635, 129.15510803137155], [638, 129.10877834666212], [641, 129.07302920682775], [644, 129.04806827677513], [647, 129.0333038231011], [650, 129.02761991902008], [653, 129.02963791896974], [656, 129.0379308965824], [659, 129.0511727003282], [662, 129.06821008157144], [665, 129.08805112703027], [668, 129.10977449755768], [671, 129.13238514440462], [674, 129.1546672114513], [677, 129.17510016108665], [680, 129.1918961999147], [683, 129.20318133920435], [686, 129.20728869813098], [689, 129.20308254476532], [692, 129.1902087135755], [695, 129.16918485043752], [698, 129.141297576303], [701, 129.10834116535008], [704, 129.07228483446534], [707, 129.03497150866787], [710, 128.99792570742594], [713, 128.96229641915136], [716, 128.9289074529508], [719, 128.89835558582007], [722, 128.87109616657358], [725, 128.84748138399806], [728, 128.82775192146246], [731, 128.81201012448872], [734, 128.8002106455354], [737, 128.7921920402765], [740, 128.78774857596454], [743, 128.78774857596454], [746, 128.7892297307352], [749, 128.79486490869613], [752, 128.8041438051865], [755, 128.81725739014664], [758, 128.83432840897433], [761, 128.8553529781899], [764, 128.88018263965574], [767, 128.9085395415303], [770, 128.940037108351], [773, 128.97417284857622], [776, 129.01027430783992], [779, 129.0474092839337], [782, 129.08430361142692], [785, 129.11932663566773], [788, 129.15059333434783], [791, 129.17619280481685], [794, 129.19449999063877], [797, 129.2044845958872], [800, 129.20591957848876], [803, 129.1994196261078], [806, 129.18629752030535], [809, 129.16828917787487], [812, 129.14723985576907], [815, 129.1248482621223], [818, 129.10253337404853], [821, 129.08143744521067], [824, 129.06253095449037], [827, 129.04675876574626], [830, 129.0351665707115], [833, 129.02896525231986], [836, 129.02951455371377], [839, 129.0382253076591], [842, 129.05638858679268], [845, 129.08494558677253], [848, 129.1242215748986], [851, 129.17366423411372], [854, 129.231646308315], [857, 129.2954030137666], [860, 129.36116437454734], [863, 129.42450688992074], [866, 129.48089456945976], [869, 129.5263228568824], [872, 129.55793977737173], [875, 129.57451123312322], [878, 129.57662567581977], [881, 129.56658989279273], [884, 129.54803654536835], [887, 129.52532658119432], [890, 129.50286940771045], [893, 129.48449146483324], [896, 129.47295991385363], [899, 129.4697224666056], [902, 129.4748729587083], [905, 129.48731113891392], [908, 129.50504369122214], [911, 129.5255708082838], [914, 129.5463091110658], [917, 129.5650056723164], [920, 129.5800935136894], [923, 129.59093074294975], [926, 129.597866210823], [929, 129.60209685440637], [932, 129.60532851148471], [935, 129.6093105751899], [938, 129.61536148014753], [941, 129.62401274475437], [944, 129.63486393143958], [947, 129.64667070413103], [950, 129.65761227787831], [953, 129.6656358098428], [956, 129.66877309224762], [959, 129.66536497516537], [962, 129.65418605794], [965, 129.63450471510717], [968, 129.60612117730633], [971, 129.56940090090606], [974, 129.52528321540677], [977, 129.47522367961324], [980, 129.42103964214937], [983, 129.36466866767918], [986, 129.3078968710431], [989, 129.25214111898345], [992, 129.198357782535], [995, 129.1471035934895], [998, 129.098712667555], [1001, 129.05350730732746], [1004, 129.01195081099482], [1007, 128.97468172911974], [1010, 128.9424246955182], [1013, 128.91582619419538], [1016, 128.89529055849297], [1019, 128.88088267860897], [1022, 128.87232751426646], [1025, 128.86909263466174], [1028, 128.87050957580814], [1031, 128.87588448530715], [1034, 128.88456636691737], [1037, 128.895969530521], [1040, 128.90956982521286], [1043, 128.92490117306406], [1046, 128.94156872799215], [1049, 128.95927547093353], [1052, 128.97784207393562], [1055, 128.99719512635224], [1058, 129.01730936763258], [1061, 129.03811078572133], [1064, 129.05936947209446], [1067, 129.08062342123614], [1070, 129.1011702921834], [1073, 129.1201434014275], [1076, 129.13665758204883], [1079, 129.14998118973375], [1082, 129.15967415555383], [1085, 129.16563654488843], [1088, 129.16803861123714], [1091, 129.16714482933213], [1094, 129.1630873837551], [1097, 129.15567319631924], [1100, 129.1443100492021], [1103, 129.1281073773692], [1106, 129.1061529471696], [1109, 129.07790542499953], [1112, 129.0435973858633], [1115, 129.00453302760226], [1118, 128.96319771060274], [1121, 128.923164414724], [1124, 128.888862988477], [1127, 128.8653429291505], [1130, 128.85818502098118], [1133, 128.8736900414801], [1136, 128.919396992085], [1139, 129.0048692220322], [1142, 129.1425390107751], [1145, 129.34821272815773], [1148, 129.64061888377483], [1151, 130.03923625499888], [1154, 130.55984515535357], [1157, 131.20705181254385], [1160, 131.96172110324906], [1163, 132.80555555555557], [1166, 133.86111111111111], [1169, 135.27777777777777], [1172, 137.05555555555554], [1175, 139.36111111111111], [1178, 142.30555555555554], [1181, 147.58333333333334], [1184, 157.47222222222223], [1187, 170.77776659057403], [1190, 185.36107754949987], [1193, 199.94442207003695], [1196, 214.2500000000038], [1199, 228.0000000000076], [1202, 240.6805555555589], [1205, 251.22222222222888], [1208, 260.5], [1211, 266.02777777777777], [1214, 268.75000000000006], [1217, 270.3888888888889], [1220, 271.1666666666667], [1223, 271.50062579018555], [1226, 271.5018773705562], [1229, 271.5012515803703], [1232, 271.13888888888886], [1235, 269.99999999999994], [1238, 268.6944444444444], [1241, 266.9166666666667], [1244, 263.8333333333333], [1247, 259.57342488759406], [1250, 255.2937452171525], [1253, 251.0143646032955], [1256, 246.73584149404618], [1259, 242.4587597596388], [1262, 238.18318774247211], [1265, 234.33333333333331], [1268, 231.36943068971811], [1271, 228.4786624407013], [1274, 225.5907132336412], [1277, 223.00000000000003], [1280, 221.547530302155], [1283, 221.1973777103791], [1286, 220.8749928577371], [1289, 220.59618520461936], [1292, 220.36982525376376], [1295, 220.19726761248054], [1298, 220.07335205863401], [1301, 219.9884689243346], [1304, 219.93099221414823], [1307, 219.8894630071315], [1310, 219.8541508050691], [1313, 219.8178958583071], [1316, 219.776336248931], [1319, 219.7277105716733], [1322, 219.6724202215922], [1325, 219.61248217143083], [1328, 219.55094767361086], [1331, 219.49132786660925], [1334, 219.43705562180682], [1337, 219.3910133697159], [1340, 219.35515647145726], [1343, 219.33025379602], [1346, 219.31575211168368], [1349, 219.309755119099], [1352, 219.3090995044558], [1355, 219.30951441562334], [1358, 219.30586607644642], [1361, 219.292507295901], [1364, 219.2637587232792], [1367, 219.21453179951692], [1370, 219.14105781201644], [1373, 219.04162329629983], [1376, 218.91715420060504], [1379, 218.77147125667466], [1382, 218.6110799237174], [1385, 218.5]], "floor": [null, 226.5, 227.0, 227.0, 226.83333333333331, 226.5, 226.5, 226.5, 226.5, 226.5, 226.66666666666669, 226.83333333333331, 226.5, 226.5, 226.5, 226.5, 226.5, 226.5, 226.5, 226.5, 226.5, 227.0, 226.5, 226.5, 226.5, 226.5, 226.5, 226.5, 226.5, 225.5, 226.5, 226.5, 226.66666666666669, 227.16666666666669, 226.0, 227.83333333333331, 230.0, 232.0, 235.16666666666669, 238.5, 244.83333333333331, 252.0, 261.33333333333337, 290.5, 397.66666666666663, 405.0, 410.66666666666663, 413.0, 419.0, 422.0, 425.16666666666663, 429.0, 432.16666666666663, 433.0, 436.33333333333337, 436.33333333333337, 437.66666666666663, 439.0, 440.0, 442.0, 445.16666666666663, 445.66666666666663, 447.0, 448.0, 449.33333333333337, 450.5, 452.83333333333337, 453.5, 454.83333333333337, 456.33333333333337, 456.0, 456.33333333333337, 457.0, 459.16666666666663, 459.5, 460.66666666666663, 461.16666666666663, 461.5, 462.66666666666663, 464.16666666666663, 464.66666666666663, 465.16666666666663, 466.16666666666663, 467.16666666666663, 467.5, 467.66666666666663, 468.5, 469.0, 469.33333333333337, 470.0, 470.0, 470.0, 471.0, 471.0, 471.33333333333337, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 471.83333333333337, 471.66666666666663, 472.0, 471.83333333333337, 471.5, 471.5, 471.66666666666663, 472.0, 472.0, 472.0, 472.0, 473.0, 473.0, 473.0, 471.66666666666663, 471.0, 470.66666666666663, 470.66666666666663, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 471.83333333333337, 471.5, 471.66666666666663, 472.0, 472.0, 472.0, 472.0, 472.5, 473.0, 473.0, 473.16666666666663, 473.5, 473.5, 473.5, 474.0, 474.0, 474.33333333333337, 475.0, 475.0, 475.0, 475.0, 474.5, 474.0, 474.0, 473.5, 473.5, 473.5, 473.5, 473.5, 473.0, 472.0, 472.0, 472.0, 472.5, 473.0, 473.5, 473.5, 474.0, 473.66666666666663, 472.5, 472.5, 472.5, 472.5, 472.5, 472.5, 472.0, 472.5, 473.0, 473.0, 473.0, 473.0, 472.5, 472.5, 472.5, 472.5, 472.5, 472.5, 472.5, 472.5, 473.0, 473.0, 473.0, 473.0, 473.0, 473.0, 473.0, 473.0, 472.5, 472.33333333333337, 473.16666666666663, 473.5, 474.0, 474.0, 474.0, 474.0, 474.0, 474.0, 473.5, 473.33333333333337, 471.83333333333337, 471.5, 471.83333333333337, 471.5, 472.33333333333337, 473.5, 473.66666666666663, 474.0, 474.0, 474.0, 474.0, 474.0, 473.83333333333337, 473.5, 473.0, 472.16666666666663, 472.66666666666663, 473.0, 473.0, 473.0, 473.0, 473.0, 473.0, 473.0, 472.83333333333337, 472.5, 472.5, 472.5, 472.5, 472.5, 472.5, 472.5, 472.66666666666663, 473.0, 473.0, 473.0, 472.83333333333337, 472.33333333333337, 472.16666666666663, 472.5, 472.5, 472.5, 472.5, 472.5, 472.66666666666663, 474.0, 473.83333333333337, 473.5, 473.33333333333337, 472.83333333333337, 472.33333333333337, 472.0, 472.0, 472.0, 473.5, 473.5, 473.5, 473.5, 473.5, 473.66666666666663, 474.0, 474.16666666666663, 474.66666666666663, 475.0, 475.0, 475.0, 475.0, 474.0, 474.0, 473.83333333333337, 473.5, 473.5, 473.5, 473.0, 473.0, 472.83333333333337, 472.33333333333337, 472.0, 472.0, 472.0, 472.0, 471.5, 471.5, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 470.0, 471.0, 471.0, 472.33333333333337, 473.0, 473.0, 472.66666666666663, 472.0, 472.0, 472.0, 472.0, 471.5, 471.5, 471.5, 472.0, 472.0, 471.5, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 472.0, 471.0, 471.0, 470.66666666666663, 470.0, 470.0, 470.0, 469.0, 468.83333333333337, 468.33333333333337, 467.5, 467.5, 466.83333333333337, 465.83333333333337, 465.0, 464.5, 463.66666666666663, 462.16666666666663, 461.5, 461.0, 460.16666666666663, 459.5, 458.33333333333337, 457.0, 456.0, 456.0, 456.16666666666663, 454.16666666666663, 453.5, 452.16666666666663, 450.0, 448.66666666666663, 447.66666666666663, 446.66666666666663, 445.5, 444.66666666666663, 440.66666666666663, 439.66666666666663, 439.0, 436.33333333333337, 437.0, 435.33333333333337, 432.5, 431.33333333333337, 428.16666666666663, 423.33333333333337, 421.66666666666663, 417.0, 412.0, 409.0, 402.33333333333337, 373.5, 272.0, 256.0, 249.83333333333331, 241.83333333333331, 237.5, 234.0, 231.33333333333331, 229.16666666666669, 227.0, 226.5, 227.0, 226.5, 226.5, 226.16666666666669, 225.83333333333331, 226.5, 226.5, 226.5, 226.5, 226.5, 226.5, 226.66666666666669, 226.83333333333331, 226.5, 226.5, 226.5, 226.5, 226.5, 226.5, 226.5, 226.5, 226.5, 227.0, 226.5, 226.5, 226.5, 226.5, 226.5, 226.5, 227.0, 227.0, 226.83333333333331, 226.0, 229.0]}};
@@ -2201,6 +2592,17 @@ body.lesson-playing #g-dn, body.lesson-playing #g-scaleplate{cursor:default;}
         <div class="mthumb" id="mAdjThumb"></div>
       </div>
       <div class="mlabel">TIGHTEN / LOOSEN</div>
+      <!-- The same 1/10-turn control the desktop card carries. Without it
+           the adjuster task is visible on a phone but not completable:
+           the band is 0.72 adjuster units out of 48, which on a 119px
+           mobile track is under two pixels. -->
+      <div class="mturnrow">
+        <button type="button" class="turnbtn" id="mAdjTurnOut"
+                aria-label="Back the adjuster out one tenth of a turn">&minus;</button>
+        <span class="turnlbl">1/10</span>
+        <button type="button" class="turnbtn" id="mAdjTurnIn"
+                aria-label="Turn the adjuster in one tenth of a turn">+</button>
+      </div>
     </div>
   </div>
 </div>
@@ -2229,18 +2631,7 @@ body.lesson-playing #g-dn, body.lesson-playing #g-scaleplate{cursor:default;}
 <!-- The task card. Not #cap: that one is pointer-events:none, so a button
      inside it could never be clicked. Its own element, in the sheet's own
      tokens, sitting where the caption would be. -->
-<div id="taskCard" hidden>
-  <div class="tc-head">
-    <span class="tc-eyebrow">Task</span>
-    <span class="tc-count" id="tcCount"></span>
-  </div>
-  <p class="tc-statement" id="tcStatement"></p>
-  <p class="tc-feedback" id="tcFeedback"></p>
-  <div class="tc-actions">
-    <button type="button" id="tcCheck" class="tc-btn tc-primary">Check</button>
-    <button type="button" id="tcDone" class="tc-btn">Leave task</button>
-  </div>
-</div>
+
 <!-- Play All lesson-to-lesson interstitial (2026-10-03, Franz: the jump from
      one lesson straight into the next felt abrupt, wanted "a transition
      that says the title on screen and allows for a space to read it";
@@ -2251,6 +2642,22 @@ body.lesson-playing #g-dn, body.lesson-playing #g-scaleplate{cursor:default;}
      playAllFinish() -- a manual row click already tells the viewer what
      they picked, so it never appears there. Covers the window so the next
      lesson's benchReset() snap happens out of sight behind it. -->
+<div id="taskCard" hidden>
+  <div class="tc-head">
+    <span class="tc-eyebrow" id="tcEyebrow">Practice</span>
+    <span class="tc-count" id="tcCount"></span>
+  </div>
+  <p class="tc-statement" id="tcStatement"></p>
+  <p class="tc-feedback" id="tcFeedback"></p>
+  <div class="tc-actions">
+    <button type="button" id="tcCheck" class="tc-btn tc-primary">Check</button>
+    <button type="button" id="tcMode" class="tc-btn">Start assessment</button>
+  </div>
+  <div class="tc-actions tc-actions-minor">
+    <button type="button" id="tcWatch" class="tc-btn tc-quiet">Watch again</button>
+    <button type="button" id="tcDone" class="tc-btn tc-quiet">Leave task</button>
+  </div>
+</div>
 <div id="cardLayer" aria-hidden="true">
   <div class="card-stage"></div>
   <div class="card-inner"></div>
@@ -2297,6 +2704,20 @@ body.lesson-playing #g-dn, body.lesson-playing #g-scaleplate{cursor:default;}
           <div class="hthumb" id="adjThumb2"></div>
         </div>
         <div class="endrow"><span class="endlbl">Loosen</span><span class="endlbl">Tighten</span></div>
+        <!-- TURN IT, DO NOT SLIDE IT. The assessment band is about three
+             pixels of this track, which no mouse can hit reliably. A
+             technician does not slide a spring adjuster anyway -- they
+             turn it, in countable amounts. One tenth of a turn moves the
+             crack pressure 0.089 psig, just inside the 0.1 psig band, so
+             these two buttons are both the physical action and the only
+             control that can actually land the task. -->
+        <div class="turnrow">
+          <button type="button" class="turnbtn" id="adjTurnOut"
+                  aria-label="Back the adjuster out one tenth of a turn">&minus;</button>
+          <span class="turnlbl">1/10 turn</span>
+          <button type="button" class="turnbtn" id="adjTurnIn"
+                  aria-label="Turn the adjuster in one tenth of a turn">+</button>
+        </div>
       </div>
       <!-- Bench-set line surfaces P0, already computed in update() for the
            gauge's own green band -- no new physics, just a second display of
@@ -2368,8 +2789,8 @@ body.lesson-playing #g-dn, body.lesson-playing #g-scaleplate{cursor:default;}
      controls already are -- the actuator-first landing Franz wants kept
      is untouched; this only adds a way to actually reach a lesson from it. -->
 <div class="row-wrap">
-  <button type="button" id="mPlayAllBtn" class="play-all-btn mobile-lesson-row" data-label="Play All Lessons">
-    <span class="num">&#9654;</span><span class="label">Play All Lessons</span><span class="dur" id="mPlayAllDur"></span>
+  <button type="button" id="mPlayAllBtn" class="play-all-btn mobile-lesson-row" data-label="Play all lessons">
+    <span class="num">&#9654;</span><span class="label">Play all lessons</span><span class="dur" id="mPlayAllDur"></span>
   </button>
   <button type="button" id="mPlayAllStop" class="row-stop" aria-label="Stop" hidden>&#10005;</button>
 </div>
@@ -2391,6 +2812,7 @@ body.lesson-playing #g-dn, body.lesson-playing #g-scaleplate{cursor:default;}
   <div id="railNums" class="rail-nums"></div>
   <div id="railPanel" class="rail-panel" aria-hidden="true">
     <div class="rail-panel-head"><h2>Lessons</h2><button id="railClose" class="rp-close">Close</button></div>
+
     <!-- The presenter sits IN the pane (Franz, 2026-10-19), not floating over
          the drawing. It was overlapping the spring adjuster -- the very part
          the lesson asks you to operate. The rail already opens and closes,
@@ -2411,8 +2833,8 @@ body.lesson-playing #g-dn, body.lesson-playing #g-scaleplate{cursor:default;}
       </div>
     </div>
     <div class="row-wrap">
-      <button type="button" id="playAllBtn" class="play-all-btn sop-topic" data-label="Play All Lessons">
-        <span class="num">&#9654;</span><span class="label">Play All Lessons</span><span class="dur" id="playAllDur"></span>
+      <button type="button" id="playAllBtn" class="play-all-btn sop-topic" data-label="Play all lessons">
+        <span class="num">&#9654;</span><span class="label">Play all lessons</span><span class="dur" id="playAllDur"></span>
       </button>
       <button type="button" id="playAllStop" class="row-stop" aria-label="Stop" hidden>&#10005;</button>
     </div>
@@ -5000,6 +5422,14 @@ let playAllMode=false;
    worked, or -1. var-free is fine here: nothing reads it before this
    line runs. */
 let playAllPending=-1;
+/* LESSONS PLAY STRAIGHT THROUGH. The four lessons used to stop, one by
+   one, for a practice round and then a scored assessment; Franz asked
+   for those out of the lesson flow on 2026-10-28. The machinery below
+   -- TASKS, the task card, the scoring and the transcript -- is left
+   intact and simply never entered from a lesson, so turning this back
+   on is one line rather than a rebuild. Both hand-off sites read it;
+   there is no third. */
+const LESSON_TASKS_ENABLED = false;
 // true while the currently-loaded lesson (if any) is paused rather than
 // actively advancing -- see pbPauseToggle(). Only meaningful when
 // playing is true; pbStop() always clears both together.
@@ -5058,6 +5488,7 @@ function showWelcome(onProceed){
     list: names,
     metaline: names.length + ' lessons  ·  ' + fmtDur(total) + '  ·  live cutaway',
     logo: W.logo,
+    logoLight: W.logoLight,
     logoAlt: W.logoAlt,
     media: {hero: W.hero, heroAlt: W.heroAlt, video: W.video || null,
             cues: CAPTION_CUES['657-welcome'] || null,
@@ -5074,10 +5505,6 @@ function welcomeWanted(){
   return new URLSearchParams(location.search).get('welcome') !== '0';
 }
 
-function showCourseIntro(){
-  Cards.show({role:'intro', kicker:LESSON_SET.intro.kicker,
-              title:LESSON_SET.intro.title, body:LESSON_SET.intro.body});
-}
 function hideLessonTransition(){ Cards.hide(); }
 
 // Called from playAllToggle() (before lesson 1) and pbStop()'s Play All
@@ -5107,10 +5534,14 @@ function playAllAdvance(nextIdx){
 // just sooner -- see playSection()/stopPlayback()'s own pendingAdvanceTimer
 // handling.
 function playAllFinish(){
-  /* A learner who worked all three assessments on the way through has
-     earned the completion screen, not the generic "Lessons Complete"
-     card that a straight watch-through gets. */
-  if (typeof courseProgress === 'function' && courseProgress().complete){
+  /* The completion screen used to be earned: it appeared only for a
+     learner who had worked all three assessments, and a straight
+     watch-through got the brief transition card instead. With the
+     assessments out of the lesson flow (2026-10-28) nobody can earn it
+     any more, so a straight watch-through IS the course and finishing
+     it ends here. */
+  if (!LESSON_TASKS_ENABLED ||
+      (typeof courseProgress === 'function' && courseProgress().complete)){
     playAllMode = false;
     setControlsFrozen(false);
     updateTopicButtons();
@@ -5208,6 +5639,98 @@ var Cards = (function(){
   var timer = null;       // the dwell timer, if a card set one
   var lastFocus = null;   // what had focus before an interactive card
   var cardVideo = null;   // the presenter <video> on the current card, if any
+  /* Height of the browser's own control bar along the bottom of a
+     <video controls>. Taps inside it belong to that bar. */
+  var NATIVE_CONTROLS_PX = 44;
+  /* A phone held sideways. Matches the stylesheet's own landscape rule
+     so the two cannot drift apart. */
+  var PHONE_LANDSCAPE = '(max-height:540px) and (orientation:landscape)';
+
+  /* REAL FULLSCREEN, NOT A BIGGER BOX. Filling the viewport is not the
+     same as filling the screen: on an iPhone held sideways the browser
+     keeps its own chrome, so the 390px-tall viewport the page is handed
+     is really about 330px of an 844x390 screen, and a 16:9 frame fitted
+     to it covers 69% of what the viewer is looking at. No amount of CSS
+     reaches the other 31% -- that space belongs to the browser, and only
+     the Fullscreen API asks for it.
+     (Even then a 16:9 frame in a 2.16:1 screen tops out near 82%. The
+     rest is the aspect ratio, and closing it means cropping the
+     presenter's head, so it stays.)
+     The whole card layer goes fullscreen, not just the frame, so Skip
+     stays reachable inside it. iOS Safari refuses element fullscreen
+     and gets its native video player instead -- which is the thing iOS
+     users expect anyway, and it brings its own Done button. */
+  function fullscreenOn(){
+    return document.fullscreenElement || document.webkitFullscreenElement ||
+           /* iOS puts the VIDEO in its native player and never sets
+              document.fullscreenElement, so asking that alone reports
+              "not fullscreen" while the viewer is watching fullscreen. */
+           (cardVideo && cardVideo.webkitDisplayingFullscreen ? cardVideo : null) ||
+           null;
+  }
+
+  /* CAN THIS PAGE GO FULLSCREEN AT ALL? Not a style question -- a
+     permission one. document.fullscreenEnabled is false inside an iframe
+     that was not granted the fullscreen permission, and an artifact is
+     served to the viewer inside exactly such a frame. Asking anyway
+     gets a rejected promise and leaves a control on the screen that
+     does nothing, which is worse than no control at all (Franz,
+     2026-10-27: "There is just a full screen button in the screen that
+     doesn't even work").
+     iOS is the exception that has to be asked separately: iPhone Safari
+     supports no element fullscreen whatsoever, so fullscreenEnabled is
+     meaningless there, and the native video player is the real answer. */
+  function fullscreenAvailable(){
+    if (document.fullscreenEnabled === true) return true;
+    if (document.webkitFullscreenEnabled === true) return true;
+    if (cardVideo && typeof cardVideo.webkitEnterFullscreen === 'function') return true;
+    return false;
+  }
+  /* The control only exists where it does something. Called once the
+     video is built, and again after a press that turned out to be
+     refused -- a permission can be denied at the moment of use even
+     when the flag above said yes. */
+  function markFullscreenReady(){
+    var n = node(); if (!n) return;
+    var box = n.querySelector('.card-video');
+    if (box) box.classList.toggle('fs-ready', fullscreenAvailable());
+  }
+  function nativeVideoFullscreen(){
+    if (cardVideo && cardVideo.webkitEnterFullscreen){
+      try { cardVideo.webkitEnterFullscreen(); return true; } catch(e){}
+    }
+    return false;
+  }
+  function toggleFullscreen(){
+    if (fullscreenOn()){
+      var exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) try { exit.call(document); } catch(e){}
+      return;
+    }
+    var n = node();
+    /* Every refusal falls through to the next route, and a refusal that
+       runs out of routes RETIRES the control instead of leaving it on
+       screen to be pressed again. */
+    var giveUp = function(){
+      if (!nativeVideoFullscreen()) {
+        var box = n.querySelector('.card-video');
+        if (box) box.classList.remove('fs-ready');
+      }
+    };
+    if (n.requestFullscreen){
+      var p;
+      try { p = n.requestFullscreen(); } catch(e){ giveUp(); return; }
+      if (p && p.catch) p.catch(giveUp);
+    } else if (n.webkitRequestFullscreen){
+      try { n.webkitRequestFullscreen(); } catch(e){ giveUp(); return; }
+    } else {
+      giveUp(); return;
+    }
+    /* A promise that resolves is not proof the viewer is in fullscreen;
+       check the document a moment later and retire the control if
+       nothing happened. */
+    setTimeout(function(){ if (!fullscreenOn()) giveUp(); }, 900);
+  }
 
   function media0(spec){ return spec.media || {}; }
 
@@ -5356,8 +5879,19 @@ var Cards = (function(){
       }
       v.controls = true;          /* so the viewer can turn captions on */
       box.appendChild(v);
+      /* The control is a child of the FRAME, so it travels with it --
+         into fullscreen and back out -- instead of being positioned
+         against a page that is no longer the thing on screen. */
+      var fs = document.createElement('button');
+      fs.type = 'button';
+      fs.className = 'card-fs';
+      fs.setAttribute('aria-label', 'Full screen');
+      fs.addEventListener('click', function(e){ e.stopPropagation(); toggleFullscreen(); });
+      box.appendChild(fs);
       stage.appendChild(box);
       cardVideo = v;
+      /* After cardVideo is set: the iOS test needs the element. */
+      markFullscreenReady();
     }
 
     var inner = n.querySelector('.card-inner');
@@ -5369,6 +5903,21 @@ var Cards = (function(){
       lg.src = spec.logo;
       lg.alt = spec.logoAlt || '';
       inner.appendChild(lg);
+    }
+    /* THE SAME MARK IN TWO COLOURWAYS. The cover is white and takes the
+       2-colour corporate logo; playback runs on the themed ground, which
+       in dark mode is near-black, and the dark wordmark disappeared into
+       it (Franz, 2026-10-23: "dark logo on dark background"). Both are
+       rendered and the CSS shows whichever the state calls for --
+       swapping an <img> src from a stylesheet is not a thing, and a
+       filter would fake a colourway Emerson already publishes. */
+    if (spec.logoLight){
+      var lgl = document.createElement('img');
+      lgl.className = 'card-logo card-logo-light';
+      lgl.src = spec.logoLight;
+      lgl.alt = '';
+      lgl.setAttribute('aria-hidden', 'true');
+      inner.appendChild(lgl);
     }
     if (spec.kicker){
       var k = document.createElement('div');
@@ -5480,7 +6029,69 @@ var Cards = (function(){
     if (!cardVideo){ setActions(after); return; }
     n.classList.add('playing');
     setActions(action.whilePlaying || []);
-    var finish = function(){ n.classList.remove('playing'); setActions(after); };
+    var finish = function(){
+      n.classList.remove('playing');
+      n.classList.remove('vpaused');
+      /* Never strand the viewer in a fullscreen layer with no video in
+         it -- the card has moved on and the frame is gone. */
+      if (fullscreenOn()){
+        var exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) try { exit.call(document); } catch(e){}
+      }
+      setActions(after);
+    };
+
+    /* TAP THE PICTURE TO PAUSE. Everyone tries it first, and on the
+       intro card nothing happened at all (Franz, 2026-10-26: "The video
+       cannot be paused by tapping the video either"). Two faults, not
+       one: the stylesheet left pointer-events:none on the frame -- which
+       killed the NATIVE control bar along with the tap -- and no handler
+       was ever bound here. The lesson player has had one since the 23rd;
+       this card never got it.
+
+       The bottom strip is deliberately exempt. That is where the native
+       controls live, and toggling there as well would race that bar's
+       own play button -- press once, pause and resume in the same tick,
+       picture never stops. */
+    if (!cardVideo.__tapToPause){
+      cardVideo.__tapToPause = true;
+      /* STAND DOWN IF THE BROWSER ALREADY DID IT. Desktop Chrome toggles
+         play/pause itself when the picture of a <video controls> is
+         clicked; a phone does not -- it shows and hides the control bar
+         instead. Toggling unconditionally therefore worked on a phone
+         and did exactly nothing on a PC, because two toggles in one
+         click cancel out (Franz, 2026-10-28: "The play button on the
+         intro does not work in the browser, but the play controls for
+         the video work").
+         So the state is sampled before the press and read back after
+         the browser has had its turn: if it changed, the browser
+         handled it; if it did not, we do. No browser sniffing -- the
+         question asked is what actually happened. */
+      cardVideo.addEventListener('click', function(e){
+        var r = cardVideo.getBoundingClientRect();
+        if (e.clientY > r.bottom - NATIVE_CONTROLS_PX) return;
+        /* Sampled HERE, inside the listener. The browser's own toggle is
+           the click's default action, which runs after dispatch, so this
+           reads the state before the browser has touched it. Sampling on
+           pointerdown instead looked equivalent and was not: a synthetic
+           click -- a test, a keyboard activation -- has no pointerdown,
+           so the sample came back undefined and the guard below bailed
+           every time, which silently disabled the tap on phones. */
+        var before = cardVideo.paused;
+        /* After the click's default action, not during it. */
+        setTimeout(function(){
+          if (cardVideo.paused !== before) return;   /* the browser took it */
+          if (cardVideo.paused) {
+            var q = cardVideo.play(); if (q && q.catch) q.catch(function(){});
+          } else cardVideo.pause();
+        }, 0);
+      });
+      /* Driven by the media element, not by the handler, so the glyph is
+         right no matter what paused it -- a tap, the control bar, or the
+         phone taking a call. */
+      cardVideo.addEventListener('play',  function(){ node().classList.remove('vpaused'); });
+      cardVideo.addEventListener('pause', function(){ node().classList.add('vpaused'); });
+    }
     cardVideo.addEventListener('ended', finish, {once:true});
     cardVideo.addEventListener('error', function(){
       /* A missing or unplayable file must not strand the learner on a
@@ -5490,6 +6101,16 @@ var Cards = (function(){
     }, {once:true});
     var p = cardVideo.play();
     if (p && p.catch) p.catch(function(){ finish(); });
+    /* Started from a phone already sideways, take the screen now. The
+       press that got here IS the user gesture the API requires -- and a
+       later rotation is not one, so a viewer who turns the phone
+       mid-sentence has to use the control. Nothing can be done about
+       that; browsers will not grant fullscreen to an orientation
+       change, and should not. */
+    try {
+      if (window.matchMedia && window.matchMedia(PHONE_LANDSCAPE).matches && !fullscreenOn())
+        toggleFullscreen();
+    } catch(e){}
   }
 
   /* Replace the action row in place. Used by playCard so the card
@@ -5585,6 +6206,7 @@ const LESSON_SET = {
        model itself already do better than a cover line can. */
     body: ['Interactive Microlearning'],
     logo: 'footage/emerson-logo.png',
+    logoLight: 'footage/emerson-logo-white.png',
     logoAlt: 'Emerson',
     /* THE HERO IS THE 657 ITSELF, from Emerson's own 657 product page.
        It replaced the easy-e ED valve render on 2026-10-21. That image
@@ -5634,10 +6256,12 @@ const LESSON_SET = {
      would be telling someone to go and do what they just did. */
   complete: {
     kicker: 'Calibration and Setup',
-    title: 'Assessment complete',
-    body: ['You set a spring adjuster to its nameplate bench set, verified '
-         + 'it against rated travel, and set the travel indicator on the '
-         + 'valve.']
+    /* Was 'Assessment complete', which is no longer what happened --
+       the lessons play straight through (2026-10-28). */
+    title: 'Lessons complete',
+    body: ['You have seen a spring adjuster set to its nameplate bench '
+         + 'set, verified against rated travel, and the travel indicator '
+         + 'set on the valve.']
   },
   outro: {
     kicker: 'Lessons complete',
@@ -6099,45 +6723,70 @@ function bindSvgVDrag(id, getFn, setFn, vMin, vMax, afterFn){
   el.addEventListener('pointerup', end);
   el.addEventListener('pointercancel', end);
 }
+
+/* GRAB THE THUMB, DO NOT TELEPORT IT. The first version set the value
+   from the pointer's position on every pointerdown, so pressing ON the
+   thumb snapped it to wherever inside the thumb the cursor had landed --
+   up to half a thumb-width of unasked-for movement before the drag even
+   started (Franz, 2026-10-23: "using the mouse to grab the slider jumps
+   the sliders location easily"). Pressing the thumb now grabs it and
+   moves it relative; pressing the bare track still jumps there, which is
+   what a track click is for.
+
+   SHIFT IS A FINE DRAG. The spring adjuster's assessment band is 0.72
+   adjuster units out of 48 -- about three pixels on a 200px track. That
+   is not a control, it is a dexterity test. Holding shift scales pointer
+   movement down by FINE_FACTOR, turning those three pixels into twenty.
+   Arrow keys remain the exact route; shift there means coarser, which is
+   the opposite sense but the long-standing one for keyboards. */
+const THUMB_GRAB_PX = 16;
+const FINE_FACTOR = 8;
+
 function bindHSlider(hitId, vMin, vMax, step, setFn, getFn){
   const hit = document.getElementById(hitId);
-  let dragging=false;
+  let dragging = false, grabDx = 0, fineAnchorX = 0, fineAnchorV = 0;
+
+  const valueAtX = x => {
+    const rect = hit.getBoundingClientRect();
+    const t = Math.min(1, Math.max(0, (x - rect.left) / rect.width));
+    return vMin + t * (vMax - vMin);
+  };
+  const xOfValue = v => {
+    const rect = hit.getBoundingClientRect();
+    return rect.left + ((v - vMin) / (vMax - vMin)) * rect.width;
+  };
+
   function move(e){
     // Frozen during a lesson (2026-10-05, Franz) -- see bindMobileVSlider's
     // own comment on this same guard for why.
     if(!dragging || playing) return;
-    const rect = hit.getBoundingClientRect();
-    const t = Math.min(1, Math.max(0, (e.clientX-rect.left)/rect.width));
-    setFn(vMin + t*(vMax-vMin));
+    if (e.shiftKey){
+      const rect = hit.getBoundingClientRect();
+      const perPx = (vMax - vMin) / rect.width;
+      setFn(fineAnchorV + (e.clientX - fineAnchorX) * perPx / FINE_FACTOR);
+    } else {
+      setFn(valueAtX(e.clientX - grabDx));
+      // re-anchor so letting go of shift mid-drag does not lurch
+      fineAnchorX = e.clientX; fineAnchorV = getFn();
+    }
     update();
   }
   function endDrag(e){ dragging=false; try{ hit.releasePointerCapture(e.pointerId); }catch(err){} }
+
   hit.addEventListener('pointerdown', e=>{
     if(playing) return;
-    // Without this, the browser's own default mousedown handling (focusing
-    // a tabindex element, starting a text-selection drag) races with our
-    // imperative hit.focus() + setPointerCapture() below -- on a focusable
-    // element that race is exactly what makes a slider "stick" after one
-    // successful drag: the next pointerdown gets eaten by native handling
-    // instead of reaching this listener, until focus/selection gets reset
-    // by clicking something else. Mobile's rail sliders never hit this
-    // because they aren't focusable (no tabindex), only these are.
-    e.preventDefault();
-    // dragging set before setPointerCapture, wrapped in try/catch (correction
-    // 2026-09-29, same fix already applied to the old dial's own binding):
-    // an untrusted/synthetic pointerId with no browser-tracked active
-    // pointer throws NotFoundError here, which would otherwise abort this
-    // handler before `dragging` gets set.
-    dragging=true; hit.focus();
+    dragging = true;
+    const onThumb = Math.abs(e.clientX - xOfValue(getFn())) <= THUMB_GRAB_PX;
+    grabDx = onThumb ? (e.clientX - xOfValue(getFn())) : 0;
+    if (!onThumb) setFn(valueAtX(e.clientX));
+    fineAnchorX = e.clientX; fineAnchorV = getFn();
     try{ hit.setPointerCapture(e.pointerId); }catch(err){}
-    move(e);
+    update();
+    e.preventDefault();
   });
   hit.addEventListener('pointermove', move);
   hit.addEventListener('pointerup', endDrag);
   hit.addEventListener('pointercancel', endDrag);
-  hit.addEventListener('lostpointercapture', ()=> dragging=false);
-  // keyboard: coarse drag can be imprecise at small step sizes; arrow keys
-  // nudge to an exact value without ever hinting what that value should be
   hit.addEventListener('keydown', e=>{
     if(playing) return;
     const big = e.shiftKey ? step*10 : step;
@@ -6179,6 +6828,43 @@ function bindVRod(hitId, vMin, vMax, step, setFn){
    animates these same values is never fought. */
 bindSvgVDrag('g-dn', ()=>PB.nutsDy, v=>{ PB.nutsDy=v; }, -40, 140, update);
 bindSvgVDrag('g-scaleplate', ()=>PB.scaleDy, v=>{ PB.scaleDy=v; }, -40, 140, update);
+/* ===== TURNING THE ADJUSTER =========================================
+   A tenth of a turn is a real, countable thing a technician does, and
+   it is the increment that makes this task completable: it moves the
+   crack pressure by
+
+       (THREAD_PITCH_IN / 10) * SPRING_RATE / DIA_AREA  =  0.089 psig
+
+   against an assessment band of 0.1 psig. One press lands inside the
+   band; the same distance on the slider is three pixels.
+
+   The ADJ scale is NOT linear in turns -- there is a thread-slack dead
+   zone before any preload exists -- so the step is solved numerically
+   from the local slope of crack pressure rather than being a fixed
+   number of adjuster units. That keeps "a tenth of a turn" true
+   wherever the adjuster happens to be, instead of only in the middle. */
+const TENTH_TURN_PSI = (THREAD_PITCH_IN / 10) * SPRING_RATE / DIA_AREA;
+function crackAt(adj){ return preloadForce(adj) / DIA_AREA; }
+function turnAdjuster(tenths){
+  const h = 0.25;
+  const slope = (crackAt(ADJ + h) - crackAt(ADJ - h)) / (2 * h);
+  /* In the dead zone the slope is zero -- no amount of turning changes
+     the crack pressure yet -- so fall back to a plain nudge that walks
+     the adjuster out of it rather than dividing by nothing. */
+  const d = slope > 1e-6 ? (TENTH_TURN_PSI * tenths) / slope : tenths * 1.5;
+  setAdj(ADJ + d);
+  update();
+}
+/* Both columns drive the same function -- the desktop card and the
+   mobile one are two renderings of one control, not two controls. */
+['adjTurnIn', 'mAdjTurnIn'].forEach(function(id){
+  var b = document.getElementById(id);
+  if (b) b.addEventListener('click', function(){ if (!playing) turnAdjuster(1); });
+});
+['adjTurnOut', 'mAdjTurnOut'].forEach(function(id){
+  var b = document.getElementById(id);
+  if (b) b.addEventListener('click', function(){ if (!playing) turnAdjuster(-1); });
+});
 bindHSlider('pressHit', 0, 18, 0.1, setPress, ()=>PRESS);
 // Correction (2026-09-29): the adjustor's own drag-angle-tracking dial
 // interaction (previously here) is removed entirely, replaced by this
@@ -6679,13 +7365,68 @@ function pbMediaFor(idx){
   /* The welcome goes up last, over everything the page just arranged.
      It is the opening of the course; the arrangement behind it is what
      the learner finds when they press through. */
-  if (welcomeWanted()) showWelcome(function(){ /* Drafting Sheet takes over */ });
+  if (welcomeWanted()) showWelcome(function(){
+    /* The cover hands over to the actuator and STOPS THERE. An earlier
+       version had this button start the course outright, which meant
+       lesson 1 began the instant the cover was dismissed, before the
+       learner had seen the thing they are here to operate (Franz,
+       2026-10-23: "I don't want the principle of operation to begin
+       immediately"). Starting is a separate, deliberate press -- the
+       rail's "Play all lessons", which now says what it does. */
+  });
 })();
 
 function pbMedia(){
   return activeSection >= 0 ? pbMediaFor(activeSection) : audio;
 }
 
+/* ===== SEEKING, AND WHY IT NEEDS MORE THAN A NEW currentTime =========
+   pbFrame below is INCREMENTAL: each frame it finds the segment the
+   clock is in and, if that differs from the last one, runs that
+   segment's enter(). That is correct while time moves forward a frame
+   at a time, and wrong the moment it jumps. Dragging the playhead from
+   0:03 to 0:59 took curSeg from 9 to 21 and ran enter() for 21 ALONE --
+   every enter() and every cue in 10 through 20 was skipped, which is
+   where the loading pressure gets raised and the parts get revealed. The
+   video moved and the actuator did not (Franz, 2026-10-23: "the seek bar
+   is not working correctly").
+
+   So a seek REPLAYS the section from its start: reset to the bench, then
+   every segment up to the new time in order -- enter(), every cue whose
+   point has passed, and tick() for the one the clock has landed in. It
+   is the same approach lib/capture-lesson.mjs already uses to render
+   deterministic frames, for the same reason.
+
+   firedCues is left holding exactly the cues of the landing segment that
+   have already run, so pbFrame picks up without re-firing them. */
+function choreoSeek(secIdx, t){
+  const sec = SECTIONS[secIdx];
+  if (!sec) return;
+  benchReset();
+  let landed = sec.startIdx, fired = [];
+  for (let i = sec.startIdx; i <= sec.endIdx; i++){
+    const st = TIMING[i].start, du = TIMING[i].duration;
+    if (st > t) break;
+    landed = i; fired = [];
+    if (CHOREO[i] && CHOREO[i].enter) CHOREO[i].enter();
+    const p = Math.min(1, Math.max(0, (t - st) / du));
+    if (CHOREO[i] && CHOREO[i].cues){
+      CHOREO[i].cues.forEach((c, ci) => { if (p >= c[0]){ fired.push(ci); c[1](); } });
+    }
+    if (CHOREO[i] && CHOREO[i].tick) CHOREO[i].tick(p);
+  }
+  curSeg = landed;
+  firedCues = fired;
+  capEl.textContent = TIMING[landed] ? TIMING[landed].text : '';
+  update();
+}
+/* Every route into a seek ends here -- the playhead, its arrow keys, and
+   anything else that sets currentTime -- so none of them has to remember
+   to replay the choreography itself. */
+pbVideo.addEventListener('seeked', function(){
+  if (activeSection < 0) return;
+  choreoSeek(activeSection, pbVideo.currentTime);
+});
 function pbFrame(){
   if(!playing || paused) return;
   const t = pbMedia().currentTime;
@@ -6903,24 +7644,111 @@ const TASKS = {
 };
 
 const tcEl = document.getElementById('taskCard');
+/* Puts the card over the rail column on desktop and leaves it to the
+   mobile rule on a phone. Measured from the rail itself rather than
+   hard-coded, so it follows the rail at any window size, and it reports
+   its own height back as --taskH so the rail's content can drop clear of
+   it. Called whenever the card appears, changes content (feedback makes
+   it taller) or the window resizes. */
+function placeTaskCard(){
+  const card = tcEl;
+  const panel = document.getElementById('railPanel');
+  const root = document.documentElement.style;
+  const desktop = window.matchMedia('(min-width:701px)').matches;
+  const r = panel ? panel.getBoundingClientRect() : null;
+  if (card.hidden || !desktop || !r || r.width < 1){
+    /* Hand placement back to the mobile rule -- clear the coordinates,
+       leave `position` to the stylesheet. */
+    card.style.left = ''; card.style.top = '';
+    card.style.width = ''; card.style.transform = '';
+    root.setProperty('--taskH', '0px');
+    return;
+  }
+  const head = panel.querySelector('.rail-panel-head');
+  const top = (head ? head.getBoundingClientRect().bottom : r.top) + 10;
+  card.style.transform = 'none';
+  card.style.left = Math.round(r.left + 14) + 'px';
+  card.style.width = Math.round(r.width - 28) + 'px';
+  card.style.top = Math.round(top) + 'px';
+  root.setProperty('--taskH',
+    Math.ceil(card.getBoundingClientRect().height + 14) + 'px');
+}
+window.addEventListener('resize', placeTaskCard);
 function taskRender(fb, ok){
   document.getElementById('tcStatement').textContent =
     activeTask ? activeTask.assess.spec.statement : '';
-  const n = activeTask ? activeTask.assess.history.length : 0;
+  const assessing = !!(activeTask && activeTask.mode === 'assess');
+  const eb = document.getElementById('tcEyebrow');
+  eb.textContent = assessing ? 'Assessment' : 'Practice';
+  eb.classList.toggle('is-assessing', assessing);
+  /* Attempts are an assessment idea. Counting them in practice would make
+     practice feel like a test, which is the one thing it must not be. */
+  const n = (assessing && activeTask) ? activeTask.assess.history.length : 0;
   document.getElementById('tcCount').textContent =
     n ? (n === 1 ? '1 attempt' : n + ' attempts') : '';
+  const mb = document.getElementById('tcMode');
+  mb.hidden = assessing;
+  mb.textContent = 'Start assessment';
   const f = document.getElementById('tcFeedback');
   f.innerHTML = fb || '';
   f.classList.toggle('ok', !!ok);
+  /* Feedback changes the card's height, so its placement and the space
+     the rail reserves for it both have to be recomputed. */
+  placeTaskCard();
 }
-function taskEnterFor(idx){
+/* PRACTICE FIRST, THEN ASSESSMENT. A lesson used to hand straight over to
+   a scored attempt with every aid suppressed -- a cold start on something
+   the learner had watched once (Franz asked for "practice or assessment"
+   and only assessment existed, 2026-10-23).
+
+   The two modes are the same task with one flag. In practice the
+   Assessment is simply NOT assessing, so hides() returns false for
+   everything and the snaps, the crack-pressure line and the bench-set arc
+   all come back; checks are judged with judge(), which deliberately does
+   not record. Starting the assessment is the learner's own decision and
+   wipes the slate: begin() clears the history so the attempt count is of
+   the assessment, not of the practice. */
+function taskEnterFor(idx, opts){
+  opts = opts || {};
   const t = TASKS[idx];
   if (!t) return;
   activeTask = t;
-  t.assess.begin();
+  t.mode = opts.mode || 'practice';
+  if (t.mode === 'assess'){
+    if (opts.keepHistory) t.assess.assessing = true;   // returning mid-run
+    else t.assess.begin();
+  } else {
+    t.assess.end();            // not assessing: every aid is back
+  }
   tcEl.hidden = false;
+  document.body.classList.add('task-active');
+  /* The rail must be open for the task to be visible at all. */
+  if (typeof openIndexRail === 'function') openIndexRail();
   t.setUp();
-  taskRender(t.intro);
+  placeTaskCard();
+  taskRender(opts.mode === 'assess'
+    ? 'Aids are off now. ' + t.intro
+    : t.intro);
+}
+/* The learner's own decision to be measured. */
+function taskStartAssessment(){
+  if (activeTask) taskEnterFor(taskIndexOf(activeTask), {mode: 'assess'});
+}
+/* Replay the lesson without losing the task. Carries the mode and any
+   attempts already made back across the video, so watching again is never
+   a way to wipe a score -- or a reason not to. */
+var taskResumeOpts = null;
+function taskWatchAgain(){
+  if (!activeTask) return;
+  const idx = taskIndexOf(activeTask);
+  taskResumeOpts = {
+    idx: idx,
+    mode: activeTask.mode,
+    keepHistory: activeTask.assess.history.length > 0
+  };
+  const continuing = playAllMode;   // keep a Play All chain intact
+  taskLeave();
+  playSection(idx, continuing);
 }
 /* Kept so the existing lesson-02 hand-off and the result card's Try again
    keep reading as what they are. */
@@ -6933,20 +7761,32 @@ function taskLeave(){
   if (activeTask) activeTask.assess.end();
   activeTask = null;
   tcEl.hidden = true;
+  document.body.classList.remove('task-active');
+  placeTaskCard();
   update();          // restores the readout and the band
 }
 function taskCheck(){
   if (!activeTask) return;
   const blocked = activeTask.blocked ? activeTask.blocked() : null;
   if (blocked){ taskRender(blocked); return; }
-  const r = activeTask.assess.attempt(activeTask.measure());
+  const practising = activeTask.mode !== 'assess';
+  const value = activeTask.measure();
+  /* judge() does not record. That is the whole difference. */
+  const r = practising ? activeTask.assess.judge(value)
+                       : activeTask.assess.attempt(value);
   if (r.ok){
-    taskRender('<strong>Correct.</strong> ' + activeTask.passLine(r) + ' '
-      + activeTask.assess.line()
-      + '<br><span class="tc-code">Completion code '
-      + '<code>' + activeTask.assess.code() + '</code></span>', true);
-    paintProgress();
-    taskResult(r);
+    if (practising){
+      taskRender('<strong>That is it.</strong> ' + activeTask.passLine(r)
+        + ' Nothing recorded &mdash; start the assessment when you are ready.',
+        true);
+    } else {
+      taskRender('<strong>Correct.</strong> ' + activeTask.passLine(r) + ' '
+        + activeTask.assess.line()
+        + '<br><span class="tc-code">Completion code '
+        + '<code>' + activeTask.assess.code() + '</code></span>', true);
+      paintProgress();
+      taskResult(r);
+    }
   } else {
     taskRender(activeTask.missLine(r));
   }
@@ -7054,44 +7894,38 @@ function copyTranscript(btn){
    where they started -- with what they did on it. */
 function showCourseOutro(){
   const W = LESSON_SET.welcome, O = LESSON_SET.complete;
-  const ids = Object.keys(TASKS).sort();
-  /* Numbered by their real lesson number, not 1..N -- these are lessons
-     2, 3 and 4, and renumbering them would rename the learner's own
-     lessons underneath them. */
-  const lines = ids.map(function(k){
-    const sum = TASKS[k].assess.summary();
-    return {n: (+k) + 1, text: SECTIONS[+k].name + (sum.passed
-      ? '  —  ' + TASKS[k].assess.code()
-      : '  —  not assessed')};
+  /* EVERY lesson, named, numbered as the learner knows them. This used
+     to list only the three that carried an assessment, each tagged with
+     a pass code or "not assessed" -- which, with the assessments out of
+     the lesson flow, read as four failures on a completion screen. */
+  const lines = SECTIONS.map(function(sec, i){
+    return {n: i + 1, text: sec.name};
   });
   Cards.show({
     role: 'welcome',
-    logo: W.logo, logoAlt: W.logoAlt,
+    logo: W.logo, logoLight: W.logoLight, logoAlt: W.logoAlt,
     kicker: O.kicker,
     title: O.title,
     body: O.body,
     list: lines,
-    metaline: courseProgress().done.length + ' of ' + courseProgress().total
-            + ' assessed  ·  codes carry the record',
+    /* Read from the lessons, like the cover's own line -- a running time
+       typed in by hand is worse than one that states nothing. */
+    metaline: SECTIONS.length + ' lessons  ·  '
+            + fmtDur(SECTIONS.reduce(function(t,sec){ return t + sectionDuration(sec); }, 0)),
     media: {hero: W.hero, heroAlt: W.heroAlt,
             video: LESSON_SET.outro.video || null,
             cues: CAPTION_CUES['657-outro'] || null},
+    /* "Copy results" went with the assessments -- there is no result to
+       copy when nothing was scored. */
     actions: [
-      {label: 'Copy results', onClick: function(){ /* replaced below */ }},
       {label: 'Back to the actuator', primary: true, brand: true,
        onClick: function(){ /* the card hides itself */ }}
     ]
   });
-  /* Copy must NOT dismiss the card -- the learner is mid-task. The action
-     list dismisses by default, so this button is rebound after the fact. */
-  const btns = document.querySelectorAll('#cardLayer .card-btn');
-  if (btns.length){
-    const copy = btns[0], fresh = copy.cloneNode(true);
-    copy.parentNode.replaceChild(fresh, copy);
-    fresh.addEventListener('click', function(){ copyTranscript(fresh); });
-  }
 }
 document.getElementById('tcCheck').addEventListener('click', taskCheck);
+document.getElementById('tcMode').addEventListener('click', taskStartAssessment);
+document.getElementById('tcWatch').addEventListener('click', taskWatchAgain);
 document.getElementById('tcDone').addEventListener('click', function(){
   /* Done means "move on", whether that is back to the bench or on to the
      next lesson of a Play All that is waiting for this task. */
@@ -7132,12 +7966,14 @@ function pbStop(){
        assessment or practice time"). The chain now parks here, hands over
        to the task, and picks up again when the learner is done with it.
        playAllMode stays true so the chain knows where it was. */
-    if(naturalEnd && TASKS[finishedIdx]){
+    if(LESSON_TASKS_ENABLED && naturalEnd && TASKS[finishedIdx]){
       playAllPending = finishedIdx;
       setControlsFrozen(false);      // they have to be able to work it
       updateTopicButtons();
       setPress(0); focus(); hl(); update();
-      taskEnterFor(finishedIdx);
+      taskEnterFor(finishedIdx, taskResumeOpts && taskResumeOpts.idx === finishedIdx
+                                 ? taskResumeOpts : undefined);
+      taskResumeOpts = null;
       return;
     }
     if(finishedIdx < SECTIONS.length-1) playAllAdvance(finishedIdx+1);
@@ -7155,7 +7991,11 @@ function pbStop(){
      unreachable from the page (Franz, 2026-10-23: "There were no practice
      or assessments"). The unit tests passed because they called
      taskEnterFor() directly, which is a path no learner has. */
-  if(naturalEnd && finishedIdx >= 0 && TASKS[finishedIdx]) taskEnterFor(finishedIdx);
+  if(LESSON_TASKS_ENABLED && naturalEnd && finishedIdx >= 0 && TASKS[finishedIdx]){
+    taskEnterFor(finishedIdx, taskResumeOpts && taskResumeOpts.idx === finishedIdx
+                              ? taskResumeOpts : undefined);
+    taskResumeOpts = null;
+  }
 }
 // Label shown on an active row/button in place of its normal name -- the
 // row itself is now the pause/resume control (2026-10-05, see rowAction),
@@ -7391,23 +8231,13 @@ function playAllResume(){
 function playAllToggle(){
   if(playAllMode){ pbPauseToggle(); return; }
   playAllMode = true;
-  playAllIntro();
-}
-// Play All opens on the SET's own card before lesson 1's interstitial
-// (Franz, 2026-10-20: "Do we need to make sure we have a clear space for
-// the intro and outro"). It dwells longer than a lesson title because it
-// carries two sentences of prose -- COURSE_INTRO_MS is a reading-time
-// estimate, not a measurement, and is the first thing to tune if it feels
-// wrong. Non-interactive like every other Play All card, so a row or dot
-// click still reaches through and cancels, exactly as it does mid-chain.
-const COURSE_INTRO_MS = 6500;
-function playAllIntro(){
-  showCourseIntro();
-  updateTopicButtons();
-  pendingAdvanceTimer = setTimeout(()=>{
-    pendingAdvanceTimer = null;
-    playAllAdvance(0);
-  }, COURSE_INTRO_MS);
+  /* Straight into lesson 1. The set used to open on its own title card --
+     "Calibration and Setup" over two sentences -- which is the cover the
+     learner has just pressed through (Franz, 2026-10-23: "there is a
+     screen that comes up called calibration and setup and has text under
+     it. That screen is not needed"). Saying it twice in ten seconds is
+     worse than not saying it at all. */
+  playAllAdvance(0);
 }
 // Shared dispatcher for every lesson row/dot's own click (2026-10-05):
 // clicking an inactive lesson starts it; clicking the ALREADY-active one

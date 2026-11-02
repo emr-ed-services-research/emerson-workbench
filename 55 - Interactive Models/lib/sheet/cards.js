@@ -45,6 +45,98 @@ var Cards = (function(){
   var timer = null;       // the dwell timer, if a card set one
   var lastFocus = null;   // what had focus before an interactive card
   var cardVideo = null;   // the presenter <video> on the current card, if any
+  /* Height of the browser's own control bar along the bottom of a
+     <video controls>. Taps inside it belong to that bar. */
+  var NATIVE_CONTROLS_PX = 44;
+  /* A phone held sideways. Matches the stylesheet's own landscape rule
+     so the two cannot drift apart. */
+  var PHONE_LANDSCAPE = '(max-height:540px) and (orientation:landscape)';
+
+  /* REAL FULLSCREEN, NOT A BIGGER BOX. Filling the viewport is not the
+     same as filling the screen: on an iPhone held sideways the browser
+     keeps its own chrome, so the 390px-tall viewport the page is handed
+     is really about 330px of an 844x390 screen, and a 16:9 frame fitted
+     to it covers 69% of what the viewer is looking at. No amount of CSS
+     reaches the other 31% -- that space belongs to the browser, and only
+     the Fullscreen API asks for it.
+     (Even then a 16:9 frame in a 2.16:1 screen tops out near 82%. The
+     rest is the aspect ratio, and closing it means cropping the
+     presenter's head, so it stays.)
+     The whole card layer goes fullscreen, not just the frame, so Skip
+     stays reachable inside it. iOS Safari refuses element fullscreen
+     and gets its native video player instead -- which is the thing iOS
+     users expect anyway, and it brings its own Done button. */
+  function fullscreenOn(){
+    return document.fullscreenElement || document.webkitFullscreenElement ||
+           /* iOS puts the VIDEO in its native player and never sets
+              document.fullscreenElement, so asking that alone reports
+              "not fullscreen" while the viewer is watching fullscreen. */
+           (cardVideo && cardVideo.webkitDisplayingFullscreen ? cardVideo : null) ||
+           null;
+  }
+
+  /* CAN THIS PAGE GO FULLSCREEN AT ALL? Not a style question -- a
+     permission one. document.fullscreenEnabled is false inside an iframe
+     that was not granted the fullscreen permission, and an artifact is
+     served to the viewer inside exactly such a frame. Asking anyway
+     gets a rejected promise and leaves a control on the screen that
+     does nothing, which is worse than no control at all (Franz,
+     2026-10-27: "There is just a full screen button in the screen that
+     doesn't even work").
+     iOS is the exception that has to be asked separately: iPhone Safari
+     supports no element fullscreen whatsoever, so fullscreenEnabled is
+     meaningless there, and the native video player is the real answer. */
+  function fullscreenAvailable(){
+    if (document.fullscreenEnabled === true) return true;
+    if (document.webkitFullscreenEnabled === true) return true;
+    if (cardVideo && typeof cardVideo.webkitEnterFullscreen === 'function') return true;
+    return false;
+  }
+  /* The control only exists where it does something. Called once the
+     video is built, and again after a press that turned out to be
+     refused -- a permission can be denied at the moment of use even
+     when the flag above said yes. */
+  function markFullscreenReady(){
+    var n = node(); if (!n) return;
+    var box = n.querySelector('.card-video');
+    if (box) box.classList.toggle('fs-ready', fullscreenAvailable());
+  }
+  function nativeVideoFullscreen(){
+    if (cardVideo && cardVideo.webkitEnterFullscreen){
+      try { cardVideo.webkitEnterFullscreen(); return true; } catch(e){}
+    }
+    return false;
+  }
+  function toggleFullscreen(){
+    if (fullscreenOn()){
+      var exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) try { exit.call(document); } catch(e){}
+      return;
+    }
+    var n = node();
+    /* Every refusal falls through to the next route, and a refusal that
+       runs out of routes RETIRES the control instead of leaving it on
+       screen to be pressed again. */
+    var giveUp = function(){
+      if (!nativeVideoFullscreen()) {
+        var box = n.querySelector('.card-video');
+        if (box) box.classList.remove('fs-ready');
+      }
+    };
+    if (n.requestFullscreen){
+      var p;
+      try { p = n.requestFullscreen(); } catch(e){ giveUp(); return; }
+      if (p && p.catch) p.catch(giveUp);
+    } else if (n.webkitRequestFullscreen){
+      try { n.webkitRequestFullscreen(); } catch(e){ giveUp(); return; }
+    } else {
+      giveUp(); return;
+    }
+    /* A promise that resolves is not proof the viewer is in fullscreen;
+       check the document a moment later and retire the control if
+       nothing happened. */
+    setTimeout(function(){ if (!fullscreenOn()) giveUp(); }, 900);
+  }
 
   function media0(spec){ return spec.media || {}; }
 
@@ -193,8 +285,19 @@ var Cards = (function(){
       }
       v.controls = true;          /* so the viewer can turn captions on */
       box.appendChild(v);
+      /* The control is a child of the FRAME, so it travels with it --
+         into fullscreen and back out -- instead of being positioned
+         against a page that is no longer the thing on screen. */
+      var fs = document.createElement('button');
+      fs.type = 'button';
+      fs.className = 'card-fs';
+      fs.setAttribute('aria-label', 'Full screen');
+      fs.addEventListener('click', function(e){ e.stopPropagation(); toggleFullscreen(); });
+      box.appendChild(fs);
       stage.appendChild(box);
       cardVideo = v;
+      /* After cardVideo is set: the iOS test needs the element. */
+      markFullscreenReady();
     }
 
     var inner = n.querySelector('.card-inner');
@@ -206,6 +309,21 @@ var Cards = (function(){
       lg.src = spec.logo;
       lg.alt = spec.logoAlt || '';
       inner.appendChild(lg);
+    }
+    /* THE SAME MARK IN TWO COLOURWAYS. The cover is white and takes the
+       2-colour corporate logo; playback runs on the themed ground, which
+       in dark mode is near-black, and the dark wordmark disappeared into
+       it (Franz, 2026-10-23: "dark logo on dark background"). Both are
+       rendered and the CSS shows whichever the state calls for --
+       swapping an <img> src from a stylesheet is not a thing, and a
+       filter would fake a colourway Emerson already publishes. */
+    if (spec.logoLight){
+      var lgl = document.createElement('img');
+      lgl.className = 'card-logo card-logo-light';
+      lgl.src = spec.logoLight;
+      lgl.alt = '';
+      lgl.setAttribute('aria-hidden', 'true');
+      inner.appendChild(lgl);
     }
     if (spec.kicker){
       var k = document.createElement('div');
@@ -317,7 +435,69 @@ var Cards = (function(){
     if (!cardVideo){ setActions(after); return; }
     n.classList.add('playing');
     setActions(action.whilePlaying || []);
-    var finish = function(){ n.classList.remove('playing'); setActions(after); };
+    var finish = function(){
+      n.classList.remove('playing');
+      n.classList.remove('vpaused');
+      /* Never strand the viewer in a fullscreen layer with no video in
+         it -- the card has moved on and the frame is gone. */
+      if (fullscreenOn()){
+        var exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) try { exit.call(document); } catch(e){}
+      }
+      setActions(after);
+    };
+
+    /* TAP THE PICTURE TO PAUSE. Everyone tries it first, and on the
+       intro card nothing happened at all (Franz, 2026-10-26: "The video
+       cannot be paused by tapping the video either"). Two faults, not
+       one: the stylesheet left pointer-events:none on the frame -- which
+       killed the NATIVE control bar along with the tap -- and no handler
+       was ever bound here. The lesson player has had one since the 23rd;
+       this card never got it.
+
+       The bottom strip is deliberately exempt. That is where the native
+       controls live, and toggling there as well would race that bar's
+       own play button -- press once, pause and resume in the same tick,
+       picture never stops. */
+    if (!cardVideo.__tapToPause){
+      cardVideo.__tapToPause = true;
+      /* STAND DOWN IF THE BROWSER ALREADY DID IT. Desktop Chrome toggles
+         play/pause itself when the picture of a <video controls> is
+         clicked; a phone does not -- it shows and hides the control bar
+         instead. Toggling unconditionally therefore worked on a phone
+         and did exactly nothing on a PC, because two toggles in one
+         click cancel out (Franz, 2026-10-28: "The play button on the
+         intro does not work in the browser, but the play controls for
+         the video work").
+         So the state is sampled before the press and read back after
+         the browser has had its turn: if it changed, the browser
+         handled it; if it did not, we do. No browser sniffing -- the
+         question asked is what actually happened. */
+      cardVideo.addEventListener('click', function(e){
+        var r = cardVideo.getBoundingClientRect();
+        if (e.clientY > r.bottom - NATIVE_CONTROLS_PX) return;
+        /* Sampled HERE, inside the listener. The browser's own toggle is
+           the click's default action, which runs after dispatch, so this
+           reads the state before the browser has touched it. Sampling on
+           pointerdown instead looked equivalent and was not: a synthetic
+           click -- a test, a keyboard activation -- has no pointerdown,
+           so the sample came back undefined and the guard below bailed
+           every time, which silently disabled the tap on phones. */
+        var before = cardVideo.paused;
+        /* After the click's default action, not during it. */
+        setTimeout(function(){
+          if (cardVideo.paused !== before) return;   /* the browser took it */
+          if (cardVideo.paused) {
+            var q = cardVideo.play(); if (q && q.catch) q.catch(function(){});
+          } else cardVideo.pause();
+        }, 0);
+      });
+      /* Driven by the media element, not by the handler, so the glyph is
+         right no matter what paused it -- a tap, the control bar, or the
+         phone taking a call. */
+      cardVideo.addEventListener('play',  function(){ node().classList.remove('vpaused'); });
+      cardVideo.addEventListener('pause', function(){ node().classList.add('vpaused'); });
+    }
     cardVideo.addEventListener('ended', finish, {once:true});
     cardVideo.addEventListener('error', function(){
       /* A missing or unplayable file must not strand the learner on a
@@ -327,6 +507,16 @@ var Cards = (function(){
     }, {once:true});
     var p = cardVideo.play();
     if (p && p.catch) p.catch(function(){ finish(); });
+    /* Started from a phone already sideways, take the screen now. The
+       press that got here IS the user gesture the API requires -- and a
+       later rotation is not one, so a viewer who turns the phone
+       mid-sentence has to use the control. Nothing can be done about
+       that; browsers will not grant fullscreen to an orientation
+       change, and should not. */
+    try {
+      if (window.matchMedia && window.matchMedia(PHONE_LANDSCAPE).matches && !fullscreenOn())
+        toggleFullscreen();
+    } catch(e){}
   }
 
   /* Replace the action row in place. Used by playCard so the card

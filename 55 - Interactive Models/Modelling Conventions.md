@@ -890,3 +890,52 @@ Two related things, both caught at the same time:
 Measured effect of fixing these together with the viewBox: the drawing went
 from 354 x 767 to **452 x 813** in the same window — 28% wider — without
 anything being scaled up.
+
+
+## Filling the viewport is not filling the screen
+
+The intro presenter was composed against the viewport the page is handed,
+and verified the same way, at 844x390. That is a phone held sideways
+**with no browser chrome** -- a state the viewer only reaches by asking
+for it. On a real iPhone Safari keeps its own bars, so the page gets
+about 330px of an 844x390 device and a 16:9 frame fitted to it covers
+**69%** of what the viewer is looking at. Every CSS rule in the file was
+correct and the result still read as "not full screen", because the
+missing 31% was never the page's to lay out.
+
+| | frame | share of screen |
+|---|---|---|
+| viewport-filled, browser chrome showing | 586x330 | 69% |
+| Fullscreen API, chrome gone | 693x390 | 82% |
+| the rest | -- | the aspect ratio |
+
+Two things follow, and the second is the one that bit twice.
+
+**Only the Fullscreen API reclaims browser chrome.** No width, height or
+vh unit reaches it. A rotation is not a user gesture, so it cannot be
+requested on `orientationchange`; it has to ride a press the viewer
+already made, or a control.
+
+**Fullscreen is a permission, and an artifact is served inside an iframe
+that may not have it.** `requestFullscreen()` there rejects with
+`TypeError - Disallowed by permissions policy`. Reproduced both ways
+with `allow="fullscreen *"` against `allow="fullscreen 'none'"`:
+
+```
+granted :  fullscreenEnabled true   -> RESOLVED, fullscreenElement #cardLayer
+denied  :  fullscreenEnabled false  -> REJECTED: Disallowed by permissions policy
+```
+
+So a fullscreen control must prove it can act before it appears.
+`document.fullscreenEnabled` is the exact test -- it reports the frame's
+permission, not the browser's capability -- with iOS asked separately,
+since iPhone Safari supports no element fullscreen at all and answers
+only to `video.webkitEnterFullscreen()`. The control is gated on a
+`fs-ready` class set from that test, and a request that is refused at
+the moment of use retires the control rather than leaving it on screen.
+A button that does nothing is worse than no button.
+
+**The general rule.** An emulated viewport is a claim about the page, not
+about the device. Before reporting that something fills a phone screen,
+state which chrome was assumed present -- or test the arithmetic, which
+is four lines and would have caught this before it shipped.

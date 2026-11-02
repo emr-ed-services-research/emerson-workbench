@@ -17,9 +17,17 @@
  * Both times the pieces worked and the door was locked. A test that
  * reaches past the UI to call the function under test cannot catch that,
  * by construction. So this one presses buttons: it dismisses the welcome
- * card by clicking it, presses Play All Lessons, and asserts that the
- * assessments appear in order and that the course ends on its completion
- * screen.
+ * card by clicking it, presses Play all lessons, and asserts what the
+ * course does.
+ *
+ * WHAT IT ASSERTS CHANGED ON 2026-10-28. The assessments were taken out
+ * of the lesson flow at Franz's request, so the thing this check was
+ * written to catch -- a lesson failing to hand over to its task -- is no
+ * longer a defect but the specification. It now asserts the opposite
+ * with the same rigour: that NOTHING interrupts the four lessons, and
+ * that the course still reaches its completion screen on its own. The
+ * check was not weakened, it was pointed the other way; if a task ever
+ * reappears mid-course, this fails.
  *
  * It skips each video to its last half-second rather than waiting out
  * four minutes of narration. That is the only shortcut taken, and it is
@@ -95,42 +103,41 @@ await ev("var b=document.querySelector('#cardLayer .card-btn'); if(b)b.click(); 
 await sleep(700);
 await ev("var b=document.querySelector('#cardLayer .card-btn'); if(b)b.click(); 1");
 await sleep(800);
-check('welcome dismissed by clicking it',
-      !(await ev("document.getElementById('cardLayer').classList.contains('visible')")));
+/* The cover hands over to the actuator and stops; starting the course is
+   a separate press. So the layer really should be blank here. */
+check('cover dismissed to the actuator, nothing auto-started',
+      !(await ev("document.getElementById('cardLayer').classList.contains('visible')")) &&
+      !(await ev("playing")));
 
 /* The button a learner actually presses. */
+check('the rail offers Play all lessons',
+      (await ev("document.querySelector('#playAllBtn .label').textContent")) === 'Play all lessons',
+      await ev("document.querySelector('#playAllBtn .label').textContent"));
 await ev("document.getElementById('playAllBtn').click();1");
-const seen = [];
+const interrupted = [];
+const played = new Set();
 for (let guard = 0; guard < 400; guard++) {
   const st = await state();
-  if (st.task) {
-    seen.push({ lesson: st.pending + 1, competency: st.task });
-    /* Satisfy it the way the page expects, then press Continue. */
-    await ev("(function(){var i=playAllPending;" +
-             "if(i===1||i===2)setAdj(CAL_ADJ);" +
-             "if(i===3){PB.nutsDy=0;PB.scaleDy=50;}" +
-             "update();taskCheck();})();1");
-    await sleep(700);
-    await ev("(function(){var b=Array.from(document.querySelectorAll('#cardLayer .card-btn'))" +
-             ".filter(function(x){return x.textContent==='Continue';})[0];if(b)b.click();})();1");
-    await sleep(1200);
-    continue;
-  }
-  if (st.cardTitle === 'Assessment complete') break;
+  /* Anything that opens a task mid-course is now a defect. Recorded
+     rather than cleared, so the failure names which lesson did it. */
+  if (st.task) { interrupted.push('L' + (st.pending + 1) + ':' + st.task); await sleep(400); continue; }
+  if (st.cardTitle === 'Lessons complete') break;
   if (st.playing) {
+    played.add(st.sec);
     await ev("(function(){var v=document.getElementById('pb-video');" +
              "if(v.duration&&v.currentTime<v.duration-0.4)v.currentTime=v.duration-0.3;})();1");
   }
   await sleep(250);
 }
 
-check('every assessed lesson stopped Play All for its task',
-      seen.length === 3, seen.map(s => 'L' + s.lesson).join(' '));
-check('in lesson order and on the right competencies',
-      seen.map(s => s.competency).join(',') ===
-      'mnt.actuator.set-spring-adjuster,mnt.actuator.verify-bench-set,mnt.actuator.set-travel');
+check('nothing interrupted the lessons', interrupted.length === 0, interrupted.join(' '));
+check('all four lessons played', played.size === 4,
+      'played ' + [...played].sort().join(','));
 const fin = await state();
-check('course ends on its completion screen', fin.cardTitle === 'Assessment complete', fin.cardTitle);
+check('course ends on its completion screen', fin.cardTitle === 'Lessons complete', fin.cardTitle);
+check('the task card never opened',
+      !(await ev("(function(){var c=document.getElementById('taskCard');" +
+                 "return c && !c.hidden && getComputedStyle(c).display!=='none';})()")));
 check('no errors at the end', (await ev("(window.__e||[]).join('|')||'none'")) === 'none');
 
 ws.close(); chrome.kill();

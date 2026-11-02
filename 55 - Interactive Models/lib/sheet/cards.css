@@ -152,15 +152,39 @@
    first attempt set justify-content:flex-start meaning "left"
    and got "top": the column rode up against the viewport and
    clipped its own rule off the screen. */
-#cardLayer.role-welcome{align-items:flex-start;justify-content:center;}
+/* ONE COMPOSITION, NOT TWO EDGES. The text column was pinned to the left
+   of the VIEWPORT and the render to the right of it, so every pixel of
+   extra window width went straight into the gap between them -- at 1900px
+   that was 600px of nothing (Franz, 2026-10-23: "Look! They are too far
+   apart"). Both now measure from a shared centred box, so the gap between
+   them is the same at every width and the window's extra space becomes
+   margins instead. --coverPad is that box's own inset. */
+#cardLayer.role-welcome{align-items:flex-start;justify-content:center;
+  --coverPad:max(32px, calc((100% - 1220px) / 2));}
 #cardLayer.role-welcome .card-stage{position:absolute;inset:0;z-index:0;pointer-events:none;
   overflow:hidden;}
 /* The hero bleeds off the bottom edge rather than sitting in a
    box. A product floating in the middle of a panel reads as a
    cut-out; one that runs off the frame reads as a thing in a
    room. */
-#cardLayer.role-welcome .card-hero{position:absolute;right:clamp(36px,7vw,150px);bottom:0;
-  height:min(94vh,1020px);width:auto;
+/* Bleeds off the bottom AND sits near the right edge. It used to stop
+   105px short of the edge with the text 200px away on the other side,
+   so it floated in the middle of nothing (Franz: "the 657 also still
+   feels too far away from the text on the left"). Taller brings its left
+   edge in toward the column; a smaller right inset closes the dead space
+   behind it. */
+/* MOVED LEFT, NOT ENLARGED. Closing the gap to the text by growing the
+   render was the wrong lever: it filled the space instead of composing
+   it, and had to bleed off an edge to do it (Franz, 2026-10-23: "you
+   made the image enlarged instead of just moving it to the left"). The
+   render keeps the size it had and sits further in from the right edge,
+   which closes the gap on the left and opens a clean margin on the right
+   for the corporate mark.
+   The 66vw term caps the width at about 38vw so the image can never run
+   under a text column that is at most 46vw. */
+#cardLayer.role-welcome .card-hero{position:absolute;
+  right:var(--coverPad);bottom:0;top:auto;
+  height:min(94vh,1020px,66vw);width:auto;
   filter:drop-shadow(0 34px 70px rgba(0,0,0,0.45));
   transition:opacity 0.5s ease, transform 0.5s ease;}
 /* A wash over the text side so a title never has to fight the
@@ -170,14 +194,41 @@
              color-mix(in srgb, var(--panel) 55%, transparent) 52%,
              transparent 70%);}
 #cardLayer.role-welcome .card-inner{position:relative;z-index:2;
-  align-items:flex-start;text-align:left;
-  margin-left:max(7vw,36px);margin-right:auto;max-width:min(620px,52vw);}
-#cardLayer.role-welcome .card-kicker{font-size:16px;letter-spacing:0.13em;}
+  align-items:flex-start;text-align:left;gap:0;
+  margin-left:var(--coverPad);margin-right:auto;max-width:min(620px,46vw);
+  /* A short window used to push the top of the column off the screen,
+     taking the mark with it. It scrolls instead of clipping now. */
+  max-height:100%;overflow-y:auto;padding-block:26px;}
+/* The column ENDS above the mark's corner, rather than merely padding
+   its content away from it. Padding leaves the element's box reaching
+   down into the logo, which is a real overlap even when the glyphs
+   miss each other -- the first attempt did exactly that and the check
+   went from 23px of overlap to 55px. Scoped to :not(.playing) because
+   this same element is the action row during playback. */
+#cardLayer.role-welcome:not(.playing) .card-inner{
+  max-height:calc(100% - 128px);}
+/* On a short window the column is TOP-aligned instead of centred. Centred,
+   shortening it moves both ends toward the middle, so it kept reaching the
+   mark no matter how much was trimmed -- the reserve has to come off one
+   end, not both. (justify-content is the VERTICAL axis here: #cardLayer is
+   flex-direction:column.) */
+@media (max-height:720px){
+  #cardLayer.role-welcome:not(.playing){justify-content:flex-start;}
+}
+#cardLayer.role-welcome .card-kicker{font-size:15px;letter-spacing:0.14em;
+  margin-bottom:10px;}
 /* Condensed, because a long product name has to stay one line
    and still be the loudest thing in the frame. */
+/* LEFT, like everything else in this column. The base .card-title
+   centres itself -- correct for the other four roles, which are centred
+   columns -- and inside the welcome's left-aligned column that produced a
+   ragged indent that read as a mistake (Franz, 2026-10-23: "the
+   Calibration and Setup text is indented in and not aligned to the left
+   with the rest of the text"). */
 #cardLayer.role-welcome .card-title{font-family:"Barlow Condensed",
-  "Barlow",system-ui,sans-serif;font-size:clamp(44px,6.4vw,92px);
-  font-weight:600;line-height:0.96;letter-spacing:-0.005em;max-width:100%;}
+  "Barlow",system-ui,sans-serif;font-size:clamp(40px,5.4vw,78px);
+  font-weight:600;line-height:0.94;letter-spacing:-0.005em;max-width:100%;
+  text-align:left;}
 #cardLayer.role-welcome .card-body{text-align:left;max-width:46ch;}
 #cardLayer.role-welcome .card-actions{justify-content:flex-start;}
 /* The one piece of Emerson brand colour on the page, on the one
@@ -189,7 +240,71 @@
 /* A short rule above the kicker: structure, not decoration --
    it marks where the text column starts against a full-bleed
    photograph that has no edge of its own. */
-#cardLayer .card-logo{display:block;width:132px;height:auto;margin-bottom:22px;}
+/* The mark sits in the bottom-right corner, out of the reading column
+   entirely (Franz, 2026-10-23: "place the logo in the bottom right
+   corner"). In the column it was a third left-aligned element competing
+   with the eyebrow and the title, and it is a wordmark, so it read as a
+   line of text that did not line up with the others. */
+/* BOTTOM-LEFT, aligned to the text column, not bottom-right.
+   Bottom-right cannot work: the render is anchored to the right of the
+   composition box and bleeds off the bottom, so the viewport's
+   bottom-right corner is INSIDE it at every width -- measured, the mark
+   clipped the render by 21px at 1500 and 116px at 1280. Clearing it
+   would mean shrinking the render until a 160px margin opened up, which
+   undoes the "move it closer, do not shrink it" fix.
+   So the mark goes to the other corner, on --coverPad like the column it
+   now lines up with. That also answers the original complaint -- it was
+   a wordmark that did not align with the left text -- without putting it
+   back in the reading flow. */
+#cardLayer .card-logo{position:fixed;left:var(--coverPad,32px);right:auto;
+  bottom:max(4vh,26px);
+  width:116px;height:auto;margin:0;z-index:3;
+  /* No plate. It needed one only while the render was enlarged into this
+     corner; moving the render left instead left a clean margin here, and
+     a mark on a white page needs no panel behind it. */
+  }
+/* The short rule is back, marking where the column starts against a
+   full-bleed photograph that has no edge of its own. */
+#cardLayer.role-welcome .card-inner::before{content:"";display:block;
+  width:52px;height:3px;background:var(--emerson-blue);margin-bottom:16px;}
+
+/* PHONES KEEP THE COVER THEY HAD. Everything above is desktop composition,
+   and the 1250px rule below is a LAPTOP rule -- a 78vh watermark bled off
+   the right edge, tuned at 1100px. Widening its breakpoint from the 900px
+   it used to have silently handed that treatment to phones, where 78vh is
+   most of the screen. Measured at 390x844, against the build sent to Tom:
+
+     the render   226x388 centred  ->  383x658 nearly full-bleed
+     the mark     x28 y154, top of the column, on white
+                               ->  x32 y755, fixed, on top of the valve
+
+   Franz, 2026-10-26: "the original frozen version is far better on my
+   phone." It was. Below the model's own 700px breakpoint the cover is
+   that one again. Scoped :not(.playing) throughout so the presenter
+   state, which legitimately hides the render and swaps in the light
+   mark, is left alone. */
+@media (max-width:700px){
+  #cardLayer.role-welcome:not(.playing) .card-hero{
+    right:50%;left:auto;transform:translateX(50%);
+    top:auto;bottom:0;height:46vh;opacity:0.3;}
+  /* Back in the column, at the top, on white -- not fixed in a corner
+     that the render now occupies. */
+  #cardLayer.role-welcome:not(.playing) .card-logo{position:static;
+    width:132px;margin:0 0 22px;}
+  /* The scroll box and the 128px reserve both existed only to keep this
+     column clear of that corner mark. With the mark back in the flow
+     there is nothing to clear, and clearing it was costing 128px of a
+     screen that has 844. */
+  #cardLayer.role-welcome:not(.playing) .card-inner{
+    max-height:none;overflow-y:visible;padding-block:0;}
+  /* The short rule marked where the column began against a full-bleed
+     render. The mark does that job here, and both read as clutter. */
+  #cardLayer.role-welcome:not(.playing) .card-inner::before{display:none;}
+  /* The title's desktop floor was lowered 44px -> 40px to keep a long
+     title on fewer lines in the laptop band. At 390px it only made the
+     headline quieter than the one Franz preferred; the phone keeps 44. */
+  #cardLayer.role-welcome .card-title{font-size:44px;}
+}
 
 /* --- playing: the hero gives way to the presenter --- */
 #cardLayer.role-welcome .card-video{position:absolute;z-index:1;right:max(3vw,24px);
@@ -207,8 +322,19 @@
 #cardLayer.playing.role-welcome .card-title{font-size:clamp(30px,3.4vw,46px);}
 #cardLayer.playing.role-welcome .card-body{display:none;}
 
-@media (max-width:900px){
-  #cardLayer.role-welcome .card-hero{right:50%;transform:translateX(50%);height:46vh;opacity:0.3;}
+/* STACK EARLIER. At 1100px the hero's left edge was at x=530 and the
+   lesson list ran to x=535 -- the two overlapped through the whole
+   900-1250px range, which is an ordinary laptop window. Below 1250
+   the hero becomes a backdrop and the column takes the full width.
+   Measured, not guessed. */
+@media (max-width:1250px){
+  /* Stacked, the hero is a backdrop, not an element above the text. It
+     has to override the desktop TOP anchor explicitly or it hangs in the
+     upper half with dead space under the column. Bottom-anchored and
+     further right, it sits behind the reading column the way a watermark
+     does. */
+  #cardLayer.role-welcome .card-hero{right:-6%;left:auto;transform:none;
+    top:auto;bottom:0;height:78vh;opacity:0.16;}
   /* Reset the desktop column's margins outright. Keeping them while
      dropping max-width let the text measure run past the right edge --
      the body's 46ch plus two margins is wider than a phone. The column
@@ -244,9 +370,20 @@
    bottom, so Skip -- and then Proceed -- stay reachable without
    covering the presenter.
    ============================================================ */
+/* THE VIDEO MUST LEAVE ROOM FOR THE ROW BELOW IT. Width alone decided
+   its height, so on a short window the 16:9 box grew past the action row
+   and Skip ended up sitting on the presenter (Franz, 2026-10-23: "the
+   skip button is colliding with the video"). Height is now the smaller
+   of what the width implies and what the window can spare, and the width
+   follows from it -- so the frame shrinks rather than overlapping. */
 #cardLayer.playing.role-welcome .card-video{
-  left:50%;right:auto;top:46%;transform:translate(-50%,-50%);
-  width:min(76vw,1150px);}
+  left:50%;right:auto;top:44%;transform:translate(-50%,-50%);
+  /* 215px is measured, not guessed: the action row sits 56px off the
+     bottom (30px offset + the column's 26px padding) and stands 42px
+     tall, and the frame needs clear air under it. 170px left a 7px
+     overlap at 620px tall. */
+  --vh:min(calc(100vh - 215px), calc(min(76vw,1150px) * 0.5625));
+  height:var(--vh);width:calc(var(--vh) * 1.77778);}
 #cardLayer.playing.role-welcome .card-inner{
   position:absolute;left:0;right:0;bottom:30px;margin:0;width:100%;
   max-width:none;align-items:center;text-align:center;z-index:3;}
@@ -261,6 +398,19 @@
 #cardLayer.playing.role-welcome .card-list,
 #cardLayer.playing.role-welcome .card-metaline,
 #cardLayer.playing.role-welcome .card-inner::before{display:none;}
+/* THE MARK GOES TO A CORNER. It was left in the collapsed column, which
+   during playback is a centred row at the bottom of the card -- so the
+   Emerson logo sat dead centre under the video next to the Skip button
+   (Franz, 2026-10-23: "the Emerson icon should be in a lower corner, not
+   the lower center"). A brand mark belongs in a corner; the middle of
+   the frame belongs to the presenter. */
+#cardLayer.playing.role-welcome .card-logo{position:fixed;
+  left:max(3vw,22px);bottom:max(3vh,20px);width:104px;margin:0;
+  opacity:0.9;z-index:4;right:auto;top:auto;}
+/* The light mark exists only while the presenter runs. */
+#cardLayer .card-logo-light{display:none;}
+#cardLayer.playing.role-welcome .card-logo-light{display:block;}
+#cardLayer.playing.role-welcome .card-logo:not(.card-logo-light){display:none;}
 #cardLayer.playing.role-welcome .card-actions{margin-top:0;}
 /* The ground goes flat while the presenter is on screen -- the
    gradient wash exists to protect a title that is no longer
@@ -336,17 +486,17 @@
 /* The contents of the thing. Hairline-separated rows, numerals
    in a column of their own so the names align however long the
    numbers get. */
-#cardLayer .card-list{list-style:none;margin:22px 0 0;padding:0;
+#cardLayer .card-list{list-style:none;margin:18px 0 0;padding:0;
   width:100%;max-width:430px;}
 #cardLayer .card-list li{display:flex;align-items:baseline;gap:14px;
-  padding:9px 0;border-top:1px solid #e4e9ee;font-size:15px;color:#243240;}
+  padding:7px 0;border-top:1px solid #e4e9ee;font-size:15px;color:#243240;}
 #cardLayer .card-list li:last-child{border-bottom:1px solid #e4e9ee;}
 #cardLayer .card-list .n{font-variant-numeric:tabular-nums;font-size:12px;
   font-weight:700;letter-spacing:0.08em;color:var(--emerson-green);
   min-width:2.2ch;}
-#cardLayer .card-metaline{margin-top:14px;font-size:12px;letter-spacing:0.1em;
+#cardLayer .card-metaline{margin-top:12px;font-size:12px;letter-spacing:0.1em;
   text-transform:uppercase;font-weight:700;color:#8b97a2;}
-#cardLayer.role-welcome:not(.playing) .card-actions{margin-top:26px;}
+#cardLayer.role-welcome:not(.playing) .card-actions{margin-top:20px;}
 
 @media (max-width:900px){
   #cardLayer .card-list{max-width:none;}
@@ -381,5 +531,156 @@
    size and body grey it read as a stray caption under the title;
    it needs the weight of a subtitle to sit under a 92px heading
    without looking abandoned. */
-#cardLayer.role-welcome:not(.playing) .card-body{font-size:22px;color:#2a3744;
-  font-weight:500;margin-top:12px;letter-spacing:-0.005em;}
+#cardLayer.role-welcome:not(.playing) .card-body{font-size:21px;color:#2a3744;
+  font-weight:500;margin-top:10px;letter-spacing:-0.005em;}
+
+
+/* ============================================================
+   THE PRESENTER ON A PHONE
+   ------------------------------------------------------------
+   Measured on the build before this one, at 390x844 and 844x390:
+
+     portrait   video 298x169 -- a fifth of the screen -- with the
+                Skip button 272px below the bottom of the frame and
+                the mark below that. Three small things spread over
+                an empty page.
+     landscape  video 313x177 on an 844-wide screen. Turning the
+                phone made the picture SMALLER.
+     both       tapping the video did nothing at all.
+
+   Franz, 2026-10-26: "both portrait and landscape are not well
+   composed ... if I turn the phone to landscape, the video gets even
+   smaller rather than full screen."
+
+   The landscape shrink has a specific cause. The desktop rule caps the
+   frame at `100vh - 215px` so the action row below it always has air --
+   215px being a real measurement taken on a desktop window. A phone on
+   its side is 390px tall, so that one reserve ate more than half the
+   screen. A reserve that is a fixed pixel count cannot be shared by a
+   950px window and a 390px one.
+   ============================================================ */
+
+/* THE VIDEO TAKES TAPS AGAIN. The media stage sits behind the reading
+   column, so the box is click-through by default -- and nothing turned
+   that off when the presenter came up. With pointer-events:none the
+   NATIVE control bar was dead too, so the intro could not be paused,
+   scrubbed or captioned by anyone, on any device. */
+#cardLayer.playing.role-welcome .card-video{pointer-events:auto;}
+
+/* A paused video has to LOOK paused. Stopping on a frame with no mark
+   on it reads as a stall, not as something the viewer just did. */
+#cardLayer .card-video::after{content:"";position:absolute;z-index:2;
+  left:50%;top:50%;transform:translate(-50%,-50%);
+  width:72px;height:72px;border-radius:50%;pointer-events:none;
+  background:rgba(12,16,20,0.60) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff'%3E%3Cpath d='M8 5l11 7-11 7z'/%3E%3C/svg%3E") no-repeat center;
+  background-size:28px 28px;
+  opacity:0;transition:opacity 0.18s ease;}
+#cardLayer.vpaused .card-video::after{opacity:1;}
+
+/* --- phone, upright --------------------------------------------- */
+@media (max-width:700px) and (orientation:portrait){
+  /* Edge to edge. A 16:9 frame can only be so tall on a portrait
+     screen, so it earns its presence on the long axis instead -- at
+     390px wide that is 219px tall against the 169px it had. */
+  /* THE FRAME AND ITS CAPTION ARE ONE BLOCK, AND THE BLOCK IS WHAT GETS
+     CENTRED. Centring the video alone put its middle on the middle of
+     the screen and left everything that belongs to it hanging below --
+     which is most of what read as vacant. --grp is the height of that
+     trailing caption-and-button block, so the pair balances instead. */
+  #cardLayer.playing.role-welcome{--grp:118px;}
+  /* FIXED, so the percentages mean the SCREEN. Absolutely positioned,
+     the frame measured 50% of the media stage instead -- which is not
+     the viewport, and is why it sat 18px low and hung off the bottom
+     edge. vh units and a viewport-relative centre agree with each other
+     only when the box is fixed to the viewport. */
+  #cardLayer.playing.role-welcome .card-video{
+    --fh:calc(100vw * 0.5625);
+    position:fixed;inset:0;margin:auto;transform:translateY(calc(var(--grp) / -2));
+    width:100vw;height:var(--fh);
+    border-radius:0;border-left:0;border-right:0;}
+  /* Skip belongs to the video, so it sits under it -- derived from the
+     frame's own height, not from a number typed in once. It used to be
+     pinned 30px off the bottom of the SCREEN, which on a tall phone put
+     it 272px from the thing it acts on. */
+  #cardLayer.playing.role-welcome .card-inner{
+    position:fixed;left:0;right:0;
+    top:calc(50% - var(--grp) / 2 + (100vw * 0.5625) / 2 + 24px);bottom:auto;}
+  /* One line of identity, captioning the frame. It stays in the column
+     and simply comes back into flow above the button -- positioned
+     absolutely against the frame it landed ON the frame, because the
+     column and the video hang off different containing blocks. The list
+     and the body are what used to sit across the presenter; they stay
+     gone. */
+  #cardLayer.playing.role-welcome .card-kicker{display:block;
+    margin:0 0 12px;color:var(--muted);}
+}
+
+/* --- phone, on its side ------------------------------------------ */
+/* max-height, not max-width: this is about a screen with no vertical
+   room, which is exactly the case the 215px reserve got wrong. A 1280x700
+   desktop window is untouched. */
+@media (max-height:540px) and (orientation:landscape){
+  /* Fills the screen. Height leads and width follows, capped so a
+     narrow handset letterboxes instead of cropping the presenter. */
+  /* CENTRED BY MARGINS, NOT BY PERCENTAGES. top:50% with a -50%
+     translate put the frame 18px low and hung it off the bottom edge --
+     every viewport unit on the page reported 390, and top:50% resolved
+     to 195, and the box still landed at 18. inset:0 with auto margins
+     centres a fixed-size box in its containing block without asking a
+     percentage to agree with anything. */
+  #cardLayer.playing.role-welcome .card-video{
+    --fh:min(100vh, calc(100vw * 0.5625));
+    position:fixed;inset:0;margin:auto;transform:none;
+    height:var(--fh);width:calc(var(--fh) * 1.77778);
+    border:0;border-radius:0;box-shadow:none;}
+  /* Over the picture now -- there is no room below it, and that is the
+     point. A corner and a scrim keep it off the presenter's face and
+     legible against whatever frame is behind it. */
+  #cardLayer.playing.role-welcome .card-inner{
+    position:fixed;top:auto;bottom:14px;left:auto;right:16px;width:auto;
+    align-items:flex-end;padding:0;}
+  #cardLayer.playing.role-welcome .card-btn{
+    background:rgba(10,14,18,0.72);border-color:rgba(255,255,255,0.42);
+    color:#fff;backdrop-filter:blur(3px);}
+  #cardLayer.playing.role-welcome .card-btn.primary{
+    background:var(--accent);border-color:var(--accent);color:#fff;}
+  /* No room for a corner mark on a full-bleed frame, and the video
+     carries the Emerson mark in its own lower corner already. */
+  #cardLayer.playing.role-welcome .card-logo,
+  #cardLayer.playing.role-welcome .card-logo-light{display:none;}
+}
+
+
+/* --- the fullscreen control ---------------------------------------
+   Filling the viewport is not filling the screen. On a phone held
+   sideways the browser keeps its own chrome, so the page is handed
+   roughly 330px of an 844x390 device and a 16:9 frame fitted to it
+   covers 69% of what the viewer sees -- which is what reads as "not
+   full screen" (Franz, 2026-10-27). Only the Fullscreen API reclaims
+   the rest, and it needs something to press. */
+#cardLayer .card-fs{position:absolute;z-index:3;top:10px;right:10px;
+  width:40px;height:40px;padding:0;cursor:pointer;
+  border:1px solid rgba(255,255,255,0.34);border-radius:8px;
+  background:rgba(10,14,18,0.58) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9V4h5M21 9V4h-5M3 15v5h5M21 15v5h-5'/%3E%3C/svg%3E") no-repeat center;
+  background-size:19px 19px;
+  opacity:0;transition:opacity 0.2s ease;pointer-events:none;}
+/* Only while the presenter is up, and only where the browser is taking
+   a share of the screen worth asking back. A desktop window has its own
+   fullscreen key and does not need a button painted on the video. */
+/* .fs-ready is set by the script only where the Fullscreen API is
+   actually permitted -- it is refused inside an iframe that was not
+   granted the permission, which is how an artifact reaches a viewer.
+   A control that cannot do its job does not appear. */
+@media (max-width:900px), (max-height:540px){
+  #cardLayer.playing .card-video.fs-ready .card-fs{opacity:1;pointer-events:auto;}
+}
+#cardLayer .card-fs:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+/* In fullscreen the layer IS the screen, so the frame measures against
+   it. The media queries above still hold -- a fullscreen phone in
+   landscape is still max-height:540px -- so the only thing to restate
+   is that the layer fills what it was given. */
+#cardLayer:fullscreen{width:100vw;height:100vh;background:#000;}
+#cardLayer:-webkit-full-screen{width:100vw;height:100vh;background:#000;}
+/* The exit is the control itself, which swaps glyph. */
+#cardLayer:fullscreen .card-fs{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3v5H3M16 3v5h5M8 21v-5H3M16 21v-5h5'/%3E%3C/svg%3E");}
