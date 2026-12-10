@@ -167,8 +167,9 @@ LESSON_C = [
     {"focus": 2, "set": [["lk", "IV"], ["pack", "ptfe-single"]], "text":
      "The packing is the seal where the stem passes out through the "
      "bonnet, and it is what keeps process from escaping along the "
-     "stem. It grips the stem to do that, and the actuator moves the "
-     "stem through that grip. C is the force that grip costs."},
+     "stem. It grips the stem to do that, and the actuator has to move "
+     "the stem through that grip. C is the force needed to overcome "
+     "it."},
     {"focus": 2, "text":
      "Figure five point five publishes typical values by stem size and "
      "packing type. The value is typical rather than fixed, because the "
@@ -218,8 +219,8 @@ LESSON_E = [
     {"focus": "verdict", "text":
      "That covers the two hundred and seventy five pounds the example "
      "supposes. The build on screen is a different valve asking for "
-     "more, and the same actuator falls short of it. The page states "
-     "the shortfall."},
+     "more, and the same actuator falls short. The page shows by how "
+     "much."},
 ]
 
 LESSONS = [

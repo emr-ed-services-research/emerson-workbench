@@ -6,4 +6,4 @@ For a spring-and-diaphragm air-to-open actuator, what is available at the start 
 
 The Handbook works its example at one hundred square inches, a bench set of six to fifteen psig, and an operating range starting at three. Six minus three is three psig, and three psig across one hundred square inches gives three hundred pounds.
 
-That covers the two hundred and seventy five pounds the example supposes. The build on screen is a different valve asking for more, and the same actuator falls short of it. The page states the shortfall.
+That covers the two hundred and seventy five pounds the example supposes. The build on screen is a different valve asking for more, and the same actuator falls short. The page shows by how much.

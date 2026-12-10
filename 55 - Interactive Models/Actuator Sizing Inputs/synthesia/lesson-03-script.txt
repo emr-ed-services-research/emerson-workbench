@@ -1,4 +1,4 @@
-The packing is the seal where the stem passes out through the bonnet, and it is what keeps process from escaping along the stem. It grips the stem to do that, and the actuator moves the stem through that grip. C is the force that grip costs.
+The packing is the seal where the stem passes out through the bonnet, and it is what keeps process from escaping along the stem. It grips the stem to do that, and the actuator has to move the stem through that grip. C is the force needed to overcome it.
 
 Figure five point five publishes typical values by stem size and packing type. The value is typical rather than fixed, because the grip depends on how hard the packing is compressed by the process and by the bolting.
 
