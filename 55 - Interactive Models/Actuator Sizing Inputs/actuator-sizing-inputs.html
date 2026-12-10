@@ -1418,6 +1418,18 @@ body.rail-open #animatorPanel{right:calc(var(--railw-open) + var(--sheet-inset))
 .sz .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(176px,1fr));
   gap:10px;margin:0 0 14px}
 .sz .f{display:flex;flex-direction:column;gap:4px}
+/* The four forces, named before anything is calculated. */
+.sz ol.forces{list-style:none;margin:0 0 16px;padding:0;
+  display:grid;gap:7px}
+.sz ol.forces li{display:grid;grid-template-columns:26px 1fr;
+  gap:4px 10px;align-items:baseline;
+  padding:8px 11px;background:var(--panel);
+  border:1px solid var(--border);border-radius:6px}
+.sz ol.forces b{font-family:var(--display);font-size:17px;
+  color:var(--accent);line-height:1}
+.sz ol.forces span{color:var(--ink);font-size:14.5px;line-height:1.4}
+.sz ol.forces em{grid-column:2;font-style:normal;font-size:11.5px;
+  color:var(--muted);letter-spacing:.02em}
 .sz label{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;
   color:var(--muted)}
 .sz select,.sz input{background:var(--panel);color:var(--ink);
@@ -1523,6 +1535,33 @@ body.rail-open #animatorPanel{right:calc(var(--railw-open) + var(--sheet-inset))
   <h2>A + B + C + D</h2>
   <p class="lede">The force required to operate a globe valve is the sum of
   four terms. Change an input and watch which term moves.</p>
+
+  <!-- THE FOUR FORCES, NAMED, IN THE HANDBOOK'S OWN WORDS. The page used
+       to say "the sum of four terms" and then go straight into the input
+       grid, so A, B, C and D appeared first as abbreviated labels on the
+       result cards with no statement of what they were. Franz,
+       2026-12-10, reading it on a phone: "I'm just not sure where A, B,
+       C, and D are listed."
+
+       The letters are the HANDBOOK'S, not ours -- 5.11.1.1 Unbalance
+       Force (A), 5.11.1.2 Force to Provide Seat Load (B), and so on --
+       and the four lines below are its own list from 5.11.1, quoted
+       rather than paraphrased. -->
+  <ol class="forces">
+    <li><b>A</b><span>Force to overcome static unbalance of the valve
+      plug</span><em>&sect;5.11.1.1, Figure 5.2</em></li>
+    <li><b>B</b><span>Force to provide a seat load</span>
+      <em>&sect;5.11.1.2, Figures 5.3 &amp; 5.4</em></li>
+    <li><b>C</b><span>Force to overcome packing friction</span>
+      <em>&sect;5.11.1.3, Figure 5.5</em></li>
+    <li><b>D</b><span>Additional forces required for certain applications
+      or constructions</span><em>&sect;5.11.1.4, supplied by the
+      manufacturer</em></li>
+  </ol>
+
+  <p class="lede"><b>The inputs below describe the valve</b> &mdash; read
+  from its specification. The actuator&rsquo;s own numbers come later, and
+  they are a different kind of number.</p>
 
   <div class="grid">
     <div class="f"><label for="port">Port diameter (in)</label>
