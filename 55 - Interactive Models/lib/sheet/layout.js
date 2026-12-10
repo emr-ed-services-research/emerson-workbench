@@ -60,9 +60,36 @@ function placeAnchor(id, x, y, pxOffset){
 // actuator (they're not even inside the SVG's bounding box) and uses the
 // actual available room instead of a hand-verified sliver of it -- no more
 // wall-coordinate bookkeeping needed at all for this.
+/* Lifted out of layoutDesktopControls() verbatim on 2026-12-01 so a page
+   with no instrument cards still gets its title centred on the drawing.
+   The arithmetic is unchanged -- see the correction note it carries. */
+function positionTitle(svgRect){
+  // Correction (2026-09-29): center the title on the actuator's real
+  // horizontal center (the same svgRect the instruments use), not on
+  // whatever space happens to be left between #tb-brand and
+  // #tb-provenance -- see the .tb-title CSS comment for why that
+  // flex-centering was wrong. #titleblock is position:fixed, so it's the
+  // containing block .tb-title's `left` resolves against.
+  const tb = document.getElementById('titleblock');
+  const tbTitle = document.querySelector('.tb-title');
+  if (tb && tbTitle){
+    const tbRect = tb.getBoundingClientRect();
+    const figCenterX = (svgRect.left + svgRect.right) / 2;
+    tbTitle.style.left = (figCenterX - tbRect.left) + 'px';
+  }
+}
+
 function layoutDesktopControls(){
   if (window.innerWidth <= 700) return;
-  const svgRect = document.getElementById('asm').getBoundingClientRect();
+  /* TOLERATE ABSENCE -- added 2026-12-01, and it is NOT a re-derivation of
+     any of the geometry below. A lesson that is not a drawing has no #asm,
+     and a lesson that is a drawing still need not carry the 657's two
+     instruments. Both were dereferenced unguarded, so the first page to
+     ship an #asm without them would have thrown here and taken the rest of
+     the layout pass with it. The 657 has all three and is unaffected. */
+  const svgEl = document.getElementById('asm');
+  if (!svgEl) return;
+  const svgRect = svgEl.getBoundingClientRect();
   const inset = 28;   // breathing room from the canvas edge
   // Stage 1 (2026-09-28): the index rail eats real width from the right
   // margin when open (58px collapsed vs 330px open) -- subtracting it here
@@ -108,6 +135,9 @@ function layoutDesktopControls(){
   const rightW = Math.max(0, canvasRight - svgRect.right - inset*2);
   const marginH = svgRect.height * 0.85;   // leave headroom top/bottom of the drawing's own height
   const adjEl = document.getElementById('adjCtl'), pressEl = document.getElementById('pressrow');
+  /* The instrument placement below is the 657's two controls by id. A page
+     without them keeps everything above (sheet metrics) and skips this. */
+  if (!adjEl || !pressEl) { positionTitle(svgRect); return; }
   const adjScale = Math.min(1, leftW/adjEl.offsetWidth, marginH/adjEl.offsetHeight);
   const pressScale = Math.min(1, rightW/pressEl.offsetWidth, marginH/pressEl.offsetHeight);
   // Floor (2026-10-05, Franz: on a narrowed browser window -- well above the
@@ -157,18 +187,6 @@ function layoutDesktopControls(){
   // and placeAnchor already returns on a missing element.
   if (typeof NP_ANCHOR !== 'undefined')
     placeAnchor('npCard', NP_ANCHOR[0], NP_ANCHOR[1], NP_ANCHOR[2]||0);
-  // Correction (2026-09-29): center the title on the actuator's real
-  // horizontal center (same svgRect already computed above for the
-  // instruments), not on whatever space happens to be left between
-  // #tb-brand and #tb-provenance -- see the .tb-title CSS comment for why
-  // that flex-centering was wrong. #titleblock is position:fixed, so it's
-  // the containing block .tb-title's `left` resolves against.
-  const tb = document.getElementById('titleblock');
-  const tbTitle = document.querySelector('.tb-title');
-  if (tb && tbTitle){
-    const tbRect = tb.getBoundingClientRect();
-    const figCenterX = (svgRect.left + svgRect.right) / 2;
-    tbTitle.style.left = (figCenterX - tbRect.left) + 'px';
-  }
+  positionTitle(svgRect);
 }
 // #valveRow stays a DOM child of #ctrlbar/#panel (mobile needs it there,

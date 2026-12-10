@@ -1,0 +1,17 @@
+During installation or while conducting routine maintenance, valve plug and stem inspection is required to ensure proper functioning of a sliding stem control valve.
+
+A damaged stem can cause damage to packing, and a damaged plug can cause damage to the seat and the interior of the valve body.
+
+An unbalanced plug has a single leak path, between its chamfered tip and the seat.
+
+A properly operating plug depends on its precisely machined chamfer to make contact with the seat and meet its specified leakage classification.
+
+Small gouges or damage can allow small jets of process to pass through, causing damage to the plug, the seat, and the interior of the valve body.
+
+A balanced plug has two leak paths: between the chamfered tip and the seat, and between its seal ring and the cage.
+
+In addition to the chamfered mating surface, the seal ring area requires additional inspection for gouges and damage.
+
+The valve stem must also be inspected for damage, especially the areas that pass through the packing.
+
+Even small gouges can tear PTFE or graphite packing, reducing the packing's seal and allowing process to escape from the interior of the valve body.

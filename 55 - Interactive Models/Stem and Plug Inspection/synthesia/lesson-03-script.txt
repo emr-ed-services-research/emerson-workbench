@@ -1,0 +1,15 @@
+Lapping the plug against the seat ring leaves a visible mark on the seating surface.
+
+That mark is the inspection.
+
+It should run solid and even all the way around, which shows the plug is seating evenly.
+
+A break in it shows a defect the lapping has not removed, and deep nicks require machining rather than further lapping.
+
+A gouge breaks the seal where it sits.
+
+The plug seats normally everywhere else, so stroking the valve gives no indication the gouge is there.
+
+With the valve shut, process passes through the break at full shutoff pressure and erodes both the plug and the seat ring.
+
+Erosion widens the break, and the leak grows with it.

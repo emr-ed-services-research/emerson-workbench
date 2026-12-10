@@ -1,0 +1,181 @@
+<style>
+/* Stem and Plug Inspection -- this lesson's own layer, and only that.
+
+   The sheet, the rail, the title block, the theme toggle, the cover and
+   the playback engine are the library's. What is here is how a
+   PHOTOGRAPH sits on the sheet, and the caption line under it.
+
+   There are no controls in this file because there are no controls on
+   this page. Franz, 2026-12-08: navigation, lesson selection, pause and
+   play, and nothing else. */
+
+/* ---- the plates ---------------------------------------------------
+   Franz's photographs are cut out with alpha, so they sit straight on
+   the sheet. A card behind them would put a light rectangle around a
+   part that has been carefully masked. */
+/* `fill:none` on the group is not decoration. A <g> with no fill rule
+   inherits black, and the render gate flags exactly that -- the <image>
+   and the <text> below set their own. */
+
+.plate-label{
+  fill:var(--sub);
+  font:500 34px/1 var(--display);
+  letter-spacing:.07em;
+  text-anchor:middle;
+}
+
+/* ---- the model canvas ---------------------------------------------
+   Laid over the drawing's own rect rather than replacing it. The
+   Drafting Sheet measures the SVG -- `.fig svg` height-fits and
+   layout.js reads that rect to centre the title block -- so the SVG
+   stays and carries the photographs, and this sits on top for the
+   model lessons. Nothing the sheet measures moves.
+
+   pointer-events only when it is showing, or an invisible canvas eats
+   clicks from the rail underneath it. */
+#plugCanvas{
+  position:fixed; z-index:4; display:block;
+  pointer-events:auto;
+}
+
+/* Shown only when a lesson is NOT running, because that is the only
+   time the part is the learner's to turn. */
+#turnHint{
+  position:fixed; z-index:7; pointer-events:none;
+  left:50%; transform:translateX(-50%);
+  top:calc(var(--sheet-inset) + 16px);
+  font:600 12px/1 var(--display); letter-spacing:.18em;
+  text-transform:uppercase; color:var(--muted);
+  opacity:0; transition:opacity .3s ease;
+}
+#turnHint.on{opacity:1}
+
+/* ---- the intro controls -------------------------------------------
+   The proof's two button rows, brought onto the sheet. They are the
+   whole of the interaction this page offers, and they exist ONLY when
+   no lesson is running -- `.lesson-playing` on the body hides them, the
+   same switch `#turnHint` and PlugView.setInteractive key off.
+
+   Colours come from the sheet's own tokens. The proof had its own
+   palette because it was a standalone page; on the sheet that would be
+   a second look competing with the title block two inches below it. */
+#plugControls{
+  position:fixed; z-index:6; left:0; right:0;
+  bottom:calc(var(--tb-h) + var(--sheet-inset) + 14px);
+  display:flex; flex-direction:column; align-items:center; gap:9px;
+  padding:0 var(--sheet-inset);
+  opacity:0; visibility:hidden; transition:opacity .25s ease, visibility .25s;
+}
+#plugControls.on{opacity:1; visibility:visible}
+body.lesson-playing #plugControls{opacity:0; visibility:hidden}
+
+.pc-row{
+  display:flex; flex-wrap:wrap; justify-content:center; gap:7px;
+  max-width:min(900px, 92vw);
+}
+.pc-row button{
+  font:600 12px/1.25 var(--display);
+  letter-spacing:.04em;
+  color:var(--sub);
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:4px;
+  padding:7px 12px;
+  cursor:pointer;
+  transition:color .15s ease, border-color .15s ease, background .15s ease;
+}
+.pc-row button:hover{color:var(--ink); border-color:var(--muted)}
+.pc-row button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.pc-row button.on{
+  color:var(--ink);
+  border-color:var(--accent);
+  background:color-mix(in srgb, var(--accent) 14%, var(--panel));
+}
+/* A button for a surface this plug does not have is not disabled, it
+   is absent -- the proof's own rule, and Franz's: an unbalanced plug
+   has no seal ring area, so there is nothing to grey out. */
+.pc-row button[hidden]{display:none}
+
+.pc-type button{
+  display:flex; flex-direction:column; align-items:center; gap:2px;
+  padding:8px 16px;
+}
+.pc-type button b{font-weight:700; font-size:13px}
+.pc-type button span{
+  font-weight:500; font-size:10.5px; letter-spacing:.08em;
+  text-transform:uppercase; color:var(--muted);
+}
+.pc-type button.on span{color:var(--sub)}
+
+@media (max-width:700px){
+  #plugControls{position:static; margin:12px 0; opacity:1; visibility:visible}
+  .pc-row button{font-size:11px; padding:6px 9px}
+}
+
+/* ---- the caption --------------------------------------------------
+   The 657 hides `#cap`: it has narration audio, so a caption would be
+   the same words twice. This page has no audio yet, so the line being
+   spoken is the only way to review the pacing. It is shown, and it is
+   the thing that goes quiet when the tracks land.
+
+   pointer-events:none for the reason the 657 gives about its own #cap:
+   a fixed layer across the sheet eats clicks from everything under it,
+   and the rail is under it. */
+#cap{
+  position:fixed; z-index:7; pointer-events:none;
+  left:var(--sheet-inset);
+  bottom:calc(var(--tb-h) + var(--sheet-inset) + 16px);
+  width:min(52ch, 38vw);
+  box-sizing:border-box;
+  padding:14px 18px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-left:3px solid var(--accent);
+  border-radius:4px;
+  color:var(--ink);
+  font-size:15.5px; line-height:1.55;
+  text-align:left;
+}
+#cap:empty{display:none}
+
+@media (max-width:700px){
+  #cap{position:static;width:auto;margin:12px 0}
+}
+
+/* ---- Play All's interstitial --------------------------------------
+   playback.js reads `#lessonTransition` and calls .querySelector on the
+   result without guarding, so the element has to exist on any page that
+   declares playback -- furniture.py emits it now. This is what it looks
+   like: a plain title card between lessons, held for the 657's three
+   seconds. */
+#lessonTransition{
+  position:fixed; inset:0; z-index:40;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:14px;
+  background:var(--bg);
+  opacity:0; visibility:hidden;
+  transition:opacity .5s ease, visibility .5s;
+}
+#lessonTransition.visible{opacity:1;visibility:visible}
+#lessonTransition .lt-num{
+  font:600 13px/1 var(--display); letter-spacing:.22em;
+  text-transform:uppercase; color:var(--accent);
+}
+#lessonTransition .lt-title{
+  font:600 30px/1.2 var(--display); color:var(--ink);
+  text-align:center; max-width:22ch;
+}
+
+/* The engine writes a load failure into #pb-status. With the silent
+   clock there is nothing to fail, but it must be visible if it ever
+   speaks -- a hidden error channel is not an error channel. */
+#pb-status{
+  position:fixed; z-index:8;
+  right:calc(var(--sheet-inset) + 60px);
+  bottom:calc(var(--tb-h) + var(--sheet-inset) + 16px);
+  color:var(--accent-alt); font-size:13px;
+}
+#pb-status:empty{display:none}
+
+#pb-audio{display:none}
+</style>

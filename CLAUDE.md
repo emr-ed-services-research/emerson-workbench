@@ -115,6 +115,27 @@ These exist because each one has already gone wrong.
    schematic and symbolic conventions exactly as strictly as to mechanical geometry. If
    you cannot source it, say so instead of producing it.
 
+   **The Subject-Matter Index is a POINTER, not a source** (added 2026-12-08,
+   after it went wrong). Every SMI entry carries `source: doc / locator`
+   precisely so you can go and read the document. Its `teaches:` field is
+   well written, which is the trap: it reads like sufficient content, so it
+   is tempting to write from it and then cite the locator it names — which
+   claims more reading than was done. **If a citation names a document, that
+   document must have been opened.**
+
+   Measured cost of getting this wrong: the Packing Adjustment micro told a
+   technician to "compress the Bellevilles until they are flat". The
+   ENVIRO-SEAL bulletin D101642X012 says flat is the step BEFORE the
+   setting — go flat, then loosen each nut 1/2 turn (PTFE/Duplex) or 1/4
+   turn (Graphite ULF) to reach the 85% target load. The index had given
+   the procedure's NAME, "the spring-flat method", and the name was written
+   as if it were the procedure.
+
+   **Quote or cut.** A claim that cites a primary document should be able to
+   produce a verbatim line from it. If it cannot, drop the citation and mark
+   the claim index-derived — honest and checkable, which an overstated
+   citation is not.
+
    **Citing a standard is an id and a locator — `ISA-5.5 §3.3.2` — and nothing more.**
    The reasoning, the edition, whether we even hold it, and what rests on it live once in
    `20 - Source Library/Standards/`. Every citation must resolve to an entry there; the

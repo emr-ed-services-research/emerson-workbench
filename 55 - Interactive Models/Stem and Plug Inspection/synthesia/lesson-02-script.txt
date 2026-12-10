@@ -1,0 +1,23 @@
+The chamfered tip is the seating surface of the valve plug and requires inspection whenever the trim is removed.
+
+Process passing across a closed seat erodes the chamfer and carries metal away with it.
+
+Particulates trapped under seat load score the contact band.
+
+Minor defects can be lapped out; deep gouges require machining, and a tip that cannot be returned to its seating geometry is replaced.
+
+The sealing surface under the seal ring requires inspection during installation and seal replacement.
+
+Metal particulates in the process fluid can wedge into and gouge this surface.
+
+Blunt tools used to remove the seal can also cause damage.
+
+Deep gouges that appear to degrade the quality of the seal may require a plug replacement.
+
+The valve stem requires inspection along the length that passes through the packing.
+
+Particulates carried into the packing box can score this length.
+
+Handling damage and corrosion can do the same.
+
+Scoring deep enough to tear PTFE or graphite packing requires replacement of the stem, and will not be corrected by tightening the packing flange.

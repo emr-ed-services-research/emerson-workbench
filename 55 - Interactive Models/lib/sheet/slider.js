@@ -3,45 +3,69 @@
  * lesson cannot be fought with the controls mid-playback. That last
  * part is easy to miss and annoying to rediscover. */
 
+/* GRAB THE THUMB, DO NOT TELEPORT IT. The first version set the value
+   from the pointer's position on every pointerdown, so pressing ON the
+   thumb snapped it to wherever inside the thumb the cursor had landed --
+   up to half a thumb-width of unasked-for movement before the drag even
+   started (Franz, 2026-10-23: "using the mouse to grab the slider jumps
+   the sliders location easily"). Pressing the thumb now grabs it and
+   moves it relative; pressing the bare track still jumps there, which is
+   what a track click is for.
+
+   SHIFT IS A FINE DRAG. The spring adjuster's assessment band is 0.72
+   adjuster units out of 48 -- about three pixels on a 200px track. That
+   is not a control, it is a dexterity test. Holding shift scales pointer
+   movement down by FINE_FACTOR, turning those three pixels into twenty.
+   Arrow keys remain the exact route; shift there means coarser, which is
+   the opposite sense but the long-standing one for keyboards. */
+const THUMB_GRAB_PX = 16;
+const FINE_FACTOR = 8;
+
 function bindHSlider(hitId, vMin, vMax, step, setFn, getFn){
   const hit = document.getElementById(hitId);
-  let dragging=false;
+  let dragging = false, grabDx = 0, fineAnchorX = 0, fineAnchorV = 0;
+
+  const valueAtX = x => {
+    const rect = hit.getBoundingClientRect();
+    const t = Math.min(1, Math.max(0, (x - rect.left) / rect.width));
+    return vMin + t * (vMax - vMin);
+  };
+  const xOfValue = v => {
+    const rect = hit.getBoundingClientRect();
+    return rect.left + ((v - vMin) / (vMax - vMin)) * rect.width;
+  };
+
   function move(e){
     // Frozen during a lesson (2026-10-05, Franz) -- see bindMobileVSlider's
     // own comment on this same guard for why.
     if(!dragging || playing) return;
-    const rect = hit.getBoundingClientRect();
-    const t = Math.min(1, Math.max(0, (e.clientX-rect.left)/rect.width));
-    setFn(vMin + t*(vMax-vMin));
+    if (e.shiftKey){
+      const rect = hit.getBoundingClientRect();
+      const perPx = (vMax - vMin) / rect.width;
+      setFn(fineAnchorV + (e.clientX - fineAnchorX) * perPx / FINE_FACTOR);
+    } else {
+      setFn(valueAtX(e.clientX - grabDx));
+      // re-anchor so letting go of shift mid-drag does not lurch
+      fineAnchorX = e.clientX; fineAnchorV = getFn();
+    }
     update();
   }
   function endDrag(e){ dragging=false; try{ hit.releasePointerCapture(e.pointerId); }catch(err){} }
+
   hit.addEventListener('pointerdown', e=>{
     if(playing) return;
-    // Without this, the browser's own default mousedown handling (focusing
-    // a tabindex element, starting a text-selection drag) races with our
-    // imperative hit.focus() + setPointerCapture() below -- on a focusable
-    // element that race is exactly what makes a slider "stick" after one
-    // successful drag: the next pointerdown gets eaten by native handling
-    // instead of reaching this listener, until focus/selection gets reset
-    // by clicking something else. Mobile's rail sliders never hit this
-    // because they aren't focusable (no tabindex), only these are.
-    e.preventDefault();
-    // dragging set before setPointerCapture, wrapped in try/catch (correction
-    // 2026-09-29, same fix already applied to the old dial's own binding):
-    // an untrusted/synthetic pointerId with no browser-tracked active
-    // pointer throws NotFoundError here, which would otherwise abort this
-    // handler before `dragging` gets set.
-    dragging=true; hit.focus();
+    dragging = true;
+    const onThumb = Math.abs(e.clientX - xOfValue(getFn())) <= THUMB_GRAB_PX;
+    grabDx = onThumb ? (e.clientX - xOfValue(getFn())) : 0;
+    if (!onThumb) setFn(valueAtX(e.clientX));
+    fineAnchorX = e.clientX; fineAnchorV = getFn();
     try{ hit.setPointerCapture(e.pointerId); }catch(err){}
-    move(e);
+    update();
+    e.preventDefault();
   });
   hit.addEventListener('pointermove', move);
   hit.addEventListener('pointerup', endDrag);
   hit.addEventListener('pointercancel', endDrag);
-  hit.addEventListener('lostpointercapture', ()=> dragging=false);
-  // keyboard: coarse drag can be imprecise at small step sizes; arrow keys
-  // nudge to an exact value without ever hinting what that value should be
   hit.addEventListener('keydown', e=>{
     if(playing) return;
     const big = e.shiftKey ? step*10 : step;
@@ -49,6 +73,7 @@ function bindHSlider(hitId, vMin, vMax, step, setFn, getFn){
     else if(e.key==='ArrowLeft' || e.key==='ArrowDown'){ setFn(getFn()-big); update(); e.preventDefault(); }
   });
 }
+
 /* ============================================================
    DRAGGING A PART OF THE DRAWING ITSELF.
 

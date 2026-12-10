@@ -32,6 +32,7 @@ and re-run; that is the whole point.
 """
 import io
 import os
+import sys
 import re
 import sys
 
@@ -41,6 +42,59 @@ ROOT = os.path.dirname(LIB)                      # .../55 - Interactive Models
 NL = chr(10)
 
 OPEN_RE = re.compile(r"/\* >>> (lib/sheet/[A-Za-z0-9_.-]+) \*/")
+
+
+# ---------------------------------------------------------------- required
+#
+# THE DEFAULT USED TO BE PASS, AND THAT IS WHY THIS EXISTS.
+#
+# `regions()` can only compare regions somebody remembered to MARK. A model
+# that marks nothing has nothing to compare, so the old code printed
+# "nothing to sync" and returned 0. Measured 2026-11-30: the 657 carried 2
+# of 10 library files, the 667 carried ZERO, and the Cascade Loop carried
+# zero. The 667 was never being held to the 657 by anything mechanical --
+# Franz was the check, by eye, on every pass. That is the drift he kept
+# having to correct, and it was a guard with a default-pass, not a
+# discipline problem.
+#
+# So absence now FAILS. A model must mark every file in REQUIRED, which is
+# the look and the navigation -- the two things that have to be identical
+# across the library for a learner moving between models.
+# TWO TIERS, because a working model is not a microlearning.
+#
+# Measured 2026-11-30 by rendering both: the 667 carries the Drafting
+# Sheet correctly -- sheet, title block, instrument cards, rail, all
+# library-built -- and opens straight onto the drawing. The 657 opens on
+# a COVER: product photograph, numbered lesson list, Begin button. Those
+# are different products, not a drift.
+#
+# Demanding the cards layer from every model would fail the 667 forever
+# for something that is not a defect, and a gate that cries wolf is a
+# gate people learn to skip.
+# The two tiers live in contract.py, which rendercheck.py and
+# furniture.py also read. One list, three readers -- the region list was
+# previously copied into three files and they had already diverged.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from contract import SHEET_REGIONS as SHEET, CARDS_REGIONS as CARDS
+
+# A page declares which it is. Default is microlearning -- the stricter
+# bar -- so a page that says nothing is held to the higher standard
+# rather than the lower one.
+#
+#     <!-- drafting-sheet: model -->          working model, SHEET only
+#     <!-- drafting-sheet: microlearning -->  SHEET + CARDS
+KIND_RE = re.compile(r"<!--\s*drafting-sheet:\s*(model|microlearning)\s*-->")
+
+# Present only when the model has the feature. Checked for drift when
+# marked, never required -- a model with no video has no business
+# carrying playback.js.
+OPTIONAL = [
+    "lib/sheet/instruments.css",
+    "lib/sheet/instruments.js",
+    "lib/sheet/slider.js",       # SVG drag bindings
+    "lib/sheet/playback.js",     # narration / video
+    "lib/sheet/assess.js",       # scored tasks
+]
 
 
 def regions(text):
@@ -62,7 +116,44 @@ def regions(text):
     return out
 
 
+def all_models():
+    """Every built model page under 55 - Interactive Models.
+
+    Discovered, not listed. A model added to the folder is a model this
+    check covers -- the alternative is a list somebody forgets to append
+    to, which is the same failure mode as a marker somebody forgets to
+    write.
+    """
+    out = []
+    for d in sorted(os.listdir(ROOT)):
+        folder = os.path.join(ROOT, d)
+        if d == "lib" or not os.path.isdir(folder):
+            continue
+        for f in sorted(os.listdir(folder)):
+            if f.endswith(".html") and not f.startswith("_"):
+                out.append(os.path.join(folder, f))
+    return out
+
+
 def main(argv):
+    if "--all" in argv:
+        pages = all_models()
+        bad = []
+        for page in pages:
+            print("=" * 62)
+            print(os.path.relpath(page, ROOT))
+            if main([argv[0], page] + [a for a in argv[1:] if a == "--write"]):
+                bad.append(os.path.relpath(page, ROOT))
+        print("=" * 62)
+        if bad:
+            print("%d of %d models are NOT conformed to the Drafting Sheet:"
+                  % (len(bad), len(pages)))
+            for b in bad:
+                print("  " + b)
+            return 1
+        print("all %d models conformed" % len(pages))
+        return 0
+
     if len(argv) < 2:
         print(__doc__)
         return 2
@@ -71,8 +162,36 @@ def main(argv):
 
     text = io.open(model, encoding="utf-8").read()
     found = regions(text)
+
+    # ABSENCE FAILS. See REQUIRED above for why this is not a style note.
+    km = KIND_RE.search(text)
+    kind = km.group(1) if km else "microlearning"
+    required = SHEET + (CARDS if kind == "microlearning" else [])
+
+    marked = set(name for name, _s, _e, _b in found)
+    missing = [r for r in required if r not in marked]
+    if missing:
+        print("%s: NOT CONFORMED (declared: %s)"
+              % (os.path.basename(model), kind))
+        for r in missing:
+            print("  MISSING   %s" % r)
+        for name, _s, _e, _b in found:
+            print("  marked    %s" % name)
+        print(NL + "This %s does not carry %d of the %d required library "
+              "regions." % (kind, len(missing), len(required)))
+        if kind == "microlearning" and not km:
+            print("It declares no kind, so it is held to the microlearning bar.")
+            print("If it is a working model, add:  <!-- drafting-sheet: model -->")
+        print("Uniform look and navigation are not a convention here, they are")
+        print("this check. Wrap each missing file in the model as:")
+        print(NL + "    /* >>> lib/sheet/chrome.css */")
+        print("    ...the library file, verbatim...")
+        print("    /* <<< lib/sheet/chrome.css */")
+        print(NL + "then run with --write to fill them from the library.")
+        return 1
+
     if not found:
-        print("%s: no /* >>> lib/sheet/... */ regions -- nothing to sync"
+        print("%s: no regions and none required -- nothing to sync"
               % os.path.basename(model))
         return 0
 

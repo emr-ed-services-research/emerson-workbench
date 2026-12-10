@@ -1,0 +1,74 @@
+/* The Drafting Sheet's LAYOUT, copied verbatim from the 657.
+   ==========================================================================
+
+   WHY THIS FILE EXISTS. `chrome.css` carries the rail, the title block and
+   the instrument styling, but the sheet's own frame -- the page head, the
+   figure row, and how the drawing is sized inside it -- lived ONLY in the
+   657's own page CSS. Measured 2026-12-01: `.pagehead` had no rule anywhere
+   in `lib/`, so a scaffolded page rendered an unstyled <h1> overflowing the
+   left edge, and `.fig svg` fell back to `width:100%;height:auto`, which
+   runs a tall drawing straight off the bottom of the viewport.
+
+   That is the same hole as the base `body` rule and the `--sheet-inset` /
+   `--tb-h` variables, found the same week: the library held the code but
+   not the page. Rule 3 says the Drafting Sheet is copied verbatim, never
+   re-approximated -- so it has to BE here to be copied.
+
+   THE 657 IS NOT CHANGED. It keeps its own copies of these rules; this is
+   an extraction for every other page, not an edit to Tom's artifact.
+
+   The desktop block is where the sheet actually happens: the drawing fills
+   the viewport, the page head goes fixed and its <h1> is HIDDEN (the title
+   is carried by the title block instead, centred on the drawing by
+   layout.js), and the figure reserves room for the rail and the title
+   block through --railw-collapsed and --tb-h.
+   ========================================================================== */
+
+/* ---- base / mobile ---------------------------------------------------- */
+
+.pagehead{display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin-bottom:6px;}
+h1{font-size:19px;margin:0;}
+
+.row{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;}
+
+.fig{background:var(--panel);border:1px solid var(--border);
+  border-radius:10px;padding:10px;flex:0 1 620px;}
+.fig svg{width:100%;height:auto;display:block;}
+
+/* ---- desktop: the sheet ------------------------------------------------ */
+
+@media (min-width:701px){
+  /* the drawing owns the viewport; the page does not scroll */
+  body{padding:0;overflow:hidden;}
+
+  /* Fixed and click-through, so it floats over the sheet without eating
+     pointer events from the drawing underneath. Its children take their
+     own back. */
+  .pagehead{position:fixed;top:0;left:0;right:0;z-index:9;padding:14px 20px;
+    display:flex;align-items:center;justify-content:space-between;
+    pointer-events:none;}
+  .pagehead > *{pointer-events:auto;}
+
+  /* The <h1> is deliberately hidden on desktop. The title block carries the
+     title, centred on the drawing's real horizontal centre by layout.js --
+     a second heading in the corner would be the same words twice, and on a
+     long title it overflows the left edge. .pagehead stays in the DOM with
+     zero visual footprint so the theme toggle keeps its anchor. */
+  .pagehead h1{display:none;}
+
+  .row{display:block;height:100vh;height:100dvh;}
+
+  /* Scale to FIT, not to width. `width:100%;height:auto` is right on
+     mobile and wrong here: a 1480x2250 drawing then renders ~2000px tall
+     and runs off the bottom of the sheet.
+
+     CONSEQUENCE FOR YOUR viewBox, and it has cost time: this HEIGHT-fits.
+     A viewBox wider than about 0.77 aspect (width/height) renders wider
+     than .fig and has its SIDES CLIPPED by the overflow:hidden above,
+     silently. The 657 is 1480x2250 -- 0.66 -- which is why it never
+     shows. Measured 2026-12-02 on a 1480x860 drawing that was displaying
+     its middle 45%. Make the viewBox taller than wide and put callouts
+     in the headroom. */
+  .fig svg{height:100%;width:auto;max-width:100%;display:block;}
+}

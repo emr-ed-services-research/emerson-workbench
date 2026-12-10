@@ -1,0 +1,134 @@
+/* TOKENS -- the look, as values. Extracted from the 657, 2026-11-30.
+ *
+ * WHY THESE ARE IN THE LIBRARY NOW.
+ *
+ * chrome.css consumes fourteen custom properties and defines one. The
+ * rest lived in each model's own <style>, which means the TOKENS -- the
+ * actual colours, the actual typeface, the actual rail widths, the
+ * things a learner sees -- were never shared and never checked. A model
+ * could carry chrome.css verbatim, pass every gate, and still look
+ * nothing like the 657, because the values it renders with were its own.
+ * That is a large part of why uniformity kept slipping by hand.
+ *
+ * So the shared look is a required region like everything else.
+ *
+ * WHAT IS NOT HERE. The `--c-*` part colours -- castings, stem, coil,
+ * seat -- are each model's own. The 657's are its traced geometry's; the
+ * 667 generates its own from a PALETTE dict. A shared part colour would
+ * be wrong, because the parts differ.
+ *
+ * THREE THEME STATES, because the viewer has three: an explicit light
+ * choice, an explicit dark choice, and the default where only
+ * prefers-color-scheme separates them. Every value is defined in the
+ * bare :root so nothing renders unstyled in the un-stamped state.
+ */
+
+:root{
+  --bg:#eef2f6;
+  --panel:#ffffff;
+  --border:#cdd7e1;
+  --border-strong:#b9c7d6;
+  --emerson-green:#00573d;
+  --emerson-blue:#175490;
+  --ink:#1c2530;
+  --sub:#44525f;
+  --muted:#6a7784;
+  --accent:#2f6fb2;
+  --accent-alt:#c25016;
+  --good:#2f9e6e;
+  --highlight:#ffdd66;
+  --thumb:#ffffff;
+  --ring:rgba(47,111,178,0.18);
+  --track:#dbe3ec;
+  --track-shadow:rgba(28,51,80,0.18);
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  /* SHEET LAYOUT. These two were used 25 times across chrome.css and
+     defined NOWHERE in lib/ -- they lived only in the 657's own page CSS,
+     the same way the base `body` rule did. A custom property with no
+     definition and no fallback makes the whole declaration invalid, so
+     `#titleblock{bottom:var(--sheet-inset)}` silently became
+     `bottom:auto` and the fixed title block dropped to its static
+     position, off the bottom of the page. Measured 2026-11-30 on the
+     Packing Adjustment and Actuator Sizing pages: title block at
+     top=1007px and top=1929px in a 980px viewport. Values are the
+     657's. */
+  /* #sheetBorder's rule colour. Same story, one use. The 657 aliases
+     it to --border-strong rather than giving it its own value. */
+  --rule:var(--border-strong);
+  --sheet-inset:14px;
+  --tb-h:64px;
+  --railw-open:330px;
+  --railw-collapsed:58px;
+}
+
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+  --bg:#12181f;
+  --panel:#1a222c;
+  --border:#2c3846;
+  --border-strong:#3a4a5c;
+  --emerson-green:#00573d;
+  --emerson-blue:#175490;
+  --ink:#e7edf3;
+  --sub:#9fb0c0;
+  --muted:#7e8ea0;
+  --accent:#5b9bdb;
+  --accent-alt:#ff8a4a;
+  --good:#3ecb92;
+  --highlight:#ffdd66;
+  --thumb:#e7edf3;
+  --ring:rgba(91,155,219,0.3);
+  --track:#232e3a;
+  --track-shadow:rgba(0,0,0,0.45);
+  }
+}
+
+:root[data-theme="dark"]{
+  --bg:#12181f;
+  --panel:#1a222c;
+  --border:#2c3846;
+  --border-strong:#3a4a5c;
+  --emerson-green:#00573d;
+  --emerson-blue:#175490;
+  --ink:#e7edf3;
+  --sub:#9fb0c0;
+  --muted:#7e8ea0;
+  --accent:#5b9bdb;
+  --accent-alt:#ff8a4a;
+  --good:#3ecb92;
+  --highlight:#ffdd66;
+  --thumb:#e7edf3;
+  --ring:rgba(91,155,219,0.3);
+  --track:#232e3a;
+  --track-shadow:rgba(0,0,0,0.45);
+}
+
+/* THE PAGE GROUND ITSELF.
+
+   This rule lived ONLY in the 657's own page CSS:
+
+       body{margin:0;background:var(--bg);color:var(--ink);
+            font-family:system-ui,sans-serif;padding:18px;}
+
+   The 667 carried no equivalent at all, and neither did anything
+   scaffold.py emitted. A page with no body font-family inherits the
+   BROWSER default -- serif on a default Chrome -- so two pages built
+   from byte-identical library CSS rendered their body copy in
+   different typefaces. Measured 2026-11-30 on the Stem/Plug and
+   Actuator Sizing covers.
+
+   Tokens alone could not fix that: a token nothing applies is inert.
+   The declaration belongs here, with the tokens it reads. */
+body{
+  margin:0;
+  padding:18px;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--body);
+}
+
+/* The 657's own two overrides, which are layout and not look. Kept
+   with the rule they override so a model does not have to rediscover
+   them: a page that goes full-bleed drops the padding. */
+@media (max-width:900px){ body{padding:0;} }

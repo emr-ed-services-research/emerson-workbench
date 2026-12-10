@@ -120,10 +120,20 @@ function layoutRail(){
 }
 
 function placeRail(id, x0, y0, x1, y1){
-  const figRect = document.querySelector('.fig').getBoundingClientRect();
+  /* TOLERATE ABSENCE -- 2026-12-01. placeAt() and placeAnchor() in
+     layout.js already return on a missing element; this one did not, so a
+     page without the 657's mobile legend rails threw here and took the
+     whole boot with it. NOTE: the coordinates layoutRail() passes are the
+     657's own part geometry (check_safe_zones.py), so this function is
+     657-specific living in a shared file -- guarding it is the minimum
+     fix, not the whole answer. */
+  const rail = document.getElementById(id);
+  if (!rail) return;
+  const fig = document.querySelector('.fig');
+  if (!fig || !document.getElementById('asm')) return;
+  const figRect = fig.getBoundingClientRect();
   const p1 = svgToScreen(x0, y0);
   const p2 = svgToScreen(x1, y1);
-  const rail = document.getElementById(id);
   rail.style.left = (p1.x - figRect.left) + 'px';
   rail.style.top = (p1.y - figRect.top) + 'px';
   rail.style.width = (p2.x - p1.x) + 'px';
