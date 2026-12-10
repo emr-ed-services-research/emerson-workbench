@@ -225,14 +225,7 @@ def main() -> int:
             {"name": "Where it is mounted", "seconds": 80},
         ],
         "welcome": {"body": [
-            "Welcome to Air to Open or Close.",
-            "In two short lessons you will see how an assembly's fail "
-            "action is set, and where that assembly should be mounted on "
-            "the line.",
-            "You will not only watch. You will fit an actuator to a body, "
-            "cut the instrument air, and see where the spring drives the "
-            "valve.",
-            "When you are ready, continue to the assembly.",
+            "How an assembly’s fail action is set, and where it belongs on the line.",
         ]},
         "outro": {
             "kicker": "Complete",

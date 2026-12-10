@@ -380,12 +380,7 @@ def main() -> int:
             ['</div>']),
         "lessons": lessons,
         "welcome": {"body": [
-            "Liquid Cv Sizing.",
-            "Two lessons. What a required Cv is against a valve’s rated "
-            "Cv and where each term of the sizing equation comes from, "
-            "then the Sourcebook’s own propane case worked through to a "
-            "valve size.",
-            "Continue to begin.",
+            "Finding the Cv a liquid service requires, worked through to a valve size.",
         ]},
         "outro": {
             "kicker": "Complete",

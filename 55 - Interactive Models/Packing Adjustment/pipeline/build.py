@@ -507,15 +507,7 @@ def main() -> int:
             {"name": "Force C, and what it costs", "seconds": 75},
         ],
         "welcome": {"body": [
-            "Welcome to Packing Adjustment.",
-            "In three short lessons you will see how a packing set is "
-            "built, how each material is compressed by its own method, and "
-            "what that compression costs the actuator that has to overcome "
-            "it.",
-            "You will not only watch. You will order the parts of a packing "
-            "set, tighten a packing flange until it stops, and read the "
-            "friction your choice creates.",
-            "When you are ready, continue to the packing box.",
+            "How a packing set is built, and what tightening it costs the actuator that has to move the stem.",
         ]},
         "outro": {
             "kicker": "Complete",

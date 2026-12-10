@@ -430,11 +430,7 @@ def main():
         ]),
         "lessons": lessons,
         "welcome": {"body": [
-            "Stem and Plug Inspection.",
-            "Three lessons. The trim that comes out of a valve body, "
-            "the three surfaces an inspection covers, and the mark "
-            "lapping leaves behind.",
-            "Continue to begin.",
+            "What to look at on a valve plug and stem, and what the damage found there means.",
         ]},
         "outro": {
             "kicker": "Complete",

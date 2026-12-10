@@ -405,14 +405,7 @@ def main() -> None:
         # The second paragraph also lost "the part that catches people",
         # which is the knowing aside the register rules out.
         "welcome": {"body": [
-            "Sizing a valve and sizing its actuator are different "
-            "calculations. This one finds the thrust a sliding-stem valve "
-            "demands of whatever is mounted on it.",
-            "Four forces decide it: unbalance, seat load, packing "
-            "friction, and whatever else the construction adds. Each is "
-            "a lesson, and each names where its number is printed.",
-            "Knowing the required force is not the same as selecting an "
-            "actuator. The last lesson is that check.",
+            "What a sliding-stem valve demands of its actuator, and where each number comes from.",
         ]},
         "outro": {"kicker": "Complete", "title": "Actuator Sizing Inputs",
                   "body": ["A + B + C + D gives you a number. The bench set "

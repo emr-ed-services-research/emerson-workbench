@@ -759,8 +759,22 @@ body.rail-open #animatorPanel{right:calc(var(--railw-open) + var(--sheet-inset))
    obviously must. .interactive is added only for the roles that
    carry actions -- see cards.js.
    ============================================================ */
+/* A COVER TALLER THAN THE SCREEN MUST STILL REACH ITS BUTTON.
+   This was a fixed, full-viewport flex layer centred on both axes with
+   no overflow handling. When the card's content exceeded the viewport,
+   flex centring pushed the ends OUTSIDE the box -- so "Begin" sat below
+   the bottom of the screen and nothing scrolled to it. Franz,
+   2026-12-10, on a phone: "I can't even click the button and I can't
+   scroll it."
+
+   `safe center` is the keyword for exactly this: centre while there is
+   room, fall back to start alignment when there is not, so nothing is
+   pushed out of reach. `overflow-y:auto` then lets the rest be
+   scrolled to. Short copy is still the real fix -- this is the floor
+   under it. */
 #cardLayer{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:10px;background:var(--panel);
+  align-items:center;justify-content:safe center;gap:10px;background:var(--panel);
+  overflow-y:auto;padding:24px 0;box-sizing:border-box;
   opacity:0;pointer-events:none;transition:opacity 0.4s ease;}
 #cardLayer.visible{opacity:1;}
 #cardLayer.interactive{pointer-events:auto;}
@@ -3173,9 +3187,7 @@ const LESSON_SET = {
   "kicker": "CONTROL VALVE ENGINEERING",
   "title": "Actuator Sizing Inputs",
   "body": [
-    "Sizing a valve and sizing its actuator are different calculations. This one finds the thrust a sliding-stem valve demands of whatever is mounted on it.",
-    "Four forces decide it: unbalance, seat load, packing friction, and whatever else the construction adds. Each is a lesson, and each names where its number is printed.",
-    "Knowing the required force is not the same as selecting an actuator. The last lesson is that check."
+    "What a sliding-stem valve demands of its actuator, and where each number comes from."
   ]
 },
   outro: {
