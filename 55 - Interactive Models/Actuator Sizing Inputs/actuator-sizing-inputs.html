@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <!-- drafting-sheet: microlearning -->
-
+<!-- drafting-sheet-playback -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1456,6 +1456,40 @@ body.rail-open #animatorPanel{right:calc(var(--railw-open) + var(--sheet-inset))
 .sz button.preset{background:var(--panel);color:var(--ink);
   border:1px solid var(--accent);border-radius:3px;padding:8px 14px;
   cursor:pointer;font:inherit;font-size:13px}
+
+/* ---- the lesson's focus ------------------------------------------
+   A beat lights one part of the page. The accent is the only thing
+   using it, so there is never a question about what the narration is
+   naming. Nothing animates -- a change of beat is a cut. */
+.term.is-on{ border-color:var(--accent);
+  background:color-mix(in srgb, var(--accent) 12%, var(--panel)); }
+#totalWrap.is-on, #actWrap.is-on{ box-shadow:0 0 0 2px var(--accent);
+  border-radius:8px; }
+#verdict.is-on{ box-shadow:0 0 0 2px var(--accent); }
+
+/* The spoken line, bottom left, as Stem and Plug has it. No audio is
+   rendered yet, so the caption is how the pacing gets reviewed. */
+#cap{ position:fixed; z-index:7; pointer-events:none;
+  left:var(--sheet-inset);
+  bottom:calc(var(--tb-h) + var(--sheet-inset) + 14px);
+  width:min(46ch, 34vw); box-sizing:border-box;
+  padding:13px 17px; background:var(--panel);
+  border:1px solid var(--border); border-left:3px solid var(--accent);
+  border-radius:4px; color:var(--ink); font-size:15px; line-height:1.5; }
+#cap:empty{ display:none; }
+#pb-audio{ display:none; }
+#pb-status{ position:fixed; z-index:8; right:calc(var(--sheet-inset)+60px);
+  top:calc(var(--sheet-inset)+10px); color:var(--accent-alt); font-size:13px; }
+#pb-status:empty{ display:none; }
+#lessonTransition{ position:fixed; inset:0; z-index:40; display:flex;
+  flex-direction:column; align-items:center; justify-content:center; gap:14px;
+  background:var(--bg); opacity:0; visibility:hidden;
+  transition:opacity .5s ease, visibility .5s; }
+#lessonTransition.visible{ opacity:1; visibility:visible; }
+#lessonTransition .lt-num{ font:600 13px/1 var(--display);
+  letter-spacing:.22em; text-transform:uppercase; color:var(--accent); }
+#lessonTransition .lt-title{ font:600 30px/1.2 var(--display);
+  color:var(--ink); text-align:center; max-width:22ch; }
 </style>
 </head>
 <body>
@@ -1520,11 +1554,12 @@ body.rail-open #animatorPanel{right:calc(var(--railw-open) + var(--sheet-inset))
   </div>
 
   <div class="terms" id="terms"></div>
-  <div class="total"><div class="k" style="font-size:10.5px;letter-spacing:.09em;
+  <div class="total" id="totalWrap"><div class="k" style="font-size:10.5px;letter-spacing:.09em;
     text-transform:uppercase;color:var(--muted)">Total force required</div>
     <div><span class="v" id="total">&mdash;</span><span class="u">lbf</span></div>
   </div>
 
+  <div id="actWrap">
   <h2>Now select an actuator</h2>
   <p class="lede">Knowing the required force is not the same as selecting an
   actuator. For a spring-and-diaphragm air-to-open actuator, what is
@@ -1543,6 +1578,7 @@ body.rail-open #animatorPanel{right:calc(var(--railw-open) + var(--sheet-inset))
   </div>
 
   <div class="verdict" id="verdict">&mdash;</div>
+  </div>
 
   <div class="note">
     <b>Bigger is not safer.</b> The Handbook names the opposite risk in the
@@ -1645,43 +1681,100 @@ body.rail-open #animatorPanel{right:calc(var(--railw-open) + var(--sheet-inset))
   <div class="tb-provenance">eng.actuation.actuator-selection-and-force-torque-sizing.calculate-sliding-stem-thrust &middot; apply<br>Control Valve Handbook 6th ed. D101881X012 §§5.11.1–5.11.2, pp.123–126</div>
 </div>
 
+<audio id="pb-audio" preload="auto"></audio>
+<div id="cap"></div>
+<span class="readout" id="pb-status"></span>
+<div id="lessonTransition">
+  <div class="lt-num"></div>
+  <div class="lt-title"></div>
+</div>
+
 <script>
 /* ---- the SEAM chrome.js documents. Declared before it runs. ---- */
 const SECTIONS = [
   {
     "name": "Build the force, then check the actuator",
     "startIdx": 0,
-    "endIdx": 0,
+    "endIdx": 11,
     "audioSrc": ""
   }
 ];
 const TIMING   = [
   {
     "start": 0.0,
-    "duration": 285.0,
-    "text": "Build the force, then check the actuator"
+    "duration": 12.827586206896552,
+    "text": "Sizing a valve and sizing its actuator are different calculations. This one finds the thrust a sliding-stem valve demands of whatever is mounted on it, as the sum of four forces."
+  },
+  {
+    "start": 12.828,
+    "duration": 18.20689655172414,
+    "text": "A is static plug unbalance: the pressure differential at shutoff acting on the net unbalance area of the plug. Figure five point two publishes that area by port diameter and valve construction, so the term moves with the port, the construction and the differential."
+  },
+  {
+    "start": 31.034,
+    "duration": 12.413793103448276,
+    "text": "B is seat load, the force that holds the plug into the seat. Figure five point four quotes it in pounds per lineal inch of port circumference, by shutoff class."
+  },
+  {
+    "start": 43.448,
+    "duration": 18.620689655172413,
+    "text": "Class two asks twenty pounds per lineal inch. Class four asks forty up to a four and three-eighths inch port and eighty above it. Class six, a metal seat, asks three hundred. Changing the class changes B and leaves the rest of the build alone."
+  },
+  {
+    "start": 62.069,
+    "duration": 16.551724137931036,
+    "text": "Two classes carry no figure of their own. Class one is whatever a user specification requires, and class five is referred to the valve\u2019s own unbalance area. Where the source prints no number the total is withheld rather than estimated."
+  },
+  {
+    "start": 78.621,
+    "duration": 12.0,
+    "text": "C is packing friction, the force the packing applies to the stem as it moves. Figure five point five publishes it by stem size, packing type and pressure class."
+  },
+  {
+    "start": 90.621,
+    "duration": 19.03448275862069,
+    "text": "D collects whatever else the construction adds, such as piston-ring friction on a cage-guided valve. It is the one term with no figure behind it: section five point eleven point one point four assigns it to the manufacturer, who supplies the value for a given construction."
+  },
+  {
+    "start": 109.655,
+    "duration": 11.172413793103448,
+    "text": "The four terms sum to the thrust the valve requires. Three of them are read from printed tables and one is supplied; none of them is interpolated."
+  },
+  {
+    "start": 120.828,
+    "duration": 20.689655172413794,
+    "text": "Knowing the required force is not the same as selecting an actuator. The actuator side of the calculation draws on numbers that are specified rather than calculated: the effective diaphragm area is published for an actuator size, and the bench set is stated for a particular valve and actuator assembly."
+  },
+  {
+    "start": 141.517,
+    "duration": 15.310344827586208,
+    "text": "For an air-to-open actuator, what is available at the start of travel is the precompression: the difference between the lower end of the bench set and the beginning of the operating range, acting on the diaphragm area."
+  },
+  {
+    "start": 156.828,
+    "duration": 20.275862068965516,
+    "text": "The Handbook works its own example at one hundred square inches, a bench set of six to fifteen psig and an operating range starting at three. Three psig across one hundred square inches gives three hundred pounds, which covers the two hundred and seventy five pounds that example supposes."
+  },
+  {
+    "start": 177.103,
+    "duration": 14.89655172413793,
+    "text": "The build on screen is a different valve and asks for more. The same actuator falls short of it, and the page says by how much. That is the comparison the whole calculation exists to make."
   }
 ];
 let playing = false, paused = false, activeSection = -1;
 
-/* A single-topic microlearning has nothing to play unless the page
-   overrides these. Defined as no-ops rather than left undefined, so
-   chrome.js's rail renders instead of throwing on the first click. */
-function playSection(idx){ activeSection = idx; if (window.onPlaySection) window.onPlaySection(idx); }
-function stopPlayback(){ playing = false; paused = false; activeSection = -1; }
-function updateTopicButtons(){ if (window.onTopicButtons) window.onTopicButtons(); }
-function pbPauseToggle(){ paused = !paused; }
-
-/* chrome.js reads playAllMode and binds playAllToggle by reference
-   on BOTH the rail button and the mobile one. Neither is defined in
-   chrome.js -- the 657 defines them -- so without these the rail
-   throws before it is built and the toggle never wires up. */
+/* ---- playback.js's own bindings ----
+   It declares functions only; every name below is one it
+   dereferences at call time and does not define. `audio` is
+   `let` on purpose: a page with no rendered narration
+   replaces it with a clock of its own and nothing else in
+   the engine changes. */
+const capEl = document.getElementById('cap');
+let audio = document.getElementById('pb-audio');
+let curSeg = -1, firedCues = [], pendingAdvanceTimer = null;
+const LESSON_TRANSITION_MS = 3000;
 let playAllMode = false;
-function playAllToggle(){
-  if (playAllMode){ playAllMode = false; stopPlayback(); }
-  else { playAllMode = true; playSection(0); }
-  updateTopicButtons();
-}
+
 </script>
 
 <script>
@@ -2733,7 +2826,252 @@ function bootSheet(opts){
 /* <<< lib/sheet/boot.js */
 </script>
 
+<script>
+/* >>> lib/sheet/playback.js */
+/* PLAYBACK CORE -- copied from the Fisher 657 Working Model.
+ *
+ * Franz, 2026-10-18: "So why can't you extract or copy the calibration
+ * and setup so that we have it for the 667 and the rest of them when we
+ * need it?"
+ *
+ * No reason, and an earlier note here said otherwise. It claimed the
+ * shell could not be reused because lifting it as a SHARED MODULE would
+ * mean refactoring the 657, which is published. True -- and beside the
+ * point. Copying it and binding it to another model needs no change to
+ * the 657 at all. That is what partlib already does for parts: the
+ * 657's construction, rebuilt against another model's numbers.
+ *
+ * The 657 is untouched. Its build, its file and its artifacts are as
+ * they were.
+ *
+ * ------------------------------------------------------------------
+ * THE SEAM. Five model functions, supplied by whoever uses this:
+ *
+ *   reset()        the model's neutral state   (657: benchReset)
+ *   focus(...ids)  light these, dim the rest
+ *   hl(...)        highlight/annotation layer, or a no-op
+ *   setInput(v)    the model's driven input    (657: setPress)
+ *   update()       re-render from current state
+ *
+ * plus the data:
+ *
+ *   SECTIONS  [{name, startIdx, endIdx, audioSrc}]
+ *   CHOREO    [{enter(), cues:[[frac, fn]], tick(p)}]
+ *   TIMING    [{start, end}]  narration timing, or null
+ *
+ * CUES ARE WHY THIS IS WORTH COPYING RATHER THAN REWRITING. A step can
+ * shift focus at a FRACTION through its own narration line, not only at
+ * the line boundary -- which is what Franz's rhythm rule needs, since a
+ * spoken line often names two things in sequence and the picture should
+ * follow the words, not jump ahead of them.
+ * ------------------------------------------------------------------
+ */
 
+function pauseLabel(){ return paused ? 'Resume' : 'Pause'; }
+
+function setControlsFrozen(frozen){
+  document.body.classList.toggle('lesson-playing', frozen);
+  const valveEl = document.getElementById('valve');
+  if(valveEl) valveEl.disabled = frozen;
+}
+
+function updateTopicButtons(){
+  document.querySelectorAll('.sop-topic').forEach(btn=>{
+    const isActive = playing && +btn.dataset.section === activeSection;
+    btn.classList.toggle('playing', isActive);
+    btn.classList.toggle('paused', isActive && paused);
+    btn.querySelector('.label').textContent = isActive ? pauseLabel() : btn.dataset.label;
+  });
+  // Each row's own "X" stop button (2026-10-05): a sibling of the row's
+  // main button, not nested inside it (a button can't contain another) --
+  // shown only on the one row that's actually active, same idx match the
+  // row itself uses.
+  document.querySelectorAll('.row-stop[data-section]').forEach(btn=>{
+    btn.hidden = !(playing && +btn.dataset.section === activeSection);
+  });
+  // Stage 1 (2026-09-28): the collapsed rail strip's numbered circles are a
+  // separate, simpler set of elements (no room for a "Pause"/"Resume" text
+  // swap) -- painted alongside the row list above, from the same playing/
+  // activeSection state, rather than folded into the .sop-topic loop.
+  // Clicking the active dot now pauses/resumes (see rowAction) rather than
+  // stopping -- stopping from the collapsed strip means opening the panel
+  // for its X button, a deliberate tradeoff: there's no room in a 32px
+  // circle for a second control without widening the rail, which Franz
+  // asked not to do for the lesson-discoverability label added earlier.
+  // The circle's own digit swaps for a pause/play glyph while active so
+  // the dot still communicates its own state at a glance.
+  document.querySelectorAll('.num-btn').forEach(btn=>{
+    const isActive = playing && +btn.dataset.section === activeSection;
+    btn.classList.toggle('playing', isActive);
+    btn.classList.toggle('paused', isActive && paused);
+    btn.querySelector('span').textContent = isActive ? (paused ? '▶' : '❙❙') : (+btn.dataset.section+1);
+  });
+  // Mobile's own lesson list (2026-10-03) -- same playing/activeSection
+  // state, same Pause/Resume label swap and X stop button as the desktop
+  // rail rows above.
+  document.querySelectorAll('.mobile-lesson-row').forEach(btn=>{
+    const isActive = playing && +btn.dataset.section === activeSection;
+    btn.classList.toggle('playing', isActive);
+    btn.classList.toggle('paused', isActive && paused);
+    btn.querySelector('.label').textContent = isActive ? pauseLabel() : btn.dataset.label;
+  });
+  // Play All buttons (desktop + mobile): active specifically on playAllMode,
+  // not just "something is playing" -- a single lesson played directly
+  // shouldn't make this button look like a run is in progress.
+  document.querySelectorAll('.play-all-btn').forEach(btn=>{
+    btn.classList.toggle('playing', playAllMode);
+    btn.classList.toggle('paused', playAllMode && paused);
+    btn.querySelector('.label').textContent = playAllMode ? pauseLabel() : btn.dataset.label;
+  });
+  document.querySelectorAll('.row-stop:not([data-section])').forEach(btn=>{ btn.hidden = !playAllMode; });
+}
+
+function showLessonTransition(idx){
+  const card = document.getElementById('lessonTransition');
+  if(idx === -1){
+    card.querySelector('.lt-num').textContent = 'Play All';
+    card.querySelector('.lt-title').textContent = 'Lessons Complete';
+  } else {
+    const sec = SECTIONS[idx];
+    card.querySelector('.lt-num').textContent = 'Lesson ' + (idx+1) + ' of ' + SECTIONS.length;
+    card.querySelector('.lt-title').textContent = sec.name;
+  }
+  card.classList.add('visible');
+}
+
+function hideLessonTransition(){
+  document.getElementById('lessonTransition').classList.remove('visible');
+}
+
+function pbStop(){
+  playing=false; paused=false; audio.pause();
+  const finishedIdx = activeSection;
+  activeSection = -1;
+  document.getElementById('pb-status').textContent='';
+  capEl.textContent='';
+  // Play All: if this section ended naturally (not a manual stop -- see
+  // stopPlayback/playSection, which both clear playAllMode before calling
+  // pbStop() for an actual stop), show the interstitial title card instead
+  // of resetting to idle -- for the upcoming lesson if there is one, or the
+  // closing card (playAllFinish) if this was the last one. Either way the
+  // card's own timeout does the actual advance/reset once its pause is up.
+  if(playAllMode && finishedIdx>=0){
+    if(finishedIdx < SECTIONS.length-1) playAllAdvance(finishedIdx+1);
+    else playAllFinish();
+    return;
+  }
+  playAllMode = false;
+  setControlsFrozen(false);
+  updateTopicButtons();
+  setInput(0); focus(); hl(); update();
+}
+
+function pbPauseToggle(){
+  if(!playing) return;
+  paused = !paused;
+  if(paused){ audio.pause(); }
+  else {
+    // Mirrors playSection()'s own AbortError handling: if resuming fails
+    // for a real reason (not just a rapid pause/resume race), fall back to
+    // the paused state instead of leaving `paused` optimistically false
+    // while the audio is actually still sitting there paused -- a silent
+    // desync between what the row says and what's really playing.
+    audio.play().then(()=>requestAnimationFrame(pbFrame)).catch(e=>{
+      if (e.name === 'AbortError') return;
+      paused = true;
+      updateTopicButtons();
+    });
+  }
+  updateTopicButtons();
+}
+
+function pbFrame(){
+  if(!playing || paused) return;
+  const t = audio.currentTime;
+  const sec = SECTIONS[activeSection];
+  const secEndT = TIMING[sec.endIdx].start + TIMING[sec.endIdx].duration;
+  if (t >= secEndT){ pbStop(); return; }
+  let i = sec.startIdx;
+  while(i<sec.endIdx && TIMING[i+1].start <= t) i++;
+  if(i !== curSeg){ curSeg=i; capEl.textContent = TIMING[i].text;   // captions are off (see #cap's own CSS comment) -- harmless to keep setting on a hidden element
+    firedCues = []; if(CHOREO[i] && CHOREO[i].enter) CHOREO[i].enter(); }
+  const p = Math.min(1, (t-TIMING[i].start)/TIMING[i].duration);
+  if(CHOREO[i] && CHOREO[i].cues){
+    CHOREO[i].cues.forEach((c,ci)=>{ if(p>=c[0] && !firedCues.includes(ci)){
+      firedCues.push(ci); c[1](); } }); }
+  if(CHOREO[i] && CHOREO[i].tick) CHOREO[i].tick(p);
+  update();
+  requestAnimationFrame(pbFrame);
+}
+
+function playSection(idx, continuingAll){
+  if(pendingAdvanceTimer){ clearTimeout(pendingAdvanceTimer); pendingAdvanceTimer=null; }
+  hideLessonTransition();
+  if(!continuingAll) playAllMode = false;
+  const sec = SECTIONS[idx];
+  reset();
+  playing=true; paused=false; curSeg=-1; activeSection=idx;
+  setControlsFrozen(true);
+  updateTopicButtons();
+  if (audio.getAttribute('data-cur-src') !== sec.audioSrc){
+    audio.setAttribute('data-cur-src', sec.audioSrc);
+    audio.src = sec.audioSrc;
+  }
+  audio.currentTime = TIMING[sec.startIdx].start;
+  audio.play().then(()=>requestAnimationFrame(pbFrame)).catch(e=>{
+    // Bug fix (2026-10-05, found while testing Play All's own pause): calling
+    // audio.pause() while THIS play() promise is still pending (e.g. pausing
+    // a lesson within the first instant of starting it) rejects it with a
+    // normal, expected AbortError -- "interrupted by a call to pause()." That
+    // isn't a real playback failure; without this check it fell into the
+    // same branch as one and stomped the pause that was already correctly in
+    // progress (playing/paused/playAllMode all got reset here, after
+    // pbPauseToggle() had already set them for the pause), 10-30% of the way
+    // into Play All testing. Genuine failures (e.g. NotAllowedError) still
+    // reset normally.
+    if (e.name === 'AbortError') return;
+    playing=false; activeSection=-1; playAllMode=false;
+    setControlsFrozen(false);
+    updateTopicButtons();
+    document.getElementById('pb-status').textContent=' audio failed to load'; });
+}
+
+function playAllAdvance(nextIdx){
+  showLessonTransition(nextIdx);
+  updateTopicButtons();
+  pendingAdvanceTimer = setTimeout(()=>{
+    pendingAdvanceTimer = null;
+    playSection(nextIdx, true);
+  }, LESSON_TRANSITION_MS);
+}
+
+function playAllFinish(){
+  showLessonTransition(-1);
+  updateTopicButtons();
+  pendingAdvanceTimer = setTimeout(()=>{
+    pendingAdvanceTimer = null;
+    hideLessonTransition();
+    playAllMode = false;
+    setControlsFrozen(false);
+    updateTopicButtons();
+    setInput(0); focus(); hl(); update();
+  }, LESSON_TRANSITION_MS);
+}
+
+function playAllToggle(){
+  if(playAllMode){ pbPauseToggle(); return; }
+  playAllMode = true;
+  playAllAdvance(0);
+}
+
+function stopPlayback(){
+  if(pendingAdvanceTimer){ clearTimeout(pendingAdvanceTimer); pendingAdvanceTimer=null; }
+  hideLessonTransition();
+  playAllMode = false;
+  pbStop();
+}
+/* <<< lib/sheet/playback.js */
+</script>
 
 <script>
 /* THE PAGE OPENS HERE. */
@@ -3169,6 +3507,159 @@ function openCover(){
 
   refreshClasses();
   render();
+})();
+
+/* ---- the lesson. CHOREO is index-aligned with TIMING: both
+   come out of LESSONS in the same pass. ---- */
+const CHOREO_BEATS = [
+ {
+  "focus": null,
+  "set": [],
+  "preset": false
+ },
+ {
+  "focus": 0,
+  "set": [],
+  "preset": false
+ },
+ {
+  "focus": 1,
+  "set": [],
+  "preset": false
+ },
+ {
+  "focus": 1,
+  "set": [
+   [
+    "lk",
+    "VI"
+   ]
+  ],
+  "preset": false
+ },
+ {
+  "focus": 1,
+  "set": [],
+  "preset": false
+ },
+ {
+  "focus": 2,
+  "set": [],
+  "preset": false
+ },
+ {
+  "focus": 3,
+  "set": [],
+  "preset": false
+ },
+ {
+  "focus": "total",
+  "set": [],
+  "preset": false
+ },
+ {
+  "focus": "actuator",
+  "set": [],
+  "preset": false
+ },
+ {
+  "focus": "actuator",
+  "set": [
+   [
+    "lk",
+    "IV"
+   ]
+  ],
+  "preset": true
+ },
+ {
+  "focus": "verdict",
+  "set": [],
+  "preset": false
+ },
+ {
+  "focus": "verdict",
+  "set": [],
+  "preset": false
+ }
+];
+
+/* ---- the lesson -------------------------------------------------
+   playback.js is the 657's engine, embedded whole. This supplies the
+   five functions it asks for, plus CHOREO, which build.py generates
+   index-aligned with TIMING.
+
+   A BEAT DRIVES THE REAL CONTROLS. `set` writes a value into the
+   page's own input and dispatches the `input` event the page already
+   listens to, so the lesson changes the calculator the same way a
+   learner would and the page re-renders itself. Nothing is simulated,
+   and there is no second copy of the model to drift.
+
+   NOTHING MOVES ON ITS OWN -- carried from Stem and Plug: a beat is a
+   still state and a change of beat is a cut.
+*/
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* TEMPORARY, AND IT DELETES CLEANLY. playback.js clocks itself off an
+     <audio> element and no narration has been rendered -- that spends
+     Synthesia credits and needs written approval. When the tracks land,
+     set SECTIONS[0].audioSrc and delete this. */
+  function makeSilentClock(){
+    var t = 0, running = false, timer = null, src = '', attrs = {};
+    return {
+      get currentTime(){ return t; },
+      set currentTime(v){ t = Number(v) || 0; },
+      get src(){ return src; },
+      set src(v){ src = v; },
+      play: function(){
+        running = true;
+        if (!timer) timer = setInterval(function(){ if (running) t += 0.05; }, 50);
+        return Promise.resolve();
+      },
+      pause: function(){ running = false; },
+      getAttribute: function(k){ return attrs[k]; },
+      setAttribute: function(k, v){ attrs[k] = v; }
+    };
+  }
+  audio = makeSilentClock();
+
+  function setControl(id, value){
+    var el = $(id);
+    if (!el) return;
+    el.value = value;
+    el.dispatchEvent(new Event('input', {bubbles: true}));
+  }
+
+  function applyBeat(c){
+    (c.set || []).forEach(function(pair){ setControl(pair[0], pair[1]); });
+    if (c.preset && $('preset')) $('preset').click();
+
+    /* the four term cards are rendered in A B C D order into #terms */
+    var terms = document.querySelectorAll('#terms .term');
+    Array.prototype.forEach.call(terms, function(el, i){
+      el.classList.toggle('is-on', c.focus === i);
+    });
+    [['total', 'totalWrap'], ['actuator', 'actWrap'],
+     ['verdict', 'verdict']].forEach(function(pair){
+      var el = $(pair[1]);
+      if (el) el.classList.toggle('is-on', c.focus === pair[0]);
+    });
+  }
+
+  function reset(){ }
+  function focus(){ }
+  function hl(){ }
+  function setInput(){ }
+  function update(){ }
+  window.reset = reset; window.focus = focus; window.hl = hl;
+  window.setInput = setInput; window.update = update;
+
+  window.CHOREO = CHOREO_BEATS.map(function(c){
+    return { enter: function(){ applyBeat(c); } };
+  });
+
+  applyBeat({focus: null, set: [], preset: false});
 })();
 
 

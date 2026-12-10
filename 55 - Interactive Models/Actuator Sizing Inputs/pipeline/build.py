@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import base64
 import io
+import json
 import os
 import subprocess
 import sys
@@ -70,6 +71,199 @@ def data_uri(path: str) -> str:
         return "data:image/png;base64," + base64.b64encode(fh.read()).decode("ascii")
 
 
+NL = chr(10)
+WPM = 145.0
+
+# ===================================================================
+# THE LESSON
+# ===================================================================
+# ONE lesson, and the scope is the request: the A + B + C + D force
+# build, where each number comes from, and the Handbook's own closing
+# check. Franz, 2026-12-10: "let's make sure that we keep our scope
+# narrow on this topic and make the micro about what we have
+# specifically been asked to accomplish."
+#
+# The draft in `REVIEW -- outline, storyboard, narration.md` had three
+# lessons -- "The four terms", "Build the force", "An adequate
+# selection". Those split one idea into an exposition, a repeat and a
+# different subject. They are superseded by this.
+#
+# THE TABLE IS THE LESSON. Each beat lights one term and says three
+# things: what the force is, where its number is printed, and what
+# moves it. `set` changes a real control so the learner WATCHES a term
+# move rather than being told it would -- which is the only thing here
+# that is doing rather than telling.
+#
+# The register is Franz's: objective statements, no second person, no
+# asides, no sign-off; describe a mechanism rather than assert
+# authority; prefer the operational phrase to the closed one.
+
+LESSON = [
+    {"focus": None, "text":
+     "Sizing a valve and sizing its actuator are different "
+     "calculations. This one finds the thrust a sliding-stem valve "
+     "demands of whatever is mounted on it, as the sum of four forces."},
+    {"focus": 0, "text":
+     "A is static plug unbalance: the pressure differential at shutoff "
+     "acting on the net unbalance area of the plug. Figure five point "
+     "two publishes that area by port diameter and valve construction, "
+     "so the term moves with the port, the construction and the "
+     "differential."},
+    {"focus": 1, "text":
+     "B is seat load, the force that holds the plug into the seat. "
+     "Figure five point four quotes it in pounds per lineal inch of "
+     "port circumference, by shutoff class."},
+    # THE DEMONSTRATION USES A CLASS THE SOURCE ACTUALLY PRINTS. The
+    # first draft stepped to Class V, and the total went to "withheld":
+    # Figure 5.4 gives V no per-inch figure, referring it to the valve's
+    # own unbalance area, and the model refuses rather than interpolate.
+    # The model was right and the narration was wrong. Caught by
+    # stepping every segment and reading the total, not by review.
+    {"focus": 1, "set": [["lk", "VI"]], "text":
+     "Class two asks twenty pounds per lineal inch. Class four asks "
+     "forty up to a four and three-eighths inch port and eighty above "
+     "it. Class six, a metal seat, asks three hundred. Changing the "
+     "class changes B and leaves the rest of the build alone."},
+    {"focus": 1, "text":
+     "Two classes carry no figure of their own. Class one is whatever a "
+     "user specification requires, and class five is referred to the "
+     "valve’s own unbalance area. Where the source prints no number "
+     "the total is withheld rather than estimated."},
+    {"focus": 2, "text":
+     "C is packing friction, the force the packing applies to the stem "
+     "as it moves. Figure five point five publishes it by stem size, "
+     "packing type and pressure class."},
+    {"focus": 3, "text":
+     "D collects whatever else the construction adds, such as "
+     "piston-ring friction on a cage-guided valve. It is the one term "
+     "with no figure behind it: section five point eleven point one "
+     "point four assigns it to the manufacturer, who supplies the "
+     "value for a given construction."},
+    {"focus": "total", "text":
+     "The four terms sum to the thrust the valve requires. Three of "
+     "them are read from printed tables and one is supplied; none of "
+     "them is interpolated."},
+    {"focus": "actuator", "text":
+     "Knowing the required force is not the same as selecting an "
+     "actuator. The actuator side of the calculation draws on numbers "
+     "that are specified rather than calculated: the effective "
+     "diaphragm area is published for an actuator size, and the bench "
+     "set is stated for a particular valve and actuator assembly."},
+    {"focus": "actuator", "set": [["lk", "IV"]], "preset": True, "text":
+     "For an air-to-open actuator, what is available at the start of "
+     "travel is the precompression: the difference between the lower "
+     "end of the bench set and the beginning of the operating range, "
+     "acting on the diaphragm area."},
+    # WHAT THE PAGE ACTUALLY SHOWS. A first draft closed on the
+    # Handbook's own verdict -- 300 lbf "covers the requirement" -- but
+    # the Handbook SUPPOSES a 275 lbf requirement, and the build on
+    # screen is the page's own defaults, which come to 2128. The verdict
+    # element says "1828 lbf SHORT". Narrating the book's conclusion
+    # over the page's own number would have been a lesson contradicting
+    # the thing in front of the learner. Caught by reading the verdict
+    # at the final beat rather than by assuming it.
+    {"focus": "verdict", "text":
+     "The Handbook works its own example at one hundred square inches, "
+     "a bench set of six to fifteen psig and an operating range "
+     "starting at three. Three psig across one hundred square inches "
+     "gives three hundred pounds, which covers the two hundred and "
+     "seventy five pounds that example supposes."},
+    {"focus": "verdict", "text":
+     "The build on screen is a different valve and asks for more. The "
+     "same actuator falls short of it, and the page says by how much. "
+     "That is the comparison the whole calculation exists to make."},
+]
+
+LESSONS = [{"name": "Build the force, then check the actuator",
+            "segments": LESSON}]
+
+
+def seconds_for(text):
+    """Derived, never authored. Rewrite a line and it re-times."""
+    return len(text.split()) / WPM * 60.0
+
+
+
+LESSON_JS = """
+/* ---- the lesson -------------------------------------------------
+   playback.js is the 657's engine, embedded whole. This supplies the
+   five functions it asks for, plus CHOREO, which build.py generates
+   index-aligned with TIMING.
+
+   A BEAT DRIVES THE REAL CONTROLS. `set` writes a value into the
+   page's own input and dispatches the `input` event the page already
+   listens to, so the lesson changes the calculator the same way a
+   learner would and the page re-renders itself. Nothing is simulated,
+   and there is no second copy of the model to drift.
+
+   NOTHING MOVES ON ITS OWN -- carried from Stem and Plug: a beat is a
+   still state and a change of beat is a cut.
+*/
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* TEMPORARY, AND IT DELETES CLEANLY. playback.js clocks itself off an
+     <audio> element and no narration has been rendered -- that spends
+     Synthesia credits and needs written approval. When the tracks land,
+     set SECTIONS[0].audioSrc and delete this. */
+  function makeSilentClock(){
+    var t = 0, running = false, timer = null, src = '', attrs = {};
+    return {
+      get currentTime(){ return t; },
+      set currentTime(v){ t = Number(v) || 0; },
+      get src(){ return src; },
+      set src(v){ src = v; },
+      play: function(){
+        running = true;
+        if (!timer) timer = setInterval(function(){ if (running) t += 0.05; }, 50);
+        return Promise.resolve();
+      },
+      pause: function(){ running = false; },
+      getAttribute: function(k){ return attrs[k]; },
+      setAttribute: function(k, v){ attrs[k] = v; }
+    };
+  }
+  audio = makeSilentClock();
+
+  function setControl(id, value){
+    var el = $(id);
+    if (!el) return;
+    el.value = value;
+    el.dispatchEvent(new Event('input', {bubbles: true}));
+  }
+
+  function applyBeat(c){
+    (c.set || []).forEach(function(pair){ setControl(pair[0], pair[1]); });
+    if (c.preset && $('preset')) $('preset').click();
+
+    /* the four term cards are rendered in A B C D order into #terms */
+    var terms = document.querySelectorAll('#terms .term');
+    Array.prototype.forEach.call(terms, function(el, i){
+      el.classList.toggle('is-on', c.focus === i);
+    });
+    [['total', 'totalWrap'], ['actuator', 'actWrap'],
+     ['verdict', 'verdict']].forEach(function(pair){
+      var el = $(pair[1]);
+      if (el) el.classList.toggle('is-on', c.focus === pair[0]);
+    });
+  }
+
+  function reset(){ }
+  function focus(){ }
+  function hl(){ }
+  function setInput(){ }
+  function update(){ }
+  window.reset = reset; window.focus = focus; window.hl = hl;
+  window.setInput = setInput; window.update = update;
+
+  window.CHOREO = CHOREO_BEATS.map(function(c){
+    return { enter: function(){ applyBeat(c); } };
+  });
+
+  applyBeat({focus: null, set: [], preset: false});
+})();
+"""
+
 def main() -> None:
     print("Actuator Sizing Inputs -- build")
 
@@ -81,6 +275,34 @@ def main() -> None:
         fail("the sizing model no longer reproduces the Handbook's worked "
              "example -- the Handbook wins, fix the model")
     ok("sizing model reproduces the published 275 / 300 lbf example")
+
+    # ---- the lesson, timed and written out ---------------------------
+    # Durations are DERIVED from word count at 145 wpm, never authored,
+    # so a rewrite re-times the rail and the cover with it.
+    total = 0.0
+    for les in LESSONS:
+        secs = sum(seconds_for(g["text"]) for g in les["segments"])
+        total += secs
+        ok("lesson %-38s %2d segments  %5.1f s  (%d:%02d)"
+           % (les["name"], len(les["segments"]), secs,
+              int(secs) // 60, int(secs) % 60))
+    ok("%d:%02d total, every duration derived at %g wpm"
+       % (int(total) // 60, int(total) % 60, WPM))
+
+    sdir = os.path.join(ROOT, "synthesia")
+    if not os.path.isdir(sdir):
+        os.makedirs(sdir)
+    for i, les in enumerate(LESSONS, 1):
+        body = (NL + NL).join(g["text"] for g in les["segments"])
+        io.open(os.path.join(sdir, "lesson-%02d-script.txt" % i), "w",
+                encoding="utf-8", newline=NL).write(body + NL)
+        ok("wrote synthesia/lesson-%02d-script.txt (%d words)"
+           % (i, len(body.split())))
+    for f in sorted(os.listdir(sdir)):
+        if (f.startswith("lesson-") and f.endswith("-script.txt")
+                and int(f[7:9]) > len(LESSONS)):
+            os.remove(os.path.join(sdir, f))
+            ok("removed stale synthesia/%s" % f)
 
     # ---- gate 2: every figure exists ----------------------------------
     uris = {}
@@ -111,8 +333,14 @@ def main() -> None:
         "bloom": "apply",
         "source": "Control Valve Handbook 6th ed. D101881X012 "
                   "§§5.11.1–5.11.2, pp.123–126",
-        "lessons": [{"name": "Build the force, then check the actuator",
-                     "seconds": 285}],
+        "playback": True,
+        # SEGMENTS, not a total: scaffold.py builds SECTIONS and TIMING
+        # from these and TIMING is what pbFrame() steps through.
+        "lessons": [{"name": les["name"],
+                     "segments": [{"text": g["text"],
+                                   "seconds": seconds_for(g["text"])}
+                                  for g in les["segments"]]}
+                    for les in LESSONS],
         "welcome": {"body": [
             "Four forces decide how much thrust a sliding-stem valve needs: "
             "unbalance, seat load, packing friction, and whatever else the "
@@ -127,16 +355,28 @@ def main() -> None:
         "head": STYLE,
         "body": body,
         "script": "<!--SIZING-->",
+        "choreo": [{"focus": g.get("focus"),
+                    "set": g.get("set", []),
+                    "preset": bool(g.get("preset"))}
+                   for les in LESSONS for g in les["segments"]],
     })
 
     # inline the model after the scaffold has written the page, so the
     # scaffold stays ignorant of this lesson's physics
     html = io.open(OUT, encoding="utf-8").read()
+    choreo = [{"focus": g.get("focus"),
+               "set": g.get("set", []),
+               "preset": bool(g.get("preset"))}
+              for les in LESSONS for g in les["segments"]]
     html = html.replace(
         "<!--SIZING-->",
         "/* ---- inlined from pipeline/sizing.js. Edit THAT file: the build\n"
         "   re-inlines it and sizing.test.mjs holds it to the Handbook. ---- */\n"
-        + sizing_js + chr(10) + PAGE_JS)
+        + sizing_js + chr(10) + PAGE_JS + chr(10)
+        + "/* ---- the lesson. CHOREO is index-aligned with TIMING: both\n"
+        "   come out of LESSONS in the same pass. ---- */\n"
+        + "const CHOREO_BEATS = " + json.dumps(choreo, indent=1) + ";"
+        + chr(10) + LESSON_JS)
     io.open(OUT, "w", encoding="utf-8", newline=chr(10)).write(html)
     ok("wrote %s (%.0f KB)" % (os.path.basename(OUT),
                                os.path.getsize(OUT) / 1024.0))
@@ -213,6 +453,40 @@ STYLE = """<style>
 .sz button.preset{background:var(--panel);color:var(--ink);
   border:1px solid var(--accent);border-radius:3px;padding:8px 14px;
   cursor:pointer;font:inherit;font-size:13px}
+
+/* ---- the lesson's focus ------------------------------------------
+   A beat lights one part of the page. The accent is the only thing
+   using it, so there is never a question about what the narration is
+   naming. Nothing animates -- a change of beat is a cut. */
+.term.is-on{ border-color:var(--accent);
+  background:color-mix(in srgb, var(--accent) 12%, var(--panel)); }
+#totalWrap.is-on, #actWrap.is-on{ box-shadow:0 0 0 2px var(--accent);
+  border-radius:8px; }
+#verdict.is-on{ box-shadow:0 0 0 2px var(--accent); }
+
+/* The spoken line, bottom left, as Stem and Plug has it. No audio is
+   rendered yet, so the caption is how the pacing gets reviewed. */
+#cap{ position:fixed; z-index:7; pointer-events:none;
+  left:var(--sheet-inset);
+  bottom:calc(var(--tb-h) + var(--sheet-inset) + 14px);
+  width:min(46ch, 34vw); box-sizing:border-box;
+  padding:13px 17px; background:var(--panel);
+  border:1px solid var(--border); border-left:3px solid var(--accent);
+  border-radius:4px; color:var(--ink); font-size:15px; line-height:1.5; }
+#cap:empty{ display:none; }
+#pb-audio{ display:none; }
+#pb-status{ position:fixed; z-index:8; right:calc(var(--sheet-inset)+60px);
+  top:calc(var(--sheet-inset)+10px); color:var(--accent-alt); font-size:13px; }
+#pb-status:empty{ display:none; }
+#lessonTransition{ position:fixed; inset:0; z-index:40; display:flex;
+  flex-direction:column; align-items:center; justify-content:center; gap:14px;
+  background:var(--bg); opacity:0; visibility:hidden;
+  transition:opacity .5s ease, visibility .5s; }
+#lessonTransition.visible{ opacity:1; visibility:visible; }
+#lessonTransition .lt-num{ font:600 13px/1 var(--display);
+  letter-spacing:.22em; text-transform:uppercase; color:var(--accent); }
+#lessonTransition .lt-title{ font:600 30px/1.2 var(--display);
+  color:var(--ink); text-align:center; max-width:22ch; }
 </style>"""
 
 
@@ -253,11 +527,12 @@ BODY = """
   </div>
 
   <div class="terms" id="terms"></div>
-  <div class="total"><div class="k" style="font-size:10.5px;letter-spacing:.09em;
+  <div class="total" id="totalWrap"><div class="k" style="font-size:10.5px;letter-spacing:.09em;
     text-transform:uppercase;color:var(--muted)">Total force required</div>
     <div><span class="v" id="total">&mdash;</span><span class="u">lbf</span></div>
   </div>
 
+  <div id="actWrap">
   <h2>Now select an actuator</h2>
   <p class="lede">Knowing the required force is not the same as selecting an
   actuator. For a spring-and-diaphragm air-to-open actuator, what is
@@ -276,6 +551,7 @@ BODY = """
   </div>
 
   <div class="verdict" id="verdict">&mdash;</div>
+  </div>
 
   <div class="note">
     <b>Bigger is not safer.</b> The Handbook names the opposite risk in the
