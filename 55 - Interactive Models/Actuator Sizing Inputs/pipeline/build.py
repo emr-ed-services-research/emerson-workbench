@@ -374,12 +374,24 @@ def main() -> None:
                                    "seconds": seconds_for(g["text"])}
                                   for g in les["segments"]]}
                     for les in LESSONS],
+        # THE COVER CARRIES THE ORIENTATION. Splitting one lesson into
+        # five dropped the line that framed the whole micro -- "sizing a
+        # valve and sizing its actuator are different calculations" --
+        # because it belonged to no letter. It is orientation rather
+        # than content, so it belongs here, and a learner arriving from
+        # Chapter 8 has "sizing" meaning Cv in their head.
+        #
+        # The second paragraph also lost "the part that catches people",
+        # which is the knowing aside the register rules out.
         "welcome": {"body": [
-            "Four forces decide how much thrust a sliding-stem valve needs: "
-            "unbalance, seat load, packing friction, and whatever else the "
-            "construction adds. Add them up.",
-            "Then the part that catches people — knowing the required "
-            "force is not the same as selecting an actuator.",
+            "Sizing a valve and sizing its actuator are different "
+            "calculations. This one finds the thrust a sliding-stem valve "
+            "demands of whatever is mounted on it.",
+            "Four forces decide it: unbalance, seat load, packing "
+            "friction, and whatever else the construction adds. Each is "
+            "a lesson, and each names where its number is printed.",
+            "Knowing the required force is not the same as selecting an "
+            "actuator. The last lesson is that check.",
         ]},
         "outro": {"kicker": "Complete", "title": "Actuator Sizing Inputs",
                   "body": ["A + B + C + D gives you a number. The bench set "
