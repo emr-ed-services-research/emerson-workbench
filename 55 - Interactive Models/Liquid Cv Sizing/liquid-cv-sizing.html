@@ -1,0 +1,3712 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<!-- drafting-sheet: microlearning -->
+<!-- drafting-sheet-playback -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Caveat:wght@400;600;700&display=swap" rel="stylesheet">
+<title>Liquid Cv Sizing &mdash; FISHER CONTROL VALVE SOURCEBOOK</title>
+<style>
+/* >>> lib/sheet/tokens.css */
+/* TOKENS -- the look, as values. Extracted from the 657, 2026-11-30.
+ *
+ * WHY THESE ARE IN THE LIBRARY NOW.
+ *
+ * chrome.css consumes fourteen custom properties and defines one. The
+ * rest lived in each model's own <style>, which means the TOKENS -- the
+ * actual colours, the actual typeface, the actual rail widths, the
+ * things a learner sees -- were never shared and never checked. A model
+ * could carry chrome.css verbatim, pass every gate, and still look
+ * nothing like the 657, because the values it renders with were its own.
+ * That is a large part of why uniformity kept slipping by hand.
+ *
+ * So the shared look is a required region like everything else.
+ *
+ * WHAT IS NOT HERE. The `--c-*` part colours -- castings, stem, coil,
+ * seat -- are each model's own. The 657's are its traced geometry's; the
+ * 667 generates its own from a PALETTE dict. A shared part colour would
+ * be wrong, because the parts differ.
+ *
+ * THREE THEME STATES, because the viewer has three: an explicit light
+ * choice, an explicit dark choice, and the default where only
+ * prefers-color-scheme separates them. Every value is defined in the
+ * bare :root so nothing renders unstyled in the un-stamped state.
+ */
+
+:root{
+  --bg:#eef2f6;
+  --panel:#ffffff;
+  --border:#cdd7e1;
+  --border-strong:#b9c7d6;
+  --emerson-green:#00573d;
+  --emerson-blue:#175490;
+  --ink:#1c2530;
+  --sub:#44525f;
+  --muted:#6a7784;
+  --accent:#2f6fb2;
+  --accent-alt:#c25016;
+  --good:#2f9e6e;
+  --highlight:#ffdd66;
+  --thumb:#ffffff;
+  --ring:rgba(47,111,178,0.18);
+  --track:#dbe3ec;
+  --track-shadow:rgba(28,51,80,0.18);
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  /* SHEET LAYOUT. These two were used 25 times across chrome.css and
+     defined NOWHERE in lib/ -- they lived only in the 657's own page CSS,
+     the same way the base `body` rule did. A custom property with no
+     definition and no fallback makes the whole declaration invalid, so
+     `#titleblock{bottom:var(--sheet-inset)}` silently became
+     `bottom:auto` and the fixed title block dropped to its static
+     position, off the bottom of the page. Measured 2026-11-30 on the
+     Packing Adjustment and Actuator Sizing pages: title block at
+     top=1007px and top=1929px in a 980px viewport. Values are the
+     657's. */
+  /* #sheetBorder's rule colour. Same story, one use. The 657 aliases
+     it to --border-strong rather than giving it its own value. */
+  --rule:var(--border-strong);
+  --sheet-inset:14px;
+  --tb-h:64px;
+  --railw-open:330px;
+  --railw-collapsed:58px;
+}
+
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+  --bg:#12181f;
+  --panel:#1a222c;
+  --border:#2c3846;
+  --border-strong:#3a4a5c;
+  --emerson-green:#00573d;
+  --emerson-blue:#175490;
+  --ink:#e7edf3;
+  --sub:#9fb0c0;
+  --muted:#7e8ea0;
+  --accent:#5b9bdb;
+  --accent-alt:#ff8a4a;
+  --good:#3ecb92;
+  --highlight:#ffdd66;
+  --thumb:#e7edf3;
+  --ring:rgba(91,155,219,0.3);
+  --track:#232e3a;
+  --track-shadow:rgba(0,0,0,0.45);
+  }
+}
+
+:root[data-theme="dark"]{
+  --bg:#12181f;
+  --panel:#1a222c;
+  --border:#2c3846;
+  --border-strong:#3a4a5c;
+  --emerson-green:#00573d;
+  --emerson-blue:#175490;
+  --ink:#e7edf3;
+  --sub:#9fb0c0;
+  --muted:#7e8ea0;
+  --accent:#5b9bdb;
+  --accent-alt:#ff8a4a;
+  --good:#3ecb92;
+  --highlight:#ffdd66;
+  --thumb:#e7edf3;
+  --ring:rgba(91,155,219,0.3);
+  --track:#232e3a;
+  --track-shadow:rgba(0,0,0,0.45);
+}
+
+/* THE PAGE GROUND ITSELF.
+
+   This rule lived ONLY in the 657's own page CSS:
+
+       body{margin:0;background:var(--bg);color:var(--ink);
+            font-family:system-ui,sans-serif;padding:18px;}
+
+   The 667 carried no equivalent at all, and neither did anything
+   scaffold.py emitted. A page with no body font-family inherits the
+   BROWSER default -- serif on a default Chrome -- so two pages built
+   from byte-identical library CSS rendered their body copy in
+   different typefaces. Measured 2026-11-30 on the Stem/Plug and
+   Actuator Sizing covers.
+
+   Tokens alone could not fix that: a token nothing applies is inert.
+   The declaration belongs here, with the tokens it reads. */
+body{
+  margin:0;
+  padding:18px;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--body);
+}
+
+/* The 657's own two overrides, which are layout and not look. Kept
+   with the rule they override so a model does not have to rediscover
+   them: a page that goes full-bleed drops the padding. */
+@media (max-width:900px){ body{padding:0;} }
+/* <<< lib/sheet/tokens.css */
+</style>
+<style>
+/* >>> lib/sheet/sheet.css */
+/* The Drafting Sheet's LAYOUT, copied verbatim from the 657.
+   ==========================================================================
+
+   WHY THIS FILE EXISTS. `chrome.css` carries the rail, the title block and
+   the instrument styling, but the sheet's own frame -- the page head, the
+   figure row, and how the drawing is sized inside it -- lived ONLY in the
+   657's own page CSS. Measured 2026-12-01: `.pagehead` had no rule anywhere
+   in `lib/`, so a scaffolded page rendered an unstyled <h1> overflowing the
+   left edge, and `.fig svg` fell back to `width:100%;height:auto`, which
+   runs a tall drawing straight off the bottom of the viewport.
+
+   That is the same hole as the base `body` rule and the `--sheet-inset` /
+   `--tb-h` variables, found the same week: the library held the code but
+   not the page. Rule 3 says the Drafting Sheet is copied verbatim, never
+   re-approximated -- so it has to BE here to be copied.
+
+   THE 657 IS NOT CHANGED. It keeps its own copies of these rules; this is
+   an extraction for every other page, not an edit to Tom's artifact.
+
+   The desktop block is where the sheet actually happens: the drawing fills
+   the viewport, the page head goes fixed and its <h1> is HIDDEN (the title
+   is carried by the title block instead, centred on the drawing by
+   layout.js), and the figure reserves room for the rail and the title
+   block through --railw-collapsed and --tb-h.
+   ========================================================================== */
+
+/* ---- base / mobile ---------------------------------------------------- */
+
+.pagehead{display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin-bottom:6px;}
+h1{font-size:19px;margin:0;}
+
+.row{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;}
+
+.fig{background:var(--panel);border:1px solid var(--border);
+  border-radius:10px;padding:10px;flex:0 1 620px;}
+.fig svg{width:100%;height:auto;display:block;}
+
+/* ---- desktop: the sheet ------------------------------------------------ */
+
+@media (min-width:701px){
+  /* the drawing owns the viewport; the page does not scroll */
+  body{padding:0;overflow:hidden;}
+
+  /* Fixed and click-through, so it floats over the sheet without eating
+     pointer events from the drawing underneath. Its children take their
+     own back. */
+  .pagehead{position:fixed;top:0;left:0;right:0;z-index:9;padding:14px 20px;
+    display:flex;align-items:center;justify-content:space-between;
+    pointer-events:none;}
+  .pagehead > *{pointer-events:auto;}
+
+  /* The <h1> is deliberately hidden on desktop. The title block carries the
+     title, centred on the drawing's real horizontal centre by layout.js --
+     a second heading in the corner would be the same words twice, and on a
+     long title it overflows the left edge. .pagehead stays in the DOM with
+     zero visual footprint so the theme toggle keeps its anchor. */
+  .pagehead h1{display:none;}
+
+  .row{display:block;height:100vh;height:100dvh;}
+
+  /* Scale to FIT, not to width. `width:100%;height:auto` is right on
+     mobile and wrong here: a 1480x2250 drawing then renders ~2000px tall
+     and runs off the bottom of the sheet.
+
+     CONSEQUENCE FOR YOUR viewBox, and it has cost time: this HEIGHT-fits.
+     A viewBox wider than about 0.77 aspect (width/height) renders wider
+     than .fig and has its SIDES CLIPPED by the overflow:hidden above,
+     silently. The 657 is 1480x2250 -- 0.66 -- which is why it never
+     shows. Measured 2026-12-02 on a 1480x860 drawing that was displaying
+     its middle 45%. Make the viewBox taller than wide and put callouts
+     in the headroom. */
+  .fig svg{height:100%;width:auto;max-width:100%;display:block;}
+}
+/* <<< lib/sheet/sheet.css */
+</style>
+<style>
+/* >>> lib/sheet/chrome.css */
+.panel{flex:1 1 300px;max-width:480px;}
+#ctrlbar{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;}
+/* This selector's higher specificity (#id .class tag) than the desktop
+   media query's plain ".ctl label" rule below meant that rule's font-size
+   change was silently never actually applying, regardless of source order
+   -- specificity beats cascade position. Franz: "the font size of the
+   controls seemed unchanged" (2026-09-27, round 6) -- it genuinely hadn't.
+   Sized directly here instead, and bumped more assertively this time. */
+/* Scales together with the rest of .ctl (see fitScale/placeAt, round 9) --
+   sized for how it reads at the resulting ~0.7 shared scale, not inflated
+   to compensate for it in isolation (round 8's mistake). */
+#ctrlbar .ctl label{display:block;font-size:20px;font-weight:700;color:var(--sub);}
+#ctrlbar .readout{display:block;margin-top:2px;white-space:nowrap;overflow:hidden;
+  font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums;transition:color 0.2s ease;}
+#ctrlbar .readout.inwin{color:var(--good);font-weight:700;}
+/* Desktop-only title block (round 11) -- without this, a bare div defaults
+   to display:block and would show up inside #ctrlbar's MOBILE flex row too,
+   mixed in with the Play/Practice buttons mobile still needs there.
+   #titleblock{display:flex}
+in the desktop media query turns it back on. */
+#titleblock{display:none;}
+/* Stage 1 (2026-09-28): the desktop-only topic list moved from a plain
+   left-margin list (#sopTopics, round 12) into the template-style index
+   rail on the right edge (#indexRail). Same reasoning as #titleblock above
+   -- hidden by default so a bare block-level nav doesn't show up in
+   mobile's flow; the desktop media query turns it on. */
+#indexRail{display:none;}
+/* Mobile lesson list (2026-10-03) -- hidden by default for the same reason
+   #indexRail is above: a bare block-level list shouldn't show up outside
+   its own media query. */
+#mobileLessons{display:none;}
+/* Play All (2026-10-05): "a prominent 'Play all lessons' row" per the
+   approved template this rail panel/mobile list are otherwise already
+   built from -- an accent-colored top-level action, not just another
+   numbered lesson, so it reads as a distinct control sitting above the
+   list rather than lesson "0". Unscoped (not inside either media query)
+   so the same look applies to both #playAllBtn (desktop) and #mPlayAllBtn
+   (mobile) -- their own display:none/flex rules, already scoped per
+   viewport, are what actually controls which one shows. */
+.play-all-btn{border:1px solid var(--accent);border-radius:6px;
+  color:var(--accent);font-weight:700;}
+.play-all-btn:hover{background:var(--ring);}
+.play-all-btn .num{border-color:var(--accent);color:var(--accent);
+  font-size:.7rem;}
+.play-all-btn.playing{color:var(--good);border-color:var(--good);}
+.play-all-btn.playing .num{color:var(--good);border-color:var(--good);}
+/* Frozen controls (2026-10-05, Franz: "when a lesson is running, the
+   controls should be frozen to interaction... otherwise there might be
+   issues with [what] information the lesson is showing"). setControlsFrozen()
+   toggles this class alongside the real functional guards already added to
+   bindHSlider/bindVRod/bindMobileVSlider and the valve checkbox's own
+   `disabled` -- this is the visual half (dimmed, not-allowed cursor), not
+   the only thing stopping interaction, so JS and CSS can't disagree even
+   if one half is ever touched without the other. Covers every slider hit
+   area on both desktop (.hslide) and mobile (.mtrackwrap), plus the valve
+   checkbox row -- anything a lesson's own choreography might set that a
+   drag could fight. */
+body.lesson-playing .hslide, body.lesson-playing .mtrackwrap,
+body.lesson-playing #valveRow{opacity:0.45;pointer-events:none;cursor:not-allowed;}
+/* ===== Desktop-only gauge + slider controls (approved 2026-09-27, slider
+   unified 2026-09-29): both the diaphragm-pressure gauge and the spring-
+   adjustor dial are pure displays, each driven by an identical .hslide
+   slider underneath -- same layout, same interaction, matched pair. The
+   adjustor's hex nut genuinely rotates (the one view where that's honest,
+   not faked perspective); a bench-set line sits below its slider, real
+   computed physics -- see .dial-benchset further down.
+   Desktop only -- mobile keeps its own separate rail sliders untouched;
+   these controls live inside .ctl, which the mobile media query already
+   hides in full. ===== */
+.instrument{display:flex;flex-direction:column;align-items:center;gap:10px;}
+.gaugeface{fill:var(--panel);stroke:var(--border);stroke-width:2;}
+.gaugearc{fill:none;stroke:var(--border);stroke-width:10;stroke-linecap:round;}
+.gaugeband{fill:none;stroke:var(--good);stroke-width:10;stroke-linecap:butt;opacity:0.65;}
+.gaugetick{stroke:var(--c-cast-line);stroke-width:2;opacity:0.55;}
+.gaugetickmaj{stroke:var(--c-cast-line);stroke-width:2.5;}
+.gaugenum{font-family:system-ui;font-size:17px;fill:var(--sub);text-anchor:middle;}
+#ctrlbar .digitalreadout{font-size:24px;font-weight:700;}
+/* Correction (2026-09-29): the spring adjustor is a fixed-position rotary
+   dial (same top-down hex nut, built from the same polarPt hex-point math,
+   the one view where its rotation is honest) driven by a linear slider
+   below it, not by dragging the dial itself or by Loosen/Tighten buttons --
+   Franz found the dial's own drag interaction "not fluid" and asked for
+   "the same kind of layout" as the pressure control, which is a display-only
+   gauge driven by a slider underneath. The slider reuses .hslide/.htrack/
+   .hfill/.hthumb/.endrow verbatim (see the pressure control below). The
+   decorative clockwise-tighten arc (.dialcw/.dialcwhead) is removed -- with
+   the slider's own "Loosen"/"Tighten" end labels making direction explicit,
+   the arc was redundant, and Franz couldn't tell what it was for anyway. The
+   turns readout is removed too (Franz: "turns is inaccurate... we don't want
+   to confuse anybody") -- the bench-set line stays, it's real computed
+   physics, not an invented figure. */
+.dialSvg{pointer-events:none;}
+.dialface{fill:var(--panel);stroke:var(--border);stroke-width:2;}
+.dialtick{stroke:var(--c-cast-line);stroke-width:2;opacity:0.55;}
+.dialtickmaj{stroke:var(--c-cast-line);stroke-width:2.5;}
+.dialnut polygon{fill:var(--c-yoke);stroke:var(--c-cast-line);stroke-width:2.5;}
+.dialnut .hexmark{fill:var(--c-cast-line);opacity:0.55;}
+/* Smoothing the rotation (Franz: wants "a little bit of a smoother
+   rotation") is done in JS (see the animateDial() rAF loop near DCX/DCY),
+   not a CSS transition -- confirmed by direct testing that a plain
+   `transition:transform` on this element, whose only rotation comes from
+   the SVG presentation attribute (not a CSS transform: value), renders
+   correctly for some target angles but silently gets stuck at a stale
+   rotation for others: the transform ATTRIBUTE updates every time (verified
+   via getAttribute), but the PAINTED shape doesn't move, with no pattern
+   simple enough to work around. A real browser bug/edge case in that
+   specific attribute+transition combination, not a race in our own code --
+   removed rather than chased further. */
+.dial-benchset{font-size:13px;color:var(--sub);}
+.dial-benchset strong{color:var(--good);font-weight:700;}
+.gauge-status{font-size:13.5px;color:var(--sub);text-align:center;}
+.gauge-status strong{color:var(--ink);font-weight:700;}
+/* ===== Mobile-only sandbox controls: real HTML, positioned from the SVG's
+   own real empty-canvas geometry (verified with check_safe_zones.py), not
+   guessed. Desktop keeps the .panel reference layout untouched -- these are
+   display:none until the mobile media query turns them on. ===== */
+/* overflow:hidden (2026-10-03, Franz: the actuator illustration bleeding
+   straight through the buttons/lesson list/nameplate on his phone) -- a
+   hard, unconditional clamp so the SVG can never visually overflow its own
+   box into whatever comes after it in the page, regardless of which
+   media-query branch (mobile vs desktop) actually ends up active or why a
+   height calculation might come out wrong in some embedding context this
+   wasn't tested against. Safe either way: when .fig is sized correctly
+   already, this clips nothing. */
+.fig{position:relative;overflow:hidden;}
+#railLeft, #railRight, #mobileLegend{display:none;}
+/* display:none is the real default (set above with #railLeft/#railRight) --
+   this was wrongly re-declaring display:flex unconditionally, which stayed
+   invisible while desktop's .fig was a small boxed card but started
+   colliding with the new full-bleed #npLegend the moment the illustration
+   grew to fill the screen (found 2026-09-27). Only max-width:700px below
+   turns this on. */
+#mobileLegend{position:absolute;flex-direction:column;justify-content:center;
+  gap:10px;overflow:hidden;}
+/* ===== Desktop: single full-bleed background, no card, no side panel
+   (approved 2026-09-27). The actuator fills the screen exactly like the
+   mobile fig already does; the gauge/hex-slider/legend stay DOM children of
+   #ctrlbar (unchanged) but escape to the viewport via position:fixed and
+   are placed by layoutDesktopControls() in the SAME verified-empty
+   SVG-space rectangles already proven for the mobile rails (they're facts
+   about the drawing itself, not the screen, so they hold at any scale).
+   Play/Practice move into a slim fixed bottom bar; the nameplate becomes a
+   collapsed drawer with a pull-tab, off by default, so it's available
+   without permanently taking up screen real estate. ===== */
+/* Restored guard (2026-10-18): the first extraction pass stripped every
+   /* Base rules for the corner theme button. The first extraction pass took
+   the two body.rail-open variants below but not the rules they vary,
+   so the button fell back to a default inline box in page flow. */
+#theme-toggle{font-size:15px;line-height:1;padding:7px 10px;border:1px solid var(--border-strong);
+  background:var(--panel);color:var(--ink);border-radius:8px;cursor:pointer;}
+.theme-label{display:none;font-size:13px;color:var(--ink);white-space:nowrap;}
+@media wrapper, so these (max-width:700px) rules applied at every
+   width. That is how a mobile kill-switch ended up hiding a desktop
+   panel. Rules themselves are byte-identical to the 657. */
+@media (max-width:700px){
+/* The sandbox view: the fig fills the first screen (Franz -- mobile is a
+     real-estate constraint, so the illustration gets priority), with the
+     new rail sliders/legend positioned in its own genuinely-empty canvas
+     space instead of a separate control bar stealing room from the picture.
+     Everything #ctrlbar used to hold that isn't Play/Practice moves into
+     the rails; the nameplate/valve controls stay reachable by scrolling
+     below the fig, not removed. */
+  body{padding:0;}
+#lessonTransition .lt-title{font-size:30px;}
+#lessonTransition .lt-num{font-size:14px;}
+.panel{max-width:none;}
+#ctrlbar{display:flex;gap:8px;margin-bottom:8px;}
+#ctrlbar .ctl, #statusline, #npLegend, #pb-status{display:none;}
+#railLeft, #railRight{display:flex;}
+/* Stage 1 drafting-template shell (2026-09-28): the index rail and the
+     inert lesson note/leader stubs are desktop-only, defensively hidden
+     here too even though #indexRail already defaults to display:none
+     above -- matches this file's existing pattern of an explicit mobile
+     kill switch for every desktop-only addition. */
+  #indexRail, .note, .leader{display:none;}
+/* Touch target bump (44px+, matching this list's own established
+     guidance) -- the desktop rail's .row-stop stays the smaller 30px
+     mouse-sized version. Matches the Play All row too, since #mPlayAllBtn
+     carries .mobile-lesson-row alongside .play-all-btn. */
+  .mobile-lesson-row ~ .row-stop{width:44px;height:44px;
+    margin:0;border-radius:0;border-width:0 0 0 1px;align-self:stretch;}
+}
+/* Restored guard (2026-10-18): the first extraction pass stripped every
+   @media wrapper, so these (min-width:701px) rules applied at every
+   width. That is how a mobile kill-switch ended up hiding a desktop
+   panel. Rules themselves are byte-identical to the 657. */
+@media (min-width:701px){
+/* Correction (2026-09-28): the base body{padding:18px} rule (pre-existing,
+     from before the drafting-template layout) was never overridden here --
+     only mobile's own media query zeroes it. Harmless while the SVG was
+     hardcoded to 92vh (8vh of slack absorbed the offset invisibly), but once
+     the SVG was tightened to fill the new bordered/padded .fig box exactly,
+     that same un-zeroed 18px surfaced as a real, measured overlap between
+     the figure's bottom edge and the fixed-position titleblock above it (all
+     spacing here is meant to come from --sheet-inset / .fig's own padding,
+     not a leftover base rule). Mirrors mobile's existing body{padding:0}. */
+  body{padding:0;overflow:hidden;}
+/* Correction (2026-09-28): the figure now lives INSIDE the bordered sheet
+     inset, clear of the titleblock (bottom) and the index rail (right) --
+     previously it filled the raw viewport via vh/vw units with no awareness
+     of either. Padding on .fig reserves that clearance; the padding-right
+     widens in lockstep with the rail via the same var(--railw-*) swap every
+     other edge-anchored element already uses. The SVG itself switches from
+     hardcoded vh/vw to height:100%/width:auto of this now-correctly-sized
+     box, so it's never wider/taller than the space actually left for it --
+     #asm's live getBoundingClientRect() (which every placement function in
+     this file reads) reflects the new, smaller box automatically; no other
+     function needs to change. */
+  .fig{width:100%;height:100%;background:none;border:none;border-radius:0;
+    box-sizing:border-box;
+    padding:var(--sheet-inset) var(--railw-collapsed) calc(var(--tb-h) + var(--sheet-inset)) var(--sheet-inset);
+    display:flex;align-items:center;justify-content:center;
+    transition:padding-right .3s ease;}
+body.rail-open .fig{padding-right:var(--railw-open);}
+/* Decorative single border around the whole sheet (figure + both
+     instrument columns + titleblock + rail + corner) -- purely visual,
+     inert (pointer-events:none), sits at the same inset every fixed element
+     below is anchored to. Static regardless of rail state, matching the
+     reference (only the interior content reflows, not the outer frame). */
+  #sheetBorder{position:fixed;top:var(--sheet-inset);left:var(--sheet-inset);
+    right:var(--sheet-inset);bottom:var(--sheet-inset);border:1px solid var(--rule);
+    box-sizing:border-box;pointer-events:none;z-index:1;}
+/* .panel's own box disappears (no flex-basis, no leftover width) while its
+     children -- all position:fixed once placed -- still render normally. */
+  .panel{display:contents;}
+/* Stage 1 (2026-09-28): #ctrlbar's own box no longer needs to visually
+     BE the title block -- that job moves onto #titleblock directly below,
+     which also now leaves room on its right for the index rail and reflows
+     with it. #ctrlbar stays in normal flow (harmless, zero footprint) so
+     mobile's own #ctrlbar flex-row markup is completely untouched; only
+     its diagnostic children stay hidden on desktop. */
+  #ctrlbar audio, #statusline, #pb-status{display:none;}
+/* Title block: bottom bar, left edge to the index rail's near edge
+     (var(--railw-collapsed), widening to var(--railw-open) when the rail
+     opens -- .transition on `right` is what makes the whole bar reflow in
+     sync with the rail instead of being covered by it). */
+  #titleblock{position:fixed;left:var(--sheet-inset);
+    right:calc(var(--railw-collapsed) + var(--sheet-inset));bottom:var(--sheet-inset);
+    height:var(--tb-h);display:flex;align-items:center;justify-content:space-between;
+    gap:28px;padding:0 28px;margin:0;background:var(--panel);
+    border-top:1px solid var(--border-strong);z-index:6;box-sizing:border-box;
+    transition:right .3s ease;}
+body.rail-open #titleblock{right:calc(var(--railw-open) + var(--sheet-inset));}
+.tb-brand{font-family:Arial,Helvetica,sans-serif;font-weight:800;font-size:19px;
+    letter-spacing:1.5px;color:var(--ink);flex:0 0 auto;}
+/* Correction (2026-09-29): flex-centering .tb-title in the space left over
+     between .tb-brand and .tb-provenance only centers it on the TITLEBLOCK's
+     own leftover space -- not on the actuator, since brand and provenance
+     are different widths (Franz: "the title isn't centered... on the
+     actuator"). Taken out of flex flow and positioned by JS instead
+     (positionTitle(), called from layoutDesktopControls() alongside the
+     other real-geometry-driven placement in this file) directly on top of
+     the figure's true horizontal center (#asm's own getBoundingClientRect,
+     the same reference the instruments are already centered against) --
+     #titleblock's position:fixed makes it the containing block. brand/
+     provenance stay flex children of #titleblock and keep hugging their own
+     edges via justify-content:space-between once .tb-title is out of flow. */
+  .tb-title{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    text-align:center;min-width:0;}
+.tb-title-main{font-size:15px;font-weight:700;letter-spacing:0.4px;color:var(--ink);}
+.tb-title-sub{font-size:12px;color:var(--sub);margin-top:2px;}
+.tb-provenance{flex:0 0 auto;font-size:11px;color:var(--muted);text-align:right;
+    max-width:260px;}
+  #theme-toggle{position:fixed;top:auto;left:auto;right:var(--sheet-inset);
+    bottom:var(--sheet-inset);
+    width:var(--railw-collapsed);height:var(--tb-h);margin:0;padding:0;
+    border:1px solid var(--border-strong);border-right:none;border-radius:0;
+    border-top:1px solid var(--border-strong);background:var(--panel);
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    box-sizing:border-box;z-index:8;transition:width .3s ease;}
+  body.rail-open #theme-toggle{width:var(--railw-open);}
+/* Correction (2026-09-28): the reference (final-panel-open.png) shows the
+     corner button carrying a text label ("Dark mode"/"Light mode") once the
+     rail panel is open, icon-only when collapsed -- same pattern as the
+     approved template's own .theme-label rule. #theme-glyph/.theme-label
+     are separate children now (paint() below sets both) rather than one
+     textContent overwrite, which only ever fit the icon alone. Base hide
+     (mobile-safe) is a plain, non-media rule below; this just re-shows it
+     once desktop's rail is open. */
+  body.rail-open .theme-label{display:inline;}
+/* display/font-size/color/weight are set on the higher-specificity
+     "#ctrlbar .ctl label" rule above -- this only adds what that rule
+     doesn't set, so there's no repeat of the specificity bug fixed there. */
+  .ctl label{letter-spacing:0.4px;text-transform:uppercase;margin-bottom:8px;}
+/* #valveRow stays a DOM child of #ctrlbar/#panel (mobile needs it there,
+     unchanged) but is laid out into the top-right bar on desktop by
+     layoutTopBar() (JS), which sets position/top/left directly -- no
+     position or offsets set here, just the visual sizing that JS-driven
+     placement doesn't touch. */
+  #valveRow{display:flex;align-items:center;margin:0;z-index:9;font-size:12.5px;
+    background:var(--panel);padding:6px 10px;border-radius:6px;
+    border:1px solid var(--border);}
+  /* Correction (2026-09-28): Franz -- "the stem connector stuff is in the
+     way." Doesn't appear anywhere in the real approved template
+     (final-panel-open.png reference). Hidden on desktop only; mobile keeps
+     it exactly as it is. The underlying valve-coupling mechanism
+     (setValve(), the #valve checkbox's own change handler, PB state) stays
+     fully intact -- only the manual desktop toggle is hidden.
+     Not extracted in the first pass, which is why a model built on this
+     shell grew a floating control bar the template never had. */
+  #valveRow{display:none;}
+/* Index rail (Stage 1, 2026-09-28): replaces the round-12 left-margin
+     #sopTopics list. Right edge of the sheet, collapsed to a numbered-dot
+     strip by default, opens to a full lesson-name list; widening it is
+     what pushes #titleblock/#theme-toggle over via the shared
+     var(--railw-*) custom properties (see body.rail-open rules above).
+     layoutDesktopControls() reads this element's live width so the
+     pressure-gauge margin shrinks to stay clear of it when open -- see the
+     JS comment there. */
+  #indexRail{display:flex;flex-direction:column;align-items:center;gap:12px;
+    position:fixed;top:var(--sheet-inset);right:var(--sheet-inset);
+    bottom:calc(var(--tb-h) + var(--sheet-inset));width:var(--railw-collapsed);
+    padding:14px 0;background:var(--panel);border-left:1px solid var(--border-strong);
+    box-sizing:border-box;overflow:hidden;z-index:7;transition:width .3s ease;}
+body.rail-open #indexRail{width:var(--railw-open);align-items:stretch;padding:0;}
+.rail-toggle{flex:none;width:34px;height:34px;border:1px solid var(--border-strong);
+    background:transparent;border-radius:4px;display:grid;place-items:center;
+    cursor:pointer;color:var(--ink);}
+.rail-toggle:hover{border-color:var(--accent);}
+/* Bug fix (2026-09-28): this used to only reposition the toggle (margin)
+     when the rail opened, leaving it visible alongside the panel's own
+     Close button -- two disconnected-looking controls instead of the
+     reference's one. The whole collapsed strip (toggle + numbered dots)
+     hides together when the panel opens; only the panel's own header
+     Close button is the close affordance, matching the reference exactly. */
+  body.rail-open .rail-toggle{display:none;}
+/* Rail label (2026-10-05, Franz: the collapsed strip is a bare hamburger
+     over bare numbers, with nothing saying what they are -- "it is not
+     completely obvious that the lessons are in the sandwich menu or that
+     the 1,2,3,4 are lessons"). Adds height, not width, so the collapsed
+     rail stays exactly as narrow as it is now -- a vertical nav-rail label
+     is a standard pattern for exactly this. */
+  .rail-label{flex:none;writing-mode:vertical-rl;font-size:.68rem;
+    font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);user-select:none;}
+body.rail-open .rail-label{display:none;}
+.rail-nums{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;
+    align-items:center;gap:9px;overflow-y:auto;}
+body.rail-open .rail-nums{display:none;}
+.num-btn{--p:0;flex:none;width:32px;height:32px;border-radius:50%;border:0;
+    padding:2.5px;cursor:pointer;
+    background:conic-gradient(var(--accent) calc(var(--p)*1%), var(--border-strong) 0);}
+.num-btn span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;
+    background:var(--panel);font-family:system-ui;font-weight:700;font-size:.9rem;
+    color:var(--ink);}
+.num-btn.playing{background:conic-gradient(var(--good) 100%, var(--border-strong) 0);}
+.num-btn.playing span{color:var(--good);}
+.rail-panel{display:none;}
+body.rail-open .rail-panel{display:flex;flex-direction:column;height:100%;
+    padding:16px 18px;box-sizing:border-box;animation:railFadeIn .25s ease;}
+.rail-panel-head{display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:14px;}
+.rail-panel-head h2{font-family:var(--display);font-weight:600;font-size:1.3rem;
+    margin:0;color:var(--ink);}
+/* Row + stop button (2026-10-05): each lesson row is now a flex PAIR,
+     not a single button -- a <button> can't nest another <button>, so the
+     row (play/pause) and its X (stop) are laid out side by side as
+     siblings inside the <li>/.row-wrap instead. .sop-topic/.mobile-lesson-
+     row go from width:100% to flex:1 so the stop button still fits. */
+  .rp-list li, .row-wrap{display:flex;align-items:stretch;gap:4px;}
+#railList li:last-child .sop-topic{border-bottom:none;}
+.sop-topic{display:flex;align-items:center;gap:10px;flex:1;min-width:0;
+    text-align:left;background:none;border:none;border-bottom:1px solid var(--border);
+    padding:9px 6px;cursor:pointer;font-size:15px;font-weight:600;color:var(--ink);
+    font-family:inherit;border-radius:4px;}
+.sop-topic:hover{background:var(--ring);}
+/* Circled number badge (2026-09-29): matches the reference template's own
+     opened-panel row numbering (a thin-outlined circle around the digit),
+     not the plain "1." text this had before -- Franz caught the mismatch
+     against final-panel-open.png directly. Same visual family as the
+     collapsed rail's .num-btn dots, just unfilled/simpler for an inline row. */
+  .sop-topic .num{flex:0 0 auto;width:22px;height:22px;box-sizing:border-box;
+    border:1.5px solid var(--border-strong);border-radius:50%;
+    display:grid;place-items:center;font-size:.8rem;font-weight:700;color:var(--sub);}
+.sop-topic.playing{color:var(--good);}
+.sop-topic.playing .num{color:var(--good);border-color:var(--good);}
+/* Correction (2026-09-28): rail panel content rebuilt to match the real
+     approved template (final-panel-open.png) -- a prominent "Play all
+     lessons" row with the total duration, each lesson row showing its own
+     duration, and a References section (Objectives/Parts/Procedure) below
+     the list. Durations are computed from TIMING/SECTIONS, not invented. */
+  .sop-topic .dur{margin-left:auto;flex:0 0 auto;color:var(--sub);
+    font-size:.82rem;font-weight:400;font-variant-numeric:tabular-nums;}
+.rail-divider{border:0;border-top:1px solid var(--border);margin:18px 0 10px;}
+/* Stop (X) buttons (2026-10-05): hidden[hidden] unless its own row is the
+     active one (see updateTopicButtons) -- a quiet square icon button, not
+     styled to compete with the row's own play/pause state. */
+  .row-stop{flex:0 0 auto;align-self:center;width:30px;height:30px;
+    border:1px solid var(--border-strong);border-radius:4px;background:none;
+    color:var(--sub);cursor:pointer;font-size:.85rem;line-height:1;
+    display:grid;place-items:center;}
+.row-stop:hover{color:#c0392b;border-color:#c0392b;}
+.row-stop[hidden]{display:none;}
+.rail-refs-head{font-size:.75rem;font-weight:700;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--muted);margin:0 0 8px;}
+.rail-ref-link{display:block;background:none;border:0;padding:6px 0;
+    text-align:left;cursor:pointer;font-size:.92rem;color:var(--accent);
+    text-decoration:underline;font-family:inherit;}
+/* Same bug class as #anConfirmOverlay earlier this session: the native
+     [hidden] attribute and this class's own display:block are equal
+     specificity, so without this, whichever is declared first loses --
+     hiding Objectives/Parts/Procedure for external review (2026-10-05)
+     silently did nothing without this override. */
+  .rail-ref-link[hidden]{display:none;}
+.rail-ref-link:hover{color:var(--accent-alt);}
+/* Physics reference sheet (2026-09-30, rebuilt again -- Franz: "nuke it
+     all... use our actual models... synthesize the handwritten parts into
+     our new attempt"). Third pass. What survives from the last two:
+     staying inside the app's own panel/token system (theme-aware, not a
+     separate world), replacing exactly #adjCtl/#pressrow/.fig and leaving
+     pagehead/rail/titleblock CHROME untouched (only titleblock's TEXT
+     updates -- see openPhysicsSheet()), and the handwritten Caveat layer
+     for labels/equations as an ACCENT. What's gone: the small invented
+     sketch-icon doodles, and the three-separate-card-overlay structure.
+     New structure -- one unified overlay laid out in two columns: LEFT is
+     the real full assembly (every part this model actually draws, cloned
+     live rather than redrawn -- see openPhysicsSheet()) with three
+     handwritten callouts + leader lines; RIGHT is three stacked rows, each
+     a real cropped rendering of one part plus its physics detail. Every
+     rendered part keeps its OWN real classes/colors (.cast/.sp-coil/
+     .sp-adj/...) -- nothing here is restyled into ink linework anymore.
+     Positioned against .fig's OWN reserved safe area (--sheet-inset/
+     --railw-open/--tb-h -- the exact tokens .fig's padding already uses)
+     rather than inset:0, which ignores an ancestor's padding and is why
+     earlier attempts kept landing under the rail/titleblock. */
+  body.physics-open #adjCtl>label, body.physics-open #adjCtl .instrument,
+  body.physics-open #pressrow>label, body.physics-open #pressrow .instrument,
+  body.physics-open #asm{visibility:hidden;}
+#psFull{display:none;position:absolute;
+    top:var(--sheet-inset); left:var(--sheet-inset);
+    right:var(--railw-open); bottom:calc(var(--tb-h) + var(--sheet-inset));
+    box-sizing:border-box;gap:22px;}
+/* No separate "Back to schematic" button (2026-09-30, Franz: "just make
+     it so when we click the physics button to open, we can click it again
+     to close"). #physicsRefLink is the one control now -- toggled by
+     openPhysicsSheet()/closePhysicsSheet() checking body's own
+     physics-open class -- and this active state is how "click again to
+     close" stays discoverable: bold, green (the same "currently active"
+     color this rail already uses for .rail-playall.playing), underline
+     dropped so it doesn't read as a plain navigation link anymore. The
+     LABEL TEXT itself changes to "Close Physics" too (set in JS), which is
+     the actually-unambiguous part -- the color is reinforcement, not the
+     whole signal. */
+  #physicsRefLink.active{color:var(--good);font-weight:700;text-decoration:none;}
+body.rail-open #animatorPanel{right:calc(var(--railw-open) + var(--sheet-inset));}
+/* Fixed to the viewport, not .fig (2026-10-05, Franz: the card "seemed low
+   and to the right" -- .fig is only one flex child of .row, sized to its
+   own content rather than the full window, so centering inside it doesn't
+   read as centered in the window itself). z-index 20 clears the pagehead
+   (9) and every other fixed overlay on the page. pointer-events stays none
+   so a click on a lesson row/dot underneath still reaches it -- that's how
+   playAllAdvance()'s pending timer gets cancelled if the viewer jumps
+   ahead during the card instead of waiting it out. */
+#lessonTransition{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:10px;background:var(--panel);
+  opacity:0;pointer-events:none;transition:opacity 0.4s ease;}
+#lessonTransition.visible{opacity:1;}
+#lessonTransition .lt-num{font-size:17px;letter-spacing:0.08em;text-transform:uppercase;
+  color:var(--accent);font-weight:700;}
+#lessonTransition .lt-title{font-size:44px;font-weight:700;color:var(--ink);text-align:center;
+  max-width:80%;}
+}
+/* <<< lib/sheet/chrome.css */
+</style>
+<style>
+/* >>> lib/sheet/cards.css */
+/* ============================================================
+   THE CARD LAYER -- the full-window surface a lesson set opens
+   on, moves through, and ends on.
+
+   WHAT THIS REPLACED. The 657 had #lessonTransition: a fixed,
+   full-window panel showing "Lesson N of 4" over the model for
+   3 seconds between lessons. It existed for two mechanical
+   reasons -- to cover the next lesson's benchReset() snap, and
+   to give the viewer a beat to read -- and it did both well.
+   What it was never designed to be is an OPENING or an ENDING.
+   Play All began on "Lesson 1 of 4" and finished on "Lessons
+   Complete", which is a full stop rather than a hand-off
+   (Franz, 2026-10-20: "When I play all on workbench, it gives a
+   full screen title. Do we need to make sure we have a clear
+   space for the intro and outro and other things we want to
+   include").
+
+   So the mechanism was right and the scope was wrong. This is
+   the same full-window layer with four ROLES instead of one:
+
+     intro   what this is, why it matters, who is speaking
+     step    "Lesson N of M" -- the original interstitial
+     outro   what you can now do, and the hand-off to practice
+     result  score, band, attempts, completion code, retry
+
+   Both the Workbench (model-first, lessons in the rail) and the
+   Course (flow-first, lessons in sequence) draw their opening,
+   their ending and their result from here, so the two surfaces
+   cannot drift apart in the one place a learner is reading
+   rather than operating.
+
+   POINTER EVENTS ARE PER-ROLE, and this is load-bearing. A
+   'step' card must NOT take clicks: the viewer can jump to any
+   lesson row during those 3 seconds, and playAllAdvance()'s
+   pending timer is cancelled when they do. A card with buttons
+   obviously must. .interactive is added only for the roles that
+   carry actions -- see cards.js.
+   ============================================================ */
+#cardLayer{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:10px;background:var(--panel);
+  opacity:0;pointer-events:none;transition:opacity 0.4s ease;}
+#cardLayer.visible{opacity:1;}
+#cardLayer.interactive{pointer-events:auto;}
+
+/* The column. WIDTH IS EXPLICIT, not content-derived, and that is
+   the whole point of this rule. With max-width alone the column
+   shrink-wrapped its widest child, so .card-title's own max-width
+   (a percentage OF this box) resolved differently per card: a
+   result card with one short body line squeezed the column, and
+   "Bench set reached" wrapped to two lines while the same title on
+   the intro card did not. Children must not size their siblings. */
+/* position+z-index on EVERY role, not just welcome. .card-stage is
+   absolutely positioned, so a static .card-inner paints BENEATH it --
+   which is how the welcome's gradient wash ended up painted over the
+   "Lesson 2 of 4" title during Play All (Franz, 2026-10-21: "if I click
+   into play all, the title for the lessons are broken"). */
+#cardLayer .card-inner{display:flex;flex-direction:column;align-items:center;
+  gap:10px;width:min(776px,100%);box-sizing:border-box;padding:0 28px;
+  text-align:center;position:relative;z-index:2;}
+
+#cardLayer .card-kicker{font-size:17px;letter-spacing:0.08em;text-transform:uppercase;
+  color:var(--accent);font-weight:700;}
+#cardLayer .card-title{font-size:44px;font-weight:700;color:var(--ink);text-align:center;
+  max-width:100%;line-height:1.12;text-wrap:balance;}
+/* Body copy only ever appears on intro/outro/result. A 'step'
+   card leaves it empty and the gap collapses, so the original
+   two-line interstitial still renders exactly as it did. */
+/* 62ch keeps running text near the readable measure; without it
+   the intro's two sentences ran the full 720px, about 95
+   characters a line. */
+#cardLayer .card-body{font-size:17px;line-height:1.5;color:var(--sub);
+  margin-top:6px;max-width:62ch;}
+/* THE CARD MUST NOT INHERIT THE PAGE'S TYPOGRAPHY. #cardLayer is a
+   lid over the whole window, but it is still a node inside the page's
+   own DOM, so the page's rules for bare tags reach into it. That is
+   how "Interactive Microlearning" ended up at 13.5px in --sub while
+   its own container was correctly 22px in near-black: a page rule for
+   <p> was winning inside the card. Every text element here takes its
+   size and colour from the card, explicitly. */
+#cardLayer .card-body p{margin:0 0 8px;font-size:inherit;color:inherit;
+  line-height:inherit;font-weight:inherit;letter-spacing:inherit;}
+#cardLayer .card-body p:last-child{margin-bottom:0;}
+
+#cardLayer .card-actions{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;
+  justify-content:center;}
+#cardLayer .card-btn{font:inherit;font-size:15px;font-weight:600;cursor:pointer;
+  padding:10px 22px;border-radius:6px;background:transparent;
+  border:1px solid var(--accent);color:var(--accent);}
+#cardLayer .card-btn:hover{background:var(--ring);}
+#cardLayer .card-btn.primary{background:var(--accent);color:var(--panel);}
+#cardLayer .card-btn.primary:hover{opacity:0.88;}
+#cardLayer .card-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+
+/* THE RESULT READOUT. Deliberately plain: a number, what it was
+   measured against, and how many tries it took. The temptation
+   on a results screen is a dial or a ring (Synthesia's own
+   template draws a 75% donut), but the thing being reported here
+   is not a percentage of questions -- it is one pressure, in
+   psig, against a stated band. A big honest number says that;
+   a gauge would imply a score out of something. */
+#cardLayer .card-score{display:flex;align-items:baseline;gap:8px;margin-top:4px;}
+#cardLayer .card-score .val{font-size:56px;font-weight:700;color:var(--ink);
+  font-variant-numeric:tabular-nums;}
+#cardLayer .card-score .unit{font-size:20px;font-weight:600;color:var(--sub);}
+#cardLayer .card-meta{display:flex;gap:22px;margin-top:14px;flex-wrap:wrap;
+  justify-content:center;}
+#cardLayer .card-meta div{display:flex;flex-direction:column;gap:2px;}
+#cardLayer .card-meta .k{font-size:11px;letter-spacing:0.08em;text-transform:uppercase;
+  color:var(--sub);font-weight:700;}
+#cardLayer .card-meta .v{font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums;}
+#cardLayer .card-verdict{font-size:15px;font-weight:700;letter-spacing:0.06em;
+  text-transform:uppercase;margin-top:2px;}
+#cardLayer .card-verdict.pass{color:var(--good);}
+#cardLayer .card-verdict.fail{color:var(--accent-alt);}
+/* The completion code is meant to be read aloud or typed into
+   the ledger, so it gets monospace and generous tracking -- the
+   difference between 0 and O matters when someone is copying it. */
+#cardLayer .card-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:19px;letter-spacing:0.12em;color:var(--ink);
+  border:1px dashed var(--border-strong);border-radius:5px;padding:7px 14px;
+  margin-top:16px;}
+
+/* Narrow windows. The 657 already stepped the interstitial down
+   to 30/14 here; the body copy and the score need the same
+   treatment or an intro card overflows a phone. */
+@media (max-width:820px){
+  #cardLayer .card-title{font-size:30px;max-width:94%;}
+  #cardLayer .card-kicker{font-size:14px;}
+  #cardLayer .card-body{font-size:15px;}
+  #cardLayer .card-score .val{font-size:42px;}
+  #cardLayer .card-meta{gap:16px;}
+}
+
+/* ============================================================
+   THE WELCOME ROLE -- a full-bleed media card.
+
+   The other four roles are a centred column of words. This one
+   is a composition: a real product photograph holding one side
+   of the frame, the title and the way in holding the other
+   (Franz, 2026-10-20: "a strong modern aesthetic here, it has
+   to be good, image based, strong, modern... The page needs to
+   be composed, not slopped").
+
+   It has three states, and they are states of ONE card rather
+   than three cards, so nothing reflows under the cursor:
+     idle      hero + title + Start
+     playing   hero yields, the presenter video takes the frame
+     done      Proceed
+   ============================================================ */
+/* #cardLayer is flex-direction:column, so ALIGN-items is the
+   horizontal axis and justify-content is the vertical one. The
+   first attempt set justify-content:flex-start meaning "left"
+   and got "top": the column rode up against the viewport and
+   clipped its own rule off the screen. */
+/* ONE COMPOSITION, NOT TWO EDGES. The text column was pinned to the left
+   of the VIEWPORT and the render to the right of it, so every pixel of
+   extra window width went straight into the gap between them -- at 1900px
+   that was 600px of nothing (Franz, 2026-10-23: "Look! They are too far
+   apart"). Both now measure from a shared centred box, so the gap between
+   them is the same at every width and the window's extra space becomes
+   margins instead. --coverPad is that box's own inset. */
+#cardLayer.role-welcome{align-items:flex-start;justify-content:center;
+  --coverPad:max(32px, calc((100% - 1220px) / 2));}
+#cardLayer.role-welcome .card-stage{position:absolute;inset:0;z-index:0;pointer-events:none;
+  overflow:hidden;}
+/* The hero bleeds off the bottom edge rather than sitting in a
+   box. A product floating in the middle of a panel reads as a
+   cut-out; one that runs off the frame reads as a thing in a
+   room. */
+/* Bleeds off the bottom AND sits near the right edge. It used to stop
+   105px short of the edge with the text 200px away on the other side,
+   so it floated in the middle of nothing (Franz: "the 657 also still
+   feels too far away from the text on the left"). Taller brings its left
+   edge in toward the column; a smaller right inset closes the dead space
+   behind it. */
+/* MOVED LEFT, NOT ENLARGED. Closing the gap to the text by growing the
+   render was the wrong lever: it filled the space instead of composing
+   it, and had to bleed off an edge to do it (Franz, 2026-10-23: "you
+   made the image enlarged instead of just moving it to the left"). The
+   render keeps the size it had and sits further in from the right edge,
+   which closes the gap on the left and opens a clean margin on the right
+   for the corporate mark.
+   The 66vw term caps the width at about 38vw so the image can never run
+   under a text column that is at most 46vw. */
+#cardLayer.role-welcome .card-hero{position:absolute;
+  right:var(--coverPad);bottom:0;top:auto;
+  height:min(94vh,1020px,66vw);width:auto;
+  filter:drop-shadow(0 34px 70px rgba(0,0,0,0.45));
+  transition:opacity 0.5s ease, transform 0.5s ease;}
+/* A wash over the text side so a title never has to fight the
+   photograph for contrast, whichever theme is active. */
+#cardLayer.role-welcome .card-stage::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(100deg, var(--panel) 0%, var(--panel) 33%,
+             color-mix(in srgb, var(--panel) 55%, transparent) 52%,
+             transparent 70%);}
+#cardLayer.role-welcome .card-inner{position:relative;z-index:2;
+  align-items:flex-start;text-align:left;gap:0;
+  margin-left:var(--coverPad);margin-right:auto;max-width:min(620px,46vw);
+  /* A short window used to push the top of the column off the screen,
+     taking the mark with it. It scrolls instead of clipping now. */
+  max-height:100%;overflow-y:auto;padding-block:26px;}
+/* The column ENDS above the mark's corner, rather than merely padding
+   its content away from it. Padding leaves the element's box reaching
+   down into the logo, which is a real overlap even when the glyphs
+   miss each other -- the first attempt did exactly that and the check
+   went from 23px of overlap to 55px. Scoped to :not(.playing) because
+   this same element is the action row during playback. */
+#cardLayer.role-welcome:not(.playing) .card-inner{
+  max-height:calc(100% - 128px);}
+/* On a short window the column is TOP-aligned instead of centred. Centred,
+   shortening it moves both ends toward the middle, so it kept reaching the
+   mark no matter how much was trimmed -- the reserve has to come off one
+   end, not both. (justify-content is the VERTICAL axis here: #cardLayer is
+   flex-direction:column.) */
+@media (max-height:720px){
+  #cardLayer.role-welcome:not(.playing){justify-content:flex-start;}
+}
+#cardLayer.role-welcome .card-kicker{font-size:15px;letter-spacing:0.14em;
+  margin-bottom:10px;}
+/* Condensed, because a long product name has to stay one line
+   and still be the loudest thing in the frame. */
+/* LEFT, like everything else in this column. The base .card-title
+   centres itself -- correct for the other four roles, which are centred
+   columns -- and inside the welcome's left-aligned column that produced a
+   ragged indent that read as a mistake (Franz, 2026-10-23: "the
+   Calibration and Setup text is indented in and not aligned to the left
+   with the rest of the text"). */
+#cardLayer.role-welcome .card-title{font-family:"Barlow Condensed",
+  "Barlow",system-ui,sans-serif;font-size:clamp(40px,5.4vw,78px);
+  font-weight:600;line-height:0.94;letter-spacing:-0.005em;max-width:100%;
+  text-align:left;}
+#cardLayer.role-welcome .card-body{text-align:left;max-width:46ch;}
+#cardLayer.role-welcome .card-actions{justify-content:flex-start;}
+/* The one piece of Emerson brand colour on the page, on the one
+   control that matters. #00573d is from the workspace's own
+   emerson.com Brand Kit, not sampled off a photograph. */
+#cardLayer .card-btn.brand{background:var(--emerson-green);color:#fff;
+  border-color:var(--emerson-green);font-size:16px;padding:13px 30px;}
+#cardLayer .card-btn.brand:hover{opacity:0.9;background:var(--emerson-green);}
+/* A short rule above the kicker: structure, not decoration --
+   it marks where the text column starts against a full-bleed
+   photograph that has no edge of its own. */
+/* The mark sits in the bottom-right corner, out of the reading column
+   entirely (Franz, 2026-10-23: "place the logo in the bottom right
+   corner"). In the column it was a third left-aligned element competing
+   with the eyebrow and the title, and it is a wordmark, so it read as a
+   line of text that did not line up with the others. */
+/* BOTTOM-LEFT, aligned to the text column, not bottom-right.
+   Bottom-right cannot work: the render is anchored to the right of the
+   composition box and bleeds off the bottom, so the viewport's
+   bottom-right corner is INSIDE it at every width -- measured, the mark
+   clipped the render by 21px at 1500 and 116px at 1280. Clearing it
+   would mean shrinking the render until a 160px margin opened up, which
+   undoes the "move it closer, do not shrink it" fix.
+   So the mark goes to the other corner, on --coverPad like the column it
+   now lines up with. That also answers the original complaint -- it was
+   a wordmark that did not align with the left text -- without putting it
+   back in the reading flow. */
+#cardLayer .card-logo{position:fixed;left:var(--coverPad,32px);right:auto;
+  bottom:max(4vh,26px);
+  width:116px;height:auto;margin:0;z-index:3;
+  /* No plate. It needed one only while the render was enlarged into this
+     corner; moving the render left instead left a clean margin here, and
+     a mark on a white page needs no panel behind it. */
+  }
+/* The short rule is back, marking where the column starts against a
+   full-bleed photograph that has no edge of its own. */
+#cardLayer.role-welcome .card-inner::before{content:"";display:block;
+  width:52px;height:3px;background:var(--emerson-blue);margin-bottom:16px;}
+
+/* PHONES KEEP THE COVER THEY HAD. Everything above is desktop composition,
+   and the 1250px rule below is a LAPTOP rule -- a 78vh watermark bled off
+   the right edge, tuned at 1100px. Widening its breakpoint from the 900px
+   it used to have silently handed that treatment to phones, where 78vh is
+   most of the screen. Measured at 390x844, against the build sent to Tom:
+
+     the render   226x388 centred  ->  383x658 nearly full-bleed
+     the mark     x28 y154, top of the column, on white
+                               ->  x32 y755, fixed, on top of the valve
+
+   Franz, 2026-10-26: "the original frozen version is far better on my
+   phone." It was. Below the model's own 700px breakpoint the cover is
+   that one again. Scoped :not(.playing) throughout so the presenter
+   state, which legitimately hides the render and swaps in the light
+   mark, is left alone. */
+@media (max-width:700px){
+  #cardLayer.role-welcome:not(.playing) .card-hero{
+    right:50%;left:auto;transform:translateX(50%);
+    top:auto;bottom:0;height:46vh;opacity:0.3;}
+  /* Back in the column, at the top, on white -- not fixed in a corner
+     that the render now occupies. */
+  #cardLayer.role-welcome:not(.playing) .card-logo{position:static;
+    width:132px;margin:0 0 22px;}
+  /* The scroll box and the 128px reserve both existed only to keep this
+     column clear of that corner mark. With the mark back in the flow
+     there is nothing to clear, and clearing it was costing 128px of a
+     screen that has 844. */
+  #cardLayer.role-welcome:not(.playing) .card-inner{
+    max-height:none;overflow-y:visible;padding-block:0;}
+  /* The short rule marked where the column began against a full-bleed
+     render. The mark does that job here, and both read as clutter. */
+  #cardLayer.role-welcome:not(.playing) .card-inner::before{display:none;}
+  /* The title's desktop floor was lowered 44px -> 40px to keep a long
+     title on fewer lines in the laptop band. At 390px it only made the
+     headline quieter than the one Franz preferred; the phone keeps 44. */
+  #cardLayer.role-welcome .card-title{font-size:44px;}
+}
+
+/* --- playing: the hero gives way to the presenter --- */
+#cardLayer.role-welcome .card-video{position:absolute;z-index:1;right:max(3vw,24px);
+  top:50%;transform:translateY(-50%);width:min(52vw,840px);
+  aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;
+  border:1px solid var(--border-strong);
+  box-shadow:0 30px 70px rgba(0,0,0,0.5);
+  opacity:0;pointer-events:none;transition:opacity 0.5s ease;}
+#cardLayer.role-welcome .card-video video{width:100%;height:100%;display:block;
+  /* contain, not cover: aspects match today, but a 4:3 recording
+     later would be silently cropped and nobody would know why. */
+  object-fit:contain;background:#000;}
+#cardLayer.playing.role-welcome .card-video{opacity:1;}
+#cardLayer.playing.role-welcome .card-hero{opacity:0;transform:translateY(16px);}
+#cardLayer.playing.role-welcome .card-title{font-size:clamp(30px,3.4vw,46px);}
+#cardLayer.playing.role-welcome .card-body{display:none;}
+
+/* STACK EARLIER. At 1100px the hero's left edge was at x=530 and the
+   lesson list ran to x=535 -- the two overlapped through the whole
+   900-1250px range, which is an ordinary laptop window. Below 1250
+   the hero becomes a backdrop and the column takes the full width.
+   Measured, not guessed. */
+@media (max-width:1250px){
+  /* Stacked, the hero is a backdrop, not an element above the text. It
+     has to override the desktop TOP anchor explicitly or it hangs in the
+     upper half with dead space under the column. Bottom-anchored and
+     further right, it sits behind the reading column the way a watermark
+     does. */
+  #cardLayer.role-welcome .card-hero{right:-6%;left:auto;transform:none;
+    top:auto;bottom:0;height:78vh;opacity:0.16;}
+  /* Reset the desktop column's margins outright. Keeping them while
+     dropping max-width let the text measure run past the right edge --
+     the body's 46ch plus two margins is wider than a phone. The column
+     is the full width here and its own padding does the inset. */
+  #cardLayer.role-welcome .card-inner{max-width:none;width:100%;margin:0;}
+  #cardLayer.role-welcome .card-body{max-width:100%;}
+  #cardLayer.role-welcome .card-stage::after{background:linear-gradient(180deg,
+    var(--panel) 0%, var(--panel) 52%,
+    color-mix(in srgb, var(--panel) 70%, transparent) 100%);}
+  #cardLayer.role-welcome .card-video{position:relative;right:auto;top:auto;transform:none;
+    width:100%;margin-top:18px;}
+}
+
+/* ============================================================
+   PLAYING: THE PRESENTER TAKES THE MIDDLE.
+
+   The first design put the video in a panel on the right, where
+   the hero had been, and kept the title column on the left. That
+   assumed a video composed with the avatar off to one side --
+   which is exactly what Synthesia will not easily make (Franz,
+   2026-10-21: "I can't simply move the avatar from the center to
+   the right with the same background, at least not that I could
+   find while clicking around in its annoying app for quite a
+   while").
+
+   So the intro video is just another LESSON video: same avatar,
+   same background, avatar centred, recorded the same way as the
+   four that already exist. The page stops asking the editor for a
+   composition it cannot produce, and instead gives a
+   centre-framed video the middle of the screen.
+
+   The text column collapses to a single action row along the
+   bottom, so Skip -- and then Proceed -- stay reachable without
+   covering the presenter.
+   ============================================================ */
+/* THE VIDEO MUST LEAVE ROOM FOR THE ROW BELOW IT. Width alone decided
+   its height, so on a short window the 16:9 box grew past the action row
+   and Skip ended up sitting on the presenter (Franz, 2026-10-23: "the
+   skip button is colliding with the video"). Height is now the smaller
+   of what the width implies and what the window can spare, and the width
+   follows from it -- so the frame shrinks rather than overlapping. */
+#cardLayer.playing.role-welcome .card-video{
+  left:50%;right:auto;top:44%;transform:translate(-50%,-50%);
+  /* 215px is measured, not guessed: the action row sits 56px off the
+     bottom (30px offset + the column's 26px padding) and stands 42px
+     tall, and the frame needs clear air under it. 170px left a 7px
+     overlap at 620px tall. */
+  --vh:min(calc(100vh - 215px), calc(min(76vw,1150px) * 0.5625));
+  height:var(--vh);width:calc(var(--vh) * 1.77778);}
+#cardLayer.playing.role-welcome .card-inner{
+  position:absolute;left:0;right:0;bottom:30px;margin:0;width:100%;
+  max-width:none;align-items:center;text-align:center;z-index:3;}
+/* EVERY text element goes, not just the three I remembered first.
+   The contents list and the meta line stayed up over the presenter
+   and sat across the video (Franz, 2026-10-21: "the 4 lessons are on
+   top of the intro video and look bad"). Only the action row
+   survives into .playing. */
+#cardLayer.playing.role-welcome .card-kicker,
+#cardLayer.playing.role-welcome .card-title,
+#cardLayer.playing.role-welcome .card-body,
+#cardLayer.playing.role-welcome .card-list,
+#cardLayer.playing.role-welcome .card-metaline,
+#cardLayer.playing.role-welcome .card-inner::before{display:none;}
+/* THE MARK GOES TO A CORNER. It was left in the collapsed column, which
+   during playback is a centred row at the bottom of the card -- so the
+   Emerson logo sat dead centre under the video next to the Skip button
+   (Franz, 2026-10-23: "the Emerson icon should be in a lower corner, not
+   the lower center"). A brand mark belongs in a corner; the middle of
+   the frame belongs to the presenter. */
+#cardLayer.playing.role-welcome .card-logo{position:fixed;
+  left:max(3vw,22px);bottom:max(3vh,20px);width:104px;margin:0;
+  opacity:0.9;z-index:4;right:auto;top:auto;}
+/* The light mark exists only while the presenter runs. */
+#cardLayer .card-logo-light{display:none;}
+#cardLayer.playing.role-welcome .card-logo-light{display:block;}
+#cardLayer.playing.role-welcome .card-logo:not(.card-logo-light){display:none;}
+#cardLayer.playing.role-welcome .card-actions{margin-top:0;}
+/* The ground goes flat while the presenter is on screen -- the
+   gradient wash exists to protect a title that is no longer
+   there, and over a centred video it only dims one side. */
+#cardLayer.playing.role-welcome .card-stage::after{background:none;}
+
+/* ============================================================
+   A PRESENTER RECORDED ON WHITE.
+
+   Building a composed scene in Synthesia costs more effort than
+   it is worth (Franz, 2026-10-21: "working in synthesia is
+   wiping me out. Can I record just with a white background?").
+   A plain white studio is the cheapest recording there is:
+   pick the avatar, paste the script, render.
+
+   So the PAGE matches the VIDEO rather than asking the editor
+   for a page-shaped composition. With ground:"white" the card
+   paints white while the presenter runs and the panel drops its
+   border, radius and shadow -- the video's own white background
+   meets the card's and the box stops existing. The avatar reads
+   as standing on the page.
+
+   This also keeps the door open: the same white recording is
+   what a later key would need if we ever want him composited
+   over the shop. Nothing about this choice forecloses that.
+   ============================================================ */
+#cardLayer.playing.role-welcome.ground-white{background:#ffffff;}
+#cardLayer.playing.role-welcome.ground-white .card-video{
+  border:none;border-radius:0;box-shadow:none;background:#fff;}
+#cardLayer.playing.role-welcome.ground-white .card-video video{
+  object-fit:contain;}
+/* The action row sits on white now, so it cannot use --sub/--ink,
+   which follow the theme and would vanish in dark mode. */
+#cardLayer.playing.role-welcome.ground-white .card-btn{
+  color:var(--emerson-green);border-color:var(--emerson-green);background:transparent;}
+#cardLayer.playing.role-welcome.ground-white .card-btn.brand,
+#cardLayer.playing.role-welcome.ground-white .card-btn.primary{
+  background:var(--emerson-green);color:#fff;border-color:var(--emerson-green);}
+
+/* ============================================================
+   THE COVER -- the welcome card at rest, on white.
+
+   The first version was a title, one sentence and a button on
+   the themed ground, and it read thin (Franz, 2026-10-21: "It
+   falls a bit flat for me. Let's have a white background for
+   it"). Two things fix that, and only one of them is the white.
+
+   WHITE IS A COMMITTED CHOICE HERE, not a theme. This single
+   surface opts out of the light/dark pair: it is a cover, the
+   product render was shot on white, and the intro video behind
+   it is a bright room. Everything on it therefore takes fixed
+   ink values rather than tokens -- a token would follow the
+   theme and vanish. The rest of the page stays theme-aware;
+   .playing is untouched, so the presenter still runs on the
+   themed ground.
+
+   THE SECOND THING IS SUBSTANCE. A cover with one sentence on
+   it has nothing to read. The four lesson names, numbered, say
+   what the thing actually contains -- and they are a real
+   sequence, so numbering them encodes something true rather
+   than decorating. The meta line is computed from the lessons'
+   own durations, never typed.
+   ============================================================ */
+#cardLayer.role-welcome:not(.playing){background:#ffffff;}
+#cardLayer.role-welcome:not(.playing) .card-stage::after{
+  background:linear-gradient(100deg,#fff 0%,#fff 36%,
+             rgba(255,255,255,0.55) 54%,rgba(255,255,255,0) 72%);}
+#cardLayer.role-welcome:not(.playing) .card-kicker{color:var(--emerson-green);}
+#cardLayer.role-welcome:not(.playing) .card-title{
+  color:#0f1823;font-weight:700;letter-spacing:-0.012em;}
+#cardLayer.role-welcome:not(.playing) .card-body{color:#55636f;max-width:40ch;}
+
+/* The contents of the thing. Hairline-separated rows, numerals
+   in a column of their own so the names align however long the
+   numbers get. */
+#cardLayer .card-list{list-style:none;margin:18px 0 0;padding:0;
+  width:100%;max-width:430px;}
+#cardLayer .card-list li{display:flex;align-items:baseline;gap:14px;
+  padding:7px 0;border-top:1px solid #e4e9ee;font-size:15px;color:#243240;}
+#cardLayer .card-list li:last-child{border-bottom:1px solid #e4e9ee;}
+#cardLayer .card-list .n{font-variant-numeric:tabular-nums;font-size:12px;
+  font-weight:700;letter-spacing:0.08em;color:var(--emerson-green);
+  min-width:2.2ch;}
+#cardLayer .card-metaline{margin-top:12px;font-size:12px;letter-spacing:0.1em;
+  text-transform:uppercase;font-weight:700;color:#8b97a2;}
+#cardLayer.role-welcome:not(.playing) .card-actions{margin-top:20px;}
+
+@media (max-width:900px){
+  #cardLayer .card-list{max-width:none;}
+  #cardLayer.role-welcome:not(.playing) .card-body{max-width:100%;}
+}
+
+#cardLayer.role-welcome:not(.playing) .card-btn:focus-visible{
+  outline:2px solid var(--emerson-green);outline-offset:3px;}
+
+/* ============================================================
+   THE COVER'S ACCENT IS EMERSON BLUE, NOT FISHER GREEN.
+
+   #175490 is the blue from the workspace's own emerson.com Brand
+   Kit, and it is the colour of the corporate mark now sitting at
+   the top of the column (Franz, 2026-10-21: "I think I like a
+   blue button scheme instead of the green").
+
+   It also fixes something the green version got wrong: with a
+   green rule, green numerals and a green button, the green
+   ACTUATOR was just one more green thing. Moving the interface
+   to blue leaves the product as the only green in the frame,
+   which is what the eye should land on.
+   ============================================================ */
+#cardLayer.role-welcome:not(.playing) .card-kicker{color:var(--emerson-blue);}
+#cardLayer.role-welcome:not(.playing) .card-list .n{color:var(--emerson-blue);}
+#cardLayer .card-btn.brand{background:var(--emerson-blue);color:#fff;
+  border-color:var(--emerson-blue);}
+#cardLayer .card-btn.brand:hover{opacity:0.9;background:var(--emerson-blue);}
+#cardLayer.role-welcome:not(.playing) .card-btn:focus-visible{
+  outline:2px solid var(--emerson-blue);outline-offset:3px;}
+/* "Interactive Microlearning" is a NAME, not a sentence. At body
+   size and body grey it read as a stray caption under the title;
+   it needs the weight of a subtitle to sit under a 92px heading
+   without looking abandoned. */
+#cardLayer.role-welcome:not(.playing) .card-body{font-size:21px;color:#2a3744;
+  font-weight:500;margin-top:10px;letter-spacing:-0.005em;}
+
+
+/* ============================================================
+   THE PRESENTER ON A PHONE
+   ------------------------------------------------------------
+   Measured on the build before this one, at 390x844 and 844x390:
+
+     portrait   video 298x169 -- a fifth of the screen -- with the
+                Skip button 272px below the bottom of the frame and
+                the mark below that. Three small things spread over
+                an empty page.
+     landscape  video 313x177 on an 844-wide screen. Turning the
+                phone made the picture SMALLER.
+     both       tapping the video did nothing at all.
+
+   Franz, 2026-10-26: "both portrait and landscape are not well
+   composed ... if I turn the phone to landscape, the video gets even
+   smaller rather than full screen."
+
+   The landscape shrink has a specific cause. The desktop rule caps the
+   frame at `100vh - 215px` so the action row below it always has air --
+   215px being a real measurement taken on a desktop window. A phone on
+   its side is 390px tall, so that one reserve ate more than half the
+   screen. A reserve that is a fixed pixel count cannot be shared by a
+   950px window and a 390px one.
+   ============================================================ */
+
+/* THE VIDEO TAKES TAPS AGAIN. The media stage sits behind the reading
+   column, so the box is click-through by default -- and nothing turned
+   that off when the presenter came up. With pointer-events:none the
+   NATIVE control bar was dead too, so the intro could not be paused,
+   scrubbed or captioned by anyone, on any device. */
+#cardLayer.playing.role-welcome .card-video{pointer-events:auto;}
+
+/* A paused video has to LOOK paused. Stopping on a frame with no mark
+   on it reads as a stall, not as something the viewer just did. */
+#cardLayer .card-video::after{content:"";position:absolute;z-index:2;
+  left:50%;top:50%;transform:translate(-50%,-50%);
+  width:72px;height:72px;border-radius:50%;pointer-events:none;
+  background:rgba(12,16,20,0.60) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff'%3E%3Cpath d='M8 5l11 7-11 7z'/%3E%3C/svg%3E") no-repeat center;
+  background-size:28px 28px;
+  opacity:0;transition:opacity 0.18s ease;}
+#cardLayer.vpaused .card-video::after{opacity:1;}
+
+/* --- phone, upright --------------------------------------------- */
+@media (max-width:700px) and (orientation:portrait){
+  /* Edge to edge. A 16:9 frame can only be so tall on a portrait
+     screen, so it earns its presence on the long axis instead -- at
+     390px wide that is 219px tall against the 169px it had. */
+  /* THE FRAME AND ITS CAPTION ARE ONE BLOCK, AND THE BLOCK IS WHAT GETS
+     CENTRED. Centring the video alone put its middle on the middle of
+     the screen and left everything that belongs to it hanging below --
+     which is most of what read as vacant. --grp is the height of that
+     trailing caption-and-button block, so the pair balances instead. */
+  #cardLayer.playing.role-welcome{--grp:118px;}
+  /* FIXED, so the percentages mean the SCREEN. Absolutely positioned,
+     the frame measured 50% of the media stage instead -- which is not
+     the viewport, and is why it sat 18px low and hung off the bottom
+     edge. vh units and a viewport-relative centre agree with each other
+     only when the box is fixed to the viewport. */
+  #cardLayer.playing.role-welcome .card-video{
+    --fh:calc(100vw * 0.5625);
+    position:fixed;inset:0;margin:auto;transform:translateY(calc(var(--grp) / -2));
+    width:100vw;height:var(--fh);
+    border-radius:0;border-left:0;border-right:0;}
+  /* Skip belongs to the video, so it sits under it -- derived from the
+     frame's own height, not from a number typed in once. It used to be
+     pinned 30px off the bottom of the SCREEN, which on a tall phone put
+     it 272px from the thing it acts on. */
+  #cardLayer.playing.role-welcome .card-inner{
+    position:fixed;left:0;right:0;
+    top:calc(50% - var(--grp) / 2 + (100vw * 0.5625) / 2 + 24px);bottom:auto;}
+  /* One line of identity, captioning the frame. It stays in the column
+     and simply comes back into flow above the button -- positioned
+     absolutely against the frame it landed ON the frame, because the
+     column and the video hang off different containing blocks. The list
+     and the body are what used to sit across the presenter; they stay
+     gone. */
+  #cardLayer.playing.role-welcome .card-kicker{display:block;
+    margin:0 0 12px;color:var(--muted);}
+}
+
+/* --- phone, on its side ------------------------------------------ */
+/* max-height, not max-width: this is about a screen with no vertical
+   room, which is exactly the case the 215px reserve got wrong. A 1280x700
+   desktop window is untouched. */
+@media (max-height:540px) and (orientation:landscape){
+  /* Fills the screen. Height leads and width follows, capped so a
+     narrow handset letterboxes instead of cropping the presenter. */
+  /* CENTRED BY MARGINS, NOT BY PERCENTAGES. top:50% with a -50%
+     translate put the frame 18px low and hung it off the bottom edge --
+     every viewport unit on the page reported 390, and top:50% resolved
+     to 195, and the box still landed at 18. inset:0 with auto margins
+     centres a fixed-size box in its containing block without asking a
+     percentage to agree with anything. */
+  #cardLayer.playing.role-welcome .card-video{
+    --fh:min(100vh, calc(100vw * 0.5625));
+    position:fixed;inset:0;margin:auto;transform:none;
+    height:var(--fh);width:calc(var(--fh) * 1.77778);
+    border:0;border-radius:0;box-shadow:none;}
+  /* Over the picture now -- there is no room below it, and that is the
+     point. A corner and a scrim keep it off the presenter's face and
+     legible against whatever frame is behind it. */
+  #cardLayer.playing.role-welcome .card-inner{
+    position:fixed;top:auto;bottom:14px;left:auto;right:16px;width:auto;
+    align-items:flex-end;padding:0;}
+  #cardLayer.playing.role-welcome .card-btn{
+    background:rgba(10,14,18,0.72);border-color:rgba(255,255,255,0.42);
+    color:#fff;backdrop-filter:blur(3px);}
+  #cardLayer.playing.role-welcome .card-btn.primary{
+    background:var(--accent);border-color:var(--accent);color:#fff;}
+  /* No room for a corner mark on a full-bleed frame, and the video
+     carries the Emerson mark in its own lower corner already. */
+  #cardLayer.playing.role-welcome .card-logo,
+  #cardLayer.playing.role-welcome .card-logo-light{display:none;}
+}
+
+
+/* --- the fullscreen control ---------------------------------------
+   Filling the viewport is not filling the screen. On a phone held
+   sideways the browser keeps its own chrome, so the page is handed
+   roughly 330px of an 844x390 device and a 16:9 frame fitted to it
+   covers 69% of what the viewer sees -- which is what reads as "not
+   full screen" (Franz, 2026-10-27). Only the Fullscreen API reclaims
+   the rest, and it needs something to press. */
+#cardLayer .card-fs{position:absolute;z-index:3;top:10px;right:10px;
+  width:40px;height:40px;padding:0;cursor:pointer;
+  border:1px solid rgba(255,255,255,0.34);border-radius:8px;
+  background:rgba(10,14,18,0.58) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9V4h5M21 9V4h-5M3 15v5h5M21 15v5h-5'/%3E%3C/svg%3E") no-repeat center;
+  background-size:19px 19px;
+  opacity:0;transition:opacity 0.2s ease;pointer-events:none;}
+/* Only while the presenter is up, and only where the browser is taking
+   a share of the screen worth asking back. A desktop window has its own
+   fullscreen key and does not need a button painted on the video. */
+/* .fs-ready is set by the script only where the Fullscreen API is
+   actually permitted -- it is refused inside an iframe that was not
+   granted the permission, which is how an artifact reaches a viewer.
+   A control that cannot do its job does not appear. */
+@media (max-width:900px), (max-height:540px){
+  #cardLayer.playing .card-video.fs-ready .card-fs{opacity:1;pointer-events:auto;}
+}
+#cardLayer .card-fs:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+/* In fullscreen the layer IS the screen, so the frame measures against
+   it. The media queries above still hold -- a fullscreen phone in
+   landscape is still max-height:540px -- so the only thing to restate
+   is that the layer fills what it was given. */
+#cardLayer:fullscreen{width:100vw;height:100vh;background:#000;}
+#cardLayer:-webkit-full-screen{width:100vw;height:100vh;background:#000;}
+/* The exit is the control itself, which swaps glyph. */
+#cardLayer:fullscreen .card-fs{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3v5H3M16 3v5h5M8 21v-5H3M16 21v-5h5'/%3E%3C/svg%3E");}
+/* <<< lib/sheet/cards.css */
+</style>
+<style>
+/* Liquid Cv Sizing -- this lesson's own layer, and only that.
+
+   The sheet, the rail, the title block, the theme toggle, the cover and
+   the playback engine are the library's. What is here is how a term of
+   the equation reads when it is LIT, the chip row under it, and the
+   caption line. */
+
+/* ---- the lifted figures -------------------------------------------
+   They come out of the course deck, which is drawn on white. The sheet
+   is theme-aware, so the figures' own greys are mapped onto the sheet's
+   ink tokens rather than left as the deck's literals -- otherwise the
+   drawing is invisible in dark and the page contradicts its own theme
+   toggle. Geometry is untouched; only colour is remapped. */
+/* THE DECK'S OWN TOKENS, MAPPED ONCE. The lifted markup paints itself
+   with `var(--emerson-charcoal)`, `--emerson-white` and
+   `--emerson-blue`, which are defined in the course's gallery.css and
+   do not exist here. An undefined custom property makes `fill` invalid
+   at computed-value time, and the fallback is black -- which is how the
+   concentric reducers came through as solid black triangles on a dark
+   sheet.
+
+   Mapping the three names onto the sheet's own tokens fixes every
+   lifted element at once, including any that have not been noticed,
+   and it keeps the artwork theme-aware: the deck is drawn for white
+   paper, the sheet flips. Patching each symbol would have fixed the
+   reducers and left the next one to be found by eye. */
+#asm{
+  --emerson-charcoal: var(--ink);
+  --emerson-white: var(--panel);
+  --emerson-blue: var(--accent);
+}
+
+#figLine text, #figRed text{ fill:var(--ink); }
+#figLine line, #figRed line,
+#figLine path, #figRed path,
+#figLine rect, #figRed rect,
+#figLine polygon, #figRed polygon{ stroke:var(--ink); }
+#figLine rect, #figRed rect{ fill:none; }
+#figLine use, #figRed use{ color:var(--accent); }
+
+/* THE LIFTED ARTWORK CARRIES THE DECK'S OWN REVEAL MECHANISM, and the
+   render gate found it: `.tpl-schem-part` is `opacity:0` in the
+   course's gallery.css until the slide's step sequence adds
+   `.is-revealed`, and `.schem-persist` / `.tpl-tok` are filled from
+   the deck's `--emerson-*` palette, which does not exist here. Left
+   alone, those groups are invisible or render default black.
+
+   The micro stages with `display` on its own `r-*` groups, so running
+   the deck's opacity mechanism as well would be two staging systems
+   fighting over the same elements. The deck's layer is made visible
+   once, here, and the micro's own groups do the staging. */
+.tpl-schem-part{ opacity:1; }
+.schem-persist text, .tpl-schem-part text, .tpl-tok text{ fill:var(--ink); }
+.schem-persist, .tpl-schem-part, .tpl-tok{ fill:var(--ink); }
+.tpl-schem-part line, .tpl-schem-part path,
+.tpl-tok line, .tpl-tok path{ stroke:var(--ink); fill:none; }
+.tpl-schem-part rect.callout-box{ fill:var(--panel); stroke:var(--border); }
+
+/* ---- the equation -------------------------------------------------
+   Unlit terms are legible but quiet. A lit term is the accent, and it
+   is the ONLY thing on the page using it, so there is never a question
+   about what the narration is pointing at. */
+#eq text{ fill:var(--sub); }
+.eq-term{ fill:var(--sub); transition:fill .18s ease; }
+.eq-term.lit{ fill:var(--accent); font-weight:700; }
+#eq-note{ fill:var(--muted); }
+
+/* ---- the term chips -----------------------------------------------
+   Live only when no lesson is running -- `.lesson-playing` on the body
+   is the same switch the drawing keys off. */
+#eqChips{
+  position:fixed; z-index:6; left:0; right:0;
+  bottom:calc(var(--tb-h) + var(--sheet-inset) + 14px);
+  display:flex; flex-wrap:wrap; justify-content:center; gap:7px;
+  padding:0 var(--sheet-inset);
+  opacity:0; visibility:hidden; transition:opacity .25s ease, visibility .25s;
+}
+#eqChips.on{ opacity:1; visibility:visible; }
+body.lesson-playing #eqChips{ opacity:0; visibility:hidden; }
+
+#eqChips button{
+  font:600 12px/1.25 var(--display);
+  letter-spacing:.04em;
+  color:var(--sub);
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:4px;
+  padding:7px 13px;
+  cursor:pointer;
+  transition:color .15s ease, border-color .15s ease, background .15s ease;
+}
+#eqChips button:hover{ color:var(--ink); border-color:var(--muted); }
+#eqChips button:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+#eqChips button.on{
+  color:var(--ink);
+  border-color:var(--accent);
+  background:color-mix(in srgb, var(--accent) 14%, var(--panel));
+}
+
+/* ---- the caption --------------------------------------------------
+   The 657 hides #cap: it has narration audio, so a caption would be the
+   same words twice. This page has no audio yet, so the line being
+   spoken is the only way to review the pacing. It is shown, and it is
+   what goes quiet when the tracks land.
+
+   pointer-events:none for the reason the 657 gives about its own #cap:
+   a fixed layer across the sheet eats clicks from everything under it,
+   and the rail is under it. */
+/* THE CAPTION SITS IN THE TOP BAND, and that is a measurement rather
+   than a preference. The sheet gives the drawing 1138x792; this
+   drawing's viewBox is 1600x686, so it letterboxes to 1138x488 with
+   about 152px of empty band above and below it.
+
+   Anchored at the bottom in a 38vw column, a long segment ran to six
+   lines, grew UPWARD out of its band, and sat on top of the equation.
+   Full width across the top band it is three lines at worst -- about
+   100px of the 152 available -- and the band is empty on every beat.
+   Measured on the built page, not guessed. */
+#cap{
+  position:fixed; z-index:7; pointer-events:none;
+  left:var(--sheet-inset);
+  right:calc(var(--sheet-inset) + 190px);   /* clear the lessons rail */
+  top:calc(var(--sheet-inset) + 8px);
+  box-sizing:border-box;
+  padding:14px 18px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-left:3px solid var(--accent);
+  border-radius:4px;
+  color:var(--ink);
+  font-size:15.5px; line-height:1.55;
+}
+#cap:empty{ display:none; }
+
+@media (max-width:700px){
+  #cap{ position:static; width:auto; right:auto; margin:12px 0; }
+  #eqChips{ position:static; margin:12px 0; opacity:1; visibility:visible; }
+}
+
+/* ---- Play All's interstitial --------------------------------------
+   playback.js reads #lessonTransition and calls .querySelector on the
+   result without guarding, so the element has to exist on any page that
+   declares playback. */
+#lessonTransition{
+  position:fixed; inset:0; z-index:40;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:14px;
+  background:var(--bg);
+  opacity:0; visibility:hidden;
+  transition:opacity .5s ease, visibility .5s;
+}
+#lessonTransition.visible{ opacity:1; visibility:visible; }
+#lessonTransition .lt-num{
+  font:600 13px/1 var(--display); letter-spacing:.22em;
+  text-transform:uppercase; color:var(--accent);
+}
+#lessonTransition .lt-title{
+  font:600 30px/1.2 var(--display); color:var(--ink);
+  text-align:center; max-width:22ch;
+}
+
+/* The engine writes a load failure into #pb-status. With the silent
+   clock there is nothing to fail, but it must be visible if it ever
+   speaks -- a hidden error channel is not an error channel. */
+#pb-status{
+  position:fixed; z-index:8;
+  right:calc(var(--sheet-inset) + 60px);
+  bottom:calc(var(--tb-h) + var(--sheet-inset) + 16px);
+  color:var(--accent-alt); font-size:13px;
+}
+#pb-status:empty{ display:none; }
+
+#pb-audio{ display:none; }
+</style>
+
+</head>
+<body>
+
+<script>
+(function(){
+  try{
+    var saved = localStorage.getItem('sheet-theme');
+    if (saved === 'light' || saved === 'dark')
+      document.documentElement.setAttribute('data-theme', saved);
+  }catch(e){}
+})();
+</script>
+
+<div id="sheetBorder"></div>
+
+<div class="pagehead">
+<h1>Liquid Cv Sizing</h1>
+<button id="theme-toggle" title="Toggle light/dark mode" aria-label="Toggle light/dark mode">
+  <span id="theme-glyph" aria-hidden="true">&#9680;</span><span class="theme-label"></span>
+</button>
+</div>
+
+<div class="row">
+<div class="fig">
+<svg id="asm" viewBox="0 0 1600 686">
+<!-- THE DRAWING. Two figures and one equation.
+
+     THE FIGURES ARE LIFTED, NOT REDRAWN. Both come out of the course's
+     own Chapter 8 slides verbatim -- inline SVG on a 1600x480 viewBox,
+     built from the deck's symbol library by reference:
+
+       #figLine   cve1-144.html  "Solving for Required Cv"
+                                 line-sized valve, Fp = 1.0
+       #figRed    cve1-147.html  "Working the Propane Case -- Converging
+                                 on NPS 4" -- the same arrangement with
+                                 concentric reducers, the NPS 8 bore
+                                 called out, and the real tap pressures
+
+     Franz, 2026-12-09: "use the slide graphics". A learner arriving
+     from the deck sees the figure they already know, and nothing here
+     is an approximation of something that already exists.
+
+     The ONLY edit to the lifted markup: 147 draws its whole worked
+     result as static text, so each result line is wrapped in a
+     `<g id="r-..." display="none">` for the lesson to reveal in turn.
+     No geometry is touched.
+
+     `display`, not `hidden` -- the UA rule for `hidden` is scoped to
+     the HTML namespace and is inert on SVG. The render gate fails a
+     page that gets this wrong.
+
+     The EQUATION below is ours. It is written in the inline form slide
+     144 shows -- q divided by the product, rather than a built-up
+     fraction -- so that it reads as the same equation the deck taught.
+-->
+
+<defs>
+<symbol id="sym-valve-actuator" viewBox="0 0 120 200">
+      <!-- bowtie valve body -->
+      <polygon points="20,140 20,200 60,170" fill="var(--emerson-blue)" stroke="var(--emerson-charcoal)" stroke-width="2" stroke-linejoin="round"/>
+      <polygon points="100,140 100,200 60,170" fill="var(--emerson-blue)" stroke="var(--emerson-charcoal)" stroke-width="2" stroke-linejoin="round"/>
+      <!-- stem: rises from the bowtie's own centerline to the dome -->
+      <line x1="60" y1="170" x2="60" y2="125" stroke="var(--emerson-charcoal)" stroke-width="3"/>
+      <!-- diaphragm actuator dome: one continuous path (arc + closing
+           straight edge) so the T-join with the stem renders with a
+           clean corner, not a two-path seam. Unfilled (2026-09-22, Franz:
+           "the actuator dome should not have a color") - outline only. -->
+      <path d="M 20 125 A 40 40 0 0 1 100 125 L 20 125 Z"
+            fill="none" stroke="var(--emerson-charcoal)" stroke-width="3" stroke-linejoin="round"/>
+    </symbol>
+<symbol id="sym-pipe-reducer" viewBox="0 0 100 60">
+      <!-- Reduced-bore outlet stub removed 2026-09-22 (Franz: same "the
+           symbol is the device alone" call already applied to
+           sym-valve-actuator) - just the tapered body, no fixed pipe
+           stub sticking out either end. -->
+      <polygon points="0,12 0,48 70,38 70,22" fill="var(--emerson-white)" stroke="var(--emerson-charcoal)" stroke-width="3" stroke-linejoin="round"/>
+    </symbol>
+</defs>
+
+<g id="figLine">
+
+
+          <defs>
+            <symbol id="sym-valve-actuator" viewBox="0 0 120 200">
+              <polygon points="20,140 20,200 60,170" fill="#004B8D" stroke="#3F4040" stroke-width="2" stroke-linejoin="round"/>
+              <polygon points="100,140 100,200 60,170" fill="#004B8D" stroke="#3F4040" stroke-width="2" stroke-linejoin="round"/>
+              <line x1="60" y1="170" x2="60" y2="125" stroke="#3F4040" stroke-width="3"/>
+              <path d="M 20 125 A 40 40 0 0 1 100 125 L 20 125 Z" fill="none" stroke="#3F4040" stroke-width="3" stroke-linejoin="round"/>
+            </symbol>
+            <marker id="arrow-process-144" viewBox="0 0 10 10" refX="8" refY="5"
+                    markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#3F4040"/>
+            </marker>
+            <marker id="arrow-process-blue-144" viewBox="0 0 10 10" refX="8" refY="5"
+                    markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#004B8D"/>
+            </marker>
+          </defs>
+
+          <rect x="0" y="0" width="1600" height="480" fill="#FFFFFF"/>
+
+          <!-- Persistent geometry: the valve, at line size — no reducers.
+               This IS the setup, not a taught variable. -->
+          <!-- Recentred 2026-09-22 (Franz: hardware centre was 740, not the
+               viewBox's true centre 800 — same fix applied across the rest
+               of ch8). -->
+          <use href="#sym-valve-actuator" x="740" y="30" width="120" height="200"/>
+
+          <!-- Persistent identification label. -->
+          <g class="schem-persist" font-family="Arial, sans-serif">
+            <text x="800" y="46" font-size="26" font-weight="700" text-anchor="middle">Line-sized control valve</text>
+          </g>
+
+          <!-- STEP 1: Cv — intro / framing (no schematic element; equation only). -->
+
+          <!-- STEP 2: q — flow rate + direction (symbolic, no real value). -->
+          <g class="tpl-schem-part tpl-tok" data-part="q">
+            <line class="flow-line" x1="60" y1="200" x2="1540" y2="200" marker-end="url(#arrow-process-blue-144)"></line>
+            <text x="60" y="228" font-size="26" font-weight="700" text-anchor="start">q (flow rate)</text>
+          </g>
+
+          <!-- STEP 3: ΔP — P1, P2 taps at the valve's own connections (symbolic). -->
+          <g class="tpl-schem-part tpl-tok" data-part="dp">
+            <line x1="740" y1="212" x2="740" y2="290" stroke-width="2"></line>
+            <text x="740" y="314" font-size="24" font-weight="700" text-anchor="middle">P1</text>
+            <line x1="860" y1="212" x2="860" y2="290" stroke-width="2"></line>
+            <text x="860" y="314" font-size="24" font-weight="700" text-anchor="middle">P2</text>
+            <path class="hl-path" d="M740,340 L740,348 L860,348 L860,340" fill="none" stroke-width="2"></path>
+            <text x="800" y="370" font-size="22" font-weight="700" text-anchor="middle">&Delta;P = P1 &minus; P2</text>
+          </g>
+
+          <!-- STEP 4: Gf — specific gravity of the flowing liquid (symbolic). -->
+          <g class="tpl-schem-part tpl-tok" data-part="gf">
+            <text x="60" y="266" text-anchor="start"><tspan font-size="24" font-weight="700">Gf</tspan><tspan font-size="17" dx="6">(specific gravity, flowing conditions)</tspan></text>
+          </g>
+
+          <!-- STEP 5: Fp — line-sized, no reducers, so Fp = 1.0 and drops out. -->
+          <g class="tpl-schem-part tpl-tok" data-part="fp">
+            <text x="60" y="297" text-anchor="start"><tspan font-size="24" font-weight="700">Fp = 1.0</tspan><tspan font-size="17" dx="6">(line-sized &mdash; no reducers/elbows/tees)</tspan></text>
+          </g>
+
+          <!-- STEP 6: Cv solved — Kv/Av conversion, leaderless (a general
+               conversion note, not tied to one spot on the hardware, same
+               reasoning as 146's leaderless Gf/Fp values). -->
+          <g class="tpl-schem-part tpl-tok" data-part="cv">
+            <!-- Box moved up 2026-09-21 (same fix as 145/146's own callout
+                 clearance correction, applied here for consistency): bottom
+                 edge was 18 viewBox-units above the frame's own bottom edge,
+                 the same cramped pattern Franz flagged elsewhere. Now ~65
+                 units clear, matching the established standard. -->
+            <rect class="callout-box" x="1140" y="310" width="440" height="110" rx="6" stroke-width="3"></rect>
+            <text x="1360" y="342" font-size="22" text-anchor="middle">Same Cv, other unit systems:</text>
+            <text x="1360" y="373" font-size="22" font-weight="700" text-anchor="middle">Kv = 0.865 &times; Cv</text>
+            <text x="1360" y="401" font-size="21" font-weight="700" text-anchor="middle">Av = 2.40&times;10<tspan baseline-shift="super" font-size="15">&minus;5</tspan> &times; Cv</text>
+          </g>
+
+        
+</g>
+
+<g id="figRed" display="none">
+
+
+          <defs>
+            <symbol id="sym-valve-actuator" viewBox="0 0 120 200">
+              <polygon points="20,140 20,200 60,170" fill="#004B8D" stroke="#3F4040" stroke-width="2" stroke-linejoin="round"/>
+              <polygon points="100,140 100,200 60,170" fill="#004B8D" stroke="#3F4040" stroke-width="2" stroke-linejoin="round"/>
+              <line x1="60" y1="170" x2="60" y2="125" stroke="#3F4040" stroke-width="3"/>
+              <path d="M 20 125 A 40 40 0 0 1 100 125 L 20 125 Z" fill="none" stroke="#3F4040" stroke-width="3" stroke-linejoin="round"/>
+            </symbol>
+            <symbol id="sym-pipe-reducer" viewBox="0 0 100 60">
+              <polygon points="0,12 0,48 70,38 70,22" fill="#FFFFFF" stroke="#3F4040" stroke-width="3" stroke-linejoin="round"/>
+            </symbol>
+            <marker id="arrow-process-147" viewBox="0 0 10 10" refX="8" refY="5"
+                    markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#3F4040"/>
+            </marker>
+            <marker id="arrow-process-blue-147" viewBox="0 0 10 10" refX="8" refY="5"
+                    markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#004B8D"/>
+            </marker>
+          </defs>
+
+          <rect x="0" y="0" width="1600" height="480" fill="#FFFFFF"/>
+
+          <!-- Persistent geometry: reducers, valve body — same physical
+               installation as 146, unchanged. -->
+          <!-- Recentred 2026-09-22 (Franz, same fix as 146: hardware center
+               was 740, not the viewBox's true center 800). -->
+          <use href="#sym-pipe-reducer" x="615" y="155" width="110" height="90"/>
+          <g transform="translate(980,155) scale(-1,1)">
+            <use href="#sym-pipe-reducer" width="110" height="90"/>
+          </g>
+          <use href="#sym-valve-actuator" x="740" y="30" width="120" height="200"/>
+
+          <g class="schem-persist" font-family="Arial, sans-serif">
+            <text x="800" y="46" font-size="26" font-weight="700" text-anchor="middle">NPS 4 valve</text>
+          </g>
+
+          <!-- Carried over UNCHANGED from 146 — rendered persistent
+               (already known), not gated behind a click step. -->
+          <g class="schem-persist" font-family="Arial, sans-serif">
+            <line class="flow-line" x1="60" y1="200" x2="1540" y2="200" marker-end="url(#arrow-process-blue-147)" stroke="#004B8D" stroke-width="4"></line>
+            <text x="60" y="228" font-size="26" font-weight="700" text-anchor="start">q = 800 gpm</text>
+            <text x="60" y="266" text-anchor="start"><tspan font-size="24" font-weight="700">Gf = 0.50</tspan><tspan font-size="17" dx="6">(propane, flowing)</tspan></text>
+            <text x="60" y="188" font-size="22" text-anchor="start">D (NPS 8 bore)</text>
+            <line x1="740" y1="212" x2="740" y2="290" stroke="#3F4040" stroke-width="2"></line>
+            <text x="740" y="314" font-size="24" font-weight="700" text-anchor="middle">P1</text>
+            <text x="740" y="336" font-size="20" text-anchor="middle">314.7 psia</text>
+            <line x1="860" y1="212" x2="860" y2="290" stroke="#3F4040" stroke-width="2"></line>
+            <text x="860" y="314" font-size="24" font-weight="700" text-anchor="middle">P2</text>
+            <text x="860" y="336" font-size="20" text-anchor="middle">289.7 psia</text>
+            <path d="M740,352 L740,360 L860,360 L860,352" fill="none" stroke="#3F4040" stroke-width="2"></path>
+            <text x="800" y="382" font-size="22" font-weight="700" text-anchor="middle">&Delta;P = 25 psi</text>
+          </g>
+
+          <!-- STEP 2: reducer — recompute ΣK/Fp for the NPS 4 geometry.
+               The "d (NPS 4 bore)" label sat on top of the reducer symbol
+               (Franz review, 2026-09-21) — removed outright rather than
+               repositioned, matching how 146 already resolved this exact
+               issue for its own "d" label (146's real-numbers worked case
+               keeps only the D/Fp left-stacked list, no separate "d" callout
+               at all; only 145's GENERIC teaching slide keeps a leadered
+               "d" label, since that slide has no other content competing
+               for the joint). -->
+          <g class="tpl-schem-part tpl-tok" data-part="reducer">
+            <g id="r-fp93" display="none"><text x="60" y="297" text-anchor="start"><tspan font-size="24" font-weight="700">Fp = 0.93</tspan><tspan font-size="17" dx="6">(&Sigma;K = 0.84, first pass)</tspan></text></g>
+          </g>
+
+          <!-- STEP 3: cv1 — first-pass Cv check. Box is drawn HERE, sized to
+               hold BOTH this pass's text AND step 5's later text (below) —
+               the two are kept in ONE box, not two stacked boxes, because
+               two separate boxes only ~15px apart falsely read to the
+               automated checker (and to a viewer) as one box's text
+               overflowing into its neighbour once the sticky-reveal
+               accumulates both onto the schematic at once. Box height
+               enlarged 2026-09-21 (from 175 to 199) to hold step 5's new
+               "reads off the travel curve" line while keeping real
+               clearance to the frame's own bottom edge (bottom edge 427,
+               53 units clear of the 480 frame height). -->
+          <g class="tpl-schem-part tpl-tok" data-part="cv1">
+            <path d="M 1010 205 L 1010 270 L 1140 270" fill="none" stroke-width="1.5" stroke-dasharray="4 3"></path>
+            <rect class="callout-box" x="1130" y="228" width="460" height="199" rx="6" stroke-width="3"></rect>
+            <g id="r-cv1217" display="none"><text x="1360" y="258" font-size="24" font-weight="700" text-anchor="middle">Cv = 121.7</text></g>
+            <g id="r-rated203" display="none"><text x="1360" y="286" font-size="24" text-anchor="middle">&lt; NPS 4 rated 203 &mdash; re-check Fp</text></g>
+          </g>
+
+          <!-- STEP 4: refine — feed 121.7 back into Fp. -->
+          <g class="tpl-schem-part tpl-tok" data-part="refine">
+            <g id="r-fp97" display="none"><text x="60" y="328" text-anchor="start"><tspan font-size="24" font-weight="700">Fp = 0.97</tspan><tspan font-size="17" dx="6">(refined)</tspan></text></g>
+          </g>
+
+          <!-- STEP 5: cv — converged Cv, same box as step 3 above. Added a
+               fourth line (2026-09-21, Franz: "I couldn't quite understand
+               what converged was meaning and how we know the valve is 75%
+               open") stating plainly where the 75% figure actually comes
+               from — a source the schematic itself cannot show (this
+               valve's own travel curve) — rather than leaving it looking
+               like a number the equation above produced. -->
+          <g class="tpl-schem-part tpl-tok" data-part="cv">
+            <g id="r-cv1162" display="none"><text x="1360" y="316" font-size="24" font-weight="700" text-anchor="middle">Cv = 116.2</text></g>
+            <g id="r-close" display="none"><text x="1360" y="344" font-size="24" text-anchor="middle">&asymp; 121.7 &mdash; close enough to stop</text></g>
+            <g id="r-converge" display="none"><text x="1360" y="374" font-size="26" font-weight="700" fill="var(--emerson-blue)" text-anchor="middle">Converges &mdash; NPS 4, ~75% open</text></g>
+            <g id="r-travel" display="none"><text x="1360" y="402" font-size="24" text-anchor="middle">(read from this valve&rsquo;s travel curve)</text></g>
+          </g>
+
+        
+</g>
+
+<g id="eq" transform="translate(0,560)" font-family="Barlow Condensed, Arial, sans-serif">
+<text class="eq-op" x="250" y="90" font-size="74" font-weight="700"><tspan class="eq-term" id="t-cv">C<tspan font-size="46" dy="14">v</tspan></tspan><tspan dy="-14" dx="14">=</tspan></text>
+<text class="eq-op" x="470" y="90" font-size="74"><tspan class="eq-term" id="t-q">q</tspan><tspan dx="16">÷</tspan><tspan dx="16">(</tspan><tspan class="eq-term" id="t-n1" dx="14">N<tspan font-size="46" dy="14">1</tspan></tspan><tspan dy="-14" dx="16">·</tspan><tspan class="eq-term" id="t-fp" dx="16">F<tspan font-size="46" dy="14">p</tspan></tspan><tspan dy="-14" dx="16">·</tspan><tspan dx="10">√</tspan><tspan dx="4">(</tspan><tspan class="eq-term" id="t-dp" dx="10">ΔP</tspan><tspan dx="16">÷</tspan><tspan class="eq-term" id="t-gf" dx="16">G<tspan font-size="46" dy="14">f</tspan></tspan><tspan dy="-14" dx="10">)</tspan><tspan dx="6">)</tspan></text>
+<text id="eq-note" x="250" y="150" font-size="30" fill="var(--muted)"></text>
+</g>
+
+</svg>
+</div>
+</div>
+
+<div id="eqChips">
+  <button data-term="t-cv">C&#8341; &mdash; what is solved for</button>
+  <button data-term="t-q">q &mdash; flow rate</button>
+  <button data-term="t-dp">&Delta;P &mdash; across the valve</button>
+  <button data-term="t-gf">G&#8347; &mdash; specific gravity</button>
+  <button data-term="t-n1">N&#8321; &mdash; equation constant</button>
+  <button data-term="t-fp">F&#8346; &mdash; piping geometry</button>
+</div>
+
+<div class="row-wrap">
+  <button type="button" id="mPlayAllBtn" class="play-all-btn mobile-lesson-row" data-label="Play all lessons">
+    <span class="num">&#9654;</span><span class="label">Play all lessons</span><span class="dur" id="mPlayAllDur"></span>
+  </button>
+  <button type="button" id="mPlayAllStop" class="row-stop" aria-label="Stop" hidden>&#10005;</button>
+</div>
+<ul id="mobileLessons" aria-label="Lessons"></ul>
+
+<nav id="indexRail" aria-label="Lessons">
+  <button id="railToggle" class="rail-toggle" aria-expanded="false" aria-controls="railPanel" aria-label="Open lesson list" title="Lessons">
+    <svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true"><path d="M3 4.5h12M3 9h12M3 13.5h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+  </button>
+  <div class="rail-label" aria-hidden="true">Lessons</div>
+  <div id="railNums" class="rail-nums"></div>
+  <div id="railPanel" class="rail-panel" aria-hidden="true">
+    <div class="rail-panel-head"><h2>Lessons</h2><button id="railClose" class="rp-close">Close</button></div>
+
+    <!-- The presenter sits IN the pane, not floating over the
+         drawing: on the 657 it overlapped the spring adjuster,
+         the very part the lesson asks you to operate. Hidden
+         until a lesson has a presenter track. -->
+    <div id="presenterSlot" hidden>
+      <video id="pb-video" playsinline preload="auto"></video>
+      <div id="pbBar" role="slider" tabindex="0" aria-label="Playback position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="pbFill"></i></div>
+      <div id="pbCtl">
+        <button type="button" id="pbCC" aria-pressed="false" title="Captions">CC</button>
+        <span id="pbTime"></span>
+      </div>
+    </div>
+    <div class="row-wrap">
+      <button type="button" id="playAllBtn" class="play-all-btn sop-topic" data-label="Play all lessons">
+        <span class="num">&#9654;</span><span class="label">Play all lessons</span><span class="dur" id="playAllDur"></span>
+      </button>
+      <button type="button" id="playAllStop" class="row-stop" aria-label="Stop" hidden>&#10005;</button>
+    </div>
+    <p id="courseProgress"></p>
+    <ol id="railList" class="rp-list"></ol>
+  </div>
+</nav>
+
+<div id="taskCard" hidden>
+  <div class="tc-head">
+    <span class="tc-eyebrow" id="tcEyebrow">Practice</span>
+    <span class="tc-count" id="tcCount"></span>
+  </div>
+  <p class="tc-statement" id="tcStatement"></p>
+  <p class="tc-feedback" id="tcFeedback"></p>
+  <div class="tc-actions">
+    <button type="button" id="tcCheck" class="tc-btn tc-primary">Check</button>
+    <button type="button" id="tcMode" class="tc-btn">Start assessment</button>
+  </div>
+  <div class="tc-actions tc-actions-minor">
+    <button type="button" id="tcWatch" class="tc-btn tc-quiet">Watch again</button>
+    <button type="button" id="tcDone" class="tc-btn tc-quiet">Leave task</button>
+  </div>
+</div>
+
+<div id="statusline"></div>
+
+<div id="cardLayer" aria-hidden="true">
+  <div class="card-stage"></div>
+  <div class="card-inner"></div>
+</div>
+
+<div id="titleblock">
+  <div class="tb-brand">EMERSON</div>
+  <div class="tb-title">
+    <div class="tb-title-main">Liquid Cv Sizing</div>
+    <div class="tb-title-sub">Interactive Microlearning</div>
+  </div>
+  <div class="tb-provenance">eng.sizing.fundamentals-liquid-and-compressible.calculate-liquid-cv &middot; apply<br>Control Valve Sourcebook &mdash; Oil &amp; Gas, Ch. 3 &middot; figures after CVE1 slides 144 and 147</div>
+</div>
+
+<audio id="pb-audio" preload="auto"></audio>
+<div id="cap"></div>
+<span class="readout" id="pb-status"></span>
+<div id="lessonTransition">
+  <div class="lt-num"></div>
+  <div class="lt-title"></div>
+</div>
+
+<script>
+/* ---- the SEAM chrome.js documents. Declared before it runs. ---- */
+const SECTIONS = [
+  {
+    "name": "What Cv is, and the terms it needs",
+    "startIdx": 0,
+    "endIdx": 12,
+    "audioSrc": ""
+  },
+  {
+    "name": "The propane case",
+    "startIdx": 13,
+    "endIdx": 20,
+    "audioSrc": ""
+  }
+];
+const TIMING   = [
+  {
+    "start": 0.0,
+    "duration": 13.655172413793103,
+    "text": "Sizing is a calculation that matches a valve body\u2019s functional range to the demands of its process. It runs before a valve is specified, on the conditions the service is expected to see."
+  },
+  {
+    "start": 13.655,
+    "duration": 16.96551724137931,
+    "text": "A valve sized outside that range performs poorly in both directions. An undersized valve cannot pass rated flow at any opening. An oversized valve operates near its seat for most of its service life, leaving little control resolution to work with."
+  },
+  {
+    "start": 30.621,
+    "duration": 13.655172413793103,
+    "text": "A valve\u2019s capacity is expressed as its flow coefficient, Cv. Rated Cv is determined by test and published by valve size and construction in the flow coefficient table, independent of any particular service."
+  },
+  {
+    "start": 44.276,
+    "duration": 12.827586206896552,
+    "text": "Required Cv draws from process variables \u2014 the flow rate, the pressure differential across the valve, and the specific gravity of the fluid \u2014 and must be calculated for each service."
+  },
+  {
+    "start": 57.103,
+    "duration": 14.068965517241379,
+    "text": "Selection compares the two values. A valve is suitable for a service when its rated Cv covers the Cv that service requires, and the sizing procedure works that comparison before a specification is issued."
+  },
+  {
+    "start": 71.172,
+    "duration": 4.137931034482759,
+    "text": "The equation below calculates required Cv from the service conditions."
+  },
+  {
+    "start": 75.31,
+    "duration": 10.758620689655173,
+    "text": "Cv is a valve\u2019s flow capacity \u2014 the number of U.S. gallons per minute of sixty degree Fahrenheit water it passes at a one psi drop."
+  },
+  {
+    "start": 86.069,
+    "duration": 10.344827586206897,
+    "text": "The flow rate, q, is the volume the service requires the valve to pass. It is read from the service conditions, in gallons per minute."
+  },
+  {
+    "start": 96.414,
+    "duration": 8.689655172413794,
+    "text": "The pressure differential is the inlet pressure minus the outlet pressure, measured across the valve itself rather than across the system."
+  },
+  {
+    "start": 105.103,
+    "duration": 11.586206896551724,
+    "text": "Specific gravity is taken at flowing conditions rather than at standard conditions. For water it is one, and for a lighter liquid such as propane it is lower."
+  },
+  {
+    "start": 116.69,
+    "duration": 12.827586206896552,
+    "text": "N numerical one is an equation constant that carries the units of the calculation. It is read from the equation constants table according to the units in use, rather than calculated."
+  },
+  {
+    "start": 129.517,
+    "duration": 14.482758620689657,
+    "text": "The piping geometry factor corrects for fittings attached directly to the valve. On a line-sized valve, with no reducers, elbows or tees, it carries a value of one and has no effect on the result."
+  },
+  {
+    "start": 144.0,
+    "duration": 12.413793103448276,
+    "text": "Each term now has a source in the service conditions, the fluid, or a published table. The same equation applied to a real service is worked in the next lesson."
+  },
+  {
+    "start": 156.414,
+    "duration": 12.413793103448276,
+    "text": "An NPS eight line carries liquid propane. A smaller valve is wanted now, sized for current demand rather than ultimate capacity, and it will be installed between standard concentric reducers."
+  },
+  {
+    "start": 168.828,
+    "duration": 17.79310344827586,
+    "text": "The service conditions are eight hundred gallons per minute, three hundred psig at the inlet and two hundred seventy five psig at the outlet. That gives a differential of twenty five psi, and the specific gravity of the propane is zero point five."
+  },
+  {
+    "start": 186.621,
+    "duration": 7.862068965517242,
+    "text": "For volumetric flow in these units, N numerical one is one point zero, read from the equation constants table."
+  },
+  {
+    "start": 194.483,
+    "duration": 13.655172413793103,
+    "text": "Because an NPS three valve is proposed in an NPS eight line, the piping geometry factor no longer carries a value of one. For this trial size it is zero point nine zero."
+  },
+  {
+    "start": 208.138,
+    "duration": 21.931034482758623,
+    "text": "Substituting those values gives a required Cv of about one hundred twenty six. The rated capacity of an NPS three valve in this construction is one hundred twenty one. The required Cv exceeds the rated Cv, so the trial size does not cover the service and the procedure repeats at a larger size."
+  },
+  {
+    "start": 230.069,
+    "duration": 6.620689655172414,
+    "text": "Reassuming an NPS four valve changes the piping geometry factor, which becomes zero point nine three."
+  },
+  {
+    "start": 236.69,
+    "duration": 14.068965517241379,
+    "text": "The required Cv is one hundred twenty one point seven, against a rated capacity of two hundred three. The rated Cv covers the requirement, so the NPS four valve is suitable for this service."
+  },
+  {
+    "start": 250.759,
+    "duration": 14.482758620689657,
+    "text": "Where a closer prediction is wanted, the piping geometry factor can be recomputed from the Cv just obtained. It becomes zero point nine seven, and the required Cv settles at one hundred sixteen point two."
+  }
+];
+let playing = false, paused = false, activeSection = -1;
+
+/* ---- playback.js's own bindings ----
+   It declares functions only; every name below is one it
+   dereferences at call time and does not define. `audio` is
+   `let` on purpose: a page with no rendered narration
+   replaces it with a clock of its own and nothing else in
+   the engine changes. */
+const capEl = document.getElementById('cap');
+let audio = document.getElementById('pb-audio');
+let curSeg = -1, firedCues = [], pendingAdvanceTimer = null;
+const LESSON_TRANSITION_MS = 3000;
+let playAllMode = false;
+
+</script>
+
+<script>
+/* >>> lib/sheet/chrome.js */
+/* CHROME -- the 657's presentation shell, copied for reuse.
+ *
+ * Franz, 2026-10-18: "So when I open the 667, I don't get this shell
+ * like I do for the 657."
+ *
+ * He is right, and an earlier pass here mis-scoped it: the gauge, the
+ * rails and the layout were written off as "657 UI to skip" when that
+ * UI IS the shell -- the sheet, the title block, the lessons rail, the
+ * instrument panels flanking the model. The playback core (playback.js)
+ * is what DRIVES a lesson; this is what a lesson is presented IN.
+ *
+ * Pairs with chrome.css. The 657 is untouched.
+ *
+ * SEAM: SECTIONS, TIMING, playSection(), stopPlayback(),
+ *       updateTopicButtons(), playing, paused, activeSection.
+ */
+
+function sectionDuration(sec){
+  return TIMING[sec.endIdx].start + TIMING[sec.endIdx].duration - TIMING[sec.startIdx].start;
+}
+
+function fmtDur(sec){
+  sec = Math.round(sec);
+  return Math.floor(sec/60) + ':' + String(sec%60).padStart(2,'0');
+}
+
+function rowAction(idx){
+  if(playing && activeSection===idx) pbPauseToggle();
+  else playSection(idx);
+}
+
+function buildTopicList(){
+  // Stage 1 (2026-09-28): builds BOTH the index rail's opened panel (a real
+  // list, identical markup/behavior to the old #sopTopicList) and its
+  // collapsed strip (numbered circles) from the same SECTIONS loop -- one
+  // source of content, two renderings of it.
+  const list = document.getElementById('railList');
+  const nums = document.getElementById('railNums');
+  const mobileList = document.getElementById('mobileLessons');
+  SECTIONS.forEach((sec,idx)=>{
+    const dur = sectionDuration(sec);
+    const btn = document.createElement('button');
+    btn.className = 'sop-topic';
+    btn.type = 'button';
+    btn.dataset.section = idx;
+    btn.dataset.label = sec.name;
+    btn.innerHTML = `<span class="num">${idx+1}</span><span class="label">${sec.name}</span>` +
+      `<span class="dur">${fmtDur(dur)}</span>`;
+    btn.addEventListener('click', ()=>rowAction(idx));
+    // Stop (2026-10-05): a SIBLING of the row button, not nested inside it
+    // -- a <button> can't contain another <button>, so the row and its X
+    // live side by side in a flex <li> instead (see .row-wrap/li CSS).
+    const stopBtn = document.createElement('button');
+    stopBtn.className = 'row-stop';
+    stopBtn.type = 'button';
+    stopBtn.dataset.section = idx;
+    stopBtn.setAttribute('aria-label', `Stop ${sec.name}`);
+    stopBtn.hidden = true;
+    stopBtn.innerHTML = '&#10005;';
+    stopBtn.addEventListener('click', stopPlayback);
+    const li = document.createElement('li');
+    li.appendChild(btn);
+    li.appendChild(stopBtn);
+    list.appendChild(li);
+
+    const dot = document.createElement('button');
+    dot.className = 'num-btn';
+    dot.type = 'button';
+    dot.dataset.section = idx;
+    dot.title = sec.name;
+    dot.setAttribute('aria-label', `Play lesson ${idx+1}: ${sec.name}`);
+    dot.innerHTML = `<span>${idx+1}</span>`;
+    dot.addEventListener('click', ()=>rowAction(idx));
+    nums.appendChild(dot);
+
+    // Mobile's own lesson list (2026-10-03) -- same SECTIONS data, same
+    // rowAction(idx) dispatch, just a third, touch-sized rendering of it.
+    const mbtn = document.createElement('button');
+    mbtn.className = 'mobile-lesson-row';
+    mbtn.type = 'button';
+    mbtn.dataset.section = idx;
+    mbtn.dataset.label = sec.name;
+    mbtn.innerHTML = `<span class="num">${idx+1}</span><span class="label">${sec.name}</span>` +
+      `<span class="dur">${fmtDur(dur)}</span>`;
+    mbtn.addEventListener('click', ()=>rowAction(idx));
+    const mStopBtn = document.createElement('button');
+    mStopBtn.className = 'row-stop';
+    mStopBtn.type = 'button';
+    mStopBtn.dataset.section = idx;
+    mStopBtn.setAttribute('aria-label', `Stop ${sec.name}`);
+    mStopBtn.hidden = true;
+    mStopBtn.innerHTML = '&#10005;';
+    mStopBtn.addEventListener('click', stopPlayback);
+    const mli = document.createElement('li');
+    mli.appendChild(mbtn);
+    mli.appendChild(mStopBtn);
+    mobileList.appendChild(mli);
+  });
+  // Play All (2026-10-05): total duration from the same real TIMING/
+  // SECTIONS data every per-lesson duration already comes from, not a
+  // separate invented number.
+  const totalDur = SECTIONS.reduce((sum,sec)=>sum+sectionDuration(sec), 0);
+  document.getElementById('playAllDur').textContent = fmtDur(totalDur);
+  document.getElementById('mPlayAllDur').textContent = fmtDur(totalDur);
+  document.getElementById('playAllBtn').addEventListener('click', playAllToggle);
+  document.getElementById('mPlayAllBtn').addEventListener('click', playAllToggle);
+  document.getElementById('playAllStop').addEventListener('click', stopPlayback);
+  document.getElementById('mPlayAllStop').addEventListener('click', stopPlayback);
+}
+
+function layoutRail(){
+  // Verified against real part geometry (check_safe_zones.py): left column
+  // clear x0-453, right column clear x1032-1480, for y500 down. Housing
+  // wall (not the full yoke -- that includes the legs, which run all the
+  // way to the valve mount) is y490-1265, center y877, nudged up ~70 units
+  // on Franz's on-device read. Sliders sit below it, matched length.
+  placeRail('mobileLegend', 1050, 550, 1465, 1060);
+  placeRail('railLeft', 20, 1090, 435, 1720);
+  placeRail('railRight', 1050, 1090, 1465, 1720);
+}
+
+function placeRail(id, x0, y0, x1, y1){
+  /* TOLERATE ABSENCE -- 2026-12-01. placeAt() and placeAnchor() in
+     layout.js already return on a missing element; this one did not, so a
+     page without the 657's mobile legend rails threw here and took the
+     whole boot with it. NOTE: the coordinates layoutRail() passes are the
+     657's own part geometry (check_safe_zones.py), so this function is
+     657-specific living in a shared file -- guarding it is the minimum
+     fix, not the whole answer. */
+  const rail = document.getElementById(id);
+  if (!rail) return;
+  const fig = document.querySelector('.fig');
+  if (!fig || !document.getElementById('asm')) return;
+  const figRect = fig.getBoundingClientRect();
+  const p1 = svgToScreen(x0, y0);
+  const p2 = svgToScreen(x1, y1);
+  rail.style.left = (p1.x - figRect.left) + 'px';
+  rail.style.top = (p1.y - figRect.top) + 'px';
+  rail.style.width = (p2.x - p1.x) + 'px';
+  rail.style.height = (p2.y - p1.y) + 'px';
+}
+
+function railPct(v, vMin, vMax){ return (vMax-v)/(vMax-vMin); }
+/* <<< lib/sheet/chrome.js */
+</script>
+
+<script>
+/* >>> lib/sheet/cards.js */
+/* ============================================================
+   THE CARD LAYER -- four roles on one full-window surface.
+
+   See cards.css for why this exists. In short: the 657's
+   #lessonTransition was the right mechanism (a fixed layer that
+   covers the model, fades, and holds for a beat) scoped to one
+   job (a between-lessons title). A lesson SET also needs an
+   opening, an ending, and somewhere to report a result, and
+   those are the same surface wearing different clothes.
+
+   HOW A CARD IS DESCRIBED. One object, every field optional
+   except role:
+
+     Cards.show({
+       role:    'intro' | 'step' | 'outro' | 'result',
+       kicker:  small uppercase line above the title,
+       title:   the one big line,
+       body:    a string, or an array of strings -> paragraphs,
+       score:   {value, units, verdict, band, target, attempts, code},
+       actions: [{label, primary, onClick}],
+       dwellMs: auto-advance after this long,
+       onDwell: what to call when it elapses
+     })
+
+   DWELL AND ACTIONS ARE EXCLUSIVE BY DESIGN. A card that both
+   auto-advances and offers a button races itself: the viewer
+   reaches for "Begin" while a timer is already starting the
+   lesson, and whichever wins is arbitrary. So Play All (a
+   continuous watch) uses dwell with no actions, and the Course
+   (a stepped flow) uses actions with no dwell. show() throws if
+   given both, because the failure is otherwise invisible until
+   someone is mid-click.
+
+   THE TIMER IS OWNED HERE. The 657 kept pendingAdvanceTimer in
+   page scope and cancelled it from three places (a row click,
+   the stop button, playSection). Every one of those is really
+   "a card is no longer the thing in front of the viewer", which
+   is hide(). So hide() cancels, and callers stop having to
+   remember -- a stale timer firing LESSON_TRANSITION_MS later
+   with the ORIGINAL chain's intent is the exact bug the old
+   comment describes.
+   ============================================================ */
+var Cards = (function(){
+  var el = null;          // #cardLayer, resolved lazily
+  var timer = null;       // the dwell timer, if a card set one
+  var lastFocus = null;   // what had focus before an interactive card
+  var cardVideo = null;   // the presenter <video> on the current card, if any
+  /* Height of the browser's own control bar along the bottom of a
+     <video controls>. Taps inside it belong to that bar. */
+  var NATIVE_CONTROLS_PX = 44;
+  /* A phone held sideways. Matches the stylesheet's own landscape rule
+     so the two cannot drift apart. */
+  var PHONE_LANDSCAPE = '(max-height:540px) and (orientation:landscape)';
+
+  /* REAL FULLSCREEN, NOT A BIGGER BOX. Filling the viewport is not the
+     same as filling the screen: on an iPhone held sideways the browser
+     keeps its own chrome, so the 390px-tall viewport the page is handed
+     is really about 330px of an 844x390 screen, and a 16:9 frame fitted
+     to it covers 69% of what the viewer is looking at. No amount of CSS
+     reaches the other 31% -- that space belongs to the browser, and only
+     the Fullscreen API asks for it.
+     (Even then a 16:9 frame in a 2.16:1 screen tops out near 82%. The
+     rest is the aspect ratio, and closing it means cropping the
+     presenter's head, so it stays.)
+     The whole card layer goes fullscreen, not just the frame, so Skip
+     stays reachable inside it. iOS Safari refuses element fullscreen
+     and gets its native video player instead -- which is the thing iOS
+     users expect anyway, and it brings its own Done button. */
+  function fullscreenOn(){
+    return document.fullscreenElement || document.webkitFullscreenElement ||
+           /* iOS puts the VIDEO in its native player and never sets
+              document.fullscreenElement, so asking that alone reports
+              "not fullscreen" while the viewer is watching fullscreen. */
+           (cardVideo && cardVideo.webkitDisplayingFullscreen ? cardVideo : null) ||
+           null;
+  }
+
+  /* CAN THIS PAGE GO FULLSCREEN AT ALL? Not a style question -- a
+     permission one. document.fullscreenEnabled is false inside an iframe
+     that was not granted the fullscreen permission, and an artifact is
+     served to the viewer inside exactly such a frame. Asking anyway
+     gets a rejected promise and leaves a control on the screen that
+     does nothing, which is worse than no control at all (Franz,
+     2026-10-27: "There is just a full screen button in the screen that
+     doesn't even work").
+     iOS is the exception that has to be asked separately: iPhone Safari
+     supports no element fullscreen whatsoever, so fullscreenEnabled is
+     meaningless there, and the native video player is the real answer. */
+  function fullscreenAvailable(){
+    if (document.fullscreenEnabled === true) return true;
+    if (document.webkitFullscreenEnabled === true) return true;
+    if (cardVideo && typeof cardVideo.webkitEnterFullscreen === 'function') return true;
+    return false;
+  }
+  /* The control only exists where it does something. Called once the
+     video is built, and again after a press that turned out to be
+     refused -- a permission can be denied at the moment of use even
+     when the flag above said yes. */
+  function markFullscreenReady(){
+    var n = node(); if (!n) return;
+    var box = n.querySelector('.card-video');
+    if (box) box.classList.toggle('fs-ready', fullscreenAvailable());
+  }
+  function nativeVideoFullscreen(){
+    if (cardVideo && cardVideo.webkitEnterFullscreen){
+      try { cardVideo.webkitEnterFullscreen(); return true; } catch(e){}
+    }
+    return false;
+  }
+  function toggleFullscreen(){
+    if (fullscreenOn()){
+      var exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) try { exit.call(document); } catch(e){}
+      return;
+    }
+    var n = node();
+    /* Every refusal falls through to the next route, and a refusal that
+       runs out of routes RETIRES the control instead of leaving it on
+       screen to be pressed again. */
+    var giveUp = function(){
+      if (!nativeVideoFullscreen()) {
+        var box = n.querySelector('.card-video');
+        if (box) box.classList.remove('fs-ready');
+      }
+    };
+    if (n.requestFullscreen){
+      var p;
+      try { p = n.requestFullscreen(); } catch(e){ giveUp(); return; }
+      if (p && p.catch) p.catch(giveUp);
+    } else if (n.webkitRequestFullscreen){
+      try { n.webkitRequestFullscreen(); } catch(e){ giveUp(); return; }
+    } else {
+      giveUp(); return;
+    }
+    /* A promise that resolves is not proof the viewer is in fullscreen;
+       check the document a moment later and retire the control if
+       nothing happened. */
+    setTimeout(function(){ if (!fullscreenOn()) giveUp(); }, 900);
+  }
+
+  function media0(spec){ return spec.media || {}; }
+
+  function node(){
+    if (!el) el = document.getElementById('cardLayer');
+    if (!el) throw new Error('cards.js: no #cardLayer in the page');
+    return el;
+  }
+
+  function clearTimer(){
+    if (timer !== null){ clearTimeout(timer); timer = null; }
+  }
+
+  /* Paragraphs, not innerHTML. Card copy is authored in the
+     model file and is therefore ours, but it is still CONTENT,
+     and content that reaches the DOM as markup is a habit that
+     only has to be wrong once. */
+  function paragraphs(into, body){
+    into.textContent = '';
+    if (!body) return;
+    var lines = (typeof body === 'string') ? [body] : body;
+    for (var i = 0; i < lines.length; i++){
+      var p = document.createElement('p');
+      p.textContent = lines[i];
+      into.appendChild(p);
+    }
+  }
+
+  function meta(into, score){
+    into.textContent = '';
+    var rows = [];
+    if (score.target !== undefined && score.band !== undefined){
+      /* Print the target to the band's own precision. A target of 3
+         beside a band of 0.1 read as "3 +/- 0.1 psig", which quietly
+         claims less precision than the task actually demands. */
+      var dp = (String(score.band).split('.')[1] || '').length;
+      rows.push(['Target', Number(score.target).toFixed(dp) + ' +/- ' + score.band +
+                           (score.units ? ' ' + score.units : '')]);
+    }
+    if (score.attempts !== undefined)
+      rows.push(['Attempts', String(score.attempts)]);
+    for (var i = 0; i < rows.length; i++){
+      var d = document.createElement('div');
+      var k = document.createElement('span'); k.className = 'k'; k.textContent = rows[i][0];
+      var v = document.createElement('span'); v.className = 'v'; v.textContent = rows[i][1];
+      d.appendChild(k); d.appendChild(v); into.appendChild(d);
+    }
+  }
+
+  /* One action row, built the same way wherever it is needed --
+     show() puts it on a fresh card, setActions() swaps it in place
+     when a card changes state. */
+  function buildActions(acts){
+    var row = document.createElement('div');
+    row.className = 'card-actions';
+    for (var i = 0; i < acts.length; i++){
+      (function(a){
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'card-btn' + (a.primary ? ' primary' : '')
+                      + (a.brand ? ' brand' : '');
+        btn.textContent = a.label;
+        btn.addEventListener('click', function(){
+          /* play:true keeps the card up and runs its presenter instead
+             of dismissing. Everything else hides FIRST, because every
+             other action either starts a lesson or resets the model,
+             and both want the card gone before they run -- covering
+             benchReset()'s snap is the whole reason this layer exists. */
+          if (a.play){ playCard(a); return; }
+          hide();
+          if (a.onClick) a.onClick();
+        });
+        row.appendChild(btn);
+      })(acts[i]);
+    }
+    return row;
+  }
+
+  function show(spec){
+    if (!spec || !spec.role) throw new Error('cards.js: show() needs a role');
+    if (spec.actions && spec.actions.length && spec.dwellMs)
+      throw new Error('cards.js: a card cannot have both actions and dwellMs -- ' +
+                      'the timer and the click race each other (role: ' + spec.role + ')');
+
+    var n = node();
+    clearTimer();
+    n.className = '';                       // drop any previous role/state
+    n.classList.add('role-' + spec.role);
+    /* ground:"white" tells the card to meet a white-background
+       recording halfway -- see cards.css. */
+    if (media0(spec).ground) n.classList.add('ground-' + media0(spec).ground);
+
+    /* The media stage sits BEHIND the text column and is rebuilt per
+       card. It holds a hero still and, optionally, a presenter video
+       that replaces it when the card starts playing. */
+    var stage = n.querySelector('.card-stage');
+    if (!stage){
+      stage = document.createElement('div');
+      stage.className = 'card-stage';
+      n.insertBefore(stage, n.firstChild);
+    }
+    stage.textContent = '';
+    cardVideo = null;
+    var media = spec.media || {};
+    if (media.hero){
+      var img = document.createElement('img');
+      img.className = 'card-hero';
+      img.src = media.hero;
+      img.alt = media.heroAlt || '';
+      stage.appendChild(img);
+    }
+    if (media.video){
+      var box = document.createElement('div');
+      box.className = 'card-video';
+      var v = document.createElement('video');
+      v.src = media.video;
+      v.preload = 'auto';
+      v.playsInline = true;
+      v.setAttribute('playsinline', '');
+      /* Cues, not a file. A <track src> is a fetch, and over file:// the
+         browser blocks it -- so captions handed to this card arrive as an
+         array of [start, end, text], already parsed by the page. */
+      if (media.cues && media.cues.length){
+        var Cue = window.VTTCue || window.TextTrackCue;
+        var tt = v.addTextTrack('captions', 'English', 'en');
+        for (var ci = 0; ci < media.cues.length; ci++){
+          /* Same hand-wrapping as the model's setCaptions -- see the
+             note there. A renderer that clips instead of wrapping is not
+             worth arguing with. */
+          var txt = media.cues[ci][2];
+          if (typeof wrapCueText === 'function') txt = wrapCueText(txt, 38);
+          var cu = new Cue(media.cues[ci][0], media.cues[ci][1], txt);
+          /* Clear of the Emerson mark burned into the bottom of the
+             frame -- see the same lift in the model's setCaptions(). */
+          try {
+            cu.snapToLines = false; cu.line = 86; cu.align = 'center';
+            cu.size = 96; cu.position = 50;
+          }
+          catch(e){}
+          tt.addCue(cu);
+        }
+        /* Off until asked for. The native controls carry a captions
+           button, so there is a way to turn them on without the card
+           growing one of its own. */
+        tt.mode = 'hidden';
+      }
+      v.controls = true;          /* so the viewer can turn captions on */
+      box.appendChild(v);
+      /* The control is a child of the FRAME, so it travels with it --
+         into fullscreen and back out -- instead of being positioned
+         against a page that is no longer the thing on screen. */
+      var fs = document.createElement('button');
+      fs.type = 'button';
+      fs.className = 'card-fs';
+      fs.setAttribute('aria-label', 'Full screen');
+      fs.addEventListener('click', function(e){ e.stopPropagation(); toggleFullscreen(); });
+      box.appendChild(fs);
+      stage.appendChild(box);
+      cardVideo = v;
+      /* After cardVideo is set: the iOS test needs the element. */
+      markFullscreenReady();
+    }
+
+    var inner = n.querySelector('.card-inner');
+    inner.textContent = '';
+
+    if (spec.logo){
+      var lg = document.createElement('img');
+      lg.className = 'card-logo';
+      lg.src = spec.logo;
+      lg.alt = spec.logoAlt || '';
+      inner.appendChild(lg);
+    }
+    /* THE SAME MARK IN TWO COLOURWAYS. The cover is white and takes the
+       2-colour corporate logo; playback runs on the themed ground, which
+       in dark mode is near-black, and the dark wordmark disappeared into
+       it (Franz, 2026-10-23: "dark logo on dark background"). Both are
+       rendered and the CSS shows whichever the state calls for --
+       swapping an <img> src from a stylesheet is not a thing, and a
+       filter would fake a colourway Emerson already publishes. */
+    if (spec.logoLight){
+      var lgl = document.createElement('img');
+      lgl.className = 'card-logo card-logo-light';
+      lgl.src = spec.logoLight;
+      lgl.alt = '';
+      lgl.setAttribute('aria-hidden', 'true');
+      inner.appendChild(lgl);
+    }
+    if (spec.kicker){
+      var k = document.createElement('div');
+      k.className = 'card-kicker'; k.textContent = spec.kicker;
+      inner.appendChild(k);
+    }
+    if (spec.title){
+      var t = document.createElement('div');
+      t.className = 'card-title'; t.textContent = spec.title;
+      inner.appendChild(t);
+    }
+    if (spec.score){
+      var s = spec.score;
+      if (s.value !== undefined){
+        var sc = document.createElement('div');
+        sc.className = 'card-score';
+        var val = document.createElement('span'); val.className = 'val';
+        val.textContent = s.value;
+        sc.appendChild(val);
+        if (s.units){
+          var u = document.createElement('span'); u.className = 'unit';
+          u.textContent = s.units; sc.appendChild(u);
+        }
+        inner.appendChild(sc);
+      }
+      if (s.verdict){
+        var vd = document.createElement('div');
+        vd.className = 'card-verdict ' + (s.passed ? 'pass' : 'fail');
+        vd.textContent = s.verdict;
+        inner.appendChild(vd);
+      }
+      var m = document.createElement('div');
+      m.className = 'card-meta'; meta(m, s);
+      if (m.childNodes.length) inner.appendChild(m);
+    }
+    if (spec.body){
+      var b = document.createElement('div');
+      b.className = 'card-body'; paragraphs(b, spec.body);
+      inner.appendChild(b);
+    }
+    /* A numbered contents list -- what this thing actually holds.
+       Authored by the model, because the names are its SECTIONS. */
+    if (spec.list && spec.list.length){
+      var ul = document.createElement('ul');
+      ul.className = 'card-list';
+      for (var li = 0; li < spec.list.length; li++){
+        var row = document.createElement('li');
+        var item = spec.list[li];
+        /* An item may be a plain string, which numbers itself in order, or
+           {n, text} when the caller's numbering is not 1..N -- the course
+           outro lists lessons 2, 3 and 4, and counting them 01-03 renamed
+           the learner's own lessons under them. */
+        var num = document.createElement('span');
+        num.className = 'n';
+        num.textContent = (item && item.n !== undefined)
+          ? ('0' + item.n).slice(-2) : ('0' + (li + 1)).slice(-2);
+        var lab = document.createElement('span');
+        lab.textContent = (item && item.text !== undefined) ? item.text : item;
+        row.appendChild(num); row.appendChild(lab); ul.appendChild(row);
+      }
+      inner.appendChild(ul);
+    }
+    if (spec.metaline){
+      var ml = document.createElement('div');
+      ml.className = 'card-metaline'; ml.textContent = spec.metaline;
+      inner.appendChild(ml);
+    }
+    if (spec.score && spec.score.code){
+      var c = document.createElement('div');
+      c.className = 'card-code'; c.textContent = spec.score.code;
+      inner.appendChild(c);
+    }
+
+    var acts = spec.actions || [];
+    if (acts.length){
+      inner.appendChild(buildActions(acts));
+      n.classList.add('interactive');
+    }
+
+    n.classList.add('visible');
+    /* aria-hidden tracks whether the card is the thing in front
+       of the viewer. An interactive card must NOT be hidden from
+       assistive tech -- it owns the only way forward. */
+    n.setAttribute('aria-hidden', acts.length ? 'false' : 'true');
+    if (acts.length){
+      lastFocus = document.activeElement;
+      var first = n.querySelector('.card-btn');
+      if (first) first.focus();
+    }
+
+    if (spec.dwellMs){
+      timer = setTimeout(function(){
+        timer = null;
+        if (spec.onDwell) spec.onDwell();
+      }, spec.dwellMs);
+    }
+    return n;
+  }
+
+  /* Start the card's presenter and swap the actions for whatever
+     follows it. If there is no video -- which is the state the page
+     is in before a render has been paid for -- this goes straight to
+     the finished actions, so the whole flow is testable with nothing
+     rendered yet. That is deliberate: a page that cannot be finished
+     without spending credits cannot be reviewed before spending them. */
+  function playCard(action){
+    var n = node();
+    var after = action.then || [];
+    if (!cardVideo){ setActions(after); return; }
+    n.classList.add('playing');
+    setActions(action.whilePlaying || []);
+    var finish = function(){
+      n.classList.remove('playing');
+      n.classList.remove('vpaused');
+      /* Never strand the viewer in a fullscreen layer with no video in
+         it -- the card has moved on and the frame is gone. */
+      if (fullscreenOn()){
+        var exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) try { exit.call(document); } catch(e){}
+      }
+      setActions(after);
+    };
+
+    /* TAP THE PICTURE TO PAUSE. Everyone tries it first, and on the
+       intro card nothing happened at all (Franz, 2026-10-26: "The video
+       cannot be paused by tapping the video either"). Two faults, not
+       one: the stylesheet left pointer-events:none on the frame -- which
+       killed the NATIVE control bar along with the tap -- and no handler
+       was ever bound here. The lesson player has had one since the 23rd;
+       this card never got it.
+
+       The bottom strip is deliberately exempt. That is where the native
+       controls live, and toggling there as well would race that bar's
+       own play button -- press once, pause and resume in the same tick,
+       picture never stops. */
+    if (!cardVideo.__tapToPause){
+      cardVideo.__tapToPause = true;
+      /* STAND DOWN IF THE BROWSER ALREADY DID IT. Desktop Chrome toggles
+         play/pause itself when the picture of a <video controls> is
+         clicked; a phone does not -- it shows and hides the control bar
+         instead. Toggling unconditionally therefore worked on a phone
+         and did exactly nothing on a PC, because two toggles in one
+         click cancel out (Franz, 2026-10-28: "The play button on the
+         intro does not work in the browser, but the play controls for
+         the video work").
+         So the state is sampled before the press and read back after
+         the browser has had its turn: if it changed, the browser
+         handled it; if it did not, we do. No browser sniffing -- the
+         question asked is what actually happened. */
+      cardVideo.addEventListener('click', function(e){
+        var r = cardVideo.getBoundingClientRect();
+        if (e.clientY > r.bottom - NATIVE_CONTROLS_PX) return;
+        /* Sampled HERE, inside the listener. The browser's own toggle is
+           the click's default action, which runs after dispatch, so this
+           reads the state before the browser has touched it. Sampling on
+           pointerdown instead looked equivalent and was not: a synthetic
+           click -- a test, a keyboard activation -- has no pointerdown,
+           so the sample came back undefined and the guard below bailed
+           every time, which silently disabled the tap on phones. */
+        var before = cardVideo.paused;
+        /* After the click's default action, not during it. */
+        setTimeout(function(){
+          if (cardVideo.paused !== before) return;   /* the browser took it */
+          if (cardVideo.paused) {
+            var q = cardVideo.play(); if (q && q.catch) q.catch(function(){});
+          } else cardVideo.pause();
+        }, 0);
+      });
+      /* Driven by the media element, not by the handler, so the glyph is
+         right no matter what paused it -- a tap, the control bar, or the
+         phone taking a call. */
+      cardVideo.addEventListener('play',  function(){ node().classList.remove('vpaused'); });
+      cardVideo.addEventListener('pause', function(){ node().classList.add('vpaused'); });
+    }
+    cardVideo.addEventListener('ended', finish, {once:true});
+    cardVideo.addEventListener('error', function(){
+      /* A missing or unplayable file must not strand the learner on a
+         card with no way forward. */
+      n.classList.remove('playing');
+      setActions(after);
+    }, {once:true});
+    var p = cardVideo.play();
+    if (p && p.catch) p.catch(function(){ finish(); });
+    /* Started from a phone already sideways, take the screen now. The
+       press that got here IS the user gesture the API requires -- and a
+       later rotation is not one, so a viewer who turns the phone
+       mid-sentence has to use the control. Nothing can be done about
+       that; browsers will not grant fullscreen to an orientation
+       change, and should not. */
+    try {
+      if (window.matchMedia && window.matchMedia(PHONE_LANDSCAPE).matches && !fullscreenOn())
+        toggleFullscreen();
+    } catch(e){}
+  }
+
+  /* Replace the action row in place. Used by playCard so the card
+     changes state without being torn down and rebuilt under the
+     viewer's cursor. */
+  function setActions(acts){
+    var n = node();
+    var inner = n.querySelector('.card-inner');
+    var row = inner.querySelector('.card-actions');
+    if (row) row.parentNode.removeChild(row);
+    if (!acts || !acts.length){ n.classList.remove('interactive'); return; }
+    inner.appendChild(buildActions(acts));
+    n.classList.add('interactive');
+    n.setAttribute('aria-hidden', 'false');
+    var first = n.querySelector('.card-btn');
+    if (first) first.focus();
+  }
+
+  function hide(){
+    clearTimer();
+    var n = node();
+    /* Stop the presenter. A card dismissed mid-sentence must not keep
+       talking from behind the model. */
+    if (cardVideo){ try { cardVideo.pause(); } catch(e){} }
+    n.classList.remove('playing');
+    n.classList.remove('visible');
+    n.classList.remove('interactive');
+    n.setAttribute('aria-hidden', 'true');
+    if (lastFocus && lastFocus.focus){
+      try { lastFocus.focus(); } catch(e){ /* element may be gone */ }
+    }
+    lastFocus = null;
+  }
+
+  function visible(){
+    return !!el && el.classList.contains('visible');
+  }
+
+  /* The original interstitial, preserved exactly: "Lesson N of
+     M" over the name, no actions, auto-advance. Kept as a named
+     helper because it is the one role with a fixed shape -- the
+     other three are authored per model. */
+  function step(idx, total, name, dwellMs, onDwell){
+    return show({
+      role: 'step',
+      kicker: 'Lesson ' + (idx + 1) + ' of ' + total,
+      title: name,
+      dwellMs: dwellMs,
+      onDwell: onDwell
+    });
+  }
+
+  return { show: show, hide: hide, visible: visible, step: step };
+})();
+/* <<< lib/sheet/cards.js */
+</script>
+
+<script>
+/* >>> lib/sheet/layout.js */
+/* ============================================================
+   DESKTOP INSTRUMENT PLACEMENT -- the 657's, verbatim.
+
+   This is the part of the 657 that took the most rounds to get right,
+   and it is not reproducible by eye. The shape of the answer:
+
+     * the real estate is the page margin OUTSIDE the SVG's rendered
+       box, not a sliver inside the drawing;
+     * the canvas is defined SYMMETRICALLY -- sheet inset on the left,
+       the rail's reserved strip on the right -- or the actuator stops
+       looking centred in it;
+     * `inset*2` in leftW/rightW makes the breathing room cancel out
+       instead of biasing one side;
+     * both controls take ONE shared scale, floored, so they stay the
+       same size as each other;
+     * placeAt scales a whole control as one unit, label included;
+     * a second pass levels the two <label> centres, because the cards
+       are different heights and centring their boxes does not centre
+       their text.
+
+   Two numbers are the model's own and are read from the page:
+   ADJ_CENTER_Y (the spring adjuster part's centre in SVG space) and
+   NP_ANCHOR (the nameplate card's anchor point, optional). Everything
+   else is the 657's. Do not re-derive any of it.
+   ============================================================ */
+
+function svgToScreen(x, y){
+  const svg = document.getElementById('asm');
+  const pt = svg.createSVGPoint();
+  pt.x = x; pt.y = y;
+  return pt.matrixTransform(svg.getScreenCTM());
+}
+function placeAt(id, cx, cy, scale){
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.style.left = cx+'px';
+  el.style.top = cy+'px';
+  el.style.transform = `translate(-50%,-50%) scale(${scale})`;
+}
+// Anchors a single point (not a centered rectangle) with the element's LEFT
+// edge pinned there -- for the nameplate tab, which should read as attached
+// to that point on the actuator and growing rightward from it, not centered
+// on top of it.
+function placeAnchor(id, x, y, pxOffset){
+  const el = document.getElementById(id);
+  if (!el) return;
+  const p = svgToScreen(x, y);
+  // pxOffset is real screen pixels, applied AFTER the svg->screen
+  // conversion -- unlike shifting x in SVG-space, this stays a constant
+  // on-screen amount no matter how large the SVG renders (see the call
+  // site's note on why an SVG-space inset isn't scale-invariant here).
+  el.style.left = (p.x + (pxOffset||0)) + 'px';
+  el.style.top = p.y + 'px';
+  el.style.transform = 'translate(0,-50%)';
+}
+// narrow, height-constrained to fit the drawing) doesn't come close to
+// filling the viewport width. The real open space Franz pointed out is
+// OUTSIDE the SVG's own rendered box entirely: page margin, not SVG margin.
+// Positioning instruments there instead structurally cannot overlap the
+// actuator (they're not even inside the SVG's bounding box) and uses the
+// actual available room instead of a hand-verified sliver of it -- no more
+// wall-coordinate bookkeeping needed at all for this.
+/* Lifted out of layoutDesktopControls() verbatim on 2026-12-01 so a page
+   with no instrument cards still gets its title centred on the drawing.
+   The arithmetic is unchanged -- see the correction note it carries. */
+function positionTitle(svgRect){
+  // Correction (2026-09-29): center the title on the actuator's real
+  // horizontal center (the same svgRect the instruments use), not on
+  // whatever space happens to be left between #tb-brand and
+  // #tb-provenance -- see the .tb-title CSS comment for why that
+  // flex-centering was wrong. #titleblock is position:fixed, so it's the
+  // containing block .tb-title's `left` resolves against.
+  const tb = document.getElementById('titleblock');
+  const tbTitle = document.querySelector('.tb-title');
+  if (tb && tbTitle){
+    const tbRect = tb.getBoundingClientRect();
+    const figCenterX = (svgRect.left + svgRect.right) / 2;
+    tbTitle.style.left = (figCenterX - tbRect.left) + 'px';
+  }
+}
+
+function layoutDesktopControls(){
+  if (window.innerWidth <= 700) return;
+  /* TOLERATE ABSENCE -- added 2026-12-01, and it is NOT a re-derivation of
+     any of the geometry below. A lesson that is not a drawing has no #asm,
+     and a lesson that is a drawing still need not carry the 657's two
+     instruments. Both were dereferenced unguarded, so the first page to
+     ship an #asm without them would have thrown here and taken the rest of
+     the layout pass with it. The 657 has all three and is unaffected. */
+  const svgEl = document.getElementById('asm');
+  if (!svgEl) return;
+  const svgRect = svgEl.getBoundingClientRect();
+  const inset = 28;   // breathing room from the canvas edge
+  // Stage 1 (2026-09-28): the index rail eats real width from the right
+  // margin when open (58px collapsed vs 330px open) -- subtracting it here
+  // is what keeps the pressure gauge clear of it instead of being covered
+  // when the rail opens. Reading the target CSS custom property (gated on
+  // the body class) rather than #indexRail's live offsetWidth is
+  // deliberate: offsetWidth mid-transition reflects whatever the rail's
+  // width happens to be AT THAT INSTANT (still close to its old value
+  // right when the toggle fires, since layoutAll() runs synchronously
+  // before the 0.3s transition has progressed), which raced the gauge's
+  // reposition against the rail's own animation and left it overlapped
+  // once the transition finished widening past where the gauge had
+  // already settled. The end-state constant is knowable up front, so read
+  // that directly instead of a value that's still mid-flight.
+  const rootCS = getComputedStyle(document.documentElement);
+  const railW = parseFloat(document.body.classList.contains('rail-open')
+    ? rootCS.getPropertyValue('--railw-open')
+    : rootCS.getPropertyValue('--railw-collapsed'));
+  // Round 7 (2026-10-01, Franz: "the space on the outside of the gauges is
+  // less wide than the space between them and the actuator... the spring
+  // adjuster is farther away than the pressure gauge... the actuator is
+  // also not actually in the center of the canvas it is in"). Root cause,
+  // confirmed by direct measurement: the right edge of "canvas" already
+  // excluded the rail's reserved strip (window.innerWidth - railW), but the
+  // left edge used the raw viewport edge (0) -- it never excluded its own
+  // matching reserved strip, the --sheet-inset margin the bordered sheet
+  // sits inside of (#sheetBorder). That inconsistency is also why the
+  // actuator itself (centered by #sheetBorder's own CSS panel against
+  // [sheet-inset, 1478]-equivalent bounds) didn't look centered against
+  // naive left/right viewport edges -- both the actuator's centering and
+  // the gauges' margins needed the SAME canvas definition, symmetric on
+  // both sides, not raw-edge on the left and reserved-strip-excluded on
+  // the right.
+  const sheetInset = parseFloat(rootCS.getPropertyValue('--sheet-inset'));
+  const canvasLeft = sheetInset, canvasRight = window.innerWidth - railW;
+  // inset*2 (not inset) is deliberate: cx below is canvasLeft + inset +
+  // leftW/2, which algebraically simplifies to the exact midpoint of
+  // (canvasLeft, svgRect.left) only when leftW subtracts inset TWICE here --
+  // inset is pure breathing-room styling, not a real deduction from the
+  // centered position, and must cancel out completely rather than biasing
+  // the result toward one side (same reasoning mirrored on the right).
+  const leftW = Math.max(0, svgRect.left - canvasLeft - inset*2);
+  const rightW = Math.max(0, canvasRight - svgRect.right - inset*2);
+  const marginH = svgRect.height * 0.85;   // leave headroom top/bottom of the drawing's own height
+  const adjEl = document.getElementById('adjCtl'), pressEl = document.getElementById('pressrow');
+  /* The instrument placement below is the 657's two controls by id. A page
+     without them keeps everything above (sheet metrics) and skips this. */
+  if (!adjEl || !pressEl) { positionTitle(svgRect); return; }
+  const adjScale = Math.min(1, leftW/adjEl.offsetWidth, marginH/adjEl.offsetHeight);
+  const pressScale = Math.min(1, rightW/pressEl.offsetWidth, marginH/pressEl.offsetHeight);
+  // Floor (2026-10-05, Franz: on a narrowed browser window -- well above the
+  // 700px mobile breakpoint, e.g. a half-width monitor -- these "scale to
+  // whatever margin is left" controls shrink toward 0 and can become
+  // genuinely illegible or invisible, a real problem for an external
+  // reviewer whose window size this page has no control over). leftW/rightW
+  // are the ONLY things that shrink as the window narrows -- adjEl/pressEl's
+  // own offsetWidth/offsetHeight are the controls' fixed natural CSS size,
+  // unaffected by viewport width -- so a floor on the resulting fraction is
+  // a real, constant minimum pixel size, not a guess. Below this floor the
+  // controls stay legible by overlapping their margin (and, at extreme
+  // widths, the drawing itself) rather than continuing to shrink to nothing
+  // -- a readable control slightly crowding its neighbor beats an invisible
+  // one every time.
+  const MIN_CONTROL_SCALE = 0.6;
+  const sharedScale = Math.max(MIN_CONTROL_SCALE, Math.min(adjScale, pressScale));
+  // Vertically, still centered on the real adjuster part (sp-adj-g,
+  // y1068-1386, center ~1227) -- that part of round 6 still holds. Pressure
+  // matches the same height for a clean, symmetric, drafting-sheet-style
+  // composition, since it has no equivalent single part to align to.
+  const cy = svgToScreen(0, ADJ_CENTER_Y).y;
+  placeAt('adjCtl', canvasLeft + inset + leftW/2, cy, sharedScale);
+  placeAt('pressrow', svgRect.right + inset + rightW/2, cy, sharedScale);
+  // Correction (2026-09-29): placeAt centers each .ctl's whole box at the
+  // same cy, but adjCtl and pressrow aren't the same total height (pressrow
+  // has a digital-readout line between its gauge and its slider that adjCtl
+  // has no counterpart for) -- so centering both boxes at the same cy lands
+  // their <label> text at different Y coordinates even though the boxes
+  // themselves are level. Franz: "the vertical location of where it says
+  // diaphragm pressure and where it says spring adjuster are not the same."
+  // Fixed with a corrective second pass on the real rendered label
+  // positions rather than trying to match the two cards' total heights --
+  // robust to any future content difference between them.
+  const adjLabelR = adjEl.querySelector('label').getBoundingClientRect();
+  const pressLabelR = pressEl.querySelector('label').getBoundingClientRect();
+  const labelDelta = (pressLabelR.top + pressLabelR.height/2) - (adjLabelR.top + adjLabelR.height/2);
+  if (Math.abs(labelDelta) > 0.5) {
+    adjEl.style.top = (cy + labelDelta/2) + 'px';
+    pressEl.style.top = (cy - labelDelta/2) + 'px';
+  }
+  // The nameplate tab itself is drawn natively into #asm (see <g
+  // id="npTab">), so it can't misalign with the wall next to it -- only the
+  // pop-out CARD is an HTML overlay needing placement, anchored just past
+  // the tab's own right edge.
+  // Optional: a model with no nameplate card simply has no #npCard,
+  // and placeAnchor already returns on a missing element.
+  if (typeof NP_ANCHOR !== 'undefined')
+    placeAnchor('npCard', NP_ANCHOR[0], NP_ANCHOR[1], NP_ANCHOR[2]||0);
+  positionTitle(svgRect);
+}
+// #valveRow stays a DOM child of #ctrlbar/#panel (mobile needs it there,
+/* <<< lib/sheet/layout.js */
+</script>
+
+<script>
+/* >>> lib/sheet/boot.js */
+/* The Drafting Sheet's BOOT, copied verbatim from the 657.
+   ==========================================================================
+
+   WHY THIS FILE EXISTS -- the third hole found the same week, and the one
+   that makes the other two visible.
+
+   `chrome.js` DEFINES buildTopicList() and layoutRail(). Nothing in the
+   library ever CALLS them, and the rail's open/close behaviour was never in
+   the library at all -- it lived in the 657's own page (its lines 3966-3980).
+   So a scaffolded page could carry chrome.js byte-for-byte, pass every gate,
+   and still render an empty rail whose toggle did nothing. Measured
+   2026-12-01 on the template proof: `#railList` 0 items, `#railNums` 0
+   items, clicking `#railToggle` left `document.body.className` empty.
+
+   Put together with sheet.css and furniture.py, the finding is one thing
+   said three ways: `lib/sheet/` held the Drafting Sheet's CODE but not its
+   PAGE -- not the markup, not the layout CSS, not the boot. `sync.py`
+   compared the third we had and reported "in sync".
+
+   THE 657 IS NOT CHANGED. It keeps its own copies; this is an extraction
+   for every other page.
+
+   WHAT A LESSON STILL OWNS. Its drawing, its instruments, and its own
+   update()/render(). `layoutAll()` below calls layoutTopBar() and update()
+   only if the page defines them, so a lesson adds those without editing
+   this file.
+   ========================================================================== */
+
+/* Index rail open/close (Stage 1, 2026-09-28): a body class drives the
+   #indexRail/#titleblock/#theme-toggle width/position via the shared
+   var(--railw-*) CSS custom properties (see the desktop media query), so
+   they reflow in lockstep from one toggle. layoutAll() re-runs afterward so
+   layoutDesktopControls() picks up the rail's new width immediately rather
+   than waiting for the next resize event. */
+function openIndexRail(){
+  document.body.classList.add('rail-open');
+  document.getElementById('railToggle').setAttribute('aria-expanded', 'true');
+  document.getElementById('railPanel').setAttribute('aria-hidden', 'false');
+  layoutAll();
+}
+function closeIndexRail(){
+  document.body.classList.remove('rail-open');
+  document.getElementById('railToggle').setAttribute('aria-expanded', 'false');
+  document.getElementById('railPanel').setAttribute('aria-hidden', 'true');
+  layoutAll();
+}
+
+/* The 657 composes this from three calls. layoutTopBar() and update() are
+   that model's own, so they are called only when the page defines them --
+   a lesson with neither still gets the rail and the sheet. */
+function layoutAll(){
+  if (typeof layoutRail === 'function') layoutRail();
+  if (typeof layoutDesktopControls === 'function') layoutDesktopControls();
+  if (typeof layoutTopBar === 'function') layoutTopBar();
+}
+
+/* Theme toggle. The boot script in <head> has already restored the saved
+   choice before first paint; this is the click half. */
+function bootThemeToggle(key){
+  var btn = document.getElementById('theme-toggle');
+  if (!btn) return;
+  var glyph = document.getElementById('theme-glyph');
+  function isDark(){
+    var attr = document.documentElement.getAttribute('data-theme');
+    if (attr) return attr === 'dark';
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+  function paint(){ if (glyph) glyph.textContent = isDark() ? '◐' : '◑'; }
+  btn.addEventListener('click', function(){
+    var next = isDark() ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem(key || 'sheet-theme', next); } catch(e){}
+    paint();
+    layoutAll();
+  });
+  paint();
+}
+
+function bootSheet(opts){
+  opts = opts || {};
+
+  /* the rail's contents come from SECTIONS, which the page declares */
+  if (typeof buildTopicList === 'function') buildTopicList();
+
+  var toggle = document.getElementById('railToggle');
+  var close = document.getElementById('railClose');
+  if (toggle) toggle.addEventListener('click', function(){
+    document.body.classList.contains('rail-open')
+      ? closeIndexRail() : openIndexRail();
+  });
+  if (close) close.addEventListener('click', closeIndexRail);
+
+  bootThemeToggle(opts.themeKey);
+
+  layoutAll();
+  window.addEventListener('resize', layoutAll);
+
+  /* The 657 watches .fig rather than the window because the figure's own
+     box changes when the rail opens, which no resize event reports. */
+  var fig = document.querySelector('.fig');
+  if (fig && window.ResizeObserver)
+    new ResizeObserver(function(){ layoutAll(); }).observe(fig);
+
+  /* First-visit auto-open (2026-10-05, Franz): a cold viewer lands on a
+     bare interactive model with nothing prompting them to look for the
+     lessons, so the panel opens once, automatically, on a genuine first
+     visit. Desktop only -- mobile's lesson list is already inline. Read and
+     write are separate try/catches on purpose: a blocked read (private
+     browsing, cleared storage) should still open the panel, correctly
+     treating that as a first visit; it just should not let a failed write
+     silently skip the open. */
+  if (window.innerWidth > 700 && opts.autoOpenRail !== false){
+    var key = (opts.themeKey || 'sheet') + '-visited';
+    var visited = false;
+    try { visited = !!localStorage.getItem(key); } catch(e){}
+    if (!visited){
+      openIndexRail();
+      try { localStorage.setItem(key, '1'); } catch(e){}
+    }
+  }
+}
+/* <<< lib/sheet/boot.js */
+</script>
+
+<script>
+/* >>> lib/sheet/playback.js */
+/* PLAYBACK CORE -- copied from the Fisher 657 Working Model.
+ *
+ * Franz, 2026-10-18: "So why can't you extract or copy the calibration
+ * and setup so that we have it for the 667 and the rest of them when we
+ * need it?"
+ *
+ * No reason, and an earlier note here said otherwise. It claimed the
+ * shell could not be reused because lifting it as a SHARED MODULE would
+ * mean refactoring the 657, which is published. True -- and beside the
+ * point. Copying it and binding it to another model needs no change to
+ * the 657 at all. That is what partlib already does for parts: the
+ * 657's construction, rebuilt against another model's numbers.
+ *
+ * The 657 is untouched. Its build, its file and its artifacts are as
+ * they were.
+ *
+ * ------------------------------------------------------------------
+ * THE SEAM. Five model functions, supplied by whoever uses this:
+ *
+ *   reset()        the model's neutral state   (657: benchReset)
+ *   focus(...ids)  light these, dim the rest
+ *   hl(...)        highlight/annotation layer, or a no-op
+ *   setInput(v)    the model's driven input    (657: setPress)
+ *   update()       re-render from current state
+ *
+ * plus the data:
+ *
+ *   SECTIONS  [{name, startIdx, endIdx, audioSrc}]
+ *   CHOREO    [{enter(), cues:[[frac, fn]], tick(p)}]
+ *   TIMING    [{start, end}]  narration timing, or null
+ *
+ * CUES ARE WHY THIS IS WORTH COPYING RATHER THAN REWRITING. A step can
+ * shift focus at a FRACTION through its own narration line, not only at
+ * the line boundary -- which is what Franz's rhythm rule needs, since a
+ * spoken line often names two things in sequence and the picture should
+ * follow the words, not jump ahead of them.
+ * ------------------------------------------------------------------
+ */
+
+function pauseLabel(){ return paused ? 'Resume' : 'Pause'; }
+
+function setControlsFrozen(frozen){
+  document.body.classList.toggle('lesson-playing', frozen);
+  const valveEl = document.getElementById('valve');
+  if(valveEl) valveEl.disabled = frozen;
+}
+
+function updateTopicButtons(){
+  document.querySelectorAll('.sop-topic').forEach(btn=>{
+    const isActive = playing && +btn.dataset.section === activeSection;
+    btn.classList.toggle('playing', isActive);
+    btn.classList.toggle('paused', isActive && paused);
+    btn.querySelector('.label').textContent = isActive ? pauseLabel() : btn.dataset.label;
+  });
+  // Each row's own "X" stop button (2026-10-05): a sibling of the row's
+  // main button, not nested inside it (a button can't contain another) --
+  // shown only on the one row that's actually active, same idx match the
+  // row itself uses.
+  document.querySelectorAll('.row-stop[data-section]').forEach(btn=>{
+    btn.hidden = !(playing && +btn.dataset.section === activeSection);
+  });
+  // Stage 1 (2026-09-28): the collapsed rail strip's numbered circles are a
+  // separate, simpler set of elements (no room for a "Pause"/"Resume" text
+  // swap) -- painted alongside the row list above, from the same playing/
+  // activeSection state, rather than folded into the .sop-topic loop.
+  // Clicking the active dot now pauses/resumes (see rowAction) rather than
+  // stopping -- stopping from the collapsed strip means opening the panel
+  // for its X button, a deliberate tradeoff: there's no room in a 32px
+  // circle for a second control without widening the rail, which Franz
+  // asked not to do for the lesson-discoverability label added earlier.
+  // The circle's own digit swaps for a pause/play glyph while active so
+  // the dot still communicates its own state at a glance.
+  document.querySelectorAll('.num-btn').forEach(btn=>{
+    const isActive = playing && +btn.dataset.section === activeSection;
+    btn.classList.toggle('playing', isActive);
+    btn.classList.toggle('paused', isActive && paused);
+    btn.querySelector('span').textContent = isActive ? (paused ? '▶' : '❙❙') : (+btn.dataset.section+1);
+  });
+  // Mobile's own lesson list (2026-10-03) -- same playing/activeSection
+  // state, same Pause/Resume label swap and X stop button as the desktop
+  // rail rows above.
+  document.querySelectorAll('.mobile-lesson-row').forEach(btn=>{
+    const isActive = playing && +btn.dataset.section === activeSection;
+    btn.classList.toggle('playing', isActive);
+    btn.classList.toggle('paused', isActive && paused);
+    btn.querySelector('.label').textContent = isActive ? pauseLabel() : btn.dataset.label;
+  });
+  // Play All buttons (desktop + mobile): active specifically on playAllMode,
+  // not just "something is playing" -- a single lesson played directly
+  // shouldn't make this button look like a run is in progress.
+  document.querySelectorAll('.play-all-btn').forEach(btn=>{
+    btn.classList.toggle('playing', playAllMode);
+    btn.classList.toggle('paused', playAllMode && paused);
+    btn.querySelector('.label').textContent = playAllMode ? pauseLabel() : btn.dataset.label;
+  });
+  document.querySelectorAll('.row-stop:not([data-section])').forEach(btn=>{ btn.hidden = !playAllMode; });
+}
+
+function showLessonTransition(idx){
+  const card = document.getElementById('lessonTransition');
+  if(idx === -1){
+    card.querySelector('.lt-num').textContent = 'Play All';
+    card.querySelector('.lt-title').textContent = 'Lessons Complete';
+  } else {
+    const sec = SECTIONS[idx];
+    card.querySelector('.lt-num').textContent = 'Lesson ' + (idx+1) + ' of ' + SECTIONS.length;
+    card.querySelector('.lt-title').textContent = sec.name;
+  }
+  card.classList.add('visible');
+}
+
+function hideLessonTransition(){
+  document.getElementById('lessonTransition').classList.remove('visible');
+}
+
+function pbStop(){
+  playing=false; paused=false; audio.pause();
+  const finishedIdx = activeSection;
+  activeSection = -1;
+  document.getElementById('pb-status').textContent='';
+  capEl.textContent='';
+  // Play All: if this section ended naturally (not a manual stop -- see
+  // stopPlayback/playSection, which both clear playAllMode before calling
+  // pbStop() for an actual stop), show the interstitial title card instead
+  // of resetting to idle -- for the upcoming lesson if there is one, or the
+  // closing card (playAllFinish) if this was the last one. Either way the
+  // card's own timeout does the actual advance/reset once its pause is up.
+  if(playAllMode && finishedIdx>=0){
+    if(finishedIdx < SECTIONS.length-1) playAllAdvance(finishedIdx+1);
+    else playAllFinish();
+    return;
+  }
+  playAllMode = false;
+  setControlsFrozen(false);
+  updateTopicButtons();
+  setInput(0); focus(); hl(); update();
+}
+
+function pbPauseToggle(){
+  if(!playing) return;
+  paused = !paused;
+  if(paused){ audio.pause(); }
+  else {
+    // Mirrors playSection()'s own AbortError handling: if resuming fails
+    // for a real reason (not just a rapid pause/resume race), fall back to
+    // the paused state instead of leaving `paused` optimistically false
+    // while the audio is actually still sitting there paused -- a silent
+    // desync between what the row says and what's really playing.
+    audio.play().then(()=>requestAnimationFrame(pbFrame)).catch(e=>{
+      if (e.name === 'AbortError') return;
+      paused = true;
+      updateTopicButtons();
+    });
+  }
+  updateTopicButtons();
+}
+
+function pbFrame(){
+  if(!playing || paused) return;
+  const t = audio.currentTime;
+  const sec = SECTIONS[activeSection];
+  const secEndT = TIMING[sec.endIdx].start + TIMING[sec.endIdx].duration;
+  if (t >= secEndT){ pbStop(); return; }
+  let i = sec.startIdx;
+  while(i<sec.endIdx && TIMING[i+1].start <= t) i++;
+  if(i !== curSeg){ curSeg=i; capEl.textContent = TIMING[i].text;   // captions are off (see #cap's own CSS comment) -- harmless to keep setting on a hidden element
+    firedCues = []; if(CHOREO[i] && CHOREO[i].enter) CHOREO[i].enter(); }
+  const p = Math.min(1, (t-TIMING[i].start)/TIMING[i].duration);
+  if(CHOREO[i] && CHOREO[i].cues){
+    CHOREO[i].cues.forEach((c,ci)=>{ if(p>=c[0] && !firedCues.includes(ci)){
+      firedCues.push(ci); c[1](); } }); }
+  if(CHOREO[i] && CHOREO[i].tick) CHOREO[i].tick(p);
+  update();
+  requestAnimationFrame(pbFrame);
+}
+
+function playSection(idx, continuingAll){
+  if(pendingAdvanceTimer){ clearTimeout(pendingAdvanceTimer); pendingAdvanceTimer=null; }
+  hideLessonTransition();
+  if(!continuingAll) playAllMode = false;
+  const sec = SECTIONS[idx];
+  reset();
+  playing=true; paused=false; curSeg=-1; activeSection=idx;
+  setControlsFrozen(true);
+  updateTopicButtons();
+  if (audio.getAttribute('data-cur-src') !== sec.audioSrc){
+    audio.setAttribute('data-cur-src', sec.audioSrc);
+    audio.src = sec.audioSrc;
+  }
+  audio.currentTime = TIMING[sec.startIdx].start;
+  audio.play().then(()=>requestAnimationFrame(pbFrame)).catch(e=>{
+    // Bug fix (2026-10-05, found while testing Play All's own pause): calling
+    // audio.pause() while THIS play() promise is still pending (e.g. pausing
+    // a lesson within the first instant of starting it) rejects it with a
+    // normal, expected AbortError -- "interrupted by a call to pause()." That
+    // isn't a real playback failure; without this check it fell into the
+    // same branch as one and stomped the pause that was already correctly in
+    // progress (playing/paused/playAllMode all got reset here, after
+    // pbPauseToggle() had already set them for the pause), 10-30% of the way
+    // into Play All testing. Genuine failures (e.g. NotAllowedError) still
+    // reset normally.
+    if (e.name === 'AbortError') return;
+    playing=false; activeSection=-1; playAllMode=false;
+    setControlsFrozen(false);
+    updateTopicButtons();
+    document.getElementById('pb-status').textContent=' audio failed to load'; });
+}
+
+function playAllAdvance(nextIdx){
+  showLessonTransition(nextIdx);
+  updateTopicButtons();
+  pendingAdvanceTimer = setTimeout(()=>{
+    pendingAdvanceTimer = null;
+    playSection(nextIdx, true);
+  }, LESSON_TRANSITION_MS);
+}
+
+function playAllFinish(){
+  showLessonTransition(-1);
+  updateTopicButtons();
+  pendingAdvanceTimer = setTimeout(()=>{
+    pendingAdvanceTimer = null;
+    hideLessonTransition();
+    playAllMode = false;
+    setControlsFrozen(false);
+    updateTopicButtons();
+    setInput(0); focus(); hl(); update();
+  }, LESSON_TRANSITION_MS);
+}
+
+function playAllToggle(){
+  if(playAllMode){ pbPauseToggle(); return; }
+  playAllMode = true;
+  playAllAdvance(0);
+}
+
+function stopPlayback(){
+  if(pendingAdvanceTimer){ clearTimeout(pendingAdvanceTimer); pendingAdvanceTimer=null; }
+  hideLessonTransition();
+  playAllMode = false;
+  pbStop();
+}
+/* <<< lib/sheet/playback.js */
+</script>
+
+<script>
+/* THE PAGE OPENS HERE. */
+const LESSON_SET = {
+  welcome: {
+  "kicker": "FISHER CONTROL VALVE SOURCEBOOK",
+  "title": "Liquid Cv Sizing",
+  "body": [
+    "Liquid Cv Sizing.",
+    "Two lessons. What a required Cv is against a valve\u2019s rated Cv and where each term of the sizing equation comes from, then the Sourcebook\u2019s own propane case worked through to a valve size.",
+    "Continue to begin."
+  ]
+},
+  outro: {
+  "kicker": "Complete",
+  "title": "Liquid Cv Sizing",
+  "body": [
+    "A valve is suitable for a service when its rated Cv covers the Cv that service requires. The sizing equation produces the second number; the flow coefficient table carries the first."
+  ]
+},
+};
+function openCover(){
+  Cards.show({
+    role: 'welcome',
+    kicker: LESSON_SET.welcome.kicker,
+    title: LESSON_SET.welcome.title,
+    body: LESSON_SET.welcome.body,
+    list: SECTIONS.map(s => s.name),
+    actions: [{ label: 'Begin', primary: true, onClick: function(){ Cards.hide(); } }],
+  });
+}
+</script>
+
+<script>
+/* Generated by pipeline/build.py. CHOREO is index-aligned with
+   TIMING because both come out of the same pass. */
+const CHOREO_BEATS = [
+ {
+  "beat": "line",
+  "eq": [],
+  "reveal": []
+ },
+ {
+  "beat": "line",
+  "eq": [],
+  "reveal": []
+ },
+ {
+  "beat": "line",
+  "eq": [],
+  "reveal": []
+ },
+ {
+  "beat": "line",
+  "eq": [],
+  "reveal": []
+ },
+ {
+  "beat": "line",
+  "eq": [],
+  "reveal": []
+ },
+ {
+  "beat": "line",
+  "eq": [],
+  "reveal": []
+ },
+ {
+  "beat": "line",
+  "eq": [
+   "t-cv"
+  ],
+  "reveal": []
+ },
+ {
+  "beat": "line",
+  "eq": [
+   "t-q"
+  ],
+  "reveal": []
+ },
+ {
+  "beat": "line",
+  "eq": [
+   "t-dp"
+  ],
+  "reveal": []
+ },
+ {
+  "beat": "line",
+  "eq": [
+   "t-gf"
+  ],
+  "reveal": []
+ },
+ {
+  "beat": "line",
+  "eq": [
+   "t-n1"
+  ],
+  "reveal": []
+ },
+ {
+  "beat": "line",
+  "eq": [
+   "t-fp"
+  ],
+  "reveal": []
+ },
+ {
+  "beat": "line",
+  "eq": [
+   "t-cv",
+   "t-q",
+   "t-n1",
+   "t-fp",
+   "t-dp",
+   "t-gf"
+  ],
+  "reveal": []
+ },
+ {
+  "beat": "red",
+  "eq": [],
+  "reveal": []
+ },
+ {
+  "beat": "red",
+  "eq": [
+   "t-q",
+   "t-dp",
+   "t-gf"
+  ],
+  "reveal": []
+ },
+ {
+  "beat": "red",
+  "eq": [
+   "t-n1"
+  ],
+  "reveal": []
+ },
+ {
+  "beat": "red",
+  "eq": [
+   "t-fp"
+  ],
+  "reveal": []
+ },
+ {
+  "beat": "red",
+  "eq": [
+   "t-cv"
+  ],
+  "reveal": [
+   "r-rated203"
+  ]
+ },
+ {
+  "beat": "red",
+  "eq": [
+   "t-fp"
+  ],
+  "reveal": [
+   "r-rated203",
+   "r-fp93"
+  ]
+ },
+ {
+  "beat": "red",
+  "eq": [
+   "t-cv"
+  ],
+  "reveal": [
+   "r-rated203",
+   "r-fp93",
+   "r-cv1217"
+  ]
+ },
+ {
+  "beat": "red",
+  "eq": [
+   "t-cv"
+  ],
+  "reveal": [
+   "r-rated203",
+   "r-fp93",
+   "r-cv1217",
+   "r-fp97",
+   "r-cv1162",
+   "r-close",
+   "r-converge",
+   "r-travel"
+  ]
+ }
+];
+const CASE = {"q": 800.0, "p1": 314.7, "p2": 289.7, "gf": 0.5, "n1": 1.0, "dp": 25.0};
+/* Liquid Cv Sizing -- the seam playback.js documents.
+
+   The engine is the 657's, embedded whole and unmodified. This file
+   supplies the five functions it asks for, plus CHOREO, which build.py
+   generates index-aligned with TIMING.
+
+   WHAT A BEAT DOES. Three things, and nothing else:
+     beat     which lifted figure is on screen -- 'line' (cve1-144) or
+              'red' (cve1-147)
+     eq       which terms of the equation are lit
+     reveal   which of 147's worked-result lines are visible. These are
+              CUMULATIVE within a lesson: a result that appears stays,
+              because the lesson is building a result, not flipping
+              between them.
+
+   NOTHING MOVES ON ITS OWN. Carried from Stem and Plug, 2026-12-09:
+   a beat is a still image and a change of beat is a cut. No easing, no
+   reveal animation. The animation direction comes later and from Franz.
+
+   SVG DOES NOT HONOUR `hidden`. The UA rule is scoped to the HTML
+   namespace, so every show/hide here is setAttribute('display', ...).
+   The render gate fails a page that gets this wrong.
+*/
+
+const $ = (id) => document.getElementById(id);
+
+/* ------------------------------------------------------- the clock
+   TEMPORARY, AND IT DELETES CLEANLY. playback.js clocks itself off an
+   <audio> element. No narration has been rendered -- that spends
+   Synthesia credits and needs written approval -- so there is no track
+   to clock from, and play() on an empty <audio> rejects.
+
+   When the tracks land: set each SECTIONS[i].audioSrc, delete this
+   function and the assignment below it. */
+function makeSilentClock(){
+  let t = 0, running = false, timer = null, src = '';
+  const attrs = {};
+  return {
+    get currentTime(){ return t; },
+    set currentTime(v){ t = Number(v) || 0; },
+    get src(){ return src; },
+    set src(v){ src = v; },
+    play: function(){
+      running = true;
+      if (!timer) timer = setInterval(function(){ if (running) t += 0.05; }, 50);
+      return Promise.resolve();
+    },
+    pause: function(){ running = false; },
+    getAttribute: function(k){ return attrs[k]; },
+    setAttribute: function(k, v){ attrs[k] = v; }
+  };
+}
+audio = makeSilentClock();
+
+/* ------------------------------------------------------ the drawing */
+const EQ_TERMS = ['t-cv', 't-q', 't-n1', 't-fp', 't-dp', 't-gf'];
+const RESULTS = ['r-fp93', 'r-cv1217', 'r-rated203',
+                 'r-fp97', 'r-cv1162', 'r-close', 'r-converge', 'r-travel'];
+
+function show(id, on){
+  const el = $(id);
+  if (el) el.setAttribute('display', on ? 'inline' : 'none');
+}
+
+function applyBeat(c){
+  show('figLine', c.beat === 'line');
+  show('figRed',  c.beat === 'red');
+  const lit = c.eq || [];
+  EQ_TERMS.forEach(function(id){
+    const el = $(id);
+    if (el) el.classList.toggle('lit', lit.indexOf(id) >= 0);
+  });
+  const seen = c.reveal || [];
+  RESULTS.forEach(function(id){ show(id, seen.indexOf(id) >= 0); });
+}
+
+/* ------------------------------------------- the seam playback.js needs */
+function reset(){ /* the next segment's enter() sets the whole state */ }
+function focus(){ }
+function hl(){ }
+function setInput(){ }
+function update(){ }
+
+const CHOREO = CHOREO_BEATS.map(function(c){
+  return { enter: function(){ applyBeat(c); } };
+});
+
+/* ----------------------------------------------- interaction, gated
+   The standing rule from Stem and Plug: instruction first. Nothing in
+   the drawing is a target while a lesson plays. Between lessons the
+   term chips are live -- clicking one lights that term in the equation
+   and names where it is found. That is the whole of it: a way to hold
+   and look, not a calculator. */
+const WHERE = {
+  't-cv': 'Cv — the capacity being solved for. Rated Cv is published ' +
+          'per valve size and construction in the flow coefficient table.',
+  't-q':  'q — flow rate, from the service conditions. gpm.',
+  't-n1': 'N₁ — equation constant, from the equation constants ' +
+          'table. 1.0 for volumetric flow in these units.',
+  't-fp': 'Fp — piping geometry factor. 1.0 when the valve is ' +
+          'line-sized; computed when fittings attach directly to it.',
+  't-dp': 'ΔP — inlet pressure minus outlet pressure, across the ' +
+          'valve itself.',
+  't-gf': 'Gf — specific gravity at flowing conditions. Water is 1.0.'
+};
+
+function wireChips(){
+  const root = $('eqChips');
+  if (!root) return;
+  root.addEventListener('click', function(e){
+    const b = e.target.closest('button');
+    if (!b) return;
+    const id = b.dataset.term;
+    EQ_TERMS.forEach(function(t){
+      const el = $(t);
+      if (el) el.classList.toggle('lit', t === id);
+    });
+    root.querySelectorAll('button').forEach(function(x){
+      x.classList.toggle('on', x === b);
+    });
+    const note = $('eq-note');
+    if (note) note.textContent = WHERE[id] || '';
+  });
+}
+
+function syncInteraction(){
+  const playing = document.body.classList.contains('lesson-playing');
+  const chips = $('eqChips');
+  if (chips) chips.classList.toggle('on', !playing);
+  if (playing){
+    const note = $('eq-note');
+    if (note) note.textContent = '';
+  }
+}
+new MutationObserver(syncInteraction)
+  .observe(document.body, {attributes: true, attributeFilter: ['class']});
+
+/* --------------------------------------------------------- idle state
+   The line-sized figure and the whole equation, unlit, before anything
+   is played. */
+wireChips();
+applyBeat({beat: 'line', eq: [], reveal: []});
+setTimeout(syncInteraction, 60);
+
+
+/* The sheet boots LAST: buildTopicList() reads SECTIONS and
+   layoutAll() calls the page's own layoutTopBar()/update() if it
+   has them, so both must already be defined. */
+bootSheet({ themeKey: "sheet-theme" });
+openCover();
+</script>
+
+</body>
+</html>

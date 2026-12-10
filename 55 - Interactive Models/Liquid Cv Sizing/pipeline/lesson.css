@@ -1,0 +1,175 @@
+<style>
+/* Liquid Cv Sizing -- this lesson's own layer, and only that.
+
+   The sheet, the rail, the title block, the theme toggle, the cover and
+   the playback engine are the library's. What is here is how a term of
+   the equation reads when it is LIT, the chip row under it, and the
+   caption line. */
+
+/* ---- the lifted figures -------------------------------------------
+   They come out of the course deck, which is drawn on white. The sheet
+   is theme-aware, so the figures' own greys are mapped onto the sheet's
+   ink tokens rather than left as the deck's literals -- otherwise the
+   drawing is invisible in dark and the page contradicts its own theme
+   toggle. Geometry is untouched; only colour is remapped. */
+/* THE DECK'S OWN TOKENS, MAPPED ONCE. The lifted markup paints itself
+   with `var(--emerson-charcoal)`, `--emerson-white` and
+   `--emerson-blue`, which are defined in the course's gallery.css and
+   do not exist here. An undefined custom property makes `fill` invalid
+   at computed-value time, and the fallback is black -- which is how the
+   concentric reducers came through as solid black triangles on a dark
+   sheet.
+
+   Mapping the three names onto the sheet's own tokens fixes every
+   lifted element at once, including any that have not been noticed,
+   and it keeps the artwork theme-aware: the deck is drawn for white
+   paper, the sheet flips. Patching each symbol would have fixed the
+   reducers and left the next one to be found by eye. */
+#asm{
+  --emerson-charcoal: var(--ink);
+  --emerson-white: var(--panel);
+  --emerson-blue: var(--accent);
+}
+
+#figLine text, #figRed text{ fill:var(--ink); }
+#figLine line, #figRed line,
+#figLine path, #figRed path,
+#figLine rect, #figRed rect,
+#figLine polygon, #figRed polygon{ stroke:var(--ink); }
+#figLine rect, #figRed rect{ fill:none; }
+#figLine use, #figRed use{ color:var(--accent); }
+
+/* THE LIFTED ARTWORK CARRIES THE DECK'S OWN REVEAL MECHANISM, and the
+   render gate found it: `.tpl-schem-part` is `opacity:0` in the
+   course's gallery.css until the slide's step sequence adds
+   `.is-revealed`, and `.schem-persist` / `.tpl-tok` are filled from
+   the deck's `--emerson-*` palette, which does not exist here. Left
+   alone, those groups are invisible or render default black.
+
+   The micro stages with `display` on its own `r-*` groups, so running
+   the deck's opacity mechanism as well would be two staging systems
+   fighting over the same elements. The deck's layer is made visible
+   once, here, and the micro's own groups do the staging. */
+.tpl-schem-part{ opacity:1; }
+.schem-persist text, .tpl-schem-part text, .tpl-tok text{ fill:var(--ink); }
+.schem-persist, .tpl-schem-part, .tpl-tok{ fill:var(--ink); }
+.tpl-schem-part line, .tpl-schem-part path,
+.tpl-tok line, .tpl-tok path{ stroke:var(--ink); fill:none; }
+.tpl-schem-part rect.callout-box{ fill:var(--panel); stroke:var(--border); }
+
+/* ---- the equation -------------------------------------------------
+   Unlit terms are legible but quiet. A lit term is the accent, and it
+   is the ONLY thing on the page using it, so there is never a question
+   about what the narration is pointing at. */
+#eq text{ fill:var(--sub); }
+.eq-term{ fill:var(--sub); transition:fill .18s ease; }
+.eq-term.lit{ fill:var(--accent); font-weight:700; }
+#eq-note{ fill:var(--muted); }
+
+/* ---- the term chips -----------------------------------------------
+   Live only when no lesson is running -- `.lesson-playing` on the body
+   is the same switch the drawing keys off. */
+#eqChips{
+  position:fixed; z-index:6; left:0; right:0;
+  bottom:calc(var(--tb-h) + var(--sheet-inset) + 14px);
+  display:flex; flex-wrap:wrap; justify-content:center; gap:7px;
+  padding:0 var(--sheet-inset);
+  opacity:0; visibility:hidden; transition:opacity .25s ease, visibility .25s;
+}
+#eqChips.on{ opacity:1; visibility:visible; }
+body.lesson-playing #eqChips{ opacity:0; visibility:hidden; }
+
+#eqChips button{
+  font:600 12px/1.25 var(--display);
+  letter-spacing:.04em;
+  color:var(--sub);
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:4px;
+  padding:7px 13px;
+  cursor:pointer;
+  transition:color .15s ease, border-color .15s ease, background .15s ease;
+}
+#eqChips button:hover{ color:var(--ink); border-color:var(--muted); }
+#eqChips button:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+#eqChips button.on{
+  color:var(--ink);
+  border-color:var(--accent);
+  background:color-mix(in srgb, var(--accent) 14%, var(--panel));
+}
+
+/* ---- the caption --------------------------------------------------
+   The 657 hides #cap: it has narration audio, so a caption would be the
+   same words twice. This page has no audio yet, so the line being
+   spoken is the only way to review the pacing. It is shown, and it is
+   what goes quiet when the tracks land.
+
+   pointer-events:none for the reason the 657 gives about its own #cap:
+   a fixed layer across the sheet eats clicks from everything under it,
+   and the rail is under it. */
+/* THE CAPTION SITS IN THE TOP BAND, and that is a measurement rather
+   than a preference. The sheet gives the drawing 1138x792; this
+   drawing's viewBox is 1600x686, so it letterboxes to 1138x488 with
+   about 152px of empty band above and below it.
+
+   Anchored at the bottom in a 38vw column, a long segment ran to six
+   lines, grew UPWARD out of its band, and sat on top of the equation.
+   Full width across the top band it is three lines at worst -- about
+   100px of the 152 available -- and the band is empty on every beat.
+   Measured on the built page, not guessed. */
+#cap{
+  position:fixed; z-index:7; pointer-events:none;
+  left:var(--sheet-inset);
+  right:calc(var(--sheet-inset) + 190px);   /* clear the lessons rail */
+  top:calc(var(--sheet-inset) + 8px);
+  box-sizing:border-box;
+  padding:14px 18px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-left:3px solid var(--accent);
+  border-radius:4px;
+  color:var(--ink);
+  font-size:15.5px; line-height:1.55;
+}
+#cap:empty{ display:none; }
+
+@media (max-width:700px){
+  #cap{ position:static; width:auto; right:auto; margin:12px 0; }
+  #eqChips{ position:static; margin:12px 0; opacity:1; visibility:visible; }
+}
+
+/* ---- Play All's interstitial --------------------------------------
+   playback.js reads #lessonTransition and calls .querySelector on the
+   result without guarding, so the element has to exist on any page that
+   declares playback. */
+#lessonTransition{
+  position:fixed; inset:0; z-index:40;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:14px;
+  background:var(--bg);
+  opacity:0; visibility:hidden;
+  transition:opacity .5s ease, visibility .5s;
+}
+#lessonTransition.visible{ opacity:1; visibility:visible; }
+#lessonTransition .lt-num{
+  font:600 13px/1 var(--display); letter-spacing:.22em;
+  text-transform:uppercase; color:var(--accent);
+}
+#lessonTransition .lt-title{
+  font:600 30px/1.2 var(--display); color:var(--ink);
+  text-align:center; max-width:22ch;
+}
+
+/* The engine writes a load failure into #pb-status. With the silent
+   clock there is nothing to fail, but it must be visible if it ever
+   speaks -- a hidden error channel is not an error channel. */
+#pb-status{
+  position:fixed; z-index:8;
+  right:calc(var(--sheet-inset) + 60px);
+  bottom:calc(var(--tb-h) + var(--sheet-inset) + 16px);
+  color:var(--accent-alt); font-size:13px;
+}
+#pb-status:empty{ display:none; }
+
+#pb-audio{ display:none; }
+</style>

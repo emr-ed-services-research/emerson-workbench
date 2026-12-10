@@ -1,0 +1,15 @@
+An NPS eight line carries liquid propane. A smaller valve is wanted now, sized for current demand rather than ultimate capacity, and it will be installed between standard concentric reducers.
+
+The service conditions are eight hundred gallons per minute, three hundred psig at the inlet and two hundred seventy five psig at the outlet. That gives a differential of twenty five psi, and the specific gravity of the propane is zero point five.
+
+For volumetric flow in these units, N numerical one is one point zero, read from the equation constants table.
+
+Because an NPS three valve is proposed in an NPS eight line, the piping geometry factor no longer carries a value of one. For this trial size it is zero point nine zero.
+
+Substituting those values gives a required Cv of about one hundred twenty six. The rated capacity of an NPS three valve in this construction is one hundred twenty one. The required Cv exceeds the rated Cv, so the trial size does not cover the service and the procedure repeats at a larger size.
+
+Reassuming an NPS four valve changes the piping geometry factor, which becomes zero point nine three.
+
+The required Cv is one hundred twenty one point seven, against a rated capacity of two hundred three. The rated Cv covers the requirement, so the NPS four valve is suitable for this service.
+
+Where a closer prediction is wanted, the piping geometry factor can be recomputed from the Cv just obtained. It becomes zero point nine seven, and the required Cv settles at one hundred sixteen point two.

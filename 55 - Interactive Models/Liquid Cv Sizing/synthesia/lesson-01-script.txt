@@ -1,0 +1,25 @@
+Sizing is a calculation that matches a valve body’s functional range to the demands of its process. It runs before a valve is specified, on the conditions the service is expected to see.
+
+A valve sized outside that range performs poorly in both directions. An undersized valve cannot pass rated flow at any opening. An oversized valve operates near its seat for most of its service life, leaving little control resolution to work with.
+
+A valve’s capacity is expressed as its flow coefficient, Cv. Rated Cv is determined by test and published by valve size and construction in the flow coefficient table, independent of any particular service.
+
+Required Cv draws from process variables — the flow rate, the pressure differential across the valve, and the specific gravity of the fluid — and must be calculated for each service.
+
+Selection compares the two values. A valve is suitable for a service when its rated Cv covers the Cv that service requires, and the sizing procedure works that comparison before a specification is issued.
+
+The equation below calculates required Cv from the service conditions.
+
+Cv is a valve’s flow capacity — the number of U.S. gallons per minute of sixty degree Fahrenheit water it passes at a one psi drop.
+
+The flow rate, q, is the volume the service requires the valve to pass. It is read from the service conditions, in gallons per minute.
+
+The pressure differential is the inlet pressure minus the outlet pressure, measured across the valve itself rather than across the system.
+
+Specific gravity is taken at flowing conditions rather than at standard conditions. For water it is one, and for a lighter liquid such as propane it is lower.
+
+N numerical one is an equation constant that carries the units of the calculation. It is read from the equation constants table according to the units in use, rather than calculated.
+
+The piping geometry factor corrects for fittings attached directly to the valve. On a line-sized valve, with no reducers, elbows or tees, it carries a value of one and has no effect on the result.
+
+Each term now has a source in the service conditions, the fluid, or a published table. The same equation applied to a real service is worked in the next lesson.

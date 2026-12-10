@@ -1,0 +1,248 @@
+<!-- THE DRAWING. Two figures and one equation.
+
+     THE FIGURES ARE LIFTED, NOT REDRAWN. Both come out of the course's
+     own Chapter 8 slides verbatim -- inline SVG on a 1600x480 viewBox,
+     built from the deck's symbol library by reference:
+
+       #figLine   cve1-144.html  "Solving for Required Cv"
+                                 line-sized valve, Fp = 1.0
+       #figRed    cve1-147.html  "Working the Propane Case -- Converging
+                                 on NPS 4" -- the same arrangement with
+                                 concentric reducers, the NPS 8 bore
+                                 called out, and the real tap pressures
+
+     Franz, 2026-12-09: "use the slide graphics". A learner arriving
+     from the deck sees the figure they already know, and nothing here
+     is an approximation of something that already exists.
+
+     The ONLY edit to the lifted markup: 147 draws its whole worked
+     result as static text, so each result line is wrapped in a
+     `<g id="r-..." display="none">` for the lesson to reveal in turn.
+     No geometry is touched.
+
+     `display`, not `hidden` -- the UA rule for `hidden` is scoped to
+     the HTML namespace and is inert on SVG. The render gate fails a
+     page that gets this wrong.
+
+     The EQUATION below is ours. It is written in the inline form slide
+     144 shows -- q divided by the product, rather than a built-up
+     fraction -- so that it reads as the same equation the deck taught.
+-->
+
+<defs>
+<symbol id="sym-valve-actuator" viewBox="0 0 120 200">
+      <!-- bowtie valve body -->
+      <polygon points="20,140 20,200 60,170" fill="var(--emerson-blue)" stroke="var(--emerson-charcoal)" stroke-width="2" stroke-linejoin="round"/>
+      <polygon points="100,140 100,200 60,170" fill="var(--emerson-blue)" stroke="var(--emerson-charcoal)" stroke-width="2" stroke-linejoin="round"/>
+      <!-- stem: rises from the bowtie's own centerline to the dome -->
+      <line x1="60" y1="170" x2="60" y2="125" stroke="var(--emerson-charcoal)" stroke-width="3"/>
+      <!-- diaphragm actuator dome: one continuous path (arc + closing
+           straight edge) so the T-join with the stem renders with a
+           clean corner, not a two-path seam. Unfilled (2026-09-22, Franz:
+           "the actuator dome should not have a color") - outline only. -->
+      <path d="M 20 125 A 40 40 0 0 1 100 125 L 20 125 Z"
+            fill="none" stroke="var(--emerson-charcoal)" stroke-width="3" stroke-linejoin="round"/>
+    </symbol>
+<symbol id="sym-pipe-reducer" viewBox="0 0 100 60">
+      <!-- Reduced-bore outlet stub removed 2026-09-22 (Franz: same "the
+           symbol is the device alone" call already applied to
+           sym-valve-actuator) - just the tapered body, no fixed pipe
+           stub sticking out either end. -->
+      <polygon points="0,12 0,48 70,38 70,22" fill="var(--emerson-white)" stroke="var(--emerson-charcoal)" stroke-width="3" stroke-linejoin="round"/>
+    </symbol>
+</defs>
+
+<g id="figLine">
+
+
+          <defs>
+            <symbol id="sym-valve-actuator" viewBox="0 0 120 200">
+              <polygon points="20,140 20,200 60,170" fill="#004B8D" stroke="#3F4040" stroke-width="2" stroke-linejoin="round"/>
+              <polygon points="100,140 100,200 60,170" fill="#004B8D" stroke="#3F4040" stroke-width="2" stroke-linejoin="round"/>
+              <line x1="60" y1="170" x2="60" y2="125" stroke="#3F4040" stroke-width="3"/>
+              <path d="M 20 125 A 40 40 0 0 1 100 125 L 20 125 Z" fill="none" stroke="#3F4040" stroke-width="3" stroke-linejoin="round"/>
+            </symbol>
+            <marker id="arrow-process-144" viewBox="0 0 10 10" refX="8" refY="5"
+                    markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#3F4040"/>
+            </marker>
+            <marker id="arrow-process-blue-144" viewBox="0 0 10 10" refX="8" refY="5"
+                    markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#004B8D"/>
+            </marker>
+          </defs>
+
+          <rect x="0" y="0" width="1600" height="480" fill="#FFFFFF"/>
+
+          <!-- Persistent geometry: the valve, at line size — no reducers.
+               This IS the setup, not a taught variable. -->
+          <!-- Recentred 2026-09-22 (Franz: hardware centre was 740, not the
+               viewBox's true centre 800 — same fix applied across the rest
+               of ch8). -->
+          <use href="#sym-valve-actuator" x="740" y="30" width="120" height="200"/>
+
+          <!-- Persistent identification label. -->
+          <g class="schem-persist" font-family="Arial, sans-serif">
+            <text x="800" y="46" font-size="26" font-weight="700" text-anchor="middle">Line-sized control valve</text>
+          </g>
+
+          <!-- STEP 1: Cv — intro / framing (no schematic element; equation only). -->
+
+          <!-- STEP 2: q — flow rate + direction (symbolic, no real value). -->
+          <g class="tpl-schem-part tpl-tok" data-part="q">
+            <line class="flow-line" x1="60" y1="200" x2="1540" y2="200" marker-end="url(#arrow-process-blue-144)"></line>
+            <text x="60" y="228" font-size="26" font-weight="700" text-anchor="start">q (flow rate)</text>
+          </g>
+
+          <!-- STEP 3: ΔP — P1, P2 taps at the valve's own connections (symbolic). -->
+          <g class="tpl-schem-part tpl-tok" data-part="dp">
+            <line x1="740" y1="212" x2="740" y2="290" stroke-width="2"></line>
+            <text x="740" y="314" font-size="24" font-weight="700" text-anchor="middle">P1</text>
+            <line x1="860" y1="212" x2="860" y2="290" stroke-width="2"></line>
+            <text x="860" y="314" font-size="24" font-weight="700" text-anchor="middle">P2</text>
+            <path class="hl-path" d="M740,340 L740,348 L860,348 L860,340" fill="none" stroke-width="2"></path>
+            <text x="800" y="370" font-size="22" font-weight="700" text-anchor="middle">&Delta;P = P1 &minus; P2</text>
+          </g>
+
+          <!-- STEP 4: Gf — specific gravity of the flowing liquid (symbolic). -->
+          <g class="tpl-schem-part tpl-tok" data-part="gf">
+            <text x="60" y="266" text-anchor="start"><tspan font-size="24" font-weight="700">Gf</tspan><tspan font-size="17" dx="6">(specific gravity, flowing conditions)</tspan></text>
+          </g>
+
+          <!-- STEP 5: Fp — line-sized, no reducers, so Fp = 1.0 and drops out. -->
+          <g class="tpl-schem-part tpl-tok" data-part="fp">
+            <text x="60" y="297" text-anchor="start"><tspan font-size="24" font-weight="700">Fp = 1.0</tspan><tspan font-size="17" dx="6">(line-sized &mdash; no reducers/elbows/tees)</tspan></text>
+          </g>
+
+          <!-- STEP 6: Cv solved — Kv/Av conversion, leaderless (a general
+               conversion note, not tied to one spot on the hardware, same
+               reasoning as 146's leaderless Gf/Fp values). -->
+          <g class="tpl-schem-part tpl-tok" data-part="cv">
+            <!-- Box moved up 2026-09-21 (same fix as 145/146's own callout
+                 clearance correction, applied here for consistency): bottom
+                 edge was 18 viewBox-units above the frame's own bottom edge,
+                 the same cramped pattern Franz flagged elsewhere. Now ~65
+                 units clear, matching the established standard. -->
+            <rect class="callout-box" x="1140" y="310" width="440" height="110" rx="6" stroke-width="3"></rect>
+            <text x="1360" y="342" font-size="22" text-anchor="middle">Same Cv, other unit systems:</text>
+            <text x="1360" y="373" font-size="22" font-weight="700" text-anchor="middle">Kv = 0.865 &times; Cv</text>
+            <text x="1360" y="401" font-size="21" font-weight="700" text-anchor="middle">Av = 2.40&times;10<tspan baseline-shift="super" font-size="15">&minus;5</tspan> &times; Cv</text>
+          </g>
+
+        
+</g>
+
+<g id="figRed" display="none">
+
+
+          <defs>
+            <symbol id="sym-valve-actuator" viewBox="0 0 120 200">
+              <polygon points="20,140 20,200 60,170" fill="#004B8D" stroke="#3F4040" stroke-width="2" stroke-linejoin="round"/>
+              <polygon points="100,140 100,200 60,170" fill="#004B8D" stroke="#3F4040" stroke-width="2" stroke-linejoin="round"/>
+              <line x1="60" y1="170" x2="60" y2="125" stroke="#3F4040" stroke-width="3"/>
+              <path d="M 20 125 A 40 40 0 0 1 100 125 L 20 125 Z" fill="none" stroke="#3F4040" stroke-width="3" stroke-linejoin="round"/>
+            </symbol>
+            <symbol id="sym-pipe-reducer" viewBox="0 0 100 60">
+              <polygon points="0,12 0,48 70,38 70,22" fill="#FFFFFF" stroke="#3F4040" stroke-width="3" stroke-linejoin="round"/>
+            </symbol>
+            <marker id="arrow-process-147" viewBox="0 0 10 10" refX="8" refY="5"
+                    markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#3F4040"/>
+            </marker>
+            <marker id="arrow-process-blue-147" viewBox="0 0 10 10" refX="8" refY="5"
+                    markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#004B8D"/>
+            </marker>
+          </defs>
+
+          <rect x="0" y="0" width="1600" height="480" fill="#FFFFFF"/>
+
+          <!-- Persistent geometry: reducers, valve body — same physical
+               installation as 146, unchanged. -->
+          <!-- Recentred 2026-09-22 (Franz, same fix as 146: hardware center
+               was 740, not the viewBox's true center 800). -->
+          <use href="#sym-pipe-reducer" x="615" y="155" width="110" height="90"/>
+          <g transform="translate(980,155) scale(-1,1)">
+            <use href="#sym-pipe-reducer" width="110" height="90"/>
+          </g>
+          <use href="#sym-valve-actuator" x="740" y="30" width="120" height="200"/>
+
+          <g class="schem-persist" font-family="Arial, sans-serif">
+            <text x="800" y="46" font-size="26" font-weight="700" text-anchor="middle">NPS 4 valve</text>
+          </g>
+
+          <!-- Carried over UNCHANGED from 146 — rendered persistent
+               (already known), not gated behind a click step. -->
+          <g class="schem-persist" font-family="Arial, sans-serif">
+            <line class="flow-line" x1="60" y1="200" x2="1540" y2="200" marker-end="url(#arrow-process-blue-147)" stroke="#004B8D" stroke-width="4"></line>
+            <text x="60" y="228" font-size="26" font-weight="700" text-anchor="start">q = 800 gpm</text>
+            <text x="60" y="266" text-anchor="start"><tspan font-size="24" font-weight="700">Gf = 0.50</tspan><tspan font-size="17" dx="6">(propane, flowing)</tspan></text>
+            <text x="60" y="188" font-size="22" text-anchor="start">D (NPS 8 bore)</text>
+            <line x1="740" y1="212" x2="740" y2="290" stroke="#3F4040" stroke-width="2"></line>
+            <text x="740" y="314" font-size="24" font-weight="700" text-anchor="middle">P1</text>
+            <text x="740" y="336" font-size="20" text-anchor="middle">314.7 psia</text>
+            <line x1="860" y1="212" x2="860" y2="290" stroke="#3F4040" stroke-width="2"></line>
+            <text x="860" y="314" font-size="24" font-weight="700" text-anchor="middle">P2</text>
+            <text x="860" y="336" font-size="20" text-anchor="middle">289.7 psia</text>
+            <path d="M740,352 L740,360 L860,360 L860,352" fill="none" stroke="#3F4040" stroke-width="2"></path>
+            <text x="800" y="382" font-size="22" font-weight="700" text-anchor="middle">&Delta;P = 25 psi</text>
+          </g>
+
+          <!-- STEP 2: reducer — recompute ΣK/Fp for the NPS 4 geometry.
+               The "d (NPS 4 bore)" label sat on top of the reducer symbol
+               (Franz review, 2026-09-21) — removed outright rather than
+               repositioned, matching how 146 already resolved this exact
+               issue for its own "d" label (146's real-numbers worked case
+               keeps only the D/Fp left-stacked list, no separate "d" callout
+               at all; only 145's GENERIC teaching slide keeps a leadered
+               "d" label, since that slide has no other content competing
+               for the joint). -->
+          <g class="tpl-schem-part tpl-tok" data-part="reducer">
+            <g id="r-fp93" display="none"><text x="60" y="297" text-anchor="start"><tspan font-size="24" font-weight="700">Fp = 0.93</tspan><tspan font-size="17" dx="6">(&Sigma;K = 0.84, first pass)</tspan></text></g>
+          </g>
+
+          <!-- STEP 3: cv1 — first-pass Cv check. Box is drawn HERE, sized to
+               hold BOTH this pass's text AND step 5's later text (below) —
+               the two are kept in ONE box, not two stacked boxes, because
+               two separate boxes only ~15px apart falsely read to the
+               automated checker (and to a viewer) as one box's text
+               overflowing into its neighbour once the sticky-reveal
+               accumulates both onto the schematic at once. Box height
+               enlarged 2026-09-21 (from 175 to 199) to hold step 5's new
+               "reads off the travel curve" line while keeping real
+               clearance to the frame's own bottom edge (bottom edge 427,
+               53 units clear of the 480 frame height). -->
+          <g class="tpl-schem-part tpl-tok" data-part="cv1">
+            <path d="M 1010 205 L 1010 270 L 1140 270" fill="none" stroke-width="1.5" stroke-dasharray="4 3"></path>
+            <rect class="callout-box" x="1130" y="228" width="460" height="199" rx="6" stroke-width="3"></rect>
+            <g id="r-cv1217" display="none"><text x="1360" y="258" font-size="24" font-weight="700" text-anchor="middle">Cv = 121.7</text></g>
+            <g id="r-rated203" display="none"><text x="1360" y="286" font-size="24" text-anchor="middle">&lt; NPS 4 rated 203 &mdash; re-check Fp</text></g>
+          </g>
+
+          <!-- STEP 4: refine — feed 121.7 back into Fp. -->
+          <g class="tpl-schem-part tpl-tok" data-part="refine">
+            <g id="r-fp97" display="none"><text x="60" y="328" text-anchor="start"><tspan font-size="24" font-weight="700">Fp = 0.97</tspan><tspan font-size="17" dx="6">(refined)</tspan></text></g>
+          </g>
+
+          <!-- STEP 5: cv — converged Cv, same box as step 3 above. Added a
+               fourth line (2026-09-21, Franz: "I couldn't quite understand
+               what converged was meaning and how we know the valve is 75%
+               open") stating plainly where the 75% figure actually comes
+               from — a source the schematic itself cannot show (this
+               valve's own travel curve) — rather than leaving it looking
+               like a number the equation above produced. -->
+          <g class="tpl-schem-part tpl-tok" data-part="cv">
+            <g id="r-cv1162" display="none"><text x="1360" y="316" font-size="24" font-weight="700" text-anchor="middle">Cv = 116.2</text></g>
+            <g id="r-close" display="none"><text x="1360" y="344" font-size="24" text-anchor="middle">&asymp; 121.7 &mdash; close enough to stop</text></g>
+            <g id="r-converge" display="none"><text x="1360" y="374" font-size="26" font-weight="700" fill="var(--emerson-blue)" text-anchor="middle">Converges &mdash; NPS 4, ~75% open</text></g>
+            <g id="r-travel" display="none"><text x="1360" y="402" font-size="24" text-anchor="middle">(read from this valve&rsquo;s travel curve)</text></g>
+          </g>
+
+        
+</g>
+
+<g id="eq" transform="translate(0,560)" font-family="Barlow Condensed, Arial, sans-serif">
+<text class="eq-op" x="250" y="90" font-size="74" font-weight="700"><tspan class="eq-term" id="t-cv">C<tspan font-size="46" dy="14">v</tspan></tspan><tspan dy="-14" dx="14">=</tspan></text>
+<text class="eq-op" x="470" y="90" font-size="74"><tspan class="eq-term" id="t-q">q</tspan><tspan dx="16">÷</tspan><tspan dx="16">(</tspan><tspan class="eq-term" id="t-n1" dx="14">N<tspan font-size="46" dy="14">1</tspan></tspan><tspan dy="-14" dx="16">·</tspan><tspan class="eq-term" id="t-fp" dx="16">F<tspan font-size="46" dy="14">p</tspan></tspan><tspan dy="-14" dx="16">·</tspan><tspan dx="10">√</tspan><tspan dx="4">(</tspan><tspan class="eq-term" id="t-dp" dx="10">ΔP</tspan><tspan dx="16">÷</tspan><tspan class="eq-term" id="t-gf" dx="16">G<tspan font-size="46" dy="14">f</tspan></tspan><tspan dy="-14" dx="10">)</tspan><tspan dx="6">)</tspan></text>
+<text id="eq-note" x="250" y="150" font-size="30" fill="var(--muted)"></text>
+</g>
