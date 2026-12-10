@@ -1,0 +1,11 @@
+Orientation is a second judgement, separate from the fail action.
+
+The ideal orientation is the actuator vertical and on top. Fisher sliding stem assemblies are not strictly position sensitive, but any other orientation lets gravity act asymmetrically on the plug and on the actuator diaphragm head. That produces localised wear in proportion to the weight of the assembly.
+
+Bracing the actuator supports the extended structure. It does not counteract gravity acting on the internal parts.
+
+Mounting with the actuator underneath adds a second problem. Rust, weld slag and corrosion fall into the packing box area, shortening packing and stem life, and disassembly becomes difficult.
+
+Wear concentrates at the plug and cage, the post and bushing, the plug seat and seat ring, and the stem packing. In high pressure drop water and steam service that eventually deforms trim and increases seat leakage.
+
+For any sliding stem valve installed other than vertical with the actuator on top, ENVIRO-SEAL packing is recommended. Its bushings carry side load directly, rather than leaving the soft sealing elements to bear it. If the actuator must be horizontal, hardened guides and seats are recommended in the trim.

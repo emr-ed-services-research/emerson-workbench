@@ -59,6 +59,29 @@ h1{font-size:19px;margin:0;}
 
   .row{display:block;height:100vh;height:100dvh;}
 
+  /* A PAGE WITH NO DRAWING. `.row` owning the viewport is right when
+     there IS a drawing in it and wrong when there is not: an empty row
+     reserved a full screen, the page's own content started below it,
+     and `body{overflow:hidden}` above meant nobody could scroll to it.
+     Found 2026-12-10 on Actuator Sizing Inputs, which looked like a
+     blank sheet and had 1929px of working calculator underneath.
+
+     So the empty row collapses, and `.work` takes the sheet's own box
+     and scrolls INSIDE it rather than off the end of the document --
+     the sheet border and the title block stay where they are, which is
+     the whole point of a fixed sheet. */
+  .row--nofig{height:auto;}
+
+  .work--sheet{
+    position:fixed;
+    left:var(--sheet-inset); right:var(--sheet-inset);
+    top:var(--sheet-inset);
+    bottom:calc(var(--tb-h) + var(--sheet-inset));
+    overflow:auto;
+    box-sizing:border-box;
+    padding:18px 22px;
+  }
+
   /* Scale to FIT, not to width. `width:100%;height:auto` is right on
      mobile and wrong here: a 1480x2250 drawing then renders ~2000px tall
      and runs off the bottom of the sheet.

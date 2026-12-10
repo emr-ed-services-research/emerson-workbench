@@ -1,0 +1,7 @@
+That is Packing Adjustment.
+
+You have assembled a packing set from the floor of the box upward, compressed each material by its own method, and read the friction that compression creates.
+
+One thing to carry back to the shop. The torque values and the load scale settings are published in the instruction manuals, and they are deliberately not on this screen. A packing set adjusted without them is being guessed at.
+
+Well done.

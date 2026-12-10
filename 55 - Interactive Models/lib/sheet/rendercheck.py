@@ -131,6 +131,36 @@ setTimeout(function(){
                   + innerHeight + ')');
     }
 
+    /* THE LESSON ITSELF MUST BE ON SCREEN. Every check above can pass
+       on a page that shows the learner nothing: Actuator Sizing Inputs
+       had its contract elements, a clean console, a built rail and a
+       pinned title block, and 1929px of calculator sitting below a
+       viewport-height empty `.row` that `body{overflow:hidden}` made
+       unreachable. It looked like a blank sheet and both gates called
+       it fine (2026-12-10).
+
+       So: after the cover is dismissed, SOMETHING of the lesson -- the
+       drawing or the working area, not the furniture -- has to be
+       visible inside the viewport. The furniture is excluded by
+       construction, because furniture being on screen is exactly what
+       made the page look healthy while it taught nothing. */
+    var stage = document.querySelector('#asm, .work');
+    if (!stage){
+      fail.push('no #asm and no .work -- the page has no lesson content '
+                + 'at all, only Drafting Sheet furniture');
+    } else {
+      var sr = stage.getBoundingClientRect();
+      var onScreen = sr.width > 40 && sr.height > 40
+                     && sr.bottom > 0 && sr.top < innerHeight
+                     && sr.right > 0 && sr.left < innerWidth;
+      if (!onScreen)
+        fail.push('the lesson content (' + (stage.id ? '#' + stage.id
+                  : '.' + stage.className) + ') is not on screen -- '
+                  + Math.round(sr.width) + 'x' + Math.round(sr.height)
+                  + ' at ' + Math.round(sr.left) + ',' + Math.round(sr.top)
+                  + ' in a ' + innerWidth + 'x' + innerHeight + ' viewport');
+    }
+
     /* the rail must actually have been BUILT from SECTIONS, not merely
        present -- an empty rail is the exact failure this check exists for */
     if (isMicro && typeof SECTIONS !== 'undefined'){

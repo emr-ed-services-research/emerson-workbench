@@ -1,0 +1,85 @@
+<style>
+/* Air to Open or Close -- the lesson's own layer. Tokens, chrome and
+   cards come from the library; only what this lesson adds lives here. */
+.ao-wrap{display:grid;grid-template-columns:270px 1fr 300px;gap:18px;
+  align-items:start;padding:18px 22px 96px;max-width:1360px;margin:0 auto}
+/* `hidden` is a UA rule (`[hidden]{display:none}`) and ANY class selector
+   that sets display outranks it. Without this the second lesson's panel
+   renders underneath the first one at all times. Same family of bug as
+   `hidden` on an SVG group -- see aoShow() in lesson.js. */
+.ao-wrap[hidden]{display:none}
+.ao-col h3{font:600 11px/1 var(--display);letter-spacing:.14em;
+  text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.ao-h-gap{margin-top:18px !important}
+.ao-lead{font-size:13px;color:var(--sub);line-height:1.5;margin:0 0 14px}
+
+/* the requirement handed down from the process */
+.ao-req{background:color-mix(in srgb,var(--accent-alt) 10%,var(--panel));
+  border:1px solid var(--accent-alt);border-left-width:3px;border-radius:3px;
+  padding:11px 12px;font-size:13px;line-height:1.5;color:var(--ink)}
+.ao-req b{display:block;font:600 11px/1 var(--display);letter-spacing:.13em;
+  text-transform:uppercase;color:var(--accent-alt);margin-bottom:6px}
+
+/* the choosers -- same shape as the Packing Adjustment arrangement list */
+.ao-pick{display:block;width:100%;text-align:left;background:var(--panel);
+  color:var(--ink);border:1px solid var(--border);border-radius:3px;
+  padding:9px 11px;margin-bottom:7px;cursor:pointer;font:inherit;font-size:13px}
+.ao-pick:hover{border-color:var(--border-strong)}
+.ao-pick.on{border-color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
+.ao-pick b{display:block;font-size:13.5px;margin-bottom:2px}
+.ao-pick span{display:block;font-size:11.5px;color:var(--sub);line-height:1.35}
+
+/* the assembly */
+.ao-stage{background:var(--panel);border:1px solid var(--border);
+  border-radius:3px;padding:10px}
+.ao-stage svg{display:block;width:100%;height:auto;
+  max-height:min(70vh,640px);margin:0 auto}
+.ao-stage-o svg{max-height:420px;margin:0 auto}
+.ao-note{font-size:11.5px;color:var(--muted);line-height:1.45;margin:9px 2px 0;
+  border-left:2px solid var(--accent-alt);padding-left:9px}
+
+.ao-airbar{display:flex;gap:8px;margin-top:10px}
+.ao-btn{flex:1;font:inherit;font-size:13px;font-weight:600;cursor:pointer;
+  background:var(--accent);color:#fff;border:1px solid var(--accent);
+  border-radius:3px;padding:9px 10px}
+.ao-btn:hover:not(:disabled){filter:brightness(1.08)}
+.ao-btn:disabled{opacity:.4;cursor:not-allowed}
+.ao-btn-q{background:var(--panel);color:var(--ink);border-color:var(--border-strong)}
+
+/* the verdict */
+.ao-verdict{border:1px solid var(--border);border-left-width:3px;
+  border-radius:3px;padding:11px 12px;font-size:13px;line-height:1.5;
+  background:var(--panel);color:var(--sub);min-height:68px}
+.ao-verdict b{display:block;color:var(--ink);font-size:13.5px;margin-bottom:5px}
+.ao-verdict.meets{border-left-color:var(--good)}
+.ao-verdict.meets b{color:var(--good)}
+.ao-verdict.misses{border-left-color:var(--accent-alt)}
+.ao-verdict.misses b{color:var(--accent-alt)}
+.ao-verdict .doc{display:block;margin-top:8px;font:11.5px var(--display);
+  letter-spacing:.03em;color:var(--muted)}
+
+.ao-read{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.ao-rd{background:var(--panel);border:1px solid var(--border);border-radius:3px;
+  padding:8px 10px}
+.ao-rd label{display:block;font:10px/1.2 var(--display);letter-spacing:.09em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.ao-rd b{font:500 15px/1.25 var(--display)}
+
+/* the 2x2, revealed only after all four have been reached */
+.ao-matrix{margin-top:14px;border:1px solid var(--border);border-radius:3px;
+  overflow:hidden}
+.ao-matrix table{border-collapse:collapse;width:100%;font-size:11.5px}
+.ao-matrix th,.ao-matrix td{padding:6px 8px;text-align:left;
+  border-bottom:1px solid var(--border)}
+.ao-matrix th{font:600 10px/1.2 var(--display);letter-spacing:.09em;
+  text-transform:uppercase;color:var(--muted);background:var(--panel)}
+.ao-matrix tr:last-child td{border-bottom:none}
+.ao-matrix td.fo{color:var(--accent)}
+.ao-matrix td.fc{color:var(--accent-alt)}
+.ao-matrix tr.here td{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+
+@media (max-width:1100px){
+  .ao-wrap{grid-template-columns:1fr;max-width:620px}
+}
+</style>

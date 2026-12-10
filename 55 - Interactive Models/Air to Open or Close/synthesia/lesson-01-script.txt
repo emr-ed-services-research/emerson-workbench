@@ -1,0 +1,9 @@
+The fail action of an assembly is set by two things together: the action of the actuator, and the orientation of the body.
+
+A direct acting actuator takes loading pressure above the diaphragm. Supply drives the stem down, and on loss of supply the spring returns it up. A reverse acting actuator takes loading pressure below the diaphragm. Supply draws the stem up, and the spring drives it down.
+
+The body decides what that stem travel does. In a push down to close body the plug sits between the actuator and the seat, so stem extension seats the plug. In a push down to open body the seat ring sits between the actuator and the plug, so stem extension lifts the plug off its seat.
+
+Combine them and there are four assemblies. A direct acting actuator on a push down to close body fails open. The same actuator on a push down to open body fails closed. A reverse acting actuator reverses both.
+
+The same actuator fails a valve open on one body and closed on the other. Naming the actuator does not settle the fail action, and neither does naming the body.

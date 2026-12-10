@@ -16,20 +16,40 @@ This is **not** the place rules are explained. Every stage below points at
 Read the route; go to the ledger when it sends you or when you want to
 argue with a rule.
 
-> [!warning] One gate below is designed, not yet built (2026-10-19)
-> The **page check** (stage 6) does not exist yet. Until it does, that gate
-> is Franz's eye — which is exactly the gap it is being built to close, so
-> do not read its absence as permission to skip the rules it enforces.
+> [!done] The page check landed 2026-12-01
+> It is `lib/sheet/rendercheck.py`, and it holds a built page to the
+> contract in `lib/sheet/contract.py` — every piece of Drafting Sheet
+> furniture, the seam symbols `chrome.js` needs, and the rail having
+> actually been built from `SECTIONS`. `python check.py` runs it together
+> with `sync.py` over every page in this folder.
+>
+> Read why it was needed before trusting the older gate: `sync.py` alone
+> reported four microlearnings "in sync" while they shared **two**
+> structural elements with the 657 and had no lessons rail at all. Code
+> conformance is not page conformance.
 >
 > The geometry audit (stage 4) and the **ledger check** (stage 7) are both
 > real and both fail the build. Run the ledger check with
-> `python lib/check-competencies.py`. Delete this note when the page check
-> lands.
+> `python lib/check-competencies.py`.
 
 > **Start from the library, never from a copy of the last model's folder.**
 > Copying a model folder carries its declared facts, its grammar choices and
 > its mistakes into a part they do not describe. The library is
 > `lib/` — that is the inheritance. The model folder is just this model.
+>
+> **For a microlearning this is now one command**, so the rule is no longer
+> something you have to remember:
+>
+> ```
+> python lib/sheet/new-micro.py "Seat Ring Replacement" >     --competency mnt.valve-body.replace-seat-ring --bloom apply
+> ```
+>
+> It writes the folder, the pipeline and both gates, then builds and
+> verifies before handing back. What comes out already has the sheet, the
+> rail, the title block, the theme toggle and the cover. You write the
+> drawing and the teaching — **not the page**. If you find yourself laying
+> out columns, stop: that instinct is what produced the three-column
+> lessons of 2026-11-30, which had none of the furniture above.
 
 ## The shape
 

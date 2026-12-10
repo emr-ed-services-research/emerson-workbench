@@ -1,0 +1,12 @@
+Every line containing "psig", cut from the Synthesia renders.
+Lessons 01 and 04 contain no psig at all.
+
+L02-09.mp3                    L02 @  36.2s   It begins to move at 2 psig.
+L02-10.mp3                    L02 @  39.7s   Turn it further to roughly four and a half turns, and that starting point rises to 4 psig.
+L02-14.mp3                    L02 @  60.3s   the nameplate specifies a bench set of 3 to 11 psig,
+L02-15.mp3                    L02 @  65.5s   an operating range of 3 to 15 psig, and a rated travel of three quarters of an inch.
+L02-17.mp3                    L02 @  78.2s   move at 3 psig, setting the lower bench set value for this unit.
+L03-02.mp3                    L03 @   7.2s   The bench set for this unit spans 3 to 11 psig, an 8 psig range, across which the stem travels its full
+L03-04.mp3                    L03 @  17.1s   At 3 psig, the stem begins travel and at 11 psig, it ends travel.
+L03-05.mp3                    L03 @  22.9s   Set the spring adjuster so the stem just begins to move downward at 3 psig.
+L03-07.mp3                    L03 @  33.4s   Then raise supply pressure to 11 psig, the top of the bench set pressure range.

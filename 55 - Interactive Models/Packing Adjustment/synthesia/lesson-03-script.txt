@@ -1,0 +1,7 @@
+Packing friction is force C in the A plus B plus C plus D total that sizes an actuator. Figure five point five of the Control Valve Handbook publishes the values by stem size, pressure class and packing material.
+
+On a half inch stem at Class six hundred, single PTFE packing is fifty pounds force. Graphite ribbon at the same stem and the same class is three hundred and twenty. That is thirty-six per cent of the force a one hundred square inch diaphragm delivers across a six to fifteen psig bench set range.
+
+Across the whole table the published values span twenty pounds force to three thousand two hundred and forty-five. Packing material is a force input to actuator sizing, not a detail of it.
+
+The figure carries a condition. These are the frictional forces typically encountered when standard packing flange bolt torquing procedures are used. Force C therefore depends on the packing having been set by the published procedure. The Handbook also notes that C, unlike A, B and D, is not one hundred per cent repeatable.

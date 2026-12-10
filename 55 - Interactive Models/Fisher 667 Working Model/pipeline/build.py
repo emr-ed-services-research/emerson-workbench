@@ -725,6 +725,22 @@ def main():
                  "PASS" if a["pass"] else "FAIL"))
     print("  wrote %s (%.0f KB)"
           % (os.path.basename(out), os.path.getsize(out) / 1024.0))
+
+    # ---- THE DRAFTING SHEET GATE ------------------------------------
+    #
+    # Wired in 2026-11-30, because it was not wired in before and that is
+    # exactly why the 667 drifted from the 657 and had to be corrected by
+    # eye, repeatedly. The check existed; nothing ran it. A rule that can
+    # be a check should BE a check, and a check nothing invokes is a
+    # comment.
+    import subprocess
+    sync = os.path.join(os.path.dirname(os.path.dirname(
+        os.path.dirname(os.path.abspath(__file__)))), "lib", "sheet", "sync.py")
+    r = subprocess.run([sys.executable, sync, out], capture_output=True, text=True)
+    print(r.stdout.rstrip())
+    if r.returncode:
+        print("  BUILD FAILED: the page is not conformed to the Drafting Sheet.")
+        return 1
     return 0
 
 

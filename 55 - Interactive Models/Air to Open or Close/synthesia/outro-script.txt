@@ -1,0 +1,7 @@
+That is Air to Open or Close.
+
+You have built four assemblies from two actuator actions and two body orientations, and seen each one driven to its fail position by its own spring.
+
+One thing to carry back to the shop. The fail action is the actuator and the body together. Naming the actuator does not settle it, and neither does naming the body, which is why a valve can arrive failing the wrong way with the right positioner on it.
+
+Well done.

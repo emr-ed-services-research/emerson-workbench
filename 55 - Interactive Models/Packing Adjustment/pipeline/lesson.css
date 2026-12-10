@@ -1,0 +1,172 @@
+<style>
+/* Packing Adjustment -- this lesson's own layer, and only that.
+
+   The sheet, the rail, the title block, the theme toggle and the cover
+   are the library's. What is here is one margin card and the controls
+   inside it.
+
+   HONEST NOTE ON PLACEMENT. The 657 positions its two instrument cards
+   against the drawing's real geometry in layout.js (`#adjCtl`,
+   `#pressrow`) -- a dozen rounds of work, and it is hardcoded to those
+   two ids. This card is pinned to the left margin with plain CSS
+   instead, which is exactly the thing CLAUDE.md rule 3 warns looks right
+   at one window size. It is acceptable only because the drawing is still
+   a trace base: when the geometry is traced, layout.js needs to become
+   generic (place whatever cards a lesson declares) and this card should
+   be placed by it. That is a real decision, flagged, not quietly
+   absorbed. */
+
+#pkCard{
+  position:fixed; z-index:8; box-sizing:border-box;
+  left:var(--sheet-inset); top:calc(var(--sheet-inset) + 54px);
+  width:min(30vw, 430px);
+  max-height:calc(100vh - var(--tb-h) - var(--sheet-inset)*2 - 70px);
+  overflow:auto;
+  background:var(--panel); border:1px solid var(--border-strong);
+  border-radius:6px; padding:16px 18px;
+}
+@media (max-width:700px){
+  #pkCard{position:static;width:auto;max-height:none;margin:12px 0;}
+}
+
+#pkCard h2{font:700 13px/1.2 var(--display);letter-spacing:.14em;
+  text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+#pkCard .pk-sub{font-size:12.5px;color:var(--muted);margin:0 0 14px;
+  line-height:1.45}
+
+/* ---- lesson 1: the stack, ordered ---------------------------------- */
+.pk-slot{display:flex;align-items:center;gap:10px;background:var(--bg);
+  border:1px solid var(--border);border-radius:4px;padding:7px 10px;
+  margin-bottom:6px;cursor:grab;font-size:13px}
+.pk-slot[aria-grabbed="true"]{border-color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
+.pk-slot .pk-pos{font:600 12px/1 var(--display);color:var(--muted);
+  min-width:18px;text-align:right}
+.pk-slot .pk-nm{flex:1}
+.pk-slot.pk-right{border-color:var(--good)}
+.pk-slot.pk-wrong{border-color:var(--accent-alt)}
+.pk-move{background:none;border:1px solid var(--border-strong);
+  border-radius:3px;color:var(--sub);cursor:pointer;width:22px;height:22px;
+  line-height:1;font-size:12px;padding:0}
+.pk-move:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ---- lesson 2: the two families ------------------------------------ */
+.pk-fam{border:1px solid var(--border);border-radius:4px;padding:10px 12px;
+  margin-bottom:8px;background:var(--bg);cursor:pointer}
+.pk-fam.on{border-color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+.pk-fam b{display:block;font-size:14px;margin-bottom:3px}
+.pk-fam span{display:block;font-size:11.5px;color:var(--sub);line-height:1.4}
+.pk-member{display:block;width:100%;text-align:left;background:none;
+  border:0;border-top:1px solid var(--border);padding:8px 2px;cursor:pointer;
+  font:inherit;font-size:13px;color:var(--ink)}
+.pk-member:hover{color:var(--accent)}
+.pk-member.on{color:var(--accent);font-weight:600}
+
+/* ---- lesson 3: force C --------------------------------------------- */
+.pk-row{display:flex;gap:8px;margin-bottom:9px}
+.pk-row label{flex:1;font:10px/1.4 var(--display);letter-spacing:.09em;
+  text-transform:uppercase;color:var(--muted)}
+.pk-row select{width:100%;margin-top:3px;background:var(--bg);
+  color:var(--ink);border:1px solid var(--border);border-radius:3px;
+  padding:5px 6px;font:inherit;font-size:13px}
+.pk-C{display:flex;align-items:baseline;gap:8px;margin:12px 0 4px}
+.pk-C b{font:600 34px/1 var(--display);color:var(--accent);
+  font-variant-numeric:tabular-nums}
+.pk-C span{font-size:12px;color:var(--muted)}
+.pk-bar{height:10px;background:var(--track);border-radius:5px;
+  overflow:hidden;margin:8px 0 6px}
+.pk-bar i{display:block;height:100%;background:var(--accent)}
+.pk-note{font-size:11.5px;color:var(--muted);line-height:1.5;margin:10px 0 0;
+  border-left:2px solid var(--accent-alt);padding-left:9px}
+.pk-verdict{border:1px solid var(--border);border-left-width:3px;
+  border-radius:4px;padding:10px 12px;margin-top:12px;font-size:12.5px;
+  line-height:1.5;color:var(--sub);background:var(--bg)}
+.pk-verdict b{display:block;color:var(--ink);font-size:13px;margin-bottom:4px}
+.pk-verdict.seen{border-left-color:var(--good)}
+.pk-verdict.seen b{color:var(--good)}
+.pk-verdict.lookup{border-left-color:var(--accent-alt)}
+.pk-verdict.lookup b{color:var(--accent-alt)}
+.pk-verdict .doc{display:block;margin-top:7px;font:11.5px var(--display);
+  letter-spacing:.03em;color:var(--muted)}
+
+/* ---- the bonnet and the packing, in their own materials ------------
+
+   COLOUR IS THE MATERIAL. Franz: "PTFE is white. Graphite is gray. Some
+   of the enviroseal is black." The bonnet is a casting, so it reads as
+   one. Per-model part colours use the library's `--c-*` convention and
+   stay out of tokens.css: they belong to the part, not the sheet. */
+:root{
+  --c-ptfe:#f2f4f7;        /* PTFE: white */
+  --c-ptfe-line:#9aa6b4;
+  --c-graphite:#4a4f56;    /* graphite: grey, and darker than the
+                            casting it sits in -- at #6b7076 it
+                            was within a hair of --c-cast and the
+                            column stopped reading as a part */
+  --c-antiex:#15181c;      /* anti-extrusion rings/washers: black */
+  --c-metal:#8892a0;       /* follower, spring, stem */
+  --c-cast:#7c8da2;        /* the bonnet casting */
+  --c-cast-line:#3d4a5a;
+}
+:root[data-theme="light"]{ --c-ptfe:#ffffff; --c-cast:#9fb8d8; }
+
+/* TRACED geometry -- Franz's painted masks of ED NPS 8 Fig 20B, through
+   the Process Core trace. Its stepped bore is the real profile, which is
+   why the packing is drawn as one column inside it rather than five
+   reconstructed bands. */
+.pk-bonnet{fill:var(--c-cast);stroke:var(--c-cast-line);stroke-width:2}
+.pk-flange{fill:var(--c-metal);stroke:var(--c-cast-line);stroke-width:2}
+.pk-stem{fill:var(--c-metal);stroke:var(--ink);stroke-width:2;opacity:.95}
+
+.pk-follower{fill:var(--c-metal);stroke:var(--ink);stroke-width:1.5}
+.pk-ring{fill:var(--c-ptfe);stroke:var(--c-ptfe-line);stroke-width:1.5}
+/* The adapters are the same PTFE as the rings they bracket; what tells
+   them apart is their measured height and their position, not colour.
+   Left unstyled once and SVG defaulted it to black. */
+.pk-adapter{fill:var(--c-ptfe);stroke:var(--c-ptfe-line);stroke-width:1.5}
+.pk-spring{fill:none;stroke:var(--c-metal);stroke-width:3}
+
+/* reserved: these arrangements have not been measured, so nothing is
+   drawn in them yet -- see the note in build.py */
+.pk-graphite{fill:var(--c-graphite);stroke:var(--c-ptfe-line);
+  stroke-width:1.5}
+.pk-antiex{fill:var(--c-antiex)}
+
+/* ---- the tighten control (lesson 2) -------------------------------- */
+.pk-tighten{margin-top:14px;padding-top:12px;
+  border-top:1px solid var(--border)}
+.pk-tighten label{display:block;font:10px/1.4 var(--display);
+  letter-spacing:.09em;text-transform:uppercase;color:var(--muted);
+  margin-bottom:7px}
+.pk-tighten input[type=range]{width:100%;accent-color:var(--accent)}
+.pk-travel{margin-top:8px;font-size:12.5px;color:var(--sub)}
+.pk-travel b{font:600 20px/1 var(--display);color:var(--accent);
+  font-variant-numeric:tabular-nums}
+.pk-stopmsg{margin-top:9px;padding:9px 11px;border-radius:4px;
+  border:1px solid var(--good);border-left-width:3px;
+  background:color-mix(in srgb,var(--good) 10%,var(--panel));
+  color:var(--ink);font-size:12.5px;line-height:1.5}
+
+/* ---- lesson 1: the parts, placed rather than marked ----------------
+   No Check button and no score: the 657 took scored tasks out of its
+   lesson flow and this follows it. A part offered out of turn simply is
+   not accepted, so the drawing does the correcting. */
+.pk-act{display:block;width:100%;margin:2px 0 14px;padding:9px 10px;
+  background:var(--accent);color:#fff;border:1px solid var(--accent);
+  border-radius:3px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.pk-act:hover{filter:brightness(1.08)}
+.pk-parts{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.pk-part{background:var(--bg);color:var(--sub);border:1px solid var(--border);
+  border-radius:3px;padding:7px 10px;font:inherit;font-size:12.5px;
+  cursor:pointer}
+.pk-part:hover{border-color:var(--border-strong)}
+.pk-part.next{border-color:var(--accent);color:var(--accent);font-weight:600}
+.pk-part.placed{background:color-mix(in srgb,var(--good) 14%,var(--panel));
+  border-color:var(--good);color:var(--ink)}
+.pk-state{border:1px solid var(--border);border-left:3px solid var(--accent);
+  border-radius:4px;padding:10px 12px;font-size:12.5px;line-height:1.5;
+  color:var(--sub);background:var(--bg)}
+.pk-state b{display:block;color:var(--ink);font-size:13px;margin-bottom:4px}
+.pk-state .doc{display:block;margin-top:7px;font:11.5px var(--display);
+  color:var(--muted)}
+</style>

@@ -939,3 +939,64 @@ A button that does nothing is worse than no button.
 about the device. Before reporting that something fills a phone screen,
 state which chrome was assumed present -- or test the arithmetic, which
 is four lines and would have caught this before it shipped.
+
+
+## A page can pass every gate and still show the learner nothing
+
+Found 2026-12-10, when Franz opened the Actuator Sizing Inputs link and
+reported it had no content. It did not. It also passed `check.py`.
+
+`.row` is `height:100vh` on desktop, because the drawing owns the
+viewport. `furniture.figure()` already omitted `.fig` when a page has no
+`asm` — a calculator, say — but the **row still reserved the whole
+screen**, and the page's own content, emitted bare after it, started
+below the fold. The same media query sets `body{overflow:hidden}`, so
+it could not even be scrolled to.
+
+Measured on the built page:
+
+| | |
+|---|---|
+| `.row` | `[top 0, h 884]` — empty |
+| `.sz` | `[top 884, h 1929]` — the entire calculator |
+| `body` | `overflow:hidden` |
+
+Making the window taller made it worse: the row grows with the
+viewport, so the content is pushed down by exactly as much as the
+screen gains.
+
+**Both gates passed it.** `sync.py` proves the page carries the library
+byte-identical, and it did. `rendercheck.py` proves the contract
+elements are present and the console is clean, and they were. Neither
+had any opinion about whether the LESSON was on screen — so a page
+showing a sheet border, a rail, a title block and nothing else read as
+healthy.
+
+Three changes, all in the library:
+
+| | |
+|---|---|
+| `furniture.py` | marks the no-drawing case as `.row--nofig` and wraps the page's own content in `.work` |
+| `sheet.css` | collapses `.row--nofig`, and gives `.work--sheet` the sheet's own box with `overflow:auto` so it scrolls INSIDE the sheet rather than off the end of the document |
+| `rendercheck.py` | **fails** a page where neither `#asm` nor `.work` is on screen after the cover is dismissed |
+
+The new check was verified against the defect it exists for, by
+restoring the old layout on a copy:
+
+> `the lesson content (.work work--sheet) is not on screen -- 1482x1965
+> at 0,884 in a 1482x884 viewport`
+
+**And collapsing the row exposed a second bug that had been hiding
+behind the first.** `mobile_lessons()` emits a Play All row and a
+`<ul>`; only the `<ul>` had `display:none`. The row had no display rule
+at all and was showing at every width — invisible purely because the
+viewport-height `.row` pushed it off the bottom. It now has an id,
+`#mPlayAllRow`, and the same default-hidden rule. It is an id rather
+than the `.row-wrap` class because the desktop rail's own rows use that
+class.
+
+The general lesson is the one this folder keeps relearning: a check
+that cannot fail is a comment. Here there were two checks, both real,
+and between them a whole category — *is the lesson visible* — that
+neither owned.
+

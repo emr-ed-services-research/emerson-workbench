@@ -1,0 +1,9 @@
+Packing is selected by material, and each material is compressed by its own method. The method determines what indicates the stopping point.
+
+PTFE has the lowest friction of the packing materials and is used below about four hundred and fifty degrees Fahrenheit. In a spring-loaded arrangement, tighten the flange nuts until the follower shoulder bottoms against the packing box face and the spring is compressed. The stop is built into the part. In a jam arrangement there is no spring. Nothing bottoms and nothing goes flat, so the torque value given in the instruction manual is the only stopping criterion.
+
+Graphite is used at high temperature. Its friction is an order of magnitude above PTFE on the same stem size, and it relaxes after compression, so it is torqued in two passes. A sacrificial zinc washer is fitted under each ribbon ring. A HIGH-SEAL pack is set with a load scale, not by torque.
+
+ENVIRO-SEAL is live-loaded for fugitive emission service, and its method has a step that is easy to miss. Tighten the flange nuts alternately and evenly, keeping the packing flange parallel with the valve flange, until the Belleville springs are completely flat. You will feel that as a rapid increase in nut torque. Then back off: loosen each nut half a turn for PTFE or Duplex packing, or a quarter turn for Graphite ULF. That backing-off is what sets the target load, which is eighty five per cent of maximum deflection. Flat is the step before the setting, not the setting itself.
+
+On this bonnet the follower reaches the box face after four hundred and thirty-seven thousandths of an inch, while the spring still has roughly one and three quarter inches of travel before it is solid. The follower is the stop, not the spring.

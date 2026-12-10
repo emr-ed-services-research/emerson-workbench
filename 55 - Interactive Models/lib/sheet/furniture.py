@@ -147,10 +147,21 @@ def mobile_lessons() -> str:
     unguarded at every width. Omitting them throws
     "Cannot set properties of null" before the rail is ever built --
     which is precisely how the template proof first rendered an empty
-    rail with a dead toggle. The desktop media query hides them.
+    rail with a dead toggle. Both are hidden by default and turned on
+    for mobile.
+
+    THE PLAY ALL ROW USED TO HAVE NO DISPLAY RULE AT ALL. Only the
+    `<ul>` was hidden, and the row showed at every width -- invisible
+    purely because the viewport-height `.row` above it pushed it off
+    the bottom of the page. Collapsing that row on a page with no
+    drawing (2026-12-10) brought it straight to the top left corner,
+    which is how it was found.
     """
     return NL.join([
-        '<div class="row-wrap">',
+        # IDENTIFIED so the desktop rule can hide it. `.row-wrap` is a
+        # shared class -- the desktop rail uses it too -- so hiding the
+        # class would take the rail's rows with it.
+        '<div class="row-wrap" id="mPlayAllRow">',
         '  <button type="button" id="mPlayAllBtn"'
         ' class="play-all-btn mobile-lesson-row" data-label="Play all lessons">',
         '    <span class="num">&#9654;</span>'
@@ -224,7 +235,19 @@ def figure(asm: str, viewbox: str, cards: str = "") -> str:
     whose working area is not a drawing passes `asm=""` and puts its
     content in `cards`.
     """
-    out = ['<div class="row">']
+    # A PAGE WITH NO DRAWING MUST NOT RESERVE A DRAWING'S WORTH OF
+    # SPACE. `.row` is `height:100vh` on desktop so the drawing owns the
+    # viewport; with no `asm` it reserved a whole empty screen and the
+    # page's own content landed below it -- unreachable, because the
+    # same rule sets `body{overflow:hidden}`. Measured 2026-12-10 on
+    # Actuator Sizing Inputs: `.row` 884px tall and empty, `.sz` at
+    # y=884 with 1929px of calculator nobody could scroll to. Both gates
+    # passed it, because neither looks at whether the LESSON is on
+    # screen.
+    #
+    # The marker goes in the markup rather than being sniffed in CSS so
+    # the rule is plain and `:has()` is not needed.
+    out = ['<div class="row%s">' % ("" if asm else " row--nofig")]
     if asm:
         out += ['<div class="fig">',
                 '<svg id="asm" viewBox="' + viewbox + '">',
@@ -267,7 +290,10 @@ def skeleton(title: str, subtitle: str, provenance: str,
     """The whole page skeleton, in the 657's own order.
 
     `body` is for content that is not a drawing and not an instrument
-    card -- it sits after the figure row, inside the sheet.
+    card. It is wrapped in `.work`, and on a page with no drawing that
+    wrapper takes the sheet's own box and scrolls inside it -- see
+    `.work--sheet` in sheet.css. Before 2026-12-10 it was emitted bare
+    and a calculator fell off the bottom of the page.
     """
     parts = [
         theme_boot(theme_key),
@@ -276,7 +302,8 @@ def skeleton(title: str, subtitle: str, provenance: str,
         figure(asm, viewbox, cards),
     ]
     if body:
-        parts.append(body)
+        parts.append('<div class="work%s">%s%s%s</div>'
+                     % ("" if asm else " work--sheet", NL, body, NL))
     parts += [
         mobile_lessons(),
         index_rail(refs, presenter),

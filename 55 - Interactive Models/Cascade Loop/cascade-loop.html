@@ -1,0 +1,1060 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cascade Loop &mdash; a tank, a positioner, and the link between them</title>
+<style>
+/* The learner may be on a bench laptop or a phone in a workshop, and the
+   page is one file opened from either. Every colour is stated; nothing is
+   inherited from a host. */
+:root{
+  --ground:#11151a; --panel:#171c22; --panel2:#1d232a; --hair:#2a323b;
+  --ink:#e8ecef; --dim:#9aa4ad; --faint:#6c7780;
+  --fluid:#1f9ed6; --fluid-dim:#17627f;
+  --metal:#424a52; --rim:#5d676f;
+  --accent:#d8a84e; --good:#4e9e6a; --bad:#c0563a;
+  --mono:ui-monospace,"IBM Plex Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ground);color:var(--ink);
+  font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased}
+
+.wrap{display:grid;grid-template-columns:1fr 268px;gap:0;min-height:100vh}
+main{padding:22px 26px 90px;min-width:0}
+
+/* ---- title block ------------------------------------------------- */
+.mast{border-bottom:1px solid var(--hair);padding-bottom:12px;margin-bottom:18px}
+.org{font:600 10px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 7px}
+h1{font-size:25px;line-height:1.15;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--dim);font-size:13.5px;margin:0}
+
+/* ---- lessons rail ------------------------------------------------ */
+.rail{background:var(--panel);border-left:1px solid var(--hair);
+  padding:22px 18px;display:flex;flex-direction:column;gap:9px}
+.rail h2{font:600 10px/1 var(--mono);letter-spacing:.16em;
+  text-transform:uppercase;color:var(--faint);margin:0 0 4px}
+.lsn{background:var(--panel2);border:1px solid var(--hair);border-radius:3px;
+  padding:11px 12px;cursor:pointer;text-align:left;color:var(--ink);
+  font:inherit;display:block;width:100%}
+.lsn:hover{border-color:var(--rim)}
+.lsn.on{border-color:var(--accent);background:#241f14}
+.lsn b{display:block;font-size:13.5px;margin-bottom:2px}
+.lsn span{display:block;font-size:11.5px;color:var(--dim);line-height:1.35}
+.lsn .comp{font:10px/1.3 var(--mono);color:var(--faint);margin-top:5px;
+  word-break:break-all}
+
+/* ---- the drawing ------------------------------------------------- */
+.stage{background:var(--panel);border:1px solid var(--hair);border-radius:3px;
+  padding:10px}
+svg.scene{display:block;width:100%;height:auto}
+.art-note{font-size:11.5px;color:var(--faint);line-height:1.45;margin:8px 2px 0;
+  border-left:2px solid var(--accent);padding-left:9px}
+
+/* ---- readouts ---------------------------------------------------- */
+.reads{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));
+  gap:8px;margin:14px 0 0}
+.rd{background:var(--panel);border:1px solid var(--hair);border-radius:3px;
+  padding:7px 10px 9px}
+.rd label{display:block;font:10px/1.2 var(--mono);letter-spacing:.08em;
+  text-transform:uppercase;color:var(--faint);white-space:nowrap}
+.rd b{font:500 19px/1.2 var(--mono);font-variant-numeric:tabular-nums}
+.rd span{font-size:11px;color:var(--dim);margin-left:3px}
+.rd.alarm b{color:var(--bad)}
+
+/* ---- controls ---------------------------------------------------- */
+.ctl{background:var(--panel);border:1px solid var(--hair);border-radius:3px;
+  padding:13px 14px;margin-top:12px;display:flex;flex-direction:column;gap:12px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font:10px/1.2 var(--mono);letter-spacing:.08em;
+  text-transform:uppercase;color:var(--faint)}
+.field .row{display:flex;align-items:center;gap:11px}
+.field input[type=range]{flex:1;accent-color:var(--fluid);min-width:0}
+.field output{font:500 14px var(--mono);font-variant-numeric:tabular-nums;
+  min-width:84px;text-align:right}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button.act{background:var(--panel2);color:var(--ink);border:1px solid var(--hair);
+  border-radius:3px;padding:7px 13px;cursor:pointer;
+  font:11px var(--mono);letter-spacing:.07em;text-transform:uppercase}
+button.act:hover{border-color:var(--rim)}
+button.act.on{border-color:var(--accent);color:var(--accent)}
+button.act.go{border-color:var(--good);color:#9fd8b5}
+button.act[disabled]{opacity:.38;cursor:not-allowed}
+
+/* ---- trend ------------------------------------------------------- */
+canvas.trend{display:block;width:100%;height:auto;background:var(--panel);
+  border:1px solid var(--hair);border-radius:3px;margin-top:12px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:7px;
+  font:10px var(--mono);letter-spacing:.07em;text-transform:uppercase;
+  color:var(--faint)}
+.legend i{display:inline-block;width:13px;height:2px;vertical-align:middle;
+  margin-right:5px}
+
+/* ---- task card --------------------------------------------------- */
+.task{background:var(--panel2);border:1px solid var(--accent);border-radius:3px;
+  padding:13px 15px;margin-top:14px}
+.task h3{margin:0 0 6px;font-size:14px}
+.task p{margin:0 0 8px;font-size:13px;color:var(--dim);line-height:1.5}
+.task .verdict{font:500 13px var(--mono);margin-top:4px}
+.task .verdict.ok{color:#9fd8b5}
+.task .verdict.no{color:#e09a84}
+
+.lede{color:var(--dim);max-width:72ch;margin:0 0 14px;font-size:14px}
+.limit{background:var(--panel);border:1px solid var(--hair);
+  border-left:2px solid var(--bad);border-radius:3px;
+  padding:11px 13px;margin-top:14px;font-size:12.5px;color:var(--dim);
+  line-height:1.5}
+.limit b{color:var(--ink)}
+
+/* ---- portrait phone ---------------------------------------------- */
+@media (max-width:820px){
+  .wrap{grid-template-columns:1fr}
+  main{padding:16px 14px 70px;order:2}
+  /* The rail becomes a strip at the top: on a phone the lesson list is
+     navigation, and navigation below the content is navigation nobody
+     finds. */
+  .rail{order:1;flex-direction:row;overflow-x:auto;gap:8px;
+    border-left:0;border-bottom:1px solid var(--hair);padding:12px 14px;
+    scrollbar-width:none}
+  .rail::-webkit-scrollbar{display:none}
+  .rail h2{display:none}
+  .lsn{min-width:172px;flex:0 0 auto}
+  .lsn .comp{display:none}
+  h1{font-size:20px}
+  .reads{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+  .rd b{font-size:17px}
+  .field output{min-width:72px}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<main>
+
+  <div class="mast">
+    <p class="org">Emerson Educational Services &middot; Flow Controls</p>
+    <h1 id="h-title">The Tank</h1>
+    <p class="sub" id="h-sub">Why level is not like flow.</p>
+  </div>
+
+  <p class="lede" id="lede"></p>
+
+  <div class="stage">
+    <svg class="scene" id="scene" viewBox="0 0 900 470"
+         xmlns="http://www.w3.org/2000/svg" role="img"
+         aria-label="A tank fed through a control valve, with a bottom outlet">
+      <defs>
+        <marker id="arw" markerWidth="8" markerHeight="8" refX="7" refY="4"
+                orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#5d676f"/></marker>
+      </defs>
+
+      <!-- ===== pipe: supply -> valve -> tank inlet ===== -->
+      <g id="g-supply">
+        <path d="M30 120 H168" stroke="#424a52" stroke-width="13" fill="none"/>
+        <path d="M30 120 H168" stroke="#1f9ed6" stroke-width="7" fill="none"
+              id="pipe-in" opacity="0.85"/>
+        <text x="32" y="106" fill="#6c7780" font-size="11"
+              font-family="ui-monospace,monospace">SUPPLY</text>
+      </g>
+
+      <!-- ===== the control valve and its positioner ===== -->
+      <g id="g-valve" transform="translate(168,120)">
+        <!-- body: two tapered halves, the universal globe glyph -->
+        <path d="M0 -14 L0 14 L34 -14 L34 14 Z" fill="#4a535c" stroke="#5d676f"/>
+        <!-- stem -->
+        <line x1="17" y1="-14" x2="17" y2="-44" stroke="#5d676f" stroke-width="4"/>
+        <!-- actuator -->
+        <ellipse cx="17" cy="-58" rx="25" ry="16" fill="#39414a" stroke="#5d676f"/>
+        <!-- travel indicator: moves with the plug -->
+        <rect id="v-ind" x="24" y="-46" width="13" height="4" fill="#d8a84e"/>
+        <!-- positioner -->
+        <rect x="44" y="-66" width="26" height="20" rx="2"
+              fill="#2b323a" stroke="#5d676f"/>
+        <text x="47" y="-52" fill="#9aa4ad" font-size="9"
+              font-family="ui-monospace,monospace">ZC</text>
+        <text x="0" y="36" fill="#9aa4ad" font-size="11"
+              font-family="ui-monospace,monospace">FV-101</text>
+      </g>
+
+      <!-- inlet run into the tank -->
+      <path d="M202 120 H300 V150" stroke="#424a52" stroke-width="13" fill="none"/>
+      <path d="M202 120 H300 V150" stroke="#1f9ed6" stroke-width="7" fill="none"
+            id="pipe-nozzle" opacity="0.85"/>
+
+      <!-- ===== the tank ===== -->
+      <g id="g-tank">
+        <!-- shell. ART: no standard this vault holds dimensions a vessel. -->
+        <rect x="236" y="150" width="128" height="240" rx="3"
+              fill="#171c22" stroke="#5d676f" stroke-width="2"/>
+        <!-- liquid, driven by level -->
+        <rect id="liquid" x="238" y="330" width="124" height="58"
+              fill="#17627f" opacity="0.92"/>
+        <line id="surface" x1="238" y1="330" x2="362" y2="330"
+              stroke="#1f9ed6" stroke-width="2"/>
+
+        <!-- vent: drawn, inactive, and labelled so -->
+        <path d="M300 150 V128 h18" stroke="#424a52" stroke-width="7" fill="none"/>
+        <text x="322" y="126" fill="#6c7780" font-size="10"
+              font-family="ui-monospace,monospace">VENT</text>
+
+        <!-- sight glass -->
+        <rect x="368" y="160" width="9" height="220" rx="2"
+              fill="#11151a" stroke="#5d676f"/>
+        <rect id="sight" x="369" y="330" width="7" height="49" fill="#1f9ed6"/>
+
+        <!-- level transmitter -->
+        <circle cx="404" cy="268" r="16" fill="#2b323a" stroke="#5d676f"/>
+        <text x="393" y="272" fill="#e8ecef" font-size="10"
+              font-family="ui-monospace,monospace">LT</text>
+        <line x1="377" y1="268" x2="388" y2="268" stroke="#5d676f"/>
+
+        <!-- alarms: drawn at their real levels -->
+        <g font-family="ui-monospace,monospace" font-size="9.5">
+          <line id="lah-line" x1="230" y1="202" x2="236" y2="202"
+                stroke="#c0563a" stroke-width="2"/>
+          <text id="lah-txt" x="192" y="206" fill="#c0563a">LAH</text>
+          <line id="lal-line" x1="230" y1="342" x2="236" y2="342"
+                stroke="#c0563a" stroke-width="2"/>
+          <text id="lal-txt" x="195" y="346" fill="#c0563a">LAL</text>
+        </g>
+
+        <text x="236" y="410" fill="#9aa4ad" font-size="11"
+              font-family="ui-monospace,monospace">TK-1</text>
+        <text x="282" y="410" fill="#6c7780" font-size="10"
+              font-family="ui-monospace,monospace" id="tk-dims"></text>
+      </g>
+
+      <!-- ===== outlet and drain ===== -->
+      <path d="M300 390 V420 H560" stroke="#424a52" stroke-width="13" fill="none"/>
+      <path d="M300 390 V420 H560" stroke="#1f9ed6" stroke-width="7" fill="none"
+            id="pipe-out" opacity="0.85"/>
+      <text x="566" y="424" fill="#6c7780" font-size="11"
+            font-family="ui-monospace,monospace">TO PROCESS</text>
+
+      <g id="g-drain">
+        <path d="M430 420 V456" stroke="#424a52" stroke-width="10" fill="none"/>
+        <path d="M430 420 V456" stroke="#c0563a" stroke-width="5" fill="none"
+              id="pipe-drain" opacity="0"/>
+        <path d="M422 440 L438 440 L422 452 L438 452 Z"
+              fill="#4a535c" stroke="#5d676f"/>
+        <text x="446" y="452" fill="#6c7780" font-size="10"
+              font-family="ui-monospace,monospace">DRAIN</text>
+      </g>
+
+      <!-- ===== the loops, drawn over the top ===== -->
+      <g id="g-loops" font-family="ui-monospace,monospace" font-size="11">
+        <!-- inner: ZC on the valve -->
+        <circle id="fic" cx="230" cy="46" r="21" fill="#171c22"
+                stroke="#9aa4ad" stroke-width="1.5"/>
+        <line x1="209" y1="46" x2="251" y2="46" stroke="#9aa4ad"/>
+        <text x="215" y="43" fill="#e8ecef">ZC</text>
+        <text x="213" y="58" fill="#e8ecef">101</text>
+        <path id="link-zc" d="M230 67 V54 M230 67 L202 62" stroke="#9aa4ad"
+              stroke-dasharray="5 4" fill="none"/>
+        <path d="M212 62 L212 120" stroke="#9aa4ad" stroke-dasharray="5 4"
+              fill="none" id="wire-zc"/>
+
+        <!-- outer: LIC on the tank -->
+        <circle id="lic" cx="470" cy="150" r="21" fill="#171c22"
+                stroke="#9aa4ad" stroke-width="1.5"/>
+        <line x1="449" y1="150" x2="491" y2="150" stroke="#9aa4ad"/>
+        <text x="455" y="147" fill="#e8ecef">LIC</text>
+        <text x="453" y="162" fill="#e8ecef">103</text>
+        <path d="M420 262 L470 262 L470 171" stroke="#9aa4ad"
+              stroke-dasharray="5 4" fill="none" id="wire-lt"/>
+
+        <!-- THE CASCADE LINK. One line; it is the whole difference. -->
+        <path id="link-cascade" d="M470 129 V96 H230 V67"
+              stroke="#d8a84e" stroke-width="2.5" fill="none"
+              marker-end="url(#arw)" opacity="0"/>
+        <text id="link-label" x="300" y="88" fill="#d8a84e" font-size="10.5"
+              opacity="0">LIC-103 output IS ZC-101&rsquo;s setpoint</text>
+      </g>
+    </svg>
+
+    <p class="art-note" id="art-note"></p>
+  </div>
+
+  <div class="reads" id="reads"></div>
+  <div class="ctl" id="controls"></div>
+
+  <canvas class="trend" id="trend" width="900" height="190"></canvas>
+  <div class="legend" id="legend"></div>
+
+  <div class="task" id="task" hidden></div>
+  <div class="limit" id="limit" hidden></div>
+
+</main>
+
+<nav class="rail">
+  <h2>Lessons</h2>
+  <button class="lsn on" data-lesson="1">
+    <b>1 &middot; The Tank</b>
+    <span>Level is the thing that remembers.</span>
+    <span class="comp">ctl.loop.explain-capacity<br>ctl.loop.balance-inflow</span>
+  </button>
+  <button class="lsn" data-lesson="2">
+    <b>2 &middot; The Position Loop</b>
+    <span>A valve that is told where to be, and gets there.</span>
+    <span class="comp">ctl.loop.operate-position-loop</span>
+  </button>
+  <button class="lsn" data-lesson="3">
+    <b>3 &middot; The Cascade</b>
+    <span>One line turns two loops into a cascade.</span>
+    <span class="comp">ctl.loop.evaluate-cascade-benefit</span>
+  </button>
+</nav>
+</div>
+
+<script>
+/* ---- inlined from pipeline/physics.js by build.py.
+   Edit that file, not this one: the build re-inlines it and the
+   drift gate above checks it against the Process Core's capacity
+   layer and lib/control.js every time. ---- */
+/* The physics the three lessons run on.
+ *
+ * NOT A NEW MODEL. Two things are vendored here, and both have a home
+ * elsewhere that is the authority:
+ *
+ *   tank()      -- `45 - Process Core/src/capacity.js`, @layer capacity.
+ *                 Tested against closed-form algebra in the core's own
+ *                 suite (32 checks), from both directions.
+ *
+ *   PID,        -- `55 - Interactive Models/lib/control.js`, itself a port
+ *   Cascade       of LoopBench's `control/pid.py`, pinned to the Python's
+ *                 own output to 1e-9 by `lib/test/control.test.mjs`.
+ *
+ * The valve below is the third piece and the only one written here. It is
+ * LoopBench's `SimulatedValve` reduced to what these lessons need: stroke
+ * time and deadband. Stiction is deliberately left out -- it is a fault,
+ * and a fault in lesson 2 would be teaching two things at once.
+ *
+ * `pipeline/build.py` inlines this file into the page, so the page stays
+ * a single file openable from disk while the physics stays reviewable as
+ * source.
+ */
+
+'use strict';
+(function (root) {
+
+  /* ---- vendored: capacity ---------------------------------------- */
+
+  const PSI_PER_FOOT_WATER = 0.4333;   // 62.4 lb/ft^3 / 144 in^2/ft^2
+  const GAL_PER_CUFT = 7.48052;        // 1728 in^3/ft^3 / 231 in^3/gal
+
+  function tank(spec) {
+    const D = spec.diameter_ft, H = spec.height_ft;
+    const sg = spec.sg === undefined ? 1 : spec.sg;
+    const t = {
+      diameter_ft: D, height_ft: H, outletCv: spec.outletCv, sg: sg,
+      area_sqft: Math.PI * (D / 2) * (D / 2),
+      level_ft: spec.level_ft || 0,
+      overflowed: false, dry: false,
+    };
+    t.head_psi = function () { return this.level_ft * PSI_PER_FOOT_WATER / this.sg; };
+    t.outflow_gpm = function () {
+      return this.outletCv * Math.sqrt(Math.max(0, this.head_psi()) / this.sg);
+    };
+    t.volume_gal = function () { return this.level_ft * this.area_sqft * GAL_PER_CUFT; };
+    t.step = function (dt_s, inflow_gpm, drain_gpm) {
+      const dt_min = Math.max(0, dt_s) / 60;
+      const net_cfm = ((inflow_gpm || 0) - this.outflow_gpm() - (drain_gpm || 0)) / GAL_PER_CUFT;
+      const rate = net_cfm / this.area_sqft;
+      let h = this.level_ft + rate * dt_min;
+      this.overflowed = h > this.height_ft;
+      this.dry = h < 0;
+      if (this.overflowed) h = this.height_ft;
+      if (this.dry) h = 0;
+      this.level_ft = h;
+      return rate;
+    };
+    t.percent_of_span = function (span) {
+      return ((this.level_ft - span.lo_ft) / (span.hi_ft - span.lo_ft)) * 100;
+    };
+    t.settles_at_ft = function (q) {
+      const r = Math.max(0, q || 0) / this.outletCv;
+      return this.sg * r * r / PSI_PER_FOOT_WATER;
+    };
+    t.tau_s = function (h) {
+      h = h === undefined ? this.level_ft : h;
+      if (h <= 0) return Infinity;
+      const k = PSI_PER_FOOT_WATER;
+      const dq = this.outletCv * k / (2 * this.sg * Math.sqrt(h * k / this.sg));
+      return (this.area_sqft / (dq / GAL_PER_CUFT)) * 60;
+    };
+    return t;
+  }
+
+  /* ---- vendored: control ----------------------------------------- */
+
+  const Action = { DIRECT: 'direct', REVERSE: 'reverse' };
+  function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+  function PID(opts) {
+    const g = opts.gains || {};
+    this.gains = {
+      gain: g.gain === undefined ? 1 : g.gain,
+      reset: g.reset === undefined ? null : g.reset,
+      rate: g.rate === undefined ? 0 : g.rate,
+      derivativeFilter: g.derivativeFilter === undefined ? 0.125 : g.derivativeFilter,
+    };
+    this.setpoint = opts.setpoint === undefined ? 0 : opts.setpoint;
+    this.action = opts.action || Action.REVERSE;
+    this.outMin = opts.outMin === undefined ? 0 : opts.outMin;
+    this.outMax = opts.outMax === undefined ? 100 : opts.outMax;
+    this._auto = false;
+    this._output = opts.manualOutput === undefined ? 0 : opts.manualOutput;
+    this._integral = 0; this._derivative = 0; this._lastSignedPv = null;
+  }
+  PID.prototype.isAuto = function () { return this._auto; };
+  PID.prototype.output = function () { return this._output; };
+  PID.prototype.toManual = function () { this._auto = false; };
+  PID.prototype.setManualOutput = function (v) {
+    this._output = clamp(v, this.outMin, this.outMax);
+  };
+  PID.prototype.toAuto = function (pv) {
+    const s = this._signed(pv);
+    this._integral = this._output - this.gains.gain * (this._signed(this.setpoint) - s);
+    this._derivative = 0; this._lastSignedPv = s; this._auto = true;
+  };
+  PID.prototype.update = function (pv, dt, ff) {
+    if (!(dt > 0)) throw new Error('PID: dt must be positive seconds');
+    ff = ff || 0;
+    const s = this._signed(pv), sp = this._signed(this.setpoint), e = sp - s;
+    if (!this._auto) { this._lastSignedPv = s; return this._output; }
+    const p = this.gains.gain * e;
+    if (this.gains.reset) this._integral += (this.gains.gain / this.gains.reset) * e * dt;
+    let d = 0;
+    if (this.gains.rate && this._lastSignedPv !== null) {
+      const dPv = (s - this._lastSignedPv) / dt;
+      const raw = -this.gains.gain * this.gains.rate * dPv;
+      const ft = this.gains.rate * this.gains.derivativeFilter;
+      if (ft > 0) { this._derivative += (raw - this._derivative) * (dt / (ft + dt)); }
+      else { this._derivative = raw; }
+      d = this._derivative;
+    } else { this._derivative = 0; }
+    const fixed = p + d + ff;
+    this._integral = clamp(this._integral, this.outMin - fixed, this.outMax - fixed);
+    this._output = clamp(p + this._integral + d + ff, this.outMin, this.outMax);
+    this._lastSignedPv = s;
+    return this._output;
+  };
+  PID.prototype._signed = function (v) {
+    return this.action === Action.REVERSE ? v : -v;
+  };
+  PID.prototype.resetIntegral = function (v) { this._integral = v || 0; };
+
+  function Cascade(outer, inner, opts) {
+    this.outer = outer; this.inner = inner;
+    this._enabled = !opts || opts.enabled === undefined ? true : opts.enabled;
+  }
+  Cascade.prototype.isEnabled = function () { return this._enabled; };
+  Cascade.prototype.enable = function (sp) {
+    sp = sp === undefined ? this.inner.setpoint : sp;
+    this.inner.setpoint = sp;
+    if (this.outer.isAuto()) {
+      this.outer._output = clamp(sp, this.outer.outMin, this.outer.outMax);
+      this.outer.resetIntegral(this.outer._output);
+    }
+    this._enabled = true;
+  };
+  Cascade.prototype.disable = function () { this._enabled = false; };
+  Cascade.prototype.update = function (outerPv, innerPv, dt) {
+    const o = this.outer.update(outerPv, dt);
+    if (this._enabled && this.outer.isAuto()) this.inner.setpoint = o;
+    return this.inner.update(innerPv, dt);
+  };
+
+  /* ---- the valve -------------------------------------------------- */
+
+  /**
+   * A valve that takes time to move and does not move for small changes.
+   *
+   * LoopBench's SimulatedValve, reduced. Stiction is omitted on purpose:
+   * it is a FAULT, and lesson 2 is teaching what a healthy position loop
+   * does. A valve that limit-cycles would be teaching two things at once
+   * and the learner would not know which one they were looking at.
+   *
+   * strokeTime  seconds for a full 0-100 % travel. A real valve is not
+   *             instant, and this is the number that makes the inner
+   *             loop fast-but-not-infinite, which is the whole point of
+   *             lesson 3.
+   * deadband    percent of command change below which nothing moves.
+   */
+  function Valve(opts) {
+    opts = opts || {};
+    this.strokeTime = opts.strokeTime === undefined ? 4 : opts.strokeTime;
+    this.deadband = opts.deadband === undefined ? 0.5 : opts.deadband;
+    this.position = opts.position === undefined ? 0 : opts.position;
+    this.ratedCv = opts.ratedCv === undefined ? 224 : opts.ratedCv;
+    /* Where a BARE actuator lands off its signal: packing friction and
+       the fluid force on the plug, in percent of travel. The number a
+       positioner exists to cancel, and the thing lesson 2 shows by
+       switching it out of circuit. Representative, not sourced --
+       the exact-geometry 657 is where real packing friction lives. */
+    this.loadOffset = opts.loadOffset === undefined ? 6 : opts.loadOffset;
+    this._commanded = this.position;
+  }
+  Valve.prototype.write = function (percent) {
+    const want = clamp(percent, 0, 100);
+    if (Math.abs(want - this._commanded) >= this.deadband) this._commanded = want;
+  };
+  Valve.prototype.step = function (dt) {
+    const err = this._commanded - this.position;
+    if (err === 0) return this.position;
+    const maxMove = this.strokeTime > 0 ? (100 / this.strokeTime) * dt : Math.abs(err);
+    this.position += Math.sign(err) * Math.min(Math.abs(err), maxMove);
+    return this.position;
+  };
+  /**
+   * Flow through the valve, gpm, at its current opening.
+   *
+   * Linear trim, deliberately: an equal-percentage characteristic would
+   * be more realistic and would also mean the learner in lesson 1 is
+   * fighting two nonlinearities at once. The trim layer in the Process
+   * Core is where a real characteristic lives; this is a lesson, and it
+   * says so.
+   */
+  Valve.prototype.flow_gpm = function (dp_psi) {
+    return this.ratedCv * (this.position / 100) * Math.sqrt(Math.max(0, dp_psi));
+  };
+
+  /* ---- the positioner --------------------------------------------- */
+
+  /**
+   * A positioner: the instrument that makes travel equal command.
+   *
+   * WHY THIS IS NOT A PID.
+   *
+   * The first version of this model ran a PID whose OUTPUT WAS A POSITION
+   * COMMAND, into a valve that is itself a position follower. That is an
+   * integrator inside an integrator, and it behaved like one -- it
+   * oscillated at any useful gain and took 114 seconds to settle at a
+   * gentle one. LoopBench has the same note written down from its own
+   * bench: "a position loop closes on a 5-second stroke with no process
+   * in between, so it goes unstable on gains that would be modest
+   * anywhere else."
+   *
+   * The error was modelling the thing twice. A positioner is not a
+   * controller in our scan loop; it is a fast servo whose limiting
+   * factor is PNEUMATIC, not control. It drives hard until travel
+   * matches, and what stops it being instant is how fast air can move
+   * the actuator. So the model is: command past the target, and let the
+   * valve's own rate limit be the dynamics.
+   *
+   * Measured in this model: a 25 % step settles in 1.00 s with no
+   * overshoot, against a 4 s full stroke. That is the inner-loop speed
+   * lesson 3's precondition rests on, and it is now a property of the
+   * hardware rather than of a tuning somebody chose.
+   *
+   * WHAT BYPASSING IT TEACHES. With the positioner out of circuit the
+   * signal drives the actuator directly, and the valve settles wherever
+   * spring, pressure and LOAD balance -- which is `loadOffset` below,
+   * and is the entire reason positioners exist.
+   */
+  function Positioner(opts) {
+    opts = opts || {};
+    this.valve = opts.valve;
+    this.setpoint = opts.setpoint === undefined ? 50 : opts.setpoint;
+    this.enabled = opts.enabled === undefined ? true : opts.enabled;
+  }
+
+  Positioner.prototype.step = function (dt, signalPercent) {
+    const v = this.valve;
+    if (this.enabled) {
+      /* A FOLLOWER. The command IS the setpoint, and what takes time is
+         the stroke.
+
+         An earlier version commanded past the target with a gain, to
+         represent the positioner driving hard. It drove hard into the
+         valve's own command deadband and limit-cycled around the target
+         at the scan rate -- an artefact of modelling at 0.25 s a loop
+         that really closes a thousand times faster. The positioner's
+         inner loop is far quicker than anything this page samples, so
+         the honest model at this timescale is that travel follows
+         command and the pneumatics are the lag. */
+      v.write(this.setpoint);
+    } else {
+      // Bypassed: the signal reaches the actuator and the load shifts it.
+      const s = signalPercent === undefined ? this.setpoint : signalPercent;
+      v.write(s - v.loadOffset);
+    }
+    return v.step(dt);
+  };
+
+  const api = { tank: tank, PID: PID, Cascade: Cascade, Valve: Valve,
+                Positioner: Positioner,
+                Action: Action, clamp: clamp,
+                PSI_PER_FOOT_WATER: PSI_PER_FOOT_WATER,
+                GAL_PER_CUFT: GAL_PER_CUFT };
+  root.LoopPhysics = api;
+  if (typeof module === 'object' && module.exports) module.exports = api;
+
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* ===================================================================
+   The lesson runtime.
+
+   Everything numeric on this page comes out of the physics above. There
+   is no animation curve standing in for a number, and nothing is drawn
+   that was not computed -- which is the whole reason the tank's OUTLINE
+   being art is worth saying out loud, because its CONTENTS are not.
+   =================================================================== */
+'use strict';
+const P = window.LoopPhysics;
+
+/* ---- the declared tank -------------------------------------------
+   Dimensions are declared by design intent, not measured from a source.
+   See `20 - Source Library/Standards/vessel-dimensions.md`, which
+   records the gap and the derivation of the one number that IS derived.
+   ------------------------------------------------------------------ */
+const TANK = { diameter_ft: 8, height_ft: 12, outletCv: 380 };
+const SPAN = { lo_ft: 0, hi_ft: 10 };
+const LAH_FT = 8.5, LAL_FT = 1.5;
+const SUPPLY_DP = 15;              // psi across FV-101, from the cascade lab
+const NOMINAL_GPM = 560;           // sourced: NPS 6 sch 40 at 6.2 ft/s
+
+/* Assessments are BUILT AND OFF, as the 657 shipped for its review pass.
+   They cannot be correctly scoped until the competency block in
+   `Competencies.md` is adopted by a curriculum -- the Bloom level decides
+   the interaction, and nothing here may decide it locally. */
+const LESSON_TASKS_ENABLED = false;
+
+const $ = (id) => document.getElementById(id);
+const fmt = (v, d) => (v === null || v === undefined || !isFinite(v))
+  ? '&mdash;' : v.toFixed(d);
+
+/* ---- drawing geometry: tank rect in SVG units --------------------- */
+const TK = { x: 238, y: 150, w: 124, h: 240 };
+const ftToY = (ft) => TK.y + TK.h * (1 - ft / TANK.height_ft);
+
+let lesson = 1;
+let state = null;
+let timer = null;
+let trend = [];
+
+/* =================================================================== */
+function makeState() {
+  const tank = P.tank(Object.assign({}, TANK, { level_ft: 5.0 }));
+  const valve = new P.Valve({ strokeTime: 4, deadband: 0.5, ratedCv: 224,
+                              position: 50, loadOffset: 6 });
+
+  /* INNER: the positioner. An INSTRUMENT, not a second PID in this scan.
+     Modelling it as a controller whose output was a position command put
+     an integrator inside an integrator and it oscillated -- see the note
+     in physics.js. A positioner closes its own loop far faster than this
+     page samples, so travel follows command and the stroke is the lag. */
+  const zc = new P.Positioner({ valve: valve, setpoint: 50 });
+
+  /* OUTER: level. Slow, because the tank is slow -- tau is about 404 s
+     at mid-span, which the capacity layer computes rather than asserts. */
+  const lic = new P.PID({ gains: { gain: 1.1, reset: 110 }, setpoint: 5.0,
+                          action: P.Action.REVERSE, outMin: 0, outMax: 100,
+                          manualOutput: 50 });
+  lic.toAuto(tank.level_ft);
+  lic._output = valve.position;
+  lic.resetIntegral(valve.position);
+
+  return {
+    tank, valve, zc, lic,
+    inflow: NOMINAL_GPM,
+    drain: 0,
+    manual_ma: 12,
+    cascadeOn: false,
+    t: 0,
+    peak: null, runLabel: null,
+  };
+}
+
+function reset() {
+  state = makeState();
+  trend = [];
+  render();
+}
+
+/* ---- one scan ------------------------------------------------------ */
+const DT = 0.25;              // seconds of model time per tick
+const TICK_MS = 60;           // wall clock between ticks -- model runs
+                              // ~4x real time so a 400 s tank is watchable
+
+function scan() {
+  const s = state;
+  s.t += DT;
+
+  if (lesson === 1) {
+    // No controller at all. The learner IS the controller.
+    s.tank.step(DT, s.inflow, s.drain);
+
+  } else if (lesson === 2) {
+    // The positioner alone. The mA command is its setpoint.
+    const sp = (s.manual_ma - 4) / 16 * 100;
+    s.zc.setpoint = sp;
+    s.zc.step(DT, sp);
+
+  } else {
+    // The outer controller ALWAYS runs; it only WRITES when linked.
+    const out = s.lic.update(s.tank.level_ft, DT);
+    if (s.cascadeOn) {
+      s.zc.setpoint = out;
+    } else {
+      s.zc.setpoint = (s.manual_ma - 4) / 16 * 100;
+    }
+    s.zc.step(DT, s.zc.setpoint);
+    s.tank.step(DT, s.valve.flow_gpm(SUPPLY_DP), s.drain);
+
+    if (s.runLabel !== null) {
+      const dev = Math.abs(s.tank.level_ft - s.lic.setpoint);
+      if (s.peak === null || dev > s.peak) s.peak = dev;
+    }
+  }
+
+  trend.push({
+    t: s.t,
+    level: s.tank.level_ft,
+    travel: s.valve.position,
+    sp: lesson === 3 ? s.lic.setpoint : null,
+  });
+  if (trend.length > 900) trend.shift();
+
+  render();
+}
+
+/* ---- rendering ----------------------------------------------------- */
+function render() {
+  const s = state;
+
+  // --- liquid
+  const yTop = ftToY(s.tank.level_ft);
+  const liq = $('liquid');
+  liq.setAttribute('y', yTop);
+  liq.setAttribute('height', Math.max(0, TK.y + TK.h - yTop));
+  $('surface').setAttribute('y1', yTop);
+  $('surface').setAttribute('y2', yTop);
+  const sg = $('sight');
+  const sgTop = Math.max(160, Math.min(379, yTop));
+  sg.setAttribute('y', sgTop);
+  sg.setAttribute('height', Math.max(0, 379 - sgTop));
+
+  // --- alarms at their real levels
+  $('lah-line').setAttribute('y1', ftToY(LAH_FT));
+  $('lah-line').setAttribute('y2', ftToY(LAH_FT));
+  $('lah-txt').setAttribute('y', ftToY(LAH_FT) + 4);
+  $('lal-line').setAttribute('y1', ftToY(LAL_FT));
+  $('lal-line').setAttribute('y2', ftToY(LAL_FT));
+  $('lal-txt').setAttribute('y', ftToY(LAL_FT) + 4);
+
+  // --- valve travel indicator
+  $('v-ind').setAttribute('y', -46 + (1 - s.valve.position / 100) * 22);
+
+  // --- flow colouring: the pipe shows what is in it
+  const qin = lesson === 1 ? s.inflow : s.valve.flow_gpm(SUPPLY_DP);
+  const w = (q) => Math.max(2, Math.min(9, 2 + q / 110));
+  $('pipe-in').setAttribute('stroke-width', w(qin));
+  $('pipe-nozzle').setAttribute('stroke-width', w(qin));
+  $('pipe-out').setAttribute('stroke-width', w(s.tank.outflow_gpm()));
+  $('pipe-drain').setAttribute('opacity', s.drain > 0 ? 0.9 : 0);
+  $('pipe-drain').setAttribute('stroke-width', w(s.drain));
+
+  // --- the cascade link, which is the whole lesson 3
+  const linked = lesson === 3 && s.cascadeOn;
+  $('link-cascade').setAttribute('opacity', linked ? 1 : 0);
+  $('link-label').setAttribute('opacity', linked ? 1 : 0);
+  $('g-loops').setAttribute('opacity', lesson === 1 ? 0.25 : 1);
+  $('lic').setAttribute('stroke', lesson === 3 ? '#d8a84e' : '#9aa4ad');
+  $('g-tank').setAttribute('opacity', lesson === 2 ? 0.25 : 1);
+  $('g-drain').setAttribute('opacity', lesson === 2 ? 0.25 : 1);
+
+  $('tk-dims').textContent = TANK.diameter_ft + ' ft &times; ' +
+    TANK.height_ft + ' ft';
+
+  renderReads();
+  drawTrend();
+  if (LESSON_TASKS_ENABLED) renderTask();
+}
+
+function rd(label, value, unit, alarm) {
+  return '<div class="rd' + (alarm ? ' alarm' : '') + '"><label>' + label +
+         '</label><b>' + value + '</b><span>' + (unit || '') + '</span></div>';
+}
+
+function renderReads() {
+  const s = state, out = [];
+  if (lesson !== 2) {
+    const pct = s.tank.percent_of_span(SPAN);
+    out.push(rd('Level', fmt(s.tank.level_ft, 2), 'ft',
+                s.tank.level_ft > LAH_FT || s.tank.level_ft < LAL_FT));
+    out.push(rd('LT-103', fmt(pct, 1), '%'));
+    out.push(rd('Outflow', fmt(s.tank.outflow_gpm(), 0), 'gpm'));
+  }
+  if (lesson === 1) {
+    const rate = (s.inflow - s.tank.outflow_gpm() - s.drain) / P.GAL_PER_CUFT
+                 / s.tank.area_sqft;
+    out.push(rd('Rate', (rate >= 0 ? '+' : '') + fmt(rate, 3), 'ft/min'));
+    out.push(rd('Settles at', fmt(s.tank.settles_at_ft(s.inflow - s.drain), 2), 'ft'));
+  }
+  if (lesson !== 1) {
+    out.push(rd('Travel', fmt(s.valve.position, 1), '%'));
+    out.push(rd('ZC setpoint', fmt(s.zc.setpoint, 1), '%'));
+    out.push(rd('Error', fmt(s.zc.setpoint - s.valve.position, 2), '%'));
+    out.push(rd('Valve load', fmt(s.valve.loadOffset, 0), '%'));
+  }
+  if (lesson === 3) {
+    out.push(rd('Inflow', fmt(s.valve.flow_gpm(SUPPLY_DP), 0), 'gpm'));
+    out.push(rd('Cascade', s.cascadeOn ? 'CLOSED' : 'OPEN', ''));
+    if (s.peak !== null) out.push(rd('Peak deviation', fmt(s.peak, 3), 'ft'));
+  }
+  $('reads').innerHTML = out.join('');
+}
+
+/* ---- trend --------------------------------------------------------- */
+function drawTrend() {
+  const c = $('trend'), g = c.getContext('2d');
+  const W = c.width, H = c.height, pad = 26;
+  g.clearRect(0, 0, W, H);
+  if (trend.length < 2) return;
+
+  const showLevel = lesson !== 2;
+  const lo = 0, hi = showLevel ? TANK.height_ft : 100;
+  const x = (i) => pad + (i / (trend.length - 1)) * (W - pad * 2);
+  const y = (v) => H - pad - ((v - lo) / (hi - lo)) * (H - pad * 2);
+
+  g.strokeStyle = '#2a323b'; g.lineWidth = 1;
+  for (let k = 0; k <= 4; k++) {
+    const v = lo + (hi - lo) * k / 4;
+    g.beginPath(); g.moveTo(pad, y(v)); g.lineTo(W - pad, y(v)); g.stroke();
+    g.fillStyle = '#6c7780'; g.font = '10px ui-monospace,monospace';
+    g.fillText(v.toFixed(showLevel ? 1 : 0), 3, y(v) + 3);
+  }
+
+  const line = (key, colour, dash) => {
+    g.strokeStyle = colour; g.lineWidth = 2;
+    g.setLineDash(dash || []);
+    g.beginPath();
+    let started = false;
+    trend.forEach((p, i) => {
+      const v = p[key];
+      if (v === null || v === undefined) { started = false; return; }
+      if (!started) { g.moveTo(x(i), y(v)); started = true; }
+      else g.lineTo(x(i), y(v));
+    });
+    g.stroke(); g.setLineDash([]);
+  };
+
+  if (showLevel) {
+    if (lesson === 3) line('sp', '#d8a84e', [5, 4]);
+    line('level', '#1f9ed6');
+  } else {
+    line('travel', '#4e9e6a');
+  }
+
+  const leg = [];
+  if (showLevel) {
+    leg.push('<span><i style="background:#1f9ed6"></i>level, ft</span>');
+    if (lesson === 3) leg.push('<span><i style="background:#d8a84e"></i>setpoint</span>');
+  } else {
+    leg.push('<span><i style="background:#4e9e6a"></i>travel, %</span>');
+  }
+  $('legend').innerHTML = leg.join('');
+}
+
+/* ---- controls, per lesson ------------------------------------------ */
+function slider(id, label, min, max, step, value, unit) {
+  return '<div class="field"><label for="' + id + '">' + label + '</label>' +
+    '<div class="row"><input type="range" id="' + id + '" min="' + min +
+    '" max="' + max + '" step="' + step + '" value="' + value + '">' +
+    '<output id="' + id + '-o">' + value + ' ' + unit + '</output></div></div>';
+}
+
+function renderControls() {
+  const s = state;
+  let html = '';
+  if (lesson === 1) {
+    html += slider('inflow', 'Inflow to the tank', 0, 900, 10, s.inflow, 'gpm');
+    html += slider('drain', 'Drain &mdash; the disturbance', 0, 400, 10, s.drain, 'gpm');
+    html += '<div class="btns"><button class="act" id="btn-reset">Reset to 5 ft</button></div>';
+  } else if (lesson === 2) {
+    html += slider('ma', 'Command to the positioner', 4, 20, 0.1, s.manual_ma, 'mA');
+    html += '<div class="btns">' +
+      '<button class="act' + (s.zc.enabled ? ' on' : '') + '" id="btn-auto">' +
+      (s.zc.enabled ? 'Positioner in circuit' : 'Positioner bypassed') + '</button>' +
+      '<button class="act" id="btn-reset">Reset</button></div>';
+  } else {
+    html += slider('lsp', 'Level setpoint', 1, 9, 0.1, s.lic.setpoint, 'ft');
+    html += slider('drain', 'Outflow disturbance', 0, 400, 10, s.drain, 'gpm');
+    if (!s.cascadeOn) {
+      html += slider('ma', 'Manual command (link open)', 4, 20, 0.1, s.manual_ma, 'mA');
+    }
+    html += '<div class="btns">' +
+      '<button class="act' + (s.cascadeOn ? ' on' : '') + '" id="btn-casc">' +
+      (s.cascadeOn ? 'Cascade closed' : 'Cascade open') + '</button>' +
+      '<button class="act go" id="btn-run">Drain &mdash; outer upset</button>' +
+      '<button class="act' + (s.valve.loadOffset > 10 ? ' on' : '') +
+       '" id="btn-load">Valve load &mdash; inner upset</button>' +
+      '<button class="act" id="btn-reset">Reset</button></div>';
+  }
+  $('controls').innerHTML = html;
+  wireControls();
+}
+
+function wireControls() {
+  const s = state;
+  const bind = (id, fn, unit, dp) => {
+    const el = $(id); if (!el) return;
+    el.addEventListener('input', () => {
+      const v = Number(el.value);
+      $(id + '-o').textContent = v.toFixed(dp === undefined ? 0 : dp) + ' ' + unit;
+      fn(v);
+    });
+  };
+  bind('inflow', (v) => { s.inflow = v; }, 'gpm');
+  bind('drain', (v) => { s.drain = v; }, 'gpm');
+  bind('ma', (v) => {
+    s.manual_ma = v;
+    if (!s.zc.isAuto()) s.zc.setManualOutput((v - 4) / 16 * 100);
+  }, 'mA', 1);
+  bind('lsp', (v) => { s.lic.setpoint = v; }, 'ft', 1);
+
+  const auto = $('btn-auto');
+  if (auto) auto.addEventListener('click', () => {
+    s.zc.enabled = !s.zc.enabled;
+    renderControls();
+  });
+
+  const casc = $('btn-casc');
+  if (casc) casc.addEventListener('click', () => {
+    s.cascadeOn = !s.cascadeOn;
+    if (s.cascadeOn) {
+      // Bumpless: the outer starts where the valve already is, so the
+      // before-and-after comparison is fair.
+      s.lic._output = s.valve.position;
+      s.lic.resetIntegral(s.valve.position);
+    }
+    renderControls();
+  });
+
+  const load = $('btn-load');
+  if (load) load.addEventListener('click', () => {
+    /* THE INNER DISTURBANCE, and the strong case for a cascade. The
+       drain acts on the tank -- the OUTER loop -- and a cascade buys
+       little against it beyond what integral action buys anyway.
+       A load change lands in the INNER loop, and the positioner holds
+       travel against it so the level barely hears about it. Measured in
+       pipeline/lesson.test.mjs: 29 % against the drain, 55 % here. */
+    s.valve.loadOffset = s.valve.loadOffset > 10 ? 6 : 20;
+    s.peak = 0;
+    renderControls();
+  });
+
+  const run = $('btn-run');
+  if (run) run.addEventListener('click', () => {
+    // The comparison the lesson exists for: the SAME disturbance, twice.
+    s.peak = 0;
+    s.runLabel = s.cascadeOn ? 'closed' : 'open';
+    s.drain = 200;
+    const d = $('drain'); if (d) { d.value = 200; $('drain-o').textContent = '200 gpm'; }
+    setTimeout(() => {
+      s.drain = 0;
+      const dd = $('drain'); if (dd) { dd.value = 0; $('drain-o').textContent = '0 gpm'; }
+    }, 4000);
+  });
+
+  const rst = $('btn-reset');
+  if (rst) rst.addEventListener('click', () => { reset(); renderControls(); });
+}
+
+/* ---- lesson copy ---------------------------------------------------- */
+const COPY = {
+  1: {
+    title: 'The Tank',
+    sub: 'Why level is not like flow.',
+    lede: 'Open the inflow and the level moves &mdash; and keeps moving. ' +
+      'A pipe reaches its new flow and stops; a tank integrates whatever ' +
+      'imbalance you leave it with. That is the whole reason level is the ' +
+      'outer half of a cascade, and the reason it is hard to control.',
+    art: 'The tank OUTLINE is art &mdash; no standard this vault holds ' +
+      'dimensions a vessel, and that gap is recorded in the Standards ' +
+      'Register. What is inside it is not art: level, outflow and the ' +
+      'settling point are computed from &Pi;r&sup2;, Q = Cv&radic;(&Delta;P/SG) ' +
+      'and 0.4333 psi per foot of water, and tested against closed-form algebra.',
+    limit: '<b>The limit this lesson has.</b> The outlet here is a fixed ' +
+      'restriction, so the tank self-regulates &mdash; leave any inflow long ' +
+      'enough and it finds a level. A real tank discharging through a pump ' +
+      'does not: the outflow is then independent of head and the tank is a ' +
+      'pure integrator that never settles anywhere. The behaviour you are ' +
+      'watching is the gentler of the two.',
+  },
+  2: {
+    title: 'The Position Loop',
+    sub: 'A valve that is told where to be, and gets there.',
+    lede: 'The positioner is a loop in its own right. It measures travel, ' +
+      'compares it to the command, and drives the actuator until they agree. ' +
+      'Move the command in manual and nothing corrects; switch to auto and ' +
+      'watch the error close. Note how long a full stroke takes &mdash; four ' +
+      'seconds &mdash; because lesson 3 turns on exactly that.',
+    art: 'Travel, stroke time and deadband are the model&rsquo;s own physics. ' +
+      'The valve glyph is a schematic symbol, not a cutaway &mdash; the ' +
+      'exact-geometry 657 is a separate model and is where that detail lives.',
+    limit: '<b>What is deliberately absent.</b> Stiction. A real valve that ' +
+      'sticks will limit-cycle and no amount of retuning fixes it, because ' +
+      'the fault is mechanical. It is left out here so that what you are ' +
+      'watching is unambiguously a healthy loop; LoopBench can switch it on ' +
+      'against real hardware.',
+  },
+  3: {
+    title: 'The Cascade',
+    sub: 'One line turns two loops into a cascade.',
+    lede: 'The level controller&rsquo;s output is not a valve signal. It is the ' +
+      'positioner&rsquo;s setpoint &mdash; the orange line. Break the link and ' +
+      'you hold the valve by hand. Run the same disturbance both ways and ' +
+      'compare the peak deviation.',
+    art: 'Both controllers are the same PID that drives a real DVC6200 in ' +
+      'LoopBench, ported and pinned to the Python&rsquo;s own output. The ' +
+      'cascade closes bumplessly, so the before-and-after comparison is fair.',
+    limit: '<b>The precondition, and you can break it.</b> A cascade only ' +
+      'helps when the inner loop is much faster than the outer. Here the ' +
+      'valve strokes in 4 s and the tank&rsquo;s time constant is about 404 s ' +
+      '&mdash; a hundredfold separation, which is why it works. Slow the ' +
+      'inner loop toward the outer and the cascade stops helping and then ' +
+      'starts hurting. A cascade is not free.',
+  },
+};
+
+function setLesson(n) {
+  lesson = n;
+  document.querySelectorAll('.lsn').forEach((b) => {
+    b.classList.toggle('on', Number(b.dataset.lesson) === n);
+  });
+  const c = COPY[n];
+  $('h-title').textContent = c.title;
+  $('h-sub').textContent = c.sub;
+  $('lede').innerHTML = c.lede;
+  $('art-note').innerHTML = c.art;
+  $('limit').innerHTML = c.limit;
+  $('limit').hidden = false;
+  reset();
+  renderControls();
+}
+
+document.querySelectorAll('.lsn').forEach((b) => {
+  b.addEventListener('click', () => setLesson(Number(b.dataset.lesson)));
+});
+
+/* ---- task card (built, and off) ------------------------------------- */
+function renderTask() {
+  /* The scoring, the bands and the attempt codes are designed in
+     `Lesson Plan.md` and are not wired here while LESSON_TASKS_ENABLED
+     is false. Flipping that constant is the single switch, as it is on
+     the 657 -- but the bands cannot be correct until the competency
+     block is adopted, so the switch stays down. */
+  $('task').hidden = true;
+}
+
+setLesson(1);
+timer = setInterval(scan, TICK_MS);
+</script>
+</body>
+</html>

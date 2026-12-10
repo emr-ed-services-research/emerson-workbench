@@ -1,0 +1,180 @@
+<!-- ================================================================
+     TASK 1 - the 2x2. Fail mode = actuator action x body orientation.
+     ================================================================ -->
+<div class="ao-wrap" id="aoTask1">
+
+  <div class="ao-col">
+    <h3>The requirement</h3>
+    <div class="ao-req" id="aoReq"></div>
+
+    <h3 class="ao-h-gap">Actuator</h3>
+    <div id="aoActs"></div>
+
+    <h3 class="ao-h-gap">Valve body</h3>
+    <div id="aoBodies"></div>
+  </div>
+
+  <div class="ao-col">
+    <h3>The assembly</h3>
+    <div class="ao-stage">
+      <svg id="aoSvg" viewBox="0 0 440 540" role="img"
+           aria-label="Spring-and-diaphragm actuator on a globe body, sectioned">
+
+        <!-- ---- fixed ground, TOP. Reverse-acting only: the spring
+                  bears against the yoke's upper mount. ------------- -->
+        <g id="aoGroundTop" display="none">
+          <path d="M120 72 H320" stroke="var(--ink)" stroke-width="2.4"/>
+          <g stroke="var(--ink)" stroke-width="1.5">
+            <path d="M126 72 l-10 12"/><path d="M146 72 l-10 12"/>
+            <path d="M166 72 l-10 12"/><path d="M186 72 l-10 12"/>
+            <path d="M206 72 l-10 12"/><path d="M226 72 l-10 12"/>
+            <path d="M246 72 l-10 12"/><path d="M266 72 l-10 12"/>
+            <path d="M286 72 l-10 12"/><path d="M306 72 l-10 12"/>
+            <path d="M326 72 l-10 12"/>
+          </g>
+        </g>
+
+        <!-- ---- fixed ground, MID. Direct-acting only. ------------ -->
+        <g id="aoGroundMid" display="none">
+          <path d="M120 286 H320" stroke="var(--ink)" stroke-width="2.4"/>
+          <g stroke="var(--ink)" stroke-width="1.5">
+            <path d="M126 286 l-10 12"/><path d="M146 286 l-10 12"/>
+            <path d="M166 286 l-10 12"/><path d="M186 286 l-10 12"/>
+            <path d="M206 286 l-10 12"/><path d="M226 286 l-10 12"/>
+            <path d="M246 286 l-10 12"/><path d="M266 286 l-10 12"/>
+            <path d="M286 286 l-10 12"/><path d="M306 286 l-10 12"/>
+            <path d="M326 286 l-10 12"/>
+          </g>
+        </g>
+
+        <!-- ---- the air. Drawn on the side the casing is loaded. --- -->
+        <g id="aoAir" display="none">
+          <path id="aoAirArrow" d="" stroke="var(--accent)" stroke-width="2"
+                fill="none" marker-end="url(#aoHead)"/>
+          <text id="aoAirLabel" font-size="11" fill="var(--accent)"
+                font-weight="600"></text>
+        </g>
+        <defs>
+          <marker id="aoHead" viewBox="0 0 10 10" refX="8" refY="5"
+                  markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/>
+          </marker>
+        </defs>
+
+        <!-- ---- the spring, redrawn each frame ------------------- -->
+        <path id="aoSpring" d="" display="none" stroke="var(--ink)" stroke-width="2.2"
+              fill="none" stroke-linejoin="round"/>
+
+        <!-- ---- diaphragm plate + stem + plug, all one moving group -->
+        <g id="aoMoving" display="none">
+          <ellipse id="aoPlate" cx="220" cy="86" rx="100" ry="11"
+                   fill="var(--panel)" stroke="var(--ink)" stroke-width="2.2"/>
+          <rect id="aoStem" x="213" y="86" width="14" height="330"
+                fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+          <!-- the plug. Its shape is swapped by the body choice. -->
+          <path id="aoPlug" d="" fill="var(--panel)" stroke="var(--ink)"
+                stroke-width="2.2" stroke-linejoin="round"/>
+        </g>
+
+        <!-- ---- the body: pipe walls and the seat ring ------------ -->
+        <g id="aoBody" stroke="var(--ink)" stroke-width="2.2" fill="none">
+          <path d="M80 420 H180"/>
+          <path d="M260 420 H360"/>
+          <path d="M80 420 V470 M180 420 V470"/>
+          <path d="M260 420 V470 M360 420 V470"/>
+          <path d="M40 470 H180"/>
+          <path d="M260 470 H400"/>
+        </g>
+        <path id="aoSeat" d="" display="none" stroke="var(--accent-alt)" stroke-width="3"
+              fill="none"/>
+        <text id="aoSeatLabel" display="none" font-size="9.5" fill="var(--accent-alt)"></text>
+
+        <!-- ---- the state banner --------------------------------- -->
+        <text id="aoPrompt" x="220" y="250" font-size="13" text-anchor="middle" fill="var(--muted)">Fit an actuator and a body.</text>
+        <text id="aoState" x="220" y="516" font-size="15" font-weight="700"
+              text-anchor="middle" fill="var(--muted)">&mdash;</text>
+      </svg>
+    </div>
+
+    <div class="ao-airbar">
+      <button id="aoDemo" class="ao-btn ao-btn-q" type="button">Watch it lose air</button>
+    <button id="aoCut" class="ao-btn" type="button" disabled>Cut the air</button>
+      <button id="aoRestore" class="ao-btn ao-btn-q" type="button" disabled>Restore supply</button>
+    </div>
+    <p class="ao-note" id="aoArtNote"></p>
+  </div>
+
+  <div class="ao-col">
+    <h3>Where it goes on loss of air</h3>
+    <div class="ao-verdict" id="aoVerdict">Fit an actuator and a body.</div>
+    <div class="ao-read">
+      <div class="ao-rd"><label>Actuator</label><b id="aoRdAct">&mdash;</b></div>
+      <div class="ao-rd"><label>Body</label><b id="aoRdBody">&mdash;</b></div>
+      <div class="ao-rd"><label>Spring</label><b id="aoRdSpring">&mdash;</b></div>
+      <div class="ao-rd"><label>Signal</label><b id="aoRdSignal">&mdash;</b></div>
+    </div>
+    <div class="ao-matrix" id="aoMatrix" hidden></div>
+  </div>
+
+</div>
+
+<!-- ================================================================
+     TASK 2 - orientation. A separate judgement, separately sourced.
+     ================================================================ -->
+<div class="ao-wrap ao-two" id="aoTask2" hidden>
+
+  <div class="ao-col">
+    <h3>Mounting orientation</h3>
+    <p class="ao-lead">The fail action is settled. The installation is the second
+      judgement. Choose where the actuator sits.</p>
+    <div id="aoOrients"></div>
+  </div>
+
+  <div class="ao-col">
+    <h3>The installation</h3>
+    <div class="ao-stage ao-stage-o">
+      <svg id="aoOSvg" viewBox="0 0 420 420" role="img"
+           aria-label="Actuator and body shown at the chosen mounting angle">
+        <g id="aoOrot">
+          <rect x="178" y="40" width="64" height="26" rx="3"
+                fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+          <rect x="203" y="66" width="14" height="96"
+                fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+          <rect x="186" y="162" width="48" height="30" rx="2"
+                fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+          <rect x="150" y="192" width="120" height="58" rx="4"
+                fill="var(--panel)" stroke="var(--ink)" stroke-width="2.2"/>
+          <path d="M110 221 H150 M270 221 H310" stroke="var(--ink)" stroke-width="2.2"/>
+        </g>
+        <!-- Labels sit OUTSIDE the rotating group. They name parts for the
+             reader, so they belong to the page, not to the hardware --
+             rotated with the assembly they end up mirrored and unreadable
+             at 180 degrees, which is the one orientation the lesson most
+             needs the learner to read. -->
+        <text x="22" y="30" font-size="9" fill="var(--muted)"
+              letter-spacing="1.4">STACK, ACTUATOR END FIRST</text>
+        <text x="22" y="48" font-size="10.5" fill="var(--sub)">1  Actuator</text>
+        <text x="22" y="65" font-size="10.5" fill="var(--sub)">2  Packing box</text>
+        <text x="22" y="82" font-size="10.5" fill="var(--sub)">3  Body</text>
+
+        <!-- gravity is fixed to the page, never to the assembly -->
+        <path d="M376 300 V370" stroke="var(--muted)" stroke-width="1.6"
+              marker-end="url(#aoG)"/>
+        <defs>
+          <marker id="aoG" viewBox="0 0 10 10" refX="8" refY="5"
+                  markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/>
+          </marker>
+        </defs>
+        <text x="356" y="294" font-size="10" fill="var(--muted)">g</text>
+      </svg>
+    </div>
+    <p class="ao-note" id="aoONote"></p>
+  </div>
+
+  <div class="ao-col">
+    <h3>What it costs you</h3>
+    <div class="ao-verdict" id="aoOVerdict">Pick an orientation.</div>
+  </div>
+
+</div>

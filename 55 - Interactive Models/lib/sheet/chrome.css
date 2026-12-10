@@ -29,6 +29,11 @@ in the desktop media query turns it back on. */
    #indexRail is above: a bare block-level list shouldn't show up outside
    its own media query. */
 #mobileLessons{display:none;}
+/* Its Play All row is the same pair and had no rule at all, so it
+   showed at every width -- see furniture.mobile_lessons(). It is an id
+   rather than the `.row-wrap` class because the desktop rail's own rows
+   use that class. */
+#mPlayAllRow{display:none;}
 /* Play All (2026-10-05): "a prominent 'Play all lessons' row" per the
    approved template this rail panel/mobile list are otherwise already
    built from -- an accent-colored top-level action, not just another
