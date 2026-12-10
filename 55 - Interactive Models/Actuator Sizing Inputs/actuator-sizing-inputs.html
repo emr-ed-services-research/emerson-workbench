@@ -1734,104 +1734,124 @@ const SECTIONS = [
   {
     "name": "A \u00b7 Unbalance force",
     "startIdx": 0,
-    "endIdx": 2,
+    "endIdx": 3,
     "audioSrc": ""
   },
   {
     "name": "B \u00b7 Seat load",
-    "startIdx": 3,
-    "endIdx": 5,
-    "audioSrc": ""
-  },
-  {
-    "name": "C \u00b7 Packing friction",
-    "startIdx": 6,
+    "startIdx": 4,
     "endIdx": 7,
     "audioSrc": ""
   },
   {
-    "name": "D \u00b7 Additional forces",
+    "name": "C \u00b7 Packing friction",
     "startIdx": 8,
-    "endIdx": 9,
+    "endIdx": 10,
+    "audioSrc": ""
+  },
+  {
+    "name": "D \u00b7 Additional forces",
+    "startIdx": 11,
+    "endIdx": 12,
     "audioSrc": ""
   },
   {
     "name": "Is the actuator adequate?",
-    "startIdx": 10,
-    "endIdx": 13,
+    "startIdx": 13,
+    "endIdx": 17,
     "audioSrc": ""
   }
 ];
 const TIMING   = [
   {
     "start": 0.0,
+    "duration": 12.827586206896552,
+    "text": "The total force a globe valve requires is the sum of four terms. The Handbook prints it as an equation: total force required equals A plus B plus C plus D."
+  },
+  {
+    "start": 12.828,
+    "duration": 21.931034482758623,
+    "text": "When the valve is shut, the process fluid is still pushing on the plug. Pressure is higher on one side than the other, and that difference acts to move the plug off its seat. The actuator holds against it. The term is called unbalance because the pressure across the plug is not balanced."
+  },
+  {
+    "start": 34.759,
+    "duration": 17.379310344827587,
+    "text": "Its size is the net pressure differential at shutoff acting on the net unbalance area of the plug. Figure five point two publishes that area by port diameter, for unbalanced valves in a flow-up configuration and balanced valves in a flow-down one."
+  },
+  {
+    "start": 52.138,
+    "duration": 21.517241379310345,
+    "text": "A balanced plug carries passages that let pressure equalise across it, and the standard arrangement puts the flow down. At shutoff the process force then acts across the plug rather than along the stem against the actuator. The area does not fall to nothing, because the stem still occupies part of it."
+  },
+  {
+    "start": 73.655,
+    "duration": 17.79310344827586,
+    "text": "Closing a valve is not only a matter of bringing the plug to the seat. The plug has to be pressed into the seat hard enough to stop process passing. B is that press: the total force exerted against a fully closed plug."
+  },
+  {
+    "start": 91.448,
+    "duration": 19.03448275862069,
+    "text": "How hard depends on the shutoff class the valve is specified to. A tighter shutoff is bought with more force. Figure five point four quotes the quantity in pounds per lineal inch of port circumference, so a larger port costs more force for the same tightness."
+  },
+  {
+    "start": 110.483,
     "duration": 13.241379310344827,
-    "text": "The total force a globe valve requires is the sum of four terms, and the Handbook prints it as an equation: total force required equals A plus B plus C plus D."
+    "text": "Class two asks twenty pounds per lineal inch. Class four asks forty up to a four and three-eighths inch port, and eighty above it. Class six, a metal seat, asks three hundred."
   },
   {
-    "start": 13.241,
-    "duration": 13.655172413793103,
-    "text": "A is the unbalance force: the net pressure differential at shutoff acting on the net unbalance area of the plug. Figure five point two publishes that area by port diameter and valve construction."
-  },
-  {
-    "start": 26.897,
-    "duration": 7.448275862068965,
-    "text": "A balanced plug does not remove the term. It reduces the area, and a small unbalance area remains."
-  },
-  {
-    "start": 34.345,
-    "duration": 15.724137931034484,
-    "text": "B is the force that holds the plug into the seat. Figure five point four quotes it in pounds per lineal inch of port circumference, and the quantity depends on the shutoff class the valve is specified to."
-  },
-  {
-    "start": 50.069,
-    "duration": 13.241379310344827,
-    "text": "Class two asks twenty pounds per lineal inch. Class four asks forty up to a four and three-eighths inch port and eighty above it. Class six, a metal seat, asks three hundred."
-  },
-  {
-    "start": 63.31,
+    "start": 123.724,
     "duration": 16.551724137931036,
     "text": "Two classes carry no figure of their own. Class one is whatever a user specification requires, and class five is referred to the valve\u2019s own unbalance area. Where the source prints no number, the total is withheld rather than estimated."
   },
   {
-    "start": 79.862,
-    "duration": 16.551724137931036,
-    "text": "C is the friction the packing applies to the stem. It is determined by stem size, packing type, and the compressive load placed on the packing by the process or by the bolting. Figure five point five publishes typical values."
+    "start": 140.276,
+    "duration": 19.448275862068964,
+    "text": "The packing is the seal where the stem passes out through the bonnet, and it is what keeps process from escaping along the stem. It grips the stem to do that, and the actuator moves the stem through that grip. C is the force that grip costs."
   },
   {
-    "start": 96.414,
+    "start": 159.724,
+    "duration": 15.724137931034484,
+    "text": "Figure five point five publishes typical values by stem size and packing type. The value is typical rather than fixed, because the grip depends on how hard the packing is compressed by the process and by the bolting."
+  },
+  {
+    "start": 175.448,
+    "duration": 9.931034482758621,
+    "text": "Packing choice therefore carries a force cost. Graphite and live-loaded designs grip harder than a single PTFE arrangement, and the term rises with them."
+  },
+  {
+    "start": 185.379,
+    "duration": 16.137931034482758,
+    "text": "Some constructions require force beyond the first three terms. A bellows seal has to be flexed. Unusual seals add friction of their own. Soft metal seats need extra force to seat properly. D collects whatever a particular construction adds."
+  },
+  {
+    "start": 201.517,
+    "duration": 23.586206896551726,
+    "text": "No table covers these, because they belong to the construction rather than to the service. Section five point eleven point one point four assigns the figure to the manufacturer, who either supplies it or accounts for it when sizing the actuator. On this page D is a value to enter rather than a value to look up."
+  },
+  {
+    "start": 225.103,
+    "duration": 9.931034482758621,
+    "text": "A plus B plus C plus D gives the force the valve demands. It says nothing about whether a given actuator can supply it."
+  },
+  {
+    "start": 235.034,
+    "duration": 14.482758620689657,
+    "text": "The actuator\u2019s own numbers come from a different place. Effective diaphragm area is published for an actuator size. Bench set is stated for a particular valve and actuator assembly. Neither is calculated from the service."
+  },
+  {
+    "start": 249.517,
+    "duration": 19.03448275862069,
+    "text": "For a spring-and-diaphragm air-to-open actuator, what is available at the start of the stroke is set by how far the spring is already compressed: the difference between the lower end of the bench set and the start of the operating range, acting across the diaphragm area."
+  },
+  {
+    "start": 268.552,
+    "duration": 17.79310344827586,
+    "text": "The Handbook works its example at one hundred square inches, a bench set of six to fifteen psig, and an operating range starting at three. Six minus three is three psig, and three psig across one hundred square inches gives three hundred pounds."
+  },
+  {
+    "start": 286.345,
     "duration": 14.89655172413793,
-    "text": "The Handbook qualifies its own table. Packing friction is not one hundred per cent repeatable, and live-loaded designs can produce significant friction, particularly with graphite. The figure is a typical value rather than a guaranteed one."
-  },
-  {
-    "start": 111.31,
-    "duration": 11.586206896551724,
-    "text": "D collects what the construction adds beyond the first three. The Handbook names bellows stiffness, unusual friction resulting from seals, and special seating forces for soft metal seals."
-  },
-  {
-    "start": 122.897,
-    "duration": 22.75862068965517,
-    "text": "D is the one term with no figure behind it. Section five point eleven point one point four assigns it to the manufacturer, who either supplies the value or accounts for it when sizing the actuator. On this page it is an input rather than a lookup, because no table exists to read it from."
-  },
-  {
-    "start": 145.655,
-    "duration": 18.620689655172413,
-    "text": "Knowing the required force is not the same as selecting an actuator. The actuator side draws on numbers that are specified rather than calculated: effective diaphragm area is published for an actuator size, and bench set is stated for a particular valve and actuator assembly."
-  },
-  {
-    "start": 164.276,
-    "duration": 15.310344827586208,
-    "text": "For an air-to-open actuator, what is available at the start of travel is the precompression: the difference between the lower end of the bench set and the start of the operating range, acting on the diaphragm area."
-  },
-  {
-    "start": 179.586,
-    "duration": 20.275862068965516,
-    "text": "The Handbook works its own example at one hundred square inches, a bench set of six to fifteen psig and an operating range starting at three. Three psig across one hundred square inches gives three hundred pounds, which covers the two hundred and seventy five pounds that example supposes."
-  },
-  {
-    "start": 199.862,
-    "duration": 10.758620689655173,
-    "text": "The build on screen is a different valve and asks for more. The same actuator falls short of it, and the page says by how much."
+    "text": "That covers the two hundred and seventy five pounds the example supposes. The build on screen is a different valve asking for more, and the same actuator falls short of it. The page states the shortfall."
   }
 ];
 let playing = false, paused = false, activeSection = -1;
@@ -3611,6 +3631,11 @@ const CHOREO_BEATS = [
  },
  {
   "focus": 0,
+  "set": [],
+  "preset": false
+ },
+ {
+  "focus": 0,
   "set": [
    [
     "bal",
@@ -3631,6 +3656,11 @@ const CHOREO_BEATS = [
     "IV"
    ]
   ],
+  "preset": false
+ },
+ {
+  "focus": 1,
+  "set": [],
   "preset": false
  },
  {
@@ -3669,6 +3699,11 @@ const CHOREO_BEATS = [
  },
  {
   "focus": 2,
+  "set": [],
+  "preset": false
+ },
+ {
+  "focus": 2,
   "set": [
    [
     "pack",
@@ -3693,7 +3728,7 @@ const CHOREO_BEATS = [
   "preset": false
  },
  {
-  "focus": "actuator",
+  "focus": "total",
   "set": [
    [
     "lk",
@@ -3713,12 +3748,17 @@ const CHOREO_BEATS = [
  {
   "focus": "actuator",
   "set": [],
-  "preset": true
+  "preset": false
+ },
+ {
+  "focus": "actuator",
+  "set": [],
+  "preset": false
  },
  {
   "focus": "verdict",
   "set": [],
-  "preset": false
+  "preset": true
  },
  {
   "focus": "verdict",

@@ -1,3 +1,5 @@
-C is the friction the packing applies to the stem. It is determined by stem size, packing type, and the compressive load placed on the packing by the process or by the bolting. Figure five point five publishes typical values.
+The packing is the seal where the stem passes out through the bonnet, and it is what keeps process from escaping along the stem. It grips the stem to do that, and the actuator moves the stem through that grip. C is the force that grip costs.
 
-The Handbook qualifies its own table. Packing friction is not one hundred per cent repeatable, and live-loaded designs can produce significant friction, particularly with graphite. The figure is a typical value rather than a guaranteed one.
+Figure five point five publishes typical values by stem size and packing type. The value is typical rather than fixed, because the grip depends on how hard the packing is compressed by the process and by the bolting.
+
+Packing choice therefore carries a force cost. Graphite and live-loaded designs grip harder than a single PTFE arrangement, and the term rises with them.

@@ -1,3 +1,3 @@
-D collects what the construction adds beyond the first three. The Handbook names bellows stiffness, unusual friction resulting from seals, and special seating forces for soft metal seals.
+Some constructions require force beyond the first three terms. A bellows seal has to be flexed. Unusual seals add friction of their own. Soft metal seats need extra force to seat properly. D collects whatever a particular construction adds.
 
-D is the one term with no figure behind it. Section five point eleven point one point four assigns it to the manufacturer, who either supplies the value or accounts for it when sizing the actuator. On this page it is an input rather than a lookup, because no table exists to read it from.
+No table covers these, because they belong to the construction rather than to the service. Section five point eleven point one point four assigns the figure to the manufacturer, who either supplies it or accounts for it when sizing the actuator. On this page D is a value to enter rather than a value to look up.

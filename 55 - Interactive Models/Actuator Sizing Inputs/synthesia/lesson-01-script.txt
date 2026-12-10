@@ -1,5 +1,7 @@
-The total force a globe valve requires is the sum of four terms, and the Handbook prints it as an equation: total force required equals A plus B plus C plus D.
+The total force a globe valve requires is the sum of four terms. The Handbook prints it as an equation: total force required equals A plus B plus C plus D.
 
-A is the unbalance force: the net pressure differential at shutoff acting on the net unbalance area of the plug. Figure five point two publishes that area by port diameter and valve construction.
+When the valve is shut, the process fluid is still pushing on the plug. Pressure is higher on one side than the other, and that difference acts to move the plug off its seat. The actuator holds against it. The term is called unbalance because the pressure across the plug is not balanced.
 
-A balanced plug does not remove the term. It reduces the area, and a small unbalance area remains.
+Its size is the net pressure differential at shutoff acting on the net unbalance area of the plug. Figure five point two publishes that area by port diameter, for unbalanced valves in a flow-up configuration and balanced valves in a flow-down one.
+
+A balanced plug carries passages that let pressure equalise across it, and the standard arrangement puts the flow down. At shutoff the process force then acts across the plug rather than along the stem against the actuator. The area does not fall to nothing, because the stem still occupies part of it.

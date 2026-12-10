@@ -1,7 +1,9 @@
-Knowing the required force is not the same as selecting an actuator. The actuator side draws on numbers that are specified rather than calculated: effective diaphragm area is published for an actuator size, and bench set is stated for a particular valve and actuator assembly.
+A plus B plus C plus D gives the force the valve demands. It says nothing about whether a given actuator can supply it.
 
-For an air-to-open actuator, what is available at the start of travel is the precompression: the difference between the lower end of the bench set and the start of the operating range, acting on the diaphragm area.
+The actuator’s own numbers come from a different place. Effective diaphragm area is published for an actuator size. Bench set is stated for a particular valve and actuator assembly. Neither is calculated from the service.
 
-The Handbook works its own example at one hundred square inches, a bench set of six to fifteen psig and an operating range starting at three. Three psig across one hundred square inches gives three hundred pounds, which covers the two hundred and seventy five pounds that example supposes.
+For a spring-and-diaphragm air-to-open actuator, what is available at the start of the stroke is set by how far the spring is already compressed: the difference between the lower end of the bench set and the start of the operating range, acting across the diaphragm area.
 
-The build on screen is a different valve and asks for more. The same actuator falls short of it, and the page says by how much.
+The Handbook works its example at one hundred square inches, a bench set of six to fifteen psig, and an operating range starting at three. Six minus three is three psig, and three psig across one hundred square inches gives three hundred pounds.
+
+That covers the two hundred and seventy five pounds the example supposes. The build on screen is a different valve asking for more, and the same actuator falls short of it. The page states the shortfall.

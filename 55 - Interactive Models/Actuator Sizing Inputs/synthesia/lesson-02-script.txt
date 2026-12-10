@@ -1,5 +1,7 @@
-B is the force that holds the plug into the seat. Figure five point four quotes it in pounds per lineal inch of port circumference, and the quantity depends on the shutoff class the valve is specified to.
+Closing a valve is not only a matter of bringing the plug to the seat. The plug has to be pressed into the seat hard enough to stop process passing. B is that press: the total force exerted against a fully closed plug.
 
-Class two asks twenty pounds per lineal inch. Class four asks forty up to a four and three-eighths inch port and eighty above it. Class six, a metal seat, asks three hundred.
+How hard depends on the shutoff class the valve is specified to. A tighter shutoff is bought with more force. Figure five point four quotes the quantity in pounds per lineal inch of port circumference, so a larger port costs more force for the same tightness.
+
+Class two asks twenty pounds per lineal inch. Class four asks forty up to a four and three-eighths inch port, and eighty above it. Class six, a metal seat, asks three hundred.
 
 Two classes carry no figure of their own. Class one is whatever a user specification requires, and class five is referred to the valve’s own unbalance area. Where the source prints no number, the total is withheld rather than estimated.

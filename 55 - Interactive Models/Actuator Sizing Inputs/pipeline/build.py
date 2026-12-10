@@ -118,33 +118,44 @@ WPM = 145.0
 LESSON_A = [
     {"focus": None, "set": [["bal", "0"], ["lk", "IV"],
                             ["pack", "ptfe-single"]], "text":
-     "The total force a globe valve requires is the sum of four terms, "
-     "and the Handbook prints it as an equation: total force required "
+     "The total force a globe valve requires is the sum of four terms. "
+     "The Handbook prints it as an equation: total force required "
      "equals A plus B plus C plus D."},
     {"focus": 0, "text":
-     "A is the unbalance force: the net pressure differential at "
-     "shutoff acting on the net unbalance area of the plug. Figure five "
-     "point two publishes that area by port diameter and valve "
-     "construction."},
+     "When the valve is shut, the process fluid is still pushing on the "
+     "plug. Pressure is higher on one side than the other, and that "
+     "difference acts to move the plug off its seat. The actuator holds "
+     "against it. The term is called unbalance because the pressure "
+     "across the plug is not balanced."},
+    {"focus": 0, "text":
+     "Its size is the net pressure differential at shutoff acting on "
+     "the net unbalance area of the plug. Figure five point two "
+     "publishes that area by port diameter, for unbalanced valves in a "
+     "flow-up configuration and balanced valves in a flow-down one."},
     {"focus": 0, "set": [["bal", "1"]], "text":
-     "A balanced plug does not remove the term. It reduces the area, "
-     "and a small unbalance area remains."},
+     "A balanced plug carries passages that let pressure equalise "
+     "across it, and the standard arrangement puts the flow down. At "
+     "shutoff the process force then acts across the plug rather than "
+     "along the stem against the actuator. The area does not fall to "
+     "nothing, because the stem still occupies part of it."},
 ]
 
 LESSON_B = [
     {"focus": 1, "set": [["bal", "0"], ["lk", "IV"]], "text":
-     "B is the force that holds the plug into the seat. Figure five "
-     "point four quotes it in pounds per lineal inch of port "
-     "circumference, and the quantity depends on the shutoff class the "
-     "valve is specified to."},
+     "Closing a valve is not only a matter of bringing the plug to the "
+     "seat. The plug has to be pressed into the seat hard enough to "
+     "stop process passing. B is that press: the total force exerted "
+     "against a fully closed plug."},
+    {"focus": 1, "text":
+     "How hard depends on the shutoff class the valve is specified to. "
+     "A tighter shutoff is bought with more force. Figure five point "
+     "four quotes the quantity in pounds per lineal inch of port "
+     "circumference, so a larger port costs more force for the same "
+     "tightness."},
     {"focus": 1, "set": [["lk", "VI"]], "text":
      "Class two asks twenty pounds per lineal inch. Class four asks "
-     "forty up to a four and three-eighths inch port and eighty above "
+     "forty up to a four and three-eighths inch port, and eighty above "
      "it. Class six, a metal seat, asks three hundred."},
-    # THE REFUSAL IS THE DEMONSTRATION. Stepping to Class V makes the
-    # total read "withheld", because Figure 5.4 gives V no per-inch
-    # figure and the model will not interpolate. An earlier draft hit
-    # this by accident and contradicted itself; here it is the point.
     {"focus": 1, "set": [["lk", "V"]], "text":
      "Two classes carry no figure of their own. Class one is whatever a "
      "user specification requires, and class five is referred to the "
@@ -154,52 +165,61 @@ LESSON_B = [
 
 LESSON_C = [
     {"focus": 2, "set": [["lk", "IV"], ["pack", "ptfe-single"]], "text":
-     "C is the friction the packing applies to the stem. It is "
-     "determined by stem size, packing type, and the compressive load "
-     "placed on the packing by the process or by the bolting. Figure "
-     "five point five publishes typical values."},
+     "The packing is the seal where the stem passes out through the "
+     "bonnet, and it is what keeps process from escaping along the "
+     "stem. It grips the stem to do that, and the actuator moves the "
+     "stem through that grip. C is the force that grip costs."},
+    {"focus": 2, "text":
+     "Figure five point five publishes typical values by stem size and "
+     "packing type. The value is typical rather than fixed, because the "
+     "grip depends on how hard the packing is compressed by the process "
+     "and by the bolting."},
     {"focus": 2, "set": [["pack", "graphite"]], "text":
-     "The Handbook qualifies its own table. Packing friction is not one "
-     "hundred per cent repeatable, and live-loaded designs can produce "
-     "significant friction, particularly with graphite. The figure is a "
-     "typical value rather than a guaranteed one."},
+     "Packing choice therefore carries a force cost. Graphite and "
+     "live-loaded designs grip harder than a single PTFE arrangement, "
+     "and the term rises with them."},
 ]
 
 LESSON_D = [
     {"focus": 3, "set": [["pack", "ptfe-single"]], "text":
-     "D collects what the construction adds beyond the first three. The "
-     "Handbook names bellows stiffness, unusual friction resulting from "
-     "seals, and special seating forces for soft metal seals."},
+     "Some constructions require force beyond the first three terms. A "
+     "bellows seal has to be flexed. Unusual seals add friction of "
+     "their own. Soft metal seats need extra force to seat properly. D "
+     "collects whatever a particular construction adds."},
     {"focus": 3, "text":
-     "D is the one term with no figure behind it. Section five point "
-     "eleven point one point four assigns it to the manufacturer, who "
-     "either supplies the value or accounts for it when sizing the "
-     "actuator. On this page it is an input rather than a lookup, "
-     "because no table exists to read it from."},
+     "No table covers these, because they belong to the construction "
+     "rather than to the service. Section five point eleven point one "
+     "point four assigns the figure to the manufacturer, who either "
+     "supplies it or accounts for it when sizing the actuator. On this "
+     "page D is a value to enter rather than a value to look up."},
 ]
 
 LESSON_E = [
-    {"focus": "actuator", "set": [["lk", "IV"], ["pack", "ptfe-single"],
-                                  ["bal", "0"]], "text":
-     "Knowing the required force is not the same as selecting an "
-     "actuator. The actuator side draws on numbers that are specified "
-     "rather than calculated: effective diaphragm area is published for "
-     "an actuator size, and bench set is stated for a particular valve "
-     "and actuator assembly."},
-    {"focus": "actuator", "preset": True, "text":
-     "For an air-to-open actuator, what is available at the start of "
-     "travel is the precompression: the difference between the lower "
-     "end of the bench set and the start of the operating range, acting "
-     "on the diaphragm area."},
+    {"focus": "total", "set": [["lk", "IV"], ["pack", "ptfe-single"],
+                               ["bal", "0"]], "text":
+     "A plus B plus C plus D gives the force the valve demands. It says "
+     "nothing about whether a given actuator can supply it."},
+    {"focus": "actuator", "text":
+     "The actuator’s own numbers come from a different place. "
+     "Effective diaphragm area is published for an actuator size. Bench "
+     "set is stated for a particular valve and actuator assembly. "
+     "Neither is calculated from the service."},
+    {"focus": "actuator", "text":
+     "For a spring-and-diaphragm air-to-open actuator, what is "
+     "available at the start of the stroke is set by how far the spring "
+     "is already compressed: the difference between the lower end of "
+     "the bench set and the start of the operating range, acting across "
+     "the diaphragm area."},
+    {"focus": "verdict", "preset": True, "text":
+     "The Handbook works its example at one hundred square inches, a "
+     "bench set of six to fifteen psig, and an operating range starting "
+     "at three. Six minus three is three psig, and three psig across "
+     "one hundred square inches gives three hundred pounds."},
     {"focus": "verdict", "text":
-     "The Handbook works its own example at one hundred square inches, "
-     "a bench set of six to fifteen psig and an operating range "
-     "starting at three. Three psig across one hundred square inches "
-     "gives three hundred pounds, which covers the two hundred and "
-     "seventy five pounds that example supposes."},
-    {"focus": "verdict", "text":
-     "The build on screen is a different valve and asks for more. The "
-     "same actuator falls short of it, and the page says by how much."},
+     "That covers the two hundred and seventy five pounds the example "
+     "supposes. The build on screen is a different valve asking for "
+     "more, and the same actuator falls short of it. The page states "
+     "the shortfall."},
 ]
 
 LESSONS = [
