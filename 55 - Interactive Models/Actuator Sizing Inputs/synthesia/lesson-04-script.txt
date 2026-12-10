@@ -1,0 +1,3 @@
+D collects what the construction adds beyond the first three. The Handbook names bellows stiffness, unusual friction resulting from seals, and special seating forces for soft metal seals.
+
+D is the one term with no figure behind it. Section five point eleven point one point four assigns it to the manufacturer, who either supplies the value or accounts for it when sizing the actuator. On this page it is an input rather than a lookup, because no table exists to read it from.

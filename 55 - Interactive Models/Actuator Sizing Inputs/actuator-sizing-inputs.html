@@ -1732,72 +1732,106 @@ body.rail-open #animatorPanel{right:calc(var(--railw-open) + var(--sheet-inset))
 /* ---- the SEAM chrome.js documents. Declared before it runs. ---- */
 const SECTIONS = [
   {
-    "name": "Build the force, then check the actuator",
+    "name": "A \u00b7 Unbalance force",
     "startIdx": 0,
-    "endIdx": 11,
+    "endIdx": 2,
+    "audioSrc": ""
+  },
+  {
+    "name": "B \u00b7 Seat load",
+    "startIdx": 3,
+    "endIdx": 5,
+    "audioSrc": ""
+  },
+  {
+    "name": "C \u00b7 Packing friction",
+    "startIdx": 6,
+    "endIdx": 7,
+    "audioSrc": ""
+  },
+  {
+    "name": "D \u00b7 Additional forces",
+    "startIdx": 8,
+    "endIdx": 9,
+    "audioSrc": ""
+  },
+  {
+    "name": "Is the actuator adequate?",
+    "startIdx": 10,
+    "endIdx": 13,
     "audioSrc": ""
   }
 ];
 const TIMING   = [
   {
     "start": 0.0,
-    "duration": 12.827586206896552,
-    "text": "Sizing a valve and sizing its actuator are different calculations. This one finds the thrust a sliding-stem valve demands of whatever is mounted on it, as the sum of four forces."
+    "duration": 13.241379310344827,
+    "text": "The total force a globe valve requires is the sum of four terms, and the Handbook prints it as an equation: total force required equals A plus B plus C plus D."
   },
   {
-    "start": 12.828,
-    "duration": 18.20689655172414,
-    "text": "A is static plug unbalance: the pressure differential at shutoff acting on the net unbalance area of the plug. Figure five point two publishes that area by port diameter and valve construction, so the term moves with the port, the construction and the differential."
+    "start": 13.241,
+    "duration": 13.655172413793103,
+    "text": "A is the unbalance force: the net pressure differential at shutoff acting on the net unbalance area of the plug. Figure five point two publishes that area by port diameter and valve construction."
   },
   {
-    "start": 31.034,
-    "duration": 12.413793103448276,
-    "text": "B is seat load, the force that holds the plug into the seat. Figure five point four quotes it in pounds per lineal inch of port circumference, by shutoff class."
+    "start": 26.897,
+    "duration": 7.448275862068965,
+    "text": "A balanced plug does not remove the term. It reduces the area, and a small unbalance area remains."
   },
   {
-    "start": 43.448,
-    "duration": 18.620689655172413,
-    "text": "Class two asks twenty pounds per lineal inch. Class four asks forty up to a four and three-eighths inch port and eighty above it. Class six, a metal seat, asks three hundred. Changing the class changes B and leaves the rest of the build alone."
+    "start": 34.345,
+    "duration": 15.724137931034484,
+    "text": "B is the force that holds the plug into the seat. Figure five point four quotes it in pounds per lineal inch of port circumference, and the quantity depends on the shutoff class the valve is specified to."
   },
   {
-    "start": 62.069,
+    "start": 50.069,
+    "duration": 13.241379310344827,
+    "text": "Class two asks twenty pounds per lineal inch. Class four asks forty up to a four and three-eighths inch port and eighty above it. Class six, a metal seat, asks three hundred."
+  },
+  {
+    "start": 63.31,
     "duration": 16.551724137931036,
-    "text": "Two classes carry no figure of their own. Class one is whatever a user specification requires, and class five is referred to the valve\u2019s own unbalance area. Where the source prints no number the total is withheld rather than estimated."
+    "text": "Two classes carry no figure of their own. Class one is whatever a user specification requires, and class five is referred to the valve\u2019s own unbalance area. Where the source prints no number, the total is withheld rather than estimated."
   },
   {
-    "start": 78.621,
-    "duration": 12.0,
-    "text": "C is packing friction, the force the packing applies to the stem as it moves. Figure five point five publishes it by stem size, packing type and pressure class."
+    "start": 79.862,
+    "duration": 16.551724137931036,
+    "text": "C is the friction the packing applies to the stem. It is determined by stem size, packing type, and the compressive load placed on the packing by the process or by the bolting. Figure five point five publishes typical values."
   },
   {
-    "start": 90.621,
-    "duration": 19.03448275862069,
-    "text": "D collects whatever else the construction adds, such as piston-ring friction on a cage-guided valve. It is the one term with no figure behind it: section five point eleven point one point four assigns it to the manufacturer, who supplies the value for a given construction."
+    "start": 96.414,
+    "duration": 14.89655172413793,
+    "text": "The Handbook qualifies its own table. Packing friction is not one hundred per cent repeatable, and live-loaded designs can produce significant friction, particularly with graphite. The figure is a typical value rather than a guaranteed one."
   },
   {
-    "start": 109.655,
-    "duration": 11.172413793103448,
-    "text": "The four terms sum to the thrust the valve requires. Three of them are read from printed tables and one is supplied; none of them is interpolated."
+    "start": 111.31,
+    "duration": 11.586206896551724,
+    "text": "D collects what the construction adds beyond the first three. The Handbook names bellows stiffness, unusual friction resulting from seals, and special seating forces for soft metal seals."
   },
   {
-    "start": 120.828,
-    "duration": 20.689655172413794,
-    "text": "Knowing the required force is not the same as selecting an actuator. The actuator side of the calculation draws on numbers that are specified rather than calculated: the effective diaphragm area is published for an actuator size, and the bench set is stated for a particular valve and actuator assembly."
+    "start": 122.897,
+    "duration": 22.75862068965517,
+    "text": "D is the one term with no figure behind it. Section five point eleven point one point four assigns it to the manufacturer, who either supplies the value or accounts for it when sizing the actuator. On this page it is an input rather than a lookup, because no table exists to read it from."
   },
   {
-    "start": 141.517,
+    "start": 145.655,
+    "duration": 18.620689655172413,
+    "text": "Knowing the required force is not the same as selecting an actuator. The actuator side draws on numbers that are specified rather than calculated: effective diaphragm area is published for an actuator size, and bench set is stated for a particular valve and actuator assembly."
+  },
+  {
+    "start": 164.276,
     "duration": 15.310344827586208,
-    "text": "For an air-to-open actuator, what is available at the start of travel is the precompression: the difference between the lower end of the bench set and the beginning of the operating range, acting on the diaphragm area."
+    "text": "For an air-to-open actuator, what is available at the start of travel is the precompression: the difference between the lower end of the bench set and the start of the operating range, acting on the diaphragm area."
   },
   {
-    "start": 156.828,
+    "start": 179.586,
     "duration": 20.275862068965516,
     "text": "The Handbook works its own example at one hundred square inches, a bench set of six to fifteen psig and an operating range starting at three. Three psig across one hundred square inches gives three hundred pounds, which covers the two hundred and seventy five pounds that example supposes."
   },
   {
-    "start": 177.103,
-    "duration": 14.89655172413793,
-    "text": "The build on screen is a different valve and asks for more. The same actuator falls short of it, and the page says by how much. That is the comparison the whole calculation exists to make."
+    "start": 199.862,
+    "duration": 10.758620689655173,
+    "text": "The build on screen is a different valve and asks for more. The same actuator falls short of it, and the page says by how much."
   }
 ];
 let playing = false, paused = false, activeSection = -1;
@@ -3553,7 +3587,20 @@ function openCover(){
 const CHOREO_BEATS = [
  {
   "focus": null,
-  "set": [],
+  "set": [
+   [
+    "bal",
+    "0"
+   ],
+   [
+    "lk",
+    "IV"
+   ],
+   [
+    "pack",
+    "ptfe-single"
+   ]
+  ],
   "preset": false
  },
  {
@@ -3562,8 +3609,27 @@ const CHOREO_BEATS = [
   "preset": false
  },
  {
+  "focus": 0,
+  "set": [
+   [
+    "bal",
+    "1"
+   ]
+  ],
+  "preset": false
+ },
+ {
   "focus": 1,
-  "set": [],
+  "set": [
+   [
+    "bal",
+    "0"
+   ],
+   [
+    "lk",
+    "IV"
+   ]
+  ],
   "preset": false
  },
  {
@@ -3578,26 +3644,50 @@ const CHOREO_BEATS = [
  },
  {
   "focus": 1,
-  "set": [],
+  "set": [
+   [
+    "lk",
+    "V"
+   ]
+  ],
   "preset": false
  },
  {
   "focus": 2,
-  "set": [],
+  "set": [
+   [
+    "lk",
+    "IV"
+   ],
+   [
+    "pack",
+    "ptfe-single"
+   ]
+  ],
+  "preset": false
+ },
+ {
+  "focus": 2,
+  "set": [
+   [
+    "pack",
+    "graphite"
+   ]
+  ],
   "preset": false
  },
  {
   "focus": 3,
-  "set": [],
+  "set": [
+   [
+    "pack",
+    "ptfe-single"
+   ]
+  ],
   "preset": false
  },
  {
-  "focus": "total",
-  "set": [],
-  "preset": false
- },
- {
-  "focus": "actuator",
+  "focus": 3,
   "set": [],
   "preset": false
  },
@@ -3607,8 +3697,21 @@ const CHOREO_BEATS = [
    [
     "lk",
     "IV"
+   ],
+   [
+    "pack",
+    "ptfe-single"
+   ],
+   [
+    "bal",
+    "0"
    ]
   ],
+  "preset": false
+ },
+ {
+  "focus": "actuator",
+  "set": [],
   "preset": true
  },
  {

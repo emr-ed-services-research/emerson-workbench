@@ -1,0 +1,3 @@
+C is the friction the packing applies to the stem. It is determined by stem size, packing type, and the compressive load placed on the packing by the process or by the bolting. Figure five point five publishes typical values.
+
+The Handbook qualifies its own table. Packing friction is not one hundred per cent repeatable, and live-loaded designs can produce significant friction, particularly with graphite. The figure is a typical value rather than a guaranteed one.

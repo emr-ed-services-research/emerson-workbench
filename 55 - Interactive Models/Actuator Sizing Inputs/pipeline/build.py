@@ -98,70 +98,99 @@ WPM = 145.0
 # asides, no sign-off; describe a mechanism rather than assert
 # authority; prefer the operational phrase to the closed one.
 
-LESSON = [
-    {"focus": None, "text":
-     "Sizing a valve and sizing its actuator are different "
-     "calculations. This one finds the thrust a sliding-stem valve "
-     "demands of whatever is mounted on it, as the sum of four forces."},
+# FIVE LESSONS, ONE PER LETTER, AND THE CHECK. Franz, 2026-12-10: "we
+# need 4 lessons, 1 for each letter, A, B, C, and D." He was right and
+# the single 3:12 stream this replaces was not: it ran four distinct
+# subjects together, so the rail -- which is this micro's table of
+# contents -- indexed nothing. Narrow scope does not mean one lesson.
+#
+# The fifth exists because precompression belongs to no letter and the
+# build plan asks for it explicitly. Burying it in an end card loses
+# the point the whole calculation is for.
+#
+# Each lesson stands alone and sets the state it needs, because the
+# rail lets a learner enter at any of them.
+#
+# `set` writes into the page's OWN control and fires the `input` event
+# the page already listens to, so a demonstration is the calculator
+# changing, not a claim about what it would do.
+
+LESSON_A = [
+    {"focus": None, "set": [["bal", "0"], ["lk", "IV"],
+                            ["pack", "ptfe-single"]], "text":
+     "The total force a globe valve requires is the sum of four terms, "
+     "and the Handbook prints it as an equation: total force required "
+     "equals A plus B plus C plus D."},
     {"focus": 0, "text":
-     "A is static plug unbalance: the pressure differential at shutoff "
-     "acting on the net unbalance area of the plug. Figure five point "
-     "two publishes that area by port diameter and valve construction, "
-     "so the term moves with the port, the construction and the "
-     "differential."},
-    {"focus": 1, "text":
-     "B is seat load, the force that holds the plug into the seat. "
-     "Figure five point four quotes it in pounds per lineal inch of "
-     "port circumference, by shutoff class."},
-    # THE DEMONSTRATION USES A CLASS THE SOURCE ACTUALLY PRINTS. The
-    # first draft stepped to Class V, and the total went to "withheld":
-    # Figure 5.4 gives V no per-inch figure, referring it to the valve's
-    # own unbalance area, and the model refuses rather than interpolate.
-    # The model was right and the narration was wrong. Caught by
-    # stepping every segment and reading the total, not by review.
+     "A is the unbalance force: the net pressure differential at "
+     "shutoff acting on the net unbalance area of the plug. Figure five "
+     "point two publishes that area by port diameter and valve "
+     "construction."},
+    {"focus": 0, "set": [["bal", "1"]], "text":
+     "A balanced plug does not remove the term. It reduces the area, "
+     "and a small unbalance area remains."},
+]
+
+LESSON_B = [
+    {"focus": 1, "set": [["bal", "0"], ["lk", "IV"]], "text":
+     "B is the force that holds the plug into the seat. Figure five "
+     "point four quotes it in pounds per lineal inch of port "
+     "circumference, and the quantity depends on the shutoff class the "
+     "valve is specified to."},
     {"focus": 1, "set": [["lk", "VI"]], "text":
      "Class two asks twenty pounds per lineal inch. Class four asks "
      "forty up to a four and three-eighths inch port and eighty above "
-     "it. Class six, a metal seat, asks three hundred. Changing the "
-     "class changes B and leaves the rest of the build alone."},
-    {"focus": 1, "text":
+     "it. Class six, a metal seat, asks three hundred."},
+    # THE REFUSAL IS THE DEMONSTRATION. Stepping to Class V makes the
+    # total read "withheld", because Figure 5.4 gives V no per-inch
+    # figure and the model will not interpolate. An earlier draft hit
+    # this by accident and contradicted itself; here it is the point.
+    {"focus": 1, "set": [["lk", "V"]], "text":
      "Two classes carry no figure of their own. Class one is whatever a "
      "user specification requires, and class five is referred to the "
-     "valve’s own unbalance area. Where the source prints no number "
+     "valve’s own unbalance area. Where the source prints no number, "
      "the total is withheld rather than estimated."},
-    {"focus": 2, "text":
-     "C is packing friction, the force the packing applies to the stem "
-     "as it moves. Figure five point five publishes it by stem size, "
-     "packing type and pressure class."},
+]
+
+LESSON_C = [
+    {"focus": 2, "set": [["lk", "IV"], ["pack", "ptfe-single"]], "text":
+     "C is the friction the packing applies to the stem. It is "
+     "determined by stem size, packing type, and the compressive load "
+     "placed on the packing by the process or by the bolting. Figure "
+     "five point five publishes typical values."},
+    {"focus": 2, "set": [["pack", "graphite"]], "text":
+     "The Handbook qualifies its own table. Packing friction is not one "
+     "hundred per cent repeatable, and live-loaded designs can produce "
+     "significant friction, particularly with graphite. The figure is a "
+     "typical value rather than a guaranteed one."},
+]
+
+LESSON_D = [
+    {"focus": 3, "set": [["pack", "ptfe-single"]], "text":
+     "D collects what the construction adds beyond the first three. The "
+     "Handbook names bellows stiffness, unusual friction resulting from "
+     "seals, and special seating forces for soft metal seals."},
     {"focus": 3, "text":
-     "D collects whatever else the construction adds, such as "
-     "piston-ring friction on a cage-guided valve. It is the one term "
-     "with no figure behind it: section five point eleven point one "
-     "point four assigns it to the manufacturer, who supplies the "
-     "value for a given construction."},
-    {"focus": "total", "text":
-     "The four terms sum to the thrust the valve requires. Three of "
-     "them are read from printed tables and one is supplied; none of "
-     "them is interpolated."},
-    {"focus": "actuator", "text":
+     "D is the one term with no figure behind it. Section five point "
+     "eleven point one point four assigns it to the manufacturer, who "
+     "either supplies the value or accounts for it when sizing the "
+     "actuator. On this page it is an input rather than a lookup, "
+     "because no table exists to read it from."},
+]
+
+LESSON_E = [
+    {"focus": "actuator", "set": [["lk", "IV"], ["pack", "ptfe-single"],
+                                  ["bal", "0"]], "text":
      "Knowing the required force is not the same as selecting an "
-     "actuator. The actuator side of the calculation draws on numbers "
-     "that are specified rather than calculated: the effective "
-     "diaphragm area is published for an actuator size, and the bench "
-     "set is stated for a particular valve and actuator assembly."},
-    {"focus": "actuator", "set": [["lk", "IV"]], "preset": True, "text":
+     "actuator. The actuator side draws on numbers that are specified "
+     "rather than calculated: effective diaphragm area is published for "
+     "an actuator size, and bench set is stated for a particular valve "
+     "and actuator assembly."},
+    {"focus": "actuator", "preset": True, "text":
      "For an air-to-open actuator, what is available at the start of "
      "travel is the precompression: the difference between the lower "
-     "end of the bench set and the beginning of the operating range, "
-     "acting on the diaphragm area."},
-    # WHAT THE PAGE ACTUALLY SHOWS. A first draft closed on the
-    # Handbook's own verdict -- 300 lbf "covers the requirement" -- but
-    # the Handbook SUPPOSES a 275 lbf requirement, and the build on
-    # screen is the page's own defaults, which come to 2128. The verdict
-    # element says "1828 lbf SHORT". Narrating the book's conclusion
-    # over the page's own number would have been a lesson contradicting
-    # the thing in front of the learner. Caught by reading the verdict
-    # at the final beat rather than by assuming it.
+     "end of the bench set and the start of the operating range, acting "
+     "on the diaphragm area."},
     {"focus": "verdict", "text":
      "The Handbook works its own example at one hundred square inches, "
      "a bench set of six to fifteen psig and an operating range "
@@ -170,12 +199,16 @@ LESSON = [
      "seventy five pounds that example supposes."},
     {"focus": "verdict", "text":
      "The build on screen is a different valve and asks for more. The "
-     "same actuator falls short of it, and the page says by how much. "
-     "That is the comparison the whole calculation exists to make."},
+     "same actuator falls short of it, and the page says by how much."},
 ]
 
-LESSONS = [{"name": "Build the force, then check the actuator",
-            "segments": LESSON}]
+LESSONS = [
+    {"name": "A · Unbalance force", "segments": LESSON_A},
+    {"name": "B · Seat load", "segments": LESSON_B},
+    {"name": "C · Packing friction", "segments": LESSON_C},
+    {"name": "D · Additional forces", "segments": LESSON_D},
+    {"name": "Is the actuator adequate?", "segments": LESSON_E},
+]
 
 
 def seconds_for(text):

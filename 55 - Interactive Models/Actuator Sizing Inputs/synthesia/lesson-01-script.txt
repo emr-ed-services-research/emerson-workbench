@@ -1,23 +1,5 @@
-Sizing a valve and sizing its actuator are different calculations. This one finds the thrust a sliding-stem valve demands of whatever is mounted on it, as the sum of four forces.
+The total force a globe valve requires is the sum of four terms, and the Handbook prints it as an equation: total force required equals A plus B plus C plus D.
 
-A is static plug unbalance: the pressure differential at shutoff acting on the net unbalance area of the plug. Figure five point two publishes that area by port diameter and valve construction, so the term moves with the port, the construction and the differential.
+A is the unbalance force: the net pressure differential at shutoff acting on the net unbalance area of the plug. Figure five point two publishes that area by port diameter and valve construction.
 
-B is seat load, the force that holds the plug into the seat. Figure five point four quotes it in pounds per lineal inch of port circumference, by shutoff class.
-
-Class two asks twenty pounds per lineal inch. Class four asks forty up to a four and three-eighths inch port and eighty above it. Class six, a metal seat, asks three hundred. Changing the class changes B and leaves the rest of the build alone.
-
-Two classes carry no figure of their own. Class one is whatever a user specification requires, and class five is referred to the valve’s own unbalance area. Where the source prints no number the total is withheld rather than estimated.
-
-C is packing friction, the force the packing applies to the stem as it moves. Figure five point five publishes it by stem size, packing type and pressure class.
-
-D collects whatever else the construction adds, such as piston-ring friction on a cage-guided valve. It is the one term with no figure behind it: section five point eleven point one point four assigns it to the manufacturer, who supplies the value for a given construction.
-
-The four terms sum to the thrust the valve requires. Three of them are read from printed tables and one is supplied; none of them is interpolated.
-
-Knowing the required force is not the same as selecting an actuator. The actuator side of the calculation draws on numbers that are specified rather than calculated: the effective diaphragm area is published for an actuator size, and the bench set is stated for a particular valve and actuator assembly.
-
-For an air-to-open actuator, what is available at the start of travel is the precompression: the difference between the lower end of the bench set and the beginning of the operating range, acting on the diaphragm area.
-
-The Handbook works its own example at one hundred square inches, a bench set of six to fifteen psig and an operating range starting at three. Three psig across one hundred square inches gives three hundred pounds, which covers the two hundred and seventy five pounds that example supposes.
-
-The build on screen is a different valve and asks for more. The same actuator falls short of it, and the page says by how much. That is the comparison the whole calculation exists to make.
+A balanced plug does not remove the term. It reduces the area, and a small unbalance area remains.
