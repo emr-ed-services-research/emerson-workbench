@@ -2,73 +2,149 @@
 /* Liquid Cv Sizing -- this lesson's own layer, and only that.
 
    The sheet, the rail, the title block, the theme toggle, the cover and
-   the playback engine are the library's. What is here is how a term of
-   the equation reads when it is LIT, the chip row under it, and the
-   caption line. */
+   the playback engine are the library's. What is here is the deck's own
+   part/reveal rules ported onto the sheet's tokens, the chip row, and
+   the caption. */
 
-/* ---- the lifted figures -------------------------------------------
-   They come out of the course deck, which is drawn on white. The sheet
-   is theme-aware, so the figures' own greys are mapped onto the sheet's
-   ink tokens rather than left as the deck's literals -- otherwise the
-   drawing is invisible in dark and the page contradicts its own theme
-   toggle. Geometry is untouched; only colour is remapped. */
-/* THE DECK'S OWN TOKENS, MAPPED ONCE. The lifted markup paints itself
-   with `var(--emerson-charcoal)`, `--emerson-white` and
-   `--emerson-blue`, which are defined in the course's gallery.css and
-   do not exist here. An undefined custom property makes `fill` invalid
-   at computed-value time, and the fallback is black -- which is how the
-   concentric reducers came through as solid black triangles on a dark
-   sheet.
+/* ---- the deck's tokens, mapped once -------------------------------
+   The lifted markup paints itself with `var(--emerson-charcoal)`,
+   `--emerson-white`, `--emerson-blue` and `--emerson-grey`, defined in
+   the course's gallery.css and absent here. An undefined custom
+   property makes `fill` invalid at computed-value time and the
+   fallback is black -- which is how the concentric reducers arrived as
+   solid black triangles on a dark sheet.
 
-   Mapping the three names onto the sheet's own tokens fixes every
-   lifted element at once, including any that have not been noticed,
-   and it keeps the artwork theme-aware: the deck is drawn for white
-   paper, the sheet flips. Patching each symbol would have fixed the
-   reducers and left the next one to be found by eye. */
-#asm{
+   Mapping the names once fixes every lifted element at once, including
+   any not yet noticed, and keeps the artwork theme-aware: the deck is
+   drawn for white paper, the sheet flips. */
+#asm, .eqwrap{
   --emerson-charcoal: var(--ink);
   --emerson-white: var(--panel);
   --emerson-blue: var(--accent);
+  --emerson-grey: var(--muted);
+  --body-text: var(--ink);
 }
 
+/* ---- the lifted figures ------------------------------------------- */
 #figLine text, #figRed text{ fill:var(--ink); }
 #figLine line, #figRed line,
 #figLine path, #figRed path,
-#figLine rect, #figRed rect,
 #figLine polygon, #figRed polygon{ stroke:var(--ink); }
-#figLine rect, #figRed rect{ fill:none; }
 #figLine use, #figRed use{ color:var(--accent); }
 
-/* THE LIFTED ARTWORK CARRIES THE DECK'S OWN REVEAL MECHANISM, and the
-   render gate found it: `.tpl-schem-part` is `opacity:0` in the
-   course's gallery.css until the slide's step sequence adds
-   `.is-revealed`, and `.schem-persist` / `.tpl-tok` are filled from
-   the deck's `--emerson-*` palette, which does not exist here. Left
-   alone, those groups are invisible or render default black.
+/* THE BACKDROP IS NOT A FRAME. 144 and 147 paint a white 1600x480 rect
+   behind the figure, for white paper. Stroking it drew two horizontal
+   rules above and below the valve -- Franz, 2026-12-09: "the horizontal
+   lines above and below the valve are clutter". It is marked by the
+   lift so it can be left alone entirely. */
+.fig-backdrop{ fill:none; stroke:none; }
 
-   The micro stages with `display` on its own `r-*` groups, so running
-   the deck's opacity mechanism as well would be two staging systems
-   fighting over the same elements. The deck's layer is made visible
-   once, here, and the micro's own groups do the staging. */
-.tpl-schem-part{ opacity:1; }
-.schem-persist text, .tpl-schem-part text, .tpl-tok text{ fill:var(--ink); }
+/* ---- the deck's three states, ported ------------------------------
+   gallery.css gives a part three states and the first build only had
+   two, with everything on screen at once. Reproduced here against the
+   sheet's tokens rather than reinvented:
+
+     unrevealed    dim; named but not yet reached
+     .is-revealed  settled; introduced earlier, still known
+     .is-on        current; what the narration is naming now
+
+   A schematic callout can be truly absent, because the figure reads
+   without it. An equation TERM cannot -- the structure, the operators
+   and the parentheses have to stay legible throughout -- so a figure
+   part fades and an equation term only dims. That distinction is the
+   deck's, and it is the reason the two use different properties. */
+.tpl-schem-part{ opacity:0; transition:opacity .2s ease; }
+.tpl-schem-part.is-revealed, .tpl-schem-part.is-on{ opacity:1; }
+/* The GROUPS themselves need a fill rule, not only their text: a <g>
+   with none inherits black, and the render gate flags exactly that. */
 .schem-persist, .tpl-schem-part, .tpl-tok{ fill:var(--ink); }
-.tpl-schem-part line, .tpl-schem-part path,
-.tpl-tok line, .tpl-tok path{ stroke:var(--ink); fill:none; }
+.tpl-schem-part text, .schem-persist text, .tpl-tok text{ fill:var(--ink); }
+.tpl-schem-part line, .tpl-schem-part path{ stroke:var(--ink); fill:none; }
 .tpl-schem-part rect.callout-box{ fill:var(--panel); stroke:var(--border); }
+.tpl-schem-part.is-on text{ fill:var(--accent); font-weight:700; }
+.tpl-schem-part.is-on line, .tpl-schem-part.is-on path.hl-path{
+  stroke:var(--accent);
+}
+.tpl-schem-part.is-on rect.callout-box{ stroke:var(--accent); stroke-width:3; }
 
-/* ---- the equation -------------------------------------------------
-   Unlit terms are legible but quiet. A lit term is the accent, and it
-   is the ONLY thing on the page using it, so there is never a question
-   about what the narration is pointing at. */
-#eq text{ fill:var(--sub); }
-.eq-term{ fill:var(--sub); transition:fill .18s ease; }
-.eq-term.lit{ fill:var(--accent); font-weight:700; }
-#eq-note{ fill:var(--muted); }
+/* ---- the equation, lifted as HTML ---------------------------------
+   It is HTML on the slide, not SVG, and the first build redrew it in
+   SVG -- which is why it came out in a different face. Taken from the
+   deck now, so the typeface, the spacing and the states are the
+   course's own. */
+.eqwrap{ text-align:center; margin:0 auto; }
+.eqwrap[hidden]{ display:none; }
+.tpl-eq{
+  font-size:clamp(20px, 2.1vw, 34px);
+  font-weight:700;
+  color:var(--ink);
+  letter-spacing:.02em;
+}
+.tpl-eq-op, .tpl-eq-cv{ color:var(--ink); }
+.tpl-eq-term{
+  display:inline-block;
+  color:var(--muted);
+  border-radius:4px;
+  padding:.08em .15em .3em;
+  transition:color .15s ease, background-color .15s ease;
+}
+.tpl-eq-term.is-revealed{ color:var(--ink); }
+.tpl-eq-term.is-on{ background:var(--accent); color:var(--bg); }
+.tpl-eq-const{ font-weight:400; }
+.tpl-eq-const.is-revealed{ color:var(--sub); }
 
-/* ---- the term chips -----------------------------------------------
-   Live only when no lesson is running -- `.lesson-playing` on the body
-   is the same switch the drawing keys off. */
+/* The solved line. The deck shows a placeholder until the Cv step and
+   then swaps in the Kv/Av conversions -- which is exactly the "not
+   until the end of the lesson" Franz asked for, so it is kept. */
+.tpl-eq-solved{
+  margin-top:6px;
+  font-size:clamp(11px, .95vw, 15px);
+  font-weight:400;
+  color:var(--muted);
+  min-height:1.5em;
+}
+.tpl-eq-solved::before{
+  content:"Solve once every term above is known \2026";
+  font-style:italic;
+}
+.tpl-eq-solved .tpl-eq-solved__line,
+.tpl-eq-solved .tpl-eq-solved__flag{ display:none; }
+.tpl-eq-solved.is-revealed::before,
+.tpl-eq-solved.is-on::before{ content:none; }
+.tpl-eq-solved.is-revealed .tpl-eq-solved__line,
+.tpl-eq-solved.is-on .tpl-eq-solved__line{ display:inline; }
+
+/* ---- the equation block's place on the sheet ----------------------
+   Centred on the page, which centres it under the valve symbol: the
+   symbol sits at 800 of the figure's 1600 units, dead centre. The
+   first build drew it at a fixed x and it sat off to one side. */
+#eqLine, #eqRed{
+  position:fixed; z-index:6;
+  left:var(--sheet-inset);
+  right:calc(var(--sheet-inset) + 190px);   /* clear the lessons rail */
+  bottom:calc(var(--tb-h) + var(--sheet-inset) + 108px);
+  pointer-events:none;
+}
+
+/* ---- the chip note ------------------------------------------------
+   It sits ABOVE the chips, not below them. Below, it ran into the
+   title block -- Franz: "when clicking on a variable's button, it's
+   description is colliding with the bottom bar of the template". */
+#eqNote{
+  position:fixed; z-index:6;
+  left:var(--sheet-inset);
+  right:calc(var(--sheet-inset) + 190px);
+  bottom:calc(var(--tb-h) + var(--sheet-inset) + 58px);
+  text-align:center;
+  font-size:13.5px; line-height:1.45;
+  color:var(--sub);
+  opacity:0; transition:opacity .2s ease;
+  pointer-events:none;
+}
+#eqNote.on{ opacity:1; }
+#eqNote:empty{ display:none; }
+
+/* ---- the term chips ----------------------------------------------- */
 #eqChips{
   position:fixed; z-index:6; left:0; right:0;
   bottom:calc(var(--tb-h) + var(--sheet-inset) + 14px);
@@ -78,7 +154,6 @@
 }
 #eqChips.on{ opacity:1; visibility:visible; }
 body.lesson-playing #eqChips{ opacity:0; visibility:hidden; }
-
 #eqChips button{
   font:600 12px/1.25 var(--display);
   letter-spacing:.04em;
@@ -99,49 +174,56 @@ body.lesson-playing #eqChips{ opacity:0; visibility:hidden; }
 }
 
 /* ---- the caption --------------------------------------------------
-   The 657 hides #cap: it has narration audio, so a caption would be the
-   same words twice. This page has no audio yet, so the line being
-   spoken is the only way to review the pacing. It is shown, and it is
-   what goes quiet when the tracks land.
+   BOTTOM LEFT, as Stem and Plug has it -- Franz, 2026-12-09: "the
+   captions are covering the content and should not be at the top of
+   the screen. Put them down below where the stem and plug inspection
+   had them and don't let it cover images on the slide."
+
+   The figure letterboxes into the upper part of the sheet and the
+   equation sits above the chips, so the caption's column is the
+   bottom-left corner, clear of both. `max-height` with a clamp keeps a
+   long segment from growing up into the equation; nothing in this
+   lesson reaches it, and if a rewrite ever does, it scrolls rather
+   than overlapping.
 
    pointer-events:none for the reason the 657 gives about its own #cap:
    a fixed layer across the sheet eats clicks from everything under it,
    and the rail is under it. */
-/* THE CAPTION SITS IN THE TOP BAND, and that is a measurement rather
-   than a preference. The sheet gives the drawing 1138x792; this
-   drawing's viewBox is 1600x686, so it letterboxes to 1138x488 with
-   about 152px of empty band above and below it.
-
-   Anchored at the bottom in a 38vw column, a long segment ran to six
-   lines, grew UPWARD out of its band, and sat on top of the equation.
-   Full width across the top band it is three lines at worst -- about
-   100px of the 152 available -- and the band is empty on every beat.
-   Measured on the built page, not guessed. */
 #cap{
   position:fixed; z-index:7; pointer-events:none;
   left:var(--sheet-inset);
-  right:calc(var(--sheet-inset) + 190px);   /* clear the lessons rail */
-  top:calc(var(--sheet-inset) + 8px);
+  bottom:calc(var(--tb-h) + var(--sheet-inset) + 14px);
+  width:min(46ch, 34vw);
+  max-height:38vh; overflow:hidden;
   box-sizing:border-box;
-  padding:14px 18px;
+  padding:13px 17px;
   background:var(--panel);
   border:1px solid var(--border);
   border-left:3px solid var(--accent);
   border-radius:4px;
   color:var(--ink);
-  font-size:15.5px; line-height:1.55;
+  font-size:15px; line-height:1.5;
 }
 #cap:empty{ display:none; }
+/* While a lesson plays the chips are gone, so the caption owns that
+   corner and the equation lifts clear of it. */
+body.lesson-playing #eqLine,
+body.lesson-playing #eqRed{
+  left:calc(var(--sheet-inset) + min(46ch, 34vw) + 24px);
+  bottom:calc(var(--tb-h) + var(--sheet-inset) + 20px);
+}
 
 @media (max-width:700px){
-  #cap{ position:static; width:auto; right:auto; margin:12px 0; }
-  #eqChips{ position:static; margin:12px 0; opacity:1; visibility:visible; }
+  #cap, #eqChips, #eqNote, #eqLine, #eqRed{
+    position:static; width:auto; right:auto; margin:10px 0;
+    opacity:1; visibility:visible;
+  }
 }
 
 /* ---- Play All's interstitial --------------------------------------
    playback.js reads #lessonTransition and calls .querySelector on the
-   result without guarding, so the element has to exist on any page that
-   declares playback. */
+   result without guarding, so the element has to exist on any page
+   that declares playback. */
 #lessonTransition{
   position:fixed; inset:0; z-index:40;
   display:flex; flex-direction:column;
@@ -166,7 +248,7 @@ body.lesson-playing #eqChips{ opacity:0; visibility:hidden; }
 #pb-status{
   position:fixed; z-index:8;
   right:calc(var(--sheet-inset) + 60px);
-  bottom:calc(var(--tb-h) + var(--sheet-inset) + 16px);
+  top:calc(var(--sheet-inset) + 10px);
   color:var(--accent-alt); font-size:13px;
 }
 #pb-status:empty{ display:none; }

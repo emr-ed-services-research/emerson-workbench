@@ -1385,73 +1385,149 @@ body.rail-open #animatorPanel{right:calc(var(--railw-open) + var(--sheet-inset))
 /* Liquid Cv Sizing -- this lesson's own layer, and only that.
 
    The sheet, the rail, the title block, the theme toggle, the cover and
-   the playback engine are the library's. What is here is how a term of
-   the equation reads when it is LIT, the chip row under it, and the
-   caption line. */
+   the playback engine are the library's. What is here is the deck's own
+   part/reveal rules ported onto the sheet's tokens, the chip row, and
+   the caption. */
 
-/* ---- the lifted figures -------------------------------------------
-   They come out of the course deck, which is drawn on white. The sheet
-   is theme-aware, so the figures' own greys are mapped onto the sheet's
-   ink tokens rather than left as the deck's literals -- otherwise the
-   drawing is invisible in dark and the page contradicts its own theme
-   toggle. Geometry is untouched; only colour is remapped. */
-/* THE DECK'S OWN TOKENS, MAPPED ONCE. The lifted markup paints itself
-   with `var(--emerson-charcoal)`, `--emerson-white` and
-   `--emerson-blue`, which are defined in the course's gallery.css and
-   do not exist here. An undefined custom property makes `fill` invalid
-   at computed-value time, and the fallback is black -- which is how the
-   concentric reducers came through as solid black triangles on a dark
-   sheet.
+/* ---- the deck's tokens, mapped once -------------------------------
+   The lifted markup paints itself with `var(--emerson-charcoal)`,
+   `--emerson-white`, `--emerson-blue` and `--emerson-grey`, defined in
+   the course's gallery.css and absent here. An undefined custom
+   property makes `fill` invalid at computed-value time and the
+   fallback is black -- which is how the concentric reducers arrived as
+   solid black triangles on a dark sheet.
 
-   Mapping the three names onto the sheet's own tokens fixes every
-   lifted element at once, including any that have not been noticed,
-   and it keeps the artwork theme-aware: the deck is drawn for white
-   paper, the sheet flips. Patching each symbol would have fixed the
-   reducers and left the next one to be found by eye. */
-#asm{
+   Mapping the names once fixes every lifted element at once, including
+   any not yet noticed, and keeps the artwork theme-aware: the deck is
+   drawn for white paper, the sheet flips. */
+#asm, .eqwrap{
   --emerson-charcoal: var(--ink);
   --emerson-white: var(--panel);
   --emerson-blue: var(--accent);
+  --emerson-grey: var(--muted);
+  --body-text: var(--ink);
 }
 
+/* ---- the lifted figures ------------------------------------------- */
 #figLine text, #figRed text{ fill:var(--ink); }
 #figLine line, #figRed line,
 #figLine path, #figRed path,
-#figLine rect, #figRed rect,
 #figLine polygon, #figRed polygon{ stroke:var(--ink); }
-#figLine rect, #figRed rect{ fill:none; }
 #figLine use, #figRed use{ color:var(--accent); }
 
-/* THE LIFTED ARTWORK CARRIES THE DECK'S OWN REVEAL MECHANISM, and the
-   render gate found it: `.tpl-schem-part` is `opacity:0` in the
-   course's gallery.css until the slide's step sequence adds
-   `.is-revealed`, and `.schem-persist` / `.tpl-tok` are filled from
-   the deck's `--emerson-*` palette, which does not exist here. Left
-   alone, those groups are invisible or render default black.
+/* THE BACKDROP IS NOT A FRAME. 144 and 147 paint a white 1600x480 rect
+   behind the figure, for white paper. Stroking it drew two horizontal
+   rules above and below the valve -- Franz, 2026-12-09: "the horizontal
+   lines above and below the valve are clutter". It is marked by the
+   lift so it can be left alone entirely. */
+.fig-backdrop{ fill:none; stroke:none; }
 
-   The micro stages with `display` on its own `r-*` groups, so running
-   the deck's opacity mechanism as well would be two staging systems
-   fighting over the same elements. The deck's layer is made visible
-   once, here, and the micro's own groups do the staging. */
-.tpl-schem-part{ opacity:1; }
-.schem-persist text, .tpl-schem-part text, .tpl-tok text{ fill:var(--ink); }
+/* ---- the deck's three states, ported ------------------------------
+   gallery.css gives a part three states and the first build only had
+   two, with everything on screen at once. Reproduced here against the
+   sheet's tokens rather than reinvented:
+
+     unrevealed    dim; named but not yet reached
+     .is-revealed  settled; introduced earlier, still known
+     .is-on        current; what the narration is naming now
+
+   A schematic callout can be truly absent, because the figure reads
+   without it. An equation TERM cannot -- the structure, the operators
+   and the parentheses have to stay legible throughout -- so a figure
+   part fades and an equation term only dims. That distinction is the
+   deck's, and it is the reason the two use different properties. */
+.tpl-schem-part{ opacity:0; transition:opacity .2s ease; }
+.tpl-schem-part.is-revealed, .tpl-schem-part.is-on{ opacity:1; }
+/* The GROUPS themselves need a fill rule, not only their text: a <g>
+   with none inherits black, and the render gate flags exactly that. */
 .schem-persist, .tpl-schem-part, .tpl-tok{ fill:var(--ink); }
-.tpl-schem-part line, .tpl-schem-part path,
-.tpl-tok line, .tpl-tok path{ stroke:var(--ink); fill:none; }
+.tpl-schem-part text, .schem-persist text, .tpl-tok text{ fill:var(--ink); }
+.tpl-schem-part line, .tpl-schem-part path{ stroke:var(--ink); fill:none; }
 .tpl-schem-part rect.callout-box{ fill:var(--panel); stroke:var(--border); }
+.tpl-schem-part.is-on text{ fill:var(--accent); font-weight:700; }
+.tpl-schem-part.is-on line, .tpl-schem-part.is-on path.hl-path{
+  stroke:var(--accent);
+}
+.tpl-schem-part.is-on rect.callout-box{ stroke:var(--accent); stroke-width:3; }
 
-/* ---- the equation -------------------------------------------------
-   Unlit terms are legible but quiet. A lit term is the accent, and it
-   is the ONLY thing on the page using it, so there is never a question
-   about what the narration is pointing at. */
-#eq text{ fill:var(--sub); }
-.eq-term{ fill:var(--sub); transition:fill .18s ease; }
-.eq-term.lit{ fill:var(--accent); font-weight:700; }
-#eq-note{ fill:var(--muted); }
+/* ---- the equation, lifted as HTML ---------------------------------
+   It is HTML on the slide, not SVG, and the first build redrew it in
+   SVG -- which is why it came out in a different face. Taken from the
+   deck now, so the typeface, the spacing and the states are the
+   course's own. */
+.eqwrap{ text-align:center; margin:0 auto; }
+.eqwrap[hidden]{ display:none; }
+.tpl-eq{
+  font-size:clamp(20px, 2.1vw, 34px);
+  font-weight:700;
+  color:var(--ink);
+  letter-spacing:.02em;
+}
+.tpl-eq-op, .tpl-eq-cv{ color:var(--ink); }
+.tpl-eq-term{
+  display:inline-block;
+  color:var(--muted);
+  border-radius:4px;
+  padding:.08em .15em .3em;
+  transition:color .15s ease, background-color .15s ease;
+}
+.tpl-eq-term.is-revealed{ color:var(--ink); }
+.tpl-eq-term.is-on{ background:var(--accent); color:var(--bg); }
+.tpl-eq-const{ font-weight:400; }
+.tpl-eq-const.is-revealed{ color:var(--sub); }
 
-/* ---- the term chips -----------------------------------------------
-   Live only when no lesson is running -- `.lesson-playing` on the body
-   is the same switch the drawing keys off. */
+/* The solved line. The deck shows a placeholder until the Cv step and
+   then swaps in the Kv/Av conversions -- which is exactly the "not
+   until the end of the lesson" Franz asked for, so it is kept. */
+.tpl-eq-solved{
+  margin-top:6px;
+  font-size:clamp(11px, .95vw, 15px);
+  font-weight:400;
+  color:var(--muted);
+  min-height:1.5em;
+}
+.tpl-eq-solved::before{
+  content:"Solve once every term above is known \2026";
+  font-style:italic;
+}
+.tpl-eq-solved .tpl-eq-solved__line,
+.tpl-eq-solved .tpl-eq-solved__flag{ display:none; }
+.tpl-eq-solved.is-revealed::before,
+.tpl-eq-solved.is-on::before{ content:none; }
+.tpl-eq-solved.is-revealed .tpl-eq-solved__line,
+.tpl-eq-solved.is-on .tpl-eq-solved__line{ display:inline; }
+
+/* ---- the equation block's place on the sheet ----------------------
+   Centred on the page, which centres it under the valve symbol: the
+   symbol sits at 800 of the figure's 1600 units, dead centre. The
+   first build drew it at a fixed x and it sat off to one side. */
+#eqLine, #eqRed{
+  position:fixed; z-index:6;
+  left:var(--sheet-inset);
+  right:calc(var(--sheet-inset) + 190px);   /* clear the lessons rail */
+  bottom:calc(var(--tb-h) + var(--sheet-inset) + 108px);
+  pointer-events:none;
+}
+
+/* ---- the chip note ------------------------------------------------
+   It sits ABOVE the chips, not below them. Below, it ran into the
+   title block -- Franz: "when clicking on a variable's button, it's
+   description is colliding with the bottom bar of the template". */
+#eqNote{
+  position:fixed; z-index:6;
+  left:var(--sheet-inset);
+  right:calc(var(--sheet-inset) + 190px);
+  bottom:calc(var(--tb-h) + var(--sheet-inset) + 58px);
+  text-align:center;
+  font-size:13.5px; line-height:1.45;
+  color:var(--sub);
+  opacity:0; transition:opacity .2s ease;
+  pointer-events:none;
+}
+#eqNote.on{ opacity:1; }
+#eqNote:empty{ display:none; }
+
+/* ---- the term chips ----------------------------------------------- */
 #eqChips{
   position:fixed; z-index:6; left:0; right:0;
   bottom:calc(var(--tb-h) + var(--sheet-inset) + 14px);
@@ -1461,7 +1537,6 @@ body.rail-open #animatorPanel{right:calc(var(--railw-open) + var(--sheet-inset))
 }
 #eqChips.on{ opacity:1; visibility:visible; }
 body.lesson-playing #eqChips{ opacity:0; visibility:hidden; }
-
 #eqChips button{
   font:600 12px/1.25 var(--display);
   letter-spacing:.04em;
@@ -1482,49 +1557,56 @@ body.lesson-playing #eqChips{ opacity:0; visibility:hidden; }
 }
 
 /* ---- the caption --------------------------------------------------
-   The 657 hides #cap: it has narration audio, so a caption would be the
-   same words twice. This page has no audio yet, so the line being
-   spoken is the only way to review the pacing. It is shown, and it is
-   what goes quiet when the tracks land.
+   BOTTOM LEFT, as Stem and Plug has it -- Franz, 2026-12-09: "the
+   captions are covering the content and should not be at the top of
+   the screen. Put them down below where the stem and plug inspection
+   had them and don't let it cover images on the slide."
+
+   The figure letterboxes into the upper part of the sheet and the
+   equation sits above the chips, so the caption's column is the
+   bottom-left corner, clear of both. `max-height` with a clamp keeps a
+   long segment from growing up into the equation; nothing in this
+   lesson reaches it, and if a rewrite ever does, it scrolls rather
+   than overlapping.
 
    pointer-events:none for the reason the 657 gives about its own #cap:
    a fixed layer across the sheet eats clicks from everything under it,
    and the rail is under it. */
-/* THE CAPTION SITS IN THE TOP BAND, and that is a measurement rather
-   than a preference. The sheet gives the drawing 1138x792; this
-   drawing's viewBox is 1600x686, so it letterboxes to 1138x488 with
-   about 152px of empty band above and below it.
-
-   Anchored at the bottom in a 38vw column, a long segment ran to six
-   lines, grew UPWARD out of its band, and sat on top of the equation.
-   Full width across the top band it is three lines at worst -- about
-   100px of the 152 available -- and the band is empty on every beat.
-   Measured on the built page, not guessed. */
 #cap{
   position:fixed; z-index:7; pointer-events:none;
   left:var(--sheet-inset);
-  right:calc(var(--sheet-inset) + 190px);   /* clear the lessons rail */
-  top:calc(var(--sheet-inset) + 8px);
+  bottom:calc(var(--tb-h) + var(--sheet-inset) + 14px);
+  width:min(46ch, 34vw);
+  max-height:38vh; overflow:hidden;
   box-sizing:border-box;
-  padding:14px 18px;
+  padding:13px 17px;
   background:var(--panel);
   border:1px solid var(--border);
   border-left:3px solid var(--accent);
   border-radius:4px;
   color:var(--ink);
-  font-size:15.5px; line-height:1.55;
+  font-size:15px; line-height:1.5;
 }
 #cap:empty{ display:none; }
+/* While a lesson plays the chips are gone, so the caption owns that
+   corner and the equation lifts clear of it. */
+body.lesson-playing #eqLine,
+body.lesson-playing #eqRed{
+  left:calc(var(--sheet-inset) + min(46ch, 34vw) + 24px);
+  bottom:calc(var(--tb-h) + var(--sheet-inset) + 20px);
+}
 
 @media (max-width:700px){
-  #cap{ position:static; width:auto; right:auto; margin:12px 0; }
-  #eqChips{ position:static; margin:12px 0; opacity:1; visibility:visible; }
+  #cap, #eqChips, #eqNote, #eqLine, #eqRed{
+    position:static; width:auto; right:auto; margin:10px 0;
+    opacity:1; visibility:visible;
+  }
 }
 
 /* ---- Play All's interstitial --------------------------------------
    playback.js reads #lessonTransition and calls .querySelector on the
-   result without guarding, so the element has to exist on any page that
-   declares playback. */
+   result without guarding, so the element has to exist on any page
+   that declares playback. */
 #lessonTransition{
   position:fixed; inset:0; z-index:40;
   display:flex; flex-direction:column;
@@ -1549,7 +1631,7 @@ body.lesson-playing #eqChips{ opacity:0; visibility:hidden; }
 #pb-status{
   position:fixed; z-index:8;
   right:calc(var(--sheet-inset) + 60px);
-  bottom:calc(var(--tb-h) + var(--sheet-inset) + 16px);
+  top:calc(var(--sheet-inset) + 10px);
   color:var(--accent-alt); font-size:13px;
 }
 #pb-status:empty{ display:none; }
@@ -1581,37 +1663,11 @@ body.lesson-playing #eqChips{ opacity:0; visibility:hidden; }
 
 <div class="row">
 <div class="fig">
-<svg id="asm" viewBox="0 0 1600 686">
-<!-- THE DRAWING. Two figures and one equation.
-
-     THE FIGURES ARE LIFTED, NOT REDRAWN. Both come out of the course's
-     own Chapter 8 slides verbatim -- inline SVG on a 1600x480 viewBox,
-     built from the deck's symbol library by reference:
-
-       #figLine   cve1-144.html  "Solving for Required Cv"
-                                 line-sized valve, Fp = 1.0
-       #figRed    cve1-147.html  "Working the Propane Case -- Converging
-                                 on NPS 4" -- the same arrangement with
-                                 concentric reducers, the NPS 8 bore
-                                 called out, and the real tap pressures
-
-     Franz, 2026-12-09: "use the slide graphics". A learner arriving
-     from the deck sees the figure they already know, and nothing here
-     is an approximation of something that already exists.
-
-     The ONLY edit to the lifted markup: 147 draws its whole worked
-     result as static text, so each result line is wrapped in a
-     `<g id="r-..." display="none">` for the lesson to reveal in turn.
-     No geometry is touched.
-
-     `display`, not `hidden` -- the UA rule for `hidden` is scoped to
-     the HTML namespace and is inert on SVG. The render gate fails a
-     page that gets this wrong.
-
-     The EQUATION below is ours. It is written in the inline form slide
-     144 shows -- q divided by the product, rather than a built-up
-     fraction -- so that it reads as the same equation the deck taught.
--->
+<svg id="asm" viewBox="0 0 1600 500">
+<!-- GENERATED by pipeline/lift.py from the CVE1 deck.
+     Do not hand-edit: re-run the script. Every edit it
+     applies is listed in its docstring, and no geometry
+     is touched. -->
 
 <defs>
 <symbol id="sym-valve-actuator" viewBox="0 0 120 200">
@@ -1647,16 +1703,16 @@ body.lesson-playing #eqChips{ opacity:0; visibility:hidden; }
               <path d="M 20 125 A 40 40 0 0 1 100 125 L 20 125 Z" fill="none" stroke="#3F4040" stroke-width="3" stroke-linejoin="round"/>
             </symbol>
             <marker id="arrow-process-144" viewBox="0 0 10 10" refX="8" refY="5"
-                    markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    markerWidth="11" markerHeight="11" orient="auto-start-reverse">
               <path d="M 0 0 L 10 5 L 0 10 z" fill="#3F4040"/>
             </marker>
             <marker id="arrow-process-blue-144" viewBox="0 0 10 10" refX="8" refY="5"
-                    markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    markerWidth="11" markerHeight="11" orient="auto-start-reverse">
               <path d="M 0 0 L 10 5 L 0 10 z" fill="#004B8D"/>
             </marker>
           </defs>
 
-          <rect x="0" y="0" width="1600" height="480" fill="#FFFFFF"/>
+          <rect class="fig-backdrop" x="0" y="0" width="1600" height="480"/>
 
           <!-- Persistent geometry: the valve, at line size — no reducers.
                This IS the setup, not a taught variable. -->
@@ -1667,7 +1723,7 @@ body.lesson-playing #eqChips{ opacity:0; visibility:hidden; }
 
           <!-- Persistent identification label. -->
           <g class="schem-persist" font-family="Arial, sans-serif">
-            <text x="800" y="46" font-size="26" font-weight="700" text-anchor="middle">Line-sized control valve</text>
+            
           </g>
 
           <!-- STEP 1: Cv — intro / framing (no schematic element; equation only). -->
@@ -1730,16 +1786,16 @@ body.lesson-playing #eqChips{ opacity:0; visibility:hidden; }
               <polygon points="0,12 0,48 70,38 70,22" fill="#FFFFFF" stroke="#3F4040" stroke-width="3" stroke-linejoin="round"/>
             </symbol>
             <marker id="arrow-process-147" viewBox="0 0 10 10" refX="8" refY="5"
-                    markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    markerWidth="11" markerHeight="11" orient="auto-start-reverse">
               <path d="M 0 0 L 10 5 L 0 10 z" fill="#3F4040"/>
             </marker>
             <marker id="arrow-process-blue-147" viewBox="0 0 10 10" refX="8" refY="5"
-                    markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    markerWidth="11" markerHeight="11" orient="auto-start-reverse">
               <path d="M 0 0 L 10 5 L 0 10 z" fill="#004B8D"/>
             </marker>
           </defs>
 
-          <rect x="0" y="0" width="1600" height="480" fill="#FFFFFF"/>
+          <rect class="fig-backdrop" x="0" y="0" width="1600" height="480"/>
 
           <!-- Persistent geometry: reducers, valve body — same physical
                installation as 146, unchanged. -->
@@ -1752,7 +1808,7 @@ body.lesson-playing #eqChips{ opacity:0; visibility:hidden; }
           <use href="#sym-valve-actuator" x="740" y="30" width="120" height="200"/>
 
           <g class="schem-persist" font-family="Arial, sans-serif">
-            <text x="800" y="46" font-size="26" font-weight="700" text-anchor="middle">NPS 4 valve</text>
+            <text x="800" y="46" font-size="26" font-weight="700" text-anchor="middle" id="trialSize">NPS 4 valve</text>
           </g>
 
           <!-- Carried over UNCHANGED from 146 — rendered persistent
@@ -1782,7 +1838,7 @@ body.lesson-playing #eqChips{ opacity:0; visibility:hidden; }
                "d" label, since that slide has no other content competing
                for the joint). -->
           <g class="tpl-schem-part tpl-tok" data-part="reducer">
-            <g id="r-fp93" display="none"><text x="60" y="297" text-anchor="start"><tspan font-size="24" font-weight="700">Fp = 0.93</tspan><tspan font-size="17" dx="6">(&Sigma;K = 0.84, first pass)</tspan></text></g>
+            <text x="60" y="297" text-anchor="start"><tspan font-size="24" font-weight="700">Fp = 0.93</tspan><tspan font-size="17" dx="6">(&Sigma;K = 0.84, first pass)</tspan></text>
           </g>
 
           <!-- STEP 3: cv1 — first-pass Cv check. Box is drawn HERE, sized to
@@ -1799,13 +1855,13 @@ body.lesson-playing #eqChips{ opacity:0; visibility:hidden; }
           <g class="tpl-schem-part tpl-tok" data-part="cv1">
             <path d="M 1010 205 L 1010 270 L 1140 270" fill="none" stroke-width="1.5" stroke-dasharray="4 3"></path>
             <rect class="callout-box" x="1130" y="228" width="460" height="199" rx="6" stroke-width="3"></rect>
-            <g id="r-cv1217" display="none"><text x="1360" y="258" font-size="24" font-weight="700" text-anchor="middle">Cv = 121.7</text></g>
-            <g id="r-rated203" display="none"><text x="1360" y="286" font-size="24" text-anchor="middle">&lt; NPS 4 rated 203 &mdash; re-check Fp</text></g>
+            <text x="1360" y="258" font-size="24" font-weight="700" text-anchor="middle">Cv = 121.7</text>
+            <text x="1360" y="286" font-size="24" text-anchor="middle">&lt; NPS 4 rated 203 &mdash; re-check Fp</text>
           </g>
 
           <!-- STEP 4: refine — feed 121.7 back into Fp. -->
           <g class="tpl-schem-part tpl-tok" data-part="refine">
-            <g id="r-fp97" display="none"><text x="60" y="328" text-anchor="start"><tspan font-size="24" font-weight="700">Fp = 0.97</tspan><tspan font-size="17" dx="6">(refined)</tspan></text></g>
+            <text x="60" y="328" text-anchor="start"><tspan font-size="24" font-weight="700">Fp = 0.97</tspan><tspan font-size="17" dx="6">(refined)</tspan></text>
           </g>
 
           <!-- STEP 5: cv — converged Cv, same box as step 3 above. Added a
@@ -1816,32 +1872,76 @@ body.lesson-playing #eqChips{ opacity:0; visibility:hidden; }
                valve's own travel curve) — rather than leaving it looking
                like a number the equation above produced. -->
           <g class="tpl-schem-part tpl-tok" data-part="cv">
-            <g id="r-cv1162" display="none"><text x="1360" y="316" font-size="24" font-weight="700" text-anchor="middle">Cv = 116.2</text></g>
-            <g id="r-close" display="none"><text x="1360" y="344" font-size="24" text-anchor="middle">&asymp; 121.7 &mdash; close enough to stop</text></g>
-            <g id="r-converge" display="none"><text x="1360" y="374" font-size="26" font-weight="700" fill="var(--emerson-blue)" text-anchor="middle">Converges &mdash; NPS 4, ~75% open</text></g>
-            <g id="r-travel" display="none"><text x="1360" y="402" font-size="24" text-anchor="middle">(read from this valve&rsquo;s travel curve)</text></g>
+            <text x="1360" y="316" font-size="24" font-weight="700" text-anchor="middle">Cv = 116.2</text>
+            <text x="1360" y="344" font-size="24" text-anchor="middle">&asymp; 121.7 &mdash; close enough to stop</text>
+            <text x="1360" y="374" font-size="26" font-weight="700" fill="var(--emerson-blue)" text-anchor="middle">Converges &mdash; NPS 4, ~75% open</text>
+            <text x="1360" y="402" font-size="24" text-anchor="middle">(read from this valve&rsquo;s travel curve)</text>
           </g>
 
         
-</g>
-
-<g id="eq" transform="translate(0,560)" font-family="Barlow Condensed, Arial, sans-serif">
-<text class="eq-op" x="250" y="90" font-size="74" font-weight="700"><tspan class="eq-term" id="t-cv">C<tspan font-size="46" dy="14">v</tspan></tspan><tspan dy="-14" dx="14">=</tspan></text>
-<text class="eq-op" x="470" y="90" font-size="74"><tspan class="eq-term" id="t-q">q</tspan><tspan dx="16">÷</tspan><tspan dx="16">(</tspan><tspan class="eq-term" id="t-n1" dx="14">N<tspan font-size="46" dy="14">1</tspan></tspan><tspan dy="-14" dx="16">·</tspan><tspan class="eq-term" id="t-fp" dx="16">F<tspan font-size="46" dy="14">p</tspan></tspan><tspan dy="-14" dx="16">·</tspan><tspan dx="10">√</tspan><tspan dx="4">(</tspan><tspan class="eq-term" id="t-dp" dx="10">ΔP</tspan><tspan dx="16">÷</tspan><tspan class="eq-term" id="t-gf" dx="16">G<tspan font-size="46" dy="14">f</tspan></tspan><tspan dy="-14" dx="10">)</tspan><tspan dx="6">)</tspan></text>
-<text id="eq-note" x="250" y="150" font-size="30" fill="var(--muted)"></text>
 </g>
 
 </svg>
 </div>
 </div>
 
+<!-- GENERATED by pipeline/lift.py from the CVE1 deck.
+     Do not hand-edit: re-run the script. Every edit it
+     applies is listed in its docstring, and no geometry
+     is touched. -->
+<div id="eqLine" class="eqwrap slide--role-nomenclature-equation">
+<div class="tpl-eq-wrap">
+        <div class="tpl-eq">
+          <span class="tpl-eq-cv tpl-eq-term tpl-tok is-revealed is-on" data-part="cv-intro">C<sub>v</sub></span>
+          <span class="tpl-eq-op">=</span>
+          <span class="tpl-eq-term tpl-tok" data-part="q">q</span>
+          <span class="tpl-eq-op">&divide;</span>
+          <span class="tpl-eq-op">(</span>
+          <span class="tpl-eq-const tpl-eq-term tpl-tok" data-part="n1">N<sub>1</sub></span>
+          <span class="tpl-eq-op">&middot;</span>
+          <span class="tpl-eq-term tpl-tok" data-part="fp">F<sub>p</sub></span>
+          <span class="tpl-eq-op">&middot;&radic;(</span>
+          <span class="tpl-eq-term tpl-tok" data-part="dp">&Delta;P</span>
+          <span class="tpl-eq-op">&divide;</span>
+          <span class="tpl-eq-term tpl-tok" data-part="gf">G<sub>f</sub></span>
+          <span class="tpl-eq-op">))</span>
+        </div>
+        <div class="tpl-eq-solved tpl-tok" data-part="cv">
+          <span class="tpl-eq-solved__line">Once solved, Kv = 0.865&middot;C<sub>v</sub> and A<sub>v</sub> = 2.40&times;10<sup>&minus;5</sup>&middot;C<sub>v</sub> convert to the same valve&rsquo;s capacity in other unit systems.</span>
+        </div>
+      </div>
+</div>
+<div id="eqRed" class="eqwrap slide--role-nomenclature-equation" hidden>
+<div class="tpl-eq-wrap">
+        <div class="tpl-eq">
+          <span class="tpl-eq-cv tpl-eq-term tpl-tok is-revealed is-on" data-part="cv-intro">C<sub>v</sub></span>
+          <span class="tpl-eq-op">=</span>
+          <span class="tpl-eq-term is-revealed">q</span>
+          <span class="tpl-eq-op">&divide;</span>
+          <span class="tpl-eq-op">(</span>
+          <span class="tpl-eq-const tpl-eq-term tpl-tok" data-part="n1">N<sub>1</sub></span>
+          <span class="tpl-eq-op">&middot;</span>
+          <span class="tpl-eq-term tpl-tok" data-part="reducer">F<sub>p</sub></span>
+          <span class="tpl-eq-op">&middot;&radic;(</span>
+          <span class="tpl-eq-term is-revealed">&Delta;P</span>
+          <span class="tpl-eq-op">&divide;</span>
+          <span class="tpl-eq-term is-revealed">G<sub>f</sub></span>
+          <span class="tpl-eq-op">))</span>
+        </div>
+        <div class="tpl-eq-solved tpl-tok" data-part="cv">
+          <span class="tpl-eq-solved__line">800 &divide; (1.00 &times; 0.97 &times; &radic;(25 &divide; 0.50)) = <strong>116.2</strong></span>
+        </div>
+      </div>
+</div>
+
+<div id="eqNote"></div>
 <div id="eqChips">
-  <button data-term="t-cv">C&#8341; &mdash; what is solved for</button>
-  <button data-term="t-q">q &mdash; flow rate</button>
-  <button data-term="t-dp">&Delta;P &mdash; across the valve</button>
-  <button data-term="t-gf">G&#8347; &mdash; specific gravity</button>
-  <button data-term="t-n1">N&#8321; &mdash; equation constant</button>
-  <button data-term="t-fp">F&#8346; &mdash; piping geometry</button>
+  <button data-term="cv-intro">C&#8341; &mdash; what is solved for</button>
+  <button data-term="q">q &mdash; flow rate</button>
+  <button data-term="dp">&Delta;P &mdash; across the valve</button>
+  <button data-term="gf">G&#8347; &mdash; specific gravity</button>
+  <button data-term="n1">N&#8321; &mdash; equation constant</button>
+  <button data-term="fp">F&#8346; &mdash; piping geometry</button>
 </div>
 
 <div class="row-wrap">
@@ -3397,161 +3497,362 @@ function openCover(){
    TIMING because both come out of the same pass. */
 const CHOREO_BEATS = [
  {
-  "beat": "line",
-  "eq": [],
-  "reveal": []
+  "fig": "line",
+  "eq": false,
+  "trial": null,
+  "on": [],
+  "revealed": [],
+  "figOn": [],
+  "figRevealed": []
  },
  {
-  "beat": "line",
-  "eq": [],
-  "reveal": []
+  "fig": "line",
+  "eq": false,
+  "trial": null,
+  "on": [],
+  "revealed": [],
+  "figOn": [],
+  "figRevealed": []
  },
  {
-  "beat": "line",
-  "eq": [],
-  "reveal": []
+  "fig": "line",
+  "eq": false,
+  "trial": null,
+  "on": [],
+  "revealed": [],
+  "figOn": [],
+  "figRevealed": []
  },
  {
-  "beat": "line",
-  "eq": [],
-  "reveal": []
+  "fig": "line",
+  "eq": false,
+  "trial": null,
+  "on": [],
+  "revealed": [],
+  "figOn": [],
+  "figRevealed": []
  },
  {
-  "beat": "line",
-  "eq": [],
-  "reveal": []
+  "fig": "line",
+  "eq": false,
+  "trial": null,
+  "on": [],
+  "revealed": [],
+  "figOn": [],
+  "figRevealed": []
  },
  {
-  "beat": "line",
-  "eq": [],
-  "reveal": []
+  "fig": "line",
+  "eq": true,
+  "trial": null,
+  "on": [],
+  "revealed": [],
+  "figOn": [],
+  "figRevealed": []
  },
  {
-  "beat": "line",
-  "eq": [
-   "t-cv"
+  "fig": "line",
+  "eq": true,
+  "trial": null,
+  "on": [
+   "cv-intro"
   ],
-  "reveal": []
- },
- {
-  "beat": "line",
-  "eq": [
-   "t-q"
+  "revealed": [
+   "cv-intro"
   ],
-  "reveal": []
- },
- {
-  "beat": "line",
-  "eq": [
-   "t-dp"
+  "figOn": [
+   "cv-intro"
   ],
-  "reveal": []
- },
- {
-  "beat": "line",
-  "eq": [
-   "t-gf"
-  ],
-  "reveal": []
- },
- {
-  "beat": "line",
-  "eq": [
-   "t-n1"
-  ],
-  "reveal": []
- },
- {
-  "beat": "line",
-  "eq": [
-   "t-fp"
-  ],
-  "reveal": []
- },
- {
-  "beat": "line",
-  "eq": [
-   "t-cv",
-   "t-q",
-   "t-n1",
-   "t-fp",
-   "t-dp",
-   "t-gf"
-  ],
-  "reveal": []
- },
- {
-  "beat": "red",
-  "eq": [],
-  "reveal": []
- },
- {
-  "beat": "red",
-  "eq": [
-   "t-q",
-   "t-dp",
-   "t-gf"
-  ],
-  "reveal": []
- },
- {
-  "beat": "red",
-  "eq": [
-   "t-n1"
-  ],
-  "reveal": []
- },
- {
-  "beat": "red",
-  "eq": [
-   "t-fp"
-  ],
-  "reveal": []
- },
- {
-  "beat": "red",
-  "eq": [
-   "t-cv"
-  ],
-  "reveal": [
-   "r-rated203"
+  "figRevealed": [
+   "cv-intro"
   ]
  },
  {
-  "beat": "red",
-  "eq": [
-   "t-fp"
+  "fig": "line",
+  "eq": true,
+  "trial": null,
+  "on": [
+   "q"
   ],
-  "reveal": [
-   "r-rated203",
-   "r-fp93"
+  "revealed": [
+   "cv-intro",
+   "q"
+  ],
+  "figOn": [
+   "q"
+  ],
+  "figRevealed": [
+   "cv-intro",
+   "q"
   ]
  },
  {
-  "beat": "red",
-  "eq": [
-   "t-cv"
+  "fig": "line",
+  "eq": true,
+  "trial": null,
+  "on": [
+   "dp"
   ],
-  "reveal": [
-   "r-rated203",
-   "r-fp93",
-   "r-cv1217"
+  "revealed": [
+   "cv-intro",
+   "q",
+   "dp"
+  ],
+  "figOn": [
+   "dp"
+  ],
+  "figRevealed": [
+   "cv-intro",
+   "q",
+   "dp"
   ]
  },
  {
-  "beat": "red",
-  "eq": [
-   "t-cv"
+  "fig": "line",
+  "eq": true,
+  "trial": null,
+  "on": [
+   "gf"
   ],
-  "reveal": [
-   "r-rated203",
-   "r-fp93",
-   "r-cv1217",
-   "r-fp97",
-   "r-cv1162",
-   "r-close",
-   "r-converge",
-   "r-travel"
+  "revealed": [
+   "cv-intro",
+   "q",
+   "dp",
+   "gf"
+  ],
+  "figOn": [
+   "gf"
+  ],
+  "figRevealed": [
+   "cv-intro",
+   "q",
+   "dp",
+   "gf"
+  ]
+ },
+ {
+  "fig": "line",
+  "eq": true,
+  "trial": null,
+  "on": [
+   "n1"
+  ],
+  "revealed": [
+   "cv-intro",
+   "q",
+   "dp",
+   "gf",
+   "n1"
+  ],
+  "figOn": [
+   "n1"
+  ],
+  "figRevealed": [
+   "cv-intro",
+   "q",
+   "dp",
+   "gf",
+   "n1"
+  ]
+ },
+ {
+  "fig": "line",
+  "eq": true,
+  "trial": null,
+  "on": [
+   "fp"
+  ],
+  "revealed": [
+   "cv-intro",
+   "q",
+   "dp",
+   "gf",
+   "n1",
+   "fp"
+  ],
+  "figOn": [
+   "fp"
+  ],
+  "figRevealed": [
+   "cv-intro",
+   "q",
+   "dp",
+   "gf",
+   "n1",
+   "fp"
+  ]
+ },
+ {
+  "fig": "line",
+  "eq": true,
+  "trial": null,
+  "on": [
+   "cv"
+  ],
+  "revealed": [
+   "cv-intro",
+   "q",
+   "dp",
+   "gf",
+   "n1",
+   "fp",
+   "cv"
+  ],
+  "figOn": [
+   "cv"
+  ],
+  "figRevealed": [
+   "cv-intro",
+   "q",
+   "dp",
+   "gf",
+   "n1",
+   "fp",
+   "cv"
+  ]
+ },
+ {
+  "fig": "red",
+  "eq": true,
+  "trial": "NPS 3 valve",
+  "on": [],
+  "revealed": [],
+  "figOn": [],
+  "figRevealed": []
+ },
+ {
+  "fig": "red",
+  "eq": true,
+  "trial": "NPS 3 valve",
+  "on": [],
+  "revealed": [],
+  "figOn": [],
+  "figRevealed": []
+ },
+ {
+  "fig": "red",
+  "eq": true,
+  "trial": "NPS 3 valve",
+  "on": [
+   "n1"
+  ],
+  "revealed": [
+   "n1"
+  ],
+  "figOn": [
+   "n1"
+  ],
+  "figRevealed": [
+   "n1"
+  ]
+ },
+ {
+  "fig": "red",
+  "eq": true,
+  "trial": "NPS 3 valve",
+  "on": [
+   "reducer"
+  ],
+  "revealed": [
+   "n1",
+   "reducer"
+  ],
+  "figOn": [],
+  "figRevealed": [
+   "n1"
+  ]
+ },
+ {
+  "fig": "red",
+  "eq": true,
+  "trial": "NPS 3 valve",
+  "on": [
+   "cv-intro"
+  ],
+  "revealed": [
+   "n1",
+   "reducer",
+   "cv-intro"
+  ],
+  "figOn": [
+   "cv-intro"
+  ],
+  "figRevealed": [
+   "n1",
+   "cv-intro"
+  ]
+ },
+ {
+  "fig": "red",
+  "eq": true,
+  "trial": "NPS 4 valve",
+  "on": [
+   "reducer"
+  ],
+  "revealed": [
+   "n1",
+   "reducer",
+   "cv-intro"
+  ],
+  "figOn": [
+   "reducer"
+  ],
+  "figRevealed": [
+   "n1",
+   "reducer",
+   "cv-intro"
+  ]
+ },
+ {
+  "fig": "red",
+  "eq": true,
+  "trial": "NPS 4 valve",
+  "on": [
+   "cv1"
+  ],
+  "revealed": [
+   "n1",
+   "reducer",
+   "cv-intro",
+   "cv1"
+  ],
+  "figOn": [
+   "cv1"
+  ],
+  "figRevealed": [
+   "n1",
+   "reducer",
+   "cv-intro",
+   "cv1"
+  ]
+ },
+ {
+  "fig": "red",
+  "eq": true,
+  "trial": "NPS 4 valve",
+  "on": [
+   "refine",
+   "cv"
+  ],
+  "revealed": [
+   "n1",
+   "reducer",
+   "cv-intro",
+   "cv1",
+   "refine",
+   "cv"
+  ],
+  "figOn": [
+   "refine",
+   "cv"
+  ],
+  "figRevealed": [
+   "n1",
+   "reducer",
+   "cv-intro",
+   "cv1",
+   "refine",
+   "cv"
   ]
  }
 ];
@@ -3562,22 +3863,24 @@ const CASE = {"q": 800.0, "p1": 314.7, "p2": 289.7, "gf": 0.5, "n1": 1.0, "dp": 
    supplies the five functions it asks for, plus CHOREO, which build.py
    generates index-aligned with TIMING.
 
-   WHAT A BEAT DOES. Three things, and nothing else:
-     beat     which lifted figure is on screen -- 'line' (cve1-144) or
-              'red' (cve1-147)
-     eq       which terms of the equation are lit
-     reveal   which of 147's worked-result lines are visible. These are
-              CUMULATIVE within a lesson: a result that appears stays,
-              because the lesson is building a result, not flipping
-              between them.
+   THE REVEAL IS THE DECK'S, NOT OURS. Each lifted figure and each
+   lifted equation is organised into `data-part` groups whose names
+   match across the two, and gallery.css gives a part three states:
 
-   NOTHING MOVES ON ITS OWN. Carried from Stem and Plug, 2026-12-09:
-   a beat is a still image and a change of beat is a cut. No easing, no
-   reveal animation. The animation direction comes later and from Franz.
+     unrevealed     dim -- named but not yet reached
+     .is-revealed   settled -- introduced earlier, still known
+     .is-on         current -- what the narration is naming right now
 
-   SVG DOES NOT HONOUR `hidden`. The UA rule is scoped to the HTML
-   namespace, so every show/hide here is setAttribute('display', ...).
-   The render gate fails a page that gets this wrong.
+   A beat therefore sets two lists and nothing else: `on`, and the
+   cumulative `revealed`. Figures only ever GAIN parts within a lesson,
+   which is the deck's own rule.
+
+   NOTHING MOVES ON ITS OWN. Carried from Stem and Plug: a beat is a
+   still image and a change of beat is a cut.
+
+   SVG DOES NOT HONOUR `hidden` -- the UA rule is scoped to the HTML
+   namespace -- so SVG groups are shown with setAttribute('display').
+   The equation wrappers are HTML and use `hidden` correctly.
 */
 
 const $ = (id) => document.getElementById(id);
@@ -3611,25 +3914,41 @@ function makeSilentClock(){
 audio = makeSilentClock();
 
 /* ------------------------------------------------------ the drawing */
-const EQ_TERMS = ['t-cv', 't-q', 't-n1', 't-fp', 't-dp', 't-gf'];
-const RESULTS = ['r-fp93', 'r-cv1217', 'r-rated203',
-                 'r-fp97', 'r-cv1162', 'r-close', 'r-converge', 'r-travel'];
-
-function show(id, on){
+function showSvg(id, on){
   const el = $(id);
   if (el) el.setAttribute('display', on ? 'inline' : 'none');
 }
 
-function applyBeat(c){
-  show('figLine', c.beat === 'line');
-  show('figRed',  c.beat === 'red');
-  const lit = c.eq || [];
-  EQ_TERMS.forEach(function(id){
-    const el = $(id);
-    if (el) el.classList.toggle('lit', lit.indexOf(id) >= 0);
+function setParts(root, on, revealed){
+  if (!root) return;
+  root.querySelectorAll('[data-part]').forEach(function(el){
+    const p = el.dataset.part;
+    el.classList.toggle('is-revealed', revealed.indexOf(p) >= 0);
+    el.classList.toggle('is-on', on.indexOf(p) >= 0);
   });
-  const seen = c.reveal || [];
-  RESULTS.forEach(function(id){ show(id, seen.indexOf(id) >= 0); });
+}
+
+function applyBeat(c){
+  const line = c.fig === 'line';
+  showSvg('figLine', line);
+  showSvg('figRed', !line);
+
+  const eqL = $('eqLine'), eqR = $('eqRed');
+  if (eqL) eqL.hidden = !(c.eq && line);
+  if (eqR) eqR.hidden = !(c.eq && !line);
+
+  /* The figure and the equation take SEPARATE lists. They are the same
+     on almost every beat, and must not be on the ones where 147's
+     artwork carries a number the narration has not reached -- see
+     `figOff` in build.py. */
+  setParts($(line ? 'figLine' : 'figRed'),
+           c.figOn || c.on || [], c.figRevealed || c.revealed || []);
+  setParts($(line ? 'eqLine' : 'eqRed'), c.on || [], c.revealed || []);
+
+  /* 147's size label tracks the trial, because the trial CHANGES
+     mid-lesson and the artwork is drawn with one size on it. */
+  const t = $('trialSize');
+  if (t && c.trial) t.textContent = c.trial;
 }
 
 /* ------------------------------------------- the seam playback.js needs */
@@ -3644,23 +3963,22 @@ const CHOREO = CHOREO_BEATS.map(function(c){
 });
 
 /* ----------------------------------------------- interaction, gated
-   The standing rule from Stem and Plug: instruction first. Nothing in
-   the drawing is a target while a lesson plays. Between lessons the
-   term chips are live -- clicking one lights that term in the equation
-   and names where it is found. That is the whole of it: a way to hold
-   and look, not a calculator. */
+   Instruction first -- nothing in the drawing is a target while a
+   lesson plays. Between lessons the chips are live: clicking one lights
+   that term and names where it is found. A way to hold and look, not a
+   calculator. */
 const WHERE = {
-  't-cv': 'Cv — the capacity being solved for. Rated Cv is published ' +
-          'per valve size and construction in the flow coefficient table.',
-  't-q':  'q — flow rate, from the service conditions. gpm.',
-  't-n1': 'N₁ — equation constant, from the equation constants ' +
-          'table. 1.0 for volumetric flow in these units.',
-  't-fp': 'Fp — piping geometry factor. 1.0 when the valve is ' +
-          'line-sized; computed when fittings attach directly to it.',
-  't-dp': 'ΔP — inlet pressure minus outlet pressure, across the ' +
-          'valve itself.',
-  't-gf': 'Gf — specific gravity at flowing conditions. Water is 1.0.'
+  'cv-intro': 'Cv — the capacity being solved for. Rated Cv is published ' +
+              'per valve size and construction in the flow coefficient table.',
+  'q':  'q — flow rate, from the service conditions. gpm.',
+  'n1': 'N₁ — equation constant, from the equation constants table. ' +
+        '1.0 for volumetric flow in these units.',
+  'fp': 'Fp — piping geometry factor. 1.0 when the valve is line-sized; ' +
+        'computed when fittings attach directly to it.',
+  'dp': 'ΔP — inlet pressure minus outlet pressure, across the valve itself.',
+  'gf': 'Gf — specific gravity at flowing conditions. Water is 1.0.'
 };
+const CHIP_PARTS = ['cv-intro', 'q', 'dp', 'gf', 'n1', 'fp'];
 
 function wireChips(){
   const root = $('eqChips');
@@ -3668,36 +3986,35 @@ function wireChips(){
   root.addEventListener('click', function(e){
     const b = e.target.closest('button');
     if (!b) return;
-    const id = b.dataset.term;
-    EQ_TERMS.forEach(function(t){
-      const el = $(t);
-      if (el) el.classList.toggle('lit', t === id);
-    });
+    const p = b.dataset.term;
+    /* idle shows the line-sized figure, so everything is settled and
+       the clicked term is the one lit */
+    setParts($('figLine'), [p], CHIP_PARTS);
+    setParts($('eqLine'), [p], CHIP_PARTS);
     root.querySelectorAll('button').forEach(function(x){
       x.classList.toggle('on', x === b);
     });
-    const note = $('eq-note');
-    if (note) note.textContent = WHERE[id] || '';
+    const note = $('eqNote');
+    if (note) note.textContent = WHERE[p] || '';
   });
 }
 
 function syncInteraction(){
   const playing = document.body.classList.contains('lesson-playing');
-  const chips = $('eqChips');
+  const chips = $('eqChips'), note = $('eqNote');
   if (chips) chips.classList.toggle('on', !playing);
-  if (playing){
-    const note = $('eq-note');
-    if (note) note.textContent = '';
-  }
+  if (note) note.classList.toggle('on', !playing);
+  if (playing && note) note.textContent = '';
 }
 new MutationObserver(syncInteraction)
   .observe(document.body, {attributes: true, attributeFilter: ['class']});
 
 /* --------------------------------------------------------- idle state
-   The line-sized figure and the whole equation, unlit, before anything
-   is played. */
+   The line-sized figure with every part settled, and the equation
+   whole -- so the chips have something to point at before anything is
+   played. During a lesson the parts arrive one at a time instead. */
 wireChips();
-applyBeat({beat: 'line', eq: [], reveal: []});
+applyBeat({fig: 'line', eq: true, on: [], revealed: CHIP_PARTS});
 setTimeout(syncInteraction, 60);
 
 

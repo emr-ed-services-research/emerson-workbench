@@ -88,12 +88,30 @@ def required_cv(fp):
 # assert authority where a mechanism can be described, and do not reach
 # for the closed phrase when the operational one exists.
 #
-# `beat` names which figure the drawing shows when the segment STARTS.
-# `eq` is the set of equation terms lit. `reveal` are result lines in
-# the lifted 147 figure that become visible and stay visible.
+# `fig` names which lifted figure is on screen. `on` is the part the
+# narration is naming RIGHT NOW -- the deck's `.is-on`, filled accent.
+# Parts are REVEALED cumulatively: once named, a part stays settled
+# (`.is-revealed`) for the rest of the lesson, which is the deck's own
+# rule and the reason its figures only ever gain labels.
+#
+# The part names are the DECK's, not ours:
+#   144  figure q, dp, gf, fp, cv   equation + n1 and cv-intro
+#   147  figure reducer, cv1, refine, cv
+#
+# `trial` sets 147's size label, because the trial size changes mid
+# lesson and a fixed "NPS 4 valve" contradicts the narration while the
+# NPS 3 trial is being worked.
+#
+# `figOff` WITHHOLDS A PART FROM THE FIGURE ONLY, and it exists because
+# 147's artwork carries the NPS 4 numbers and nothing else. In that
+# slide's equation the Fp term IS `data-part="reducer"`, so lighting Fp
+# while the NPS 3 trial is on screen also revealed the margin's
+# "Fp = 0.93" -- next to a header reading NPS 3 and narration saying
+# 0.90. The equation term lights; the figure's label waits for the size
+# it was drawn for. Not carried forward: the next beat releases it.
 
 LESSON1 = [
-    {"beat": "line", "text":
+    {"fig": "line", "eq": False, "text":
      "Sizing is a calculation that matches a valve body’s functional "
      "range to the demands of its process. It runs before a valve is "
      "specified, on the conditions the service is expected to see."},
@@ -116,72 +134,71 @@ LESSON1 = [
      "service when its rated Cv covers the Cv that service requires, and "
      "the sizing procedure works that comparison before a specification "
      "is issued."},
-    {"eq": [], "text":
+    {"eq": True, "text":
      "The equation below calculates required Cv from the service "
      "conditions."},
-    {"eq": ["t-cv"], "text":
+    {"on": 'cv-intro', "text":
      "Cv is a valve’s flow capacity — the number of U.S. gallons per "
      "minute of sixty degree Fahrenheit water it passes at a one psi "
      "drop."},
-    {"eq": ["t-q"], "text":
+    {"on": 'q', "text":
      "The flow rate, q, is the volume the service requires the valve to "
      "pass. It is read from the service conditions, in gallons per "
      "minute."},
-    {"eq": ["t-dp"], "text":
+    {"on": 'dp', "text":
      "The pressure differential is the inlet pressure minus the outlet "
      "pressure, measured across the valve itself rather than across the "
      "system."},
-    {"eq": ["t-gf"], "text":
+    {"on": 'gf', "text":
      "Specific gravity is taken at flowing conditions rather than at "
      "standard conditions. For water it is one, and for a lighter liquid "
      "such as propane it is lower."},
-    {"eq": ["t-n1"], "text":
+    {"on": 'n1', "text":
      "N numerical one is an equation constant that carries the units of "
      "the calculation. It is read from the equation constants table "
      "according to the units in use, rather than calculated."},
-    {"eq": ["t-fp"], "text":
+    {"on": 'fp', "text":
      "The piping geometry factor corrects for fittings attached directly "
      "to the valve. On a line-sized valve, with no reducers, elbows or "
      "tees, it carries a value of one and has no effect on the result."},
-    {"eq": ["t-cv", "t-q", "t-n1", "t-fp", "t-dp", "t-gf"], "text":
+    {"on": "cv", "text":
      "Each term now has a source in the service conditions, the fluid, "
      "or a published table. The same equation applied to a real service "
      "is worked in the next lesson."},
 ]
 
 LESSON2 = [
-    {"beat": "red", "eq": [], "text":
+    {"fig": "red", "eq": True, "trial": "NPS 3 valve", "text":
      "An NPS eight line carries liquid propane. A smaller valve is "
      "wanted now, sized for current demand rather than ultimate "
      "capacity, and it will be installed between standard concentric "
      "reducers."},
-    {"eq": ["t-q", "t-dp", "t-gf"], "text":
+    {"text":
      "The service conditions are eight hundred gallons per minute, three "
      "hundred psig at the inlet and two hundred seventy five psig at the "
      "outlet. That gives a differential of twenty five psi, and the "
      "specific gravity of the propane is zero point five."},
-    {"eq": ["t-n1"], "text":
+    {"on": 'n1', "text":
      "For volumetric flow in these units, N numerical one is one point "
      "zero, read from the equation constants table."},
-    {"eq": ["t-fp"], "text":
+    {"on": "reducer", "figOff": ["reducer"], "text":
      "Because an NPS three valve is proposed in an NPS eight line, the "
      "piping geometry factor no longer carries a value of one. For this "
      "trial size it is zero point nine zero."},
-    {"reveal": ["r-rated203"], "eq": ["t-cv"], "text":
+    {"on": "cv-intro", "figOff": ["reducer"], "text":
      "Substituting those values gives a required Cv of about one hundred "
      "twenty six. The rated capacity of an NPS three valve in this "
      "construction is one hundred twenty one. The required Cv exceeds "
      "the rated Cv, so the trial size does not cover the service and the "
      "procedure repeats at a larger size."},
-    {"reveal": ["r-fp93"], "eq": ["t-fp"], "text":
+    {"on": "reducer", "trial": "NPS 4 valve", "text":
      "Reassuming an NPS four valve changes the piping geometry factor, "
      "which becomes zero point nine three."},
-    {"reveal": ["r-cv1217"], "eq": ["t-cv"], "text":
+    {"on": "cv1", "text":
      "The required Cv is one hundred twenty one point seven, against a "
      "rated capacity of two hundred three. The rated Cv covers the "
      "requirement, so the NPS four valve is suitable for this service."},
-    {"reveal": ["r-fp97", "r-cv1162", "r-close", "r-converge", "r-travel"],
-     "text":
+    {"on": "refine", "also": ["cv"], "text":
      "Where a closer prediction is wanted, the piping geometry factor "
      "can be recomputed from the Cv just obtained. It becomes zero point "
      "nine seven, and the required Cv settles at one hundred sixteen "
@@ -200,21 +217,30 @@ def seconds_for(text):
 
 
 def timed(lesson):
-    """Carry the beat and the lit terms forward; reveals are cumulative
-    within a lesson, so a result line that appears stays."""
-    out, beat, eq, shown = [], None, [], []
+    """Carry the figure, the equation's visibility and the trial label
+    forward, and accumulate revealed parts: once a part is named it
+    stays settled for the rest of the lesson, which is the deck's own
+    rule -- its figures only ever gain labels, never reset."""
+    out, fig, eq, trial, seen = [], None, False, None, []
     for seg in lesson["segments"]:
-        beat = seg.get("beat", beat)
-        if beat is None:
-            raise SystemExit("build: the first segment of %r names no beat"
+        fig = seg.get("fig", fig)
+        if fig is None:
+            raise SystemExit("build: the first segment of %r names no figure"
                              % lesson["name"])
         eq = seg.get("eq", eq)
-        shown = shown + seg.get("reveal", [])
+        trial = seg.get("trial", trial)
+        on = [p for p in ([seg["on"]] if seg.get("on") else [])
+              + seg.get("also", []) if p]
+        for p in on:
+            if p not in seen:
+                seen.append(p)
+        off = seg.get("figOff", [])
         out.append({"text": seg["text"],
                     "seconds": seconds_for(seg["text"]),
-                    "beat": beat,
-                    "eq": list(eq),
-                    "reveal": list(shown)})
+                    "fig": fig, "eq": bool(eq), "trial": trial,
+                    "on": list(on), "revealed": list(seen),
+                    "figOn": [p for p in on if p not in off],
+                    "figRevealed": [p for p in seen if p not in off]})
     return out
 
 
@@ -285,8 +311,11 @@ def main() -> int:
               % (les["name"], len(segs), secs,
                  int(secs) // 60, int(secs) % 60))
         for s in segs:
-            choreo.append({"beat": s["beat"], "eq": s["eq"],
-                           "reveal": s["reveal"]})
+            choreo.append({"fig": s["fig"], "eq": s["eq"],
+                           "trial": s["trial"], "on": s["on"],
+                           "revealed": s["revealed"],
+                           "figOn": s["figOn"],
+                           "figRevealed": s["figRevealed"]})
             timing.append({"start": round(t, 3),
                            "duration": round(s["seconds"], 3),
                            "text": s["text"]})
@@ -330,23 +359,24 @@ def main() -> int:
                   "&middot; figures after CVE1 slides 144 and 147",
         # Measured, not guessed: the drawing's own bbox is
         # 0,0 -> 1600,674 with both figures shown.
-        "viewbox": "0 0 1600 686",
+        "viewbox": "0 0 1600 500",
         "playback": True,
         "asm": io.open(os.path.join(HERE, "body.html"),
                        encoding="utf-8").read(),
         # The term chips. Real buttons rather than SVG hit areas, so
         # they are focusable and reachable from the keyboard. They are
         # live only between lessons -- see lesson.css.
-        "body": NL.join(
-            ['<div id="eqChips">'] +
+        "body": io.open(os.path.join(HERE, "equation.html"),
+                        encoding="utf-8").read() + NL + NL.join(
+            ['<div id="eqNote"></div>', '<div id="eqChips">'] +
             ['  <button data-term="%s">%s</button>' % (tid, label)
              for tid, label in (
-                 ("t-cv", "C&#8341; &mdash; what is solved for"),
-                 ("t-q",  "q &mdash; flow rate"),
-                 ("t-dp", "&Delta;P &mdash; across the valve"),
-                 ("t-gf", "G&#8347; &mdash; specific gravity"),
-                 ("t-n1", "N&#8321; &mdash; equation constant"),
-                 ("t-fp", "F&#8346; &mdash; piping geometry"))] +
+                 ("cv-intro", "C&#8341; &mdash; what is solved for"),
+                 ("q",  "q &mdash; flow rate"),
+                 ("dp", "&Delta;P &mdash; across the valve"),
+                 ("gf", "G&#8347; &mdash; specific gravity"),
+                 ("n1", "N&#8321; &mdash; equation constant"),
+                 ("fp", "F&#8346; &mdash; piping geometry"))] +
             ['</div>']),
         "lessons": lessons,
         "welcome": {"body": [
@@ -380,7 +410,7 @@ def main() -> int:
         return 1
     print("  ok    %d choreography entries, one per narration segment"
           % len(choreo))
-    for gid in ("figLine", "figRed", "eq"):
+    for gid in ("figLine", "figRed", "eqLine", "eqRed"):
         if ('id="%s"' % gid) not in html:
             print("  BUILD FAILED: the drawing lost #%s" % gid)
             return 1

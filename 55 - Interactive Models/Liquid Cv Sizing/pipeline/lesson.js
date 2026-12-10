@@ -4,22 +4,24 @@
    supplies the five functions it asks for, plus CHOREO, which build.py
    generates index-aligned with TIMING.
 
-   WHAT A BEAT DOES. Three things, and nothing else:
-     beat     which lifted figure is on screen -- 'line' (cve1-144) or
-              'red' (cve1-147)
-     eq       which terms of the equation are lit
-     reveal   which of 147's worked-result lines are visible. These are
-              CUMULATIVE within a lesson: a result that appears stays,
-              because the lesson is building a result, not flipping
-              between them.
+   THE REVEAL IS THE DECK'S, NOT OURS. Each lifted figure and each
+   lifted equation is organised into `data-part` groups whose names
+   match across the two, and gallery.css gives a part three states:
 
-   NOTHING MOVES ON ITS OWN. Carried from Stem and Plug, 2026-12-09:
-   a beat is a still image and a change of beat is a cut. No easing, no
-   reveal animation. The animation direction comes later and from Franz.
+     unrevealed     dim -- named but not yet reached
+     .is-revealed   settled -- introduced earlier, still known
+     .is-on         current -- what the narration is naming right now
 
-   SVG DOES NOT HONOUR `hidden`. The UA rule is scoped to the HTML
-   namespace, so every show/hide here is setAttribute('display', ...).
-   The render gate fails a page that gets this wrong.
+   A beat therefore sets two lists and nothing else: `on`, and the
+   cumulative `revealed`. Figures only ever GAIN parts within a lesson,
+   which is the deck's own rule.
+
+   NOTHING MOVES ON ITS OWN. Carried from Stem and Plug: a beat is a
+   still image and a change of beat is a cut.
+
+   SVG DOES NOT HONOUR `hidden` -- the UA rule is scoped to the HTML
+   namespace -- so SVG groups are shown with setAttribute('display').
+   The equation wrappers are HTML and use `hidden` correctly.
 */
 
 const $ = (id) => document.getElementById(id);
@@ -53,25 +55,41 @@ function makeSilentClock(){
 audio = makeSilentClock();
 
 /* ------------------------------------------------------ the drawing */
-const EQ_TERMS = ['t-cv', 't-q', 't-n1', 't-fp', 't-dp', 't-gf'];
-const RESULTS = ['r-fp93', 'r-cv1217', 'r-rated203',
-                 'r-fp97', 'r-cv1162', 'r-close', 'r-converge', 'r-travel'];
-
-function show(id, on){
+function showSvg(id, on){
   const el = $(id);
   if (el) el.setAttribute('display', on ? 'inline' : 'none');
 }
 
-function applyBeat(c){
-  show('figLine', c.beat === 'line');
-  show('figRed',  c.beat === 'red');
-  const lit = c.eq || [];
-  EQ_TERMS.forEach(function(id){
-    const el = $(id);
-    if (el) el.classList.toggle('lit', lit.indexOf(id) >= 0);
+function setParts(root, on, revealed){
+  if (!root) return;
+  root.querySelectorAll('[data-part]').forEach(function(el){
+    const p = el.dataset.part;
+    el.classList.toggle('is-revealed', revealed.indexOf(p) >= 0);
+    el.classList.toggle('is-on', on.indexOf(p) >= 0);
   });
-  const seen = c.reveal || [];
-  RESULTS.forEach(function(id){ show(id, seen.indexOf(id) >= 0); });
+}
+
+function applyBeat(c){
+  const line = c.fig === 'line';
+  showSvg('figLine', line);
+  showSvg('figRed', !line);
+
+  const eqL = $('eqLine'), eqR = $('eqRed');
+  if (eqL) eqL.hidden = !(c.eq && line);
+  if (eqR) eqR.hidden = !(c.eq && !line);
+
+  /* The figure and the equation take SEPARATE lists. They are the same
+     on almost every beat, and must not be on the ones where 147's
+     artwork carries a number the narration has not reached -- see
+     `figOff` in build.py. */
+  setParts($(line ? 'figLine' : 'figRed'),
+           c.figOn || c.on || [], c.figRevealed || c.revealed || []);
+  setParts($(line ? 'eqLine' : 'eqRed'), c.on || [], c.revealed || []);
+
+  /* 147's size label tracks the trial, because the trial CHANGES
+     mid-lesson and the artwork is drawn with one size on it. */
+  const t = $('trialSize');
+  if (t && c.trial) t.textContent = c.trial;
 }
 
 /* ------------------------------------------- the seam playback.js needs */
@@ -86,23 +104,22 @@ const CHOREO = CHOREO_BEATS.map(function(c){
 });
 
 /* ----------------------------------------------- interaction, gated
-   The standing rule from Stem and Plug: instruction first. Nothing in
-   the drawing is a target while a lesson plays. Between lessons the
-   term chips are live -- clicking one lights that term in the equation
-   and names where it is found. That is the whole of it: a way to hold
-   and look, not a calculator. */
+   Instruction first -- nothing in the drawing is a target while a
+   lesson plays. Between lessons the chips are live: clicking one lights
+   that term and names where it is found. A way to hold and look, not a
+   calculator. */
 const WHERE = {
-  't-cv': 'Cv — the capacity being solved for. Rated Cv is published ' +
-          'per valve size and construction in the flow coefficient table.',
-  't-q':  'q — flow rate, from the service conditions. gpm.',
-  't-n1': 'N₁ — equation constant, from the equation constants ' +
-          'table. 1.0 for volumetric flow in these units.',
-  't-fp': 'Fp — piping geometry factor. 1.0 when the valve is ' +
-          'line-sized; computed when fittings attach directly to it.',
-  't-dp': 'ΔP — inlet pressure minus outlet pressure, across the ' +
-          'valve itself.',
-  't-gf': 'Gf — specific gravity at flowing conditions. Water is 1.0.'
+  'cv-intro': 'Cv — the capacity being solved for. Rated Cv is published ' +
+              'per valve size and construction in the flow coefficient table.',
+  'q':  'q — flow rate, from the service conditions. gpm.',
+  'n1': 'N₁ — equation constant, from the equation constants table. ' +
+        '1.0 for volumetric flow in these units.',
+  'fp': 'Fp — piping geometry factor. 1.0 when the valve is line-sized; ' +
+        'computed when fittings attach directly to it.',
+  'dp': 'ΔP — inlet pressure minus outlet pressure, across the valve itself.',
+  'gf': 'Gf — specific gravity at flowing conditions. Water is 1.0.'
 };
+const CHIP_PARTS = ['cv-intro', 'q', 'dp', 'gf', 'n1', 'fp'];
 
 function wireChips(){
   const root = $('eqChips');
@@ -110,34 +127,33 @@ function wireChips(){
   root.addEventListener('click', function(e){
     const b = e.target.closest('button');
     if (!b) return;
-    const id = b.dataset.term;
-    EQ_TERMS.forEach(function(t){
-      const el = $(t);
-      if (el) el.classList.toggle('lit', t === id);
-    });
+    const p = b.dataset.term;
+    /* idle shows the line-sized figure, so everything is settled and
+       the clicked term is the one lit */
+    setParts($('figLine'), [p], CHIP_PARTS);
+    setParts($('eqLine'), [p], CHIP_PARTS);
     root.querySelectorAll('button').forEach(function(x){
       x.classList.toggle('on', x === b);
     });
-    const note = $('eq-note');
-    if (note) note.textContent = WHERE[id] || '';
+    const note = $('eqNote');
+    if (note) note.textContent = WHERE[p] || '';
   });
 }
 
 function syncInteraction(){
   const playing = document.body.classList.contains('lesson-playing');
-  const chips = $('eqChips');
+  const chips = $('eqChips'), note = $('eqNote');
   if (chips) chips.classList.toggle('on', !playing);
-  if (playing){
-    const note = $('eq-note');
-    if (note) note.textContent = '';
-  }
+  if (note) note.classList.toggle('on', !playing);
+  if (playing && note) note.textContent = '';
 }
 new MutationObserver(syncInteraction)
   .observe(document.body, {attributes: true, attributeFilter: ['class']});
 
 /* --------------------------------------------------------- idle state
-   The line-sized figure and the whole equation, unlit, before anything
-   is played. */
+   The line-sized figure with every part settled, and the equation
+   whole -- so the chips have something to point at before anything is
+   played. During a lesson the parts arrive one at a time instead. */
 wireChips();
-applyBeat({beat: 'line', eq: [], reveal: []});
+applyBeat({fig: 'line', eq: true, on: [], revealed: CHIP_PARTS});
 setTimeout(syncInteraction, 60);
