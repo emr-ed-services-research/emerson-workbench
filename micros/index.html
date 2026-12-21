@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flow Controls Microlearning &mdash; Emerson Educational Services</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #1b1b1b; color: #e8e8e8;
+         font: 15px/1.6 Arial, Helvetica, sans-serif; }
+  header { padding: 2.2rem 1.5rem 1.3rem; border-bottom: 1px solid #2c2c2c; }
+  header div.wrap { max-width: 820px; margin: 0 auto; }
+  header .eyebrow { margin: 0 0 .35rem; font-size: .72rem; letter-spacing: .14em;
+                    text-transform: uppercase; color: #6fb2e6; font-weight: 700; }
+  header h1 { margin: 0; font-size: 1.45rem; color: #fff; letter-spacing: -.01em; }
+  header p { margin: .7rem 0 0; color: #a8a8a8; font-size: .95rem; max-width: 62ch; }
+  main { max-width: 820px; margin: 0 auto; padding: 1.6rem 1.5rem 3rem; }
+  h2 { font-size: .74rem; letter-spacing: .14em; text-transform: uppercase;
+       color: #8a8a8a; font-weight: 700; margin: 1.8rem 0 .9rem; }
+  h2:first-of-type { margin-top: .4rem; }
+  ul.m { list-style: none; margin: 0; padding: 0;
+         display: flex; flex-direction: column; gap: .85rem; }
+  li.m { background: #232323; border: 1px solid #333; border-radius: 8px;
+         padding: 1rem 1.2rem; }
+  li.m .top { display: flex; flex-wrap: wrap; align-items: baseline;
+              gap: .6rem .9rem; }
+  li.m a { color: #6fb2e6; font-size: 1.06rem; font-weight: 700;
+           text-decoration: none; }
+  li.m a:hover { text-decoration: underline; }
+  li.m .run { color: #e8e8e8; font-size: .84rem; font-variant-numeric: tabular-nums;
+              background: #2c2c2c; border: 1px solid #3a3a3a; border-radius: 4px;
+              padding: .08rem .45rem; }
+  li.m .cls { color: #8a8a8a; font-size: .8rem; letter-spacing: .04em; }
+  li.m p { margin: .5rem 0 0; color: #a8a8a8; font-size: .92rem; }
+  li.m .meta { margin: .55rem 0 0; color: #777; font-size: .78rem;
+               font-family: Consolas, monospace; word-break: break-all; }
+  footer { max-width: 820px; margin: 0 auto; padding: 0 1.5rem 3rem;
+           color: #777; font-size: .83rem; }
+  footer p { margin: .5rem 0 0; }
+  code { font-family: Consolas, monospace; font-size: .85em; color: #9a9a9a; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="eyebrow">Emerson Educational Services</p>
+    <h1>Flow Controls Microlearning</h1>
+    <p>Initial design and development are complete on all five. Review
+    phases are planned to begin in January.</p>
+  </div>
+</header>
+
+<main>
+
+<h2>Maintenance &mdash; class 14101</h2>
+<ul class="m">
+
+  <li class="m">
+    <div class="top">
+      <a href="packing-adjustment/">Packing Adjustment</a>
+      <span class="run">8:24</span>
+      <span class="cls">apply</span>
+    </div>
+    <p>Setting PTFE, graphite and ENVIRO-SEAL packing to the load the bulletin
+    specifies &mdash; including why &ldquo;compress until flat&rdquo; is the step
+    before the setting, not the setting itself.</p>
+    <p class="meta">mnt.valve-body.adjust-packing</p>
+  </li>
+
+  <li class="m">
+    <div class="top">
+      <a href="stem-and-plug-inspection/">Stem and Plug Inspection</a>
+      <span class="run">1:41</span>
+      <span class="cls">analyze</span>
+    </div>
+    <p>Judging whether a stem and plug can go back in service: the three
+    surfaces that decide it, and what disqualifies each.</p>
+    <p class="meta">mnt.valve-body.assess-trim-reuse</p>
+  </li>
+
+  <li class="m">
+    <div class="top">
+      <a href="../models/fisher-657/657-working-model.html">Fisher 657 Working Model</a>
+      <span class="run">interactive</span>
+      <span class="cls">apply</span>
+    </div>
+    <p>The 657 actuator as an exact-geometry working model &mdash; set the spring
+    adjuster, verify the bench set, set travel. Traced from the IOM, not drawn
+    by eye.</p>
+    <p class="meta">mnt.actuator.set-spring-adjuster &middot; mnt.actuator.verify-bench-set &middot; mnt.actuator.set-travel</p>
+  </li>
+
+</ul>
+
+<h2>Engineering &mdash; classes 13101 / 13102</h2>
+<ul class="m">
+
+  <li class="m">
+    <div class="top">
+      <a href="actuator-sizing-inputs/">Actuator Sizing Inputs</a>
+      <span class="run">4:54</span>
+      <span class="cls">apply</span>
+    </div>
+    <p>The A&nbsp;+&nbsp;B&nbsp;+&nbsp;C&nbsp;+&nbsp;D thrust build &mdash; unbalance,
+    seat load, packing friction, additional &mdash; then the check that follows
+    it: knowing the required force is not the same as having selected an
+    actuator.</p>
+    <p class="meta">eng.actuation.actuator-selection-and-force-torque-sizing.calculate-sliding-stem-thrust</p>
+  </li>
+
+  <li class="m">
+    <div class="top">
+      <a href="air-to-open-or-close/">Air to Open or Close</a>
+      <span class="run">1:49</span>
+      <span class="cls">evaluate</span>
+    </div>
+    <p>Fail action is the actuator and the body together. Build each of the four
+    assemblies, cut the instrument air, and watch where the spring drives the
+    valve &mdash; then build one to a required safe position.</p>
+    <p class="meta">eng.actuation.actuator-selection-and-force-torque-sizing.select-actuator-type-and-failsafe</p>
+  </li>
+
+</ul>
+
+</main>
+
+<footer>
+  <p>Every figure, value and procedure traces to a source document &mdash; the
+  Control Valve Handbook 6th ed., Fisher instruction manuals and bulletins, and
+  the 14101 course material. Each page carries its own citations.</p>
+  <p>Best viewed on a desktop or tablet. Narration plays in the lessons pane on
+  the right; captions can be switched on with the <code>CC</code> control.</p>
+</footer>
+</body>
+</html>
